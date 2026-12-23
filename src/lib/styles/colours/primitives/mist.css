@@ -1,0 +1,15 @@
+/* Mist */
+
+:root {
+    --primitive-mist-50:     #F9FBFB;
+    --primitive-mist-100:    #F1F3F3;
+    --primitive-mist-200:    #E3E7E8;
+    --primitive-mist-300:    #D0D6D8;
+    --primitive-mist-400:    #9CA8AB;
+    --primitive-mist-500:    #67787C;
+    --primitive-mist-600:    #4B585B;
+    --primitive-mist-700:    #394447;
+    --primitive-mist-800:    #22292B;
+    --primitive-mist-900:    #161B1D;
+    --primitive-mist-950:    #090B0C;
+}

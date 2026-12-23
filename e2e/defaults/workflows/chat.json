@@ -1,0 +1,100 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-chat",
+  "name": "Chat",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Chat",
+      "interface": {
+        "inputs": [
+          {
+            "id": "prompt",
+            "name": "Prompt",
+            "type": "string",
+            "default": "Hello! What can you help me with?",
+            "description": "What to say to the model"
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "string",
+            "default": "",
+            "description": "An installed Ollama model, such as llama3.2"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "reply",
+            "name": "Reply",
+            "type": "string",
+            "default": null,
+            "description": ""
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -350,
+            0
+          ]
+        },
+        {
+          "id": "chat",
+          "type": "ai.chat",
+          "position": [
+            0,
+            -40
+          ]
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            350,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "prompt"
+          ],
+          "to": [
+            "chat",
+            "prompt"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "in",
+            "model"
+          ],
+          "to": [
+            "chat",
+            "model"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "chat",
+            "response"
+          ],
+          "to": [
+            "out",
+            "reply"
+          ]
+        }
+      ]
+    }
+  }
+}

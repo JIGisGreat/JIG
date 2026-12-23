@@ -1,0 +1,34 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-contacts",
+  "name": "Contacts",
+  "icon": "lucide:contact",
+  "order": 12,
+  "description": "The Contacts editor's address books and contacts, with a Contact editor beside it for the one selected.",
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "contacts-s1",
+    "dir": "row",
+    "ratio": 0.6,
+    "a": {
+      "kind": "area",
+      "id": "contacts-a1",
+      "type": "contacts",
+      "spaces": {}
+    },
+    "b": {
+      "kind": "area",
+      "id": "contacts-a2",
+      "type": "contact",
+      "spaces": {}
+    }
+  }
+}

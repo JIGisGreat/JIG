@@ -1,0 +1,153 @@
+/* forms */
+
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+textarea,
+select {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-sm);
+    /* A text field's colours and roundness (docs/library/themes.md#controls), as TextField's. */
+    color: var(--colour-field-text);
+    background-color: var(--colour-field-inner);
+    border: var(--border-width-sm) solid var(--colour-field-outline);
+    border-radius: calc(var(--radius-lg) * var(--field-roundness));
+    padding: var(--space-xs) var(--space-sm);
+    outline: none;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
+    
+    box-sizing: border-box;
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+    color: var(--colour-state-disabled-text);
+    background-color: var(--colour-state-disabled-bg);
+    border-color: var(--colour-border-default);
+    cursor: not-allowed;
+}
+
+input[readonly] {
+    color: var(--colour-text-secondary);
+    background-color: var(--colour-bg-subtle);
+    cursor: default;
+}
+
+input[aria-invalid="true"] {
+    border-width: var(--border-width-md);
+    border-style: solid;
+    border-color: var(--colour-border-error);
+}
+
+textarea {
+    resize: both;
+}
+
+select {
+    display: inherit;
+}
+select[multiple] {
+    height: auto;
+}
+
+label {
+    display: block;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-sm);
+    color: var(--colour-text-secondary);
+    font-weight: var(--font-weight-medium);
+    padding-bottom: var(--space-4xs);
+}
+
+/* ── Fieldset & Legend ─────────────────────────────────────────────────── */
+
+fieldset {
+    border: var(--border-width-sm) solid var(--colour-border-default);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    line-height: var(--font-leading-normal);
+}
+
+legend {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--colour-text-primary);
+    padding: 0 var(--space-xs);
+}
+
+/* ── Output ────────────────────────────────────────────────────────────── */
+
+output {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    color: var(--colour-primary);
+}
+
+/* ── Progress ──────────────────────────────────────────────────────────── */
+
+progress {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    max-width: 100%;
+    height: 8px;
+    border: none;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background-color: var(--colour-bg-subtle);
+    display: block;
+}
+
+progress::-webkit-progress-bar {
+    background-color: var(--colour-bg-subtle);
+    border-radius: var(--radius-pill);
+}
+
+progress::-webkit-progress-value {
+    background-color: var(--colour-primary);
+    border-radius: var(--radius-pill);
+    transition: width var(--duration-normal) var(--ease-out);
+}
+
+progress::-moz-progress-bar {
+    background-color: var(--colour-primary);
+    border-radius: var(--radius-pill);
+}
+
+/* ── Meter ─────────────────────────────────────────────────────────────── */
+
+meter {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    max-width: 100%;
+    height: var(--size-xs);
+    border: none;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background-color: var(--colour-bg-subtle);
+    display: block;
+}
+
+meter::-webkit-meter-bar {
+    background-color: var(--colour-bg-subtle);
+    border: none;
+    border-radius: var(--radius-pill);
+}
+
+meter::-webkit-meter-optimum-value {
+    background-color: var(--colour-feedback-success);
+    border-radius: var(--radius-pill);
+}
+
+meter::-webkit-meter-suboptimum-value {
+    background-color: var(--colour-feedback-warning);
+    border-radius: var(--radius-pill);
+}
+
+meter::-webkit-meter-even-less-good-value {
+    background-color: var(--colour-feedback-error);
+    border-radius: var(--radius-pill);
+}

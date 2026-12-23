@@ -1,0 +1,15 @@
+/* Fuchsia */
+
+:root {
+    --primitive-fuchsia-50:  #FDF4FF;
+    --primitive-fuchsia-100: #FAE8FF;
+    --primitive-fuchsia-200: #F6CFFF;
+    --primitive-fuchsia-300: #F4A8FF;
+    --primitive-fuchsia-400: #ED6AFF;
+    --primitive-fuchsia-500: #E12AFB;
+    --primitive-fuchsia-600: #C800DE;
+    --primitive-fuchsia-700: #A800B7;
+    --primitive-fuchsia-800: #8A0194;
+    --primitive-fuchsia-900: #721378;
+    --primitive-fuchsia-950: #4B004F;
+}

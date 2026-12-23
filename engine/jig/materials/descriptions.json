@@ -1,0 +1,1596 @@
+{
+ "nodes": {
+  "absorption_vdf": {
+   "doc": "Constructs a VDF for pure light absorption.",
+   "ports": {
+    "absorption": "Absorption rate for the medium",
+    "out": "The computed VDF"
+   }
+  },
+  "absval": {
+   "doc": "The per-channel absolute value of the incoming float/colour/vector.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Absolute value of in"
+   }
+  },
+  "acos": {
+   "doc": "The arccosine of the incoming value. The output will be expressed in radians.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Acos of in"
+   }
+  },
+  "add": {
+   "doc": "Add a value to the incoming float/colour/vector/matrix",
+   "ports": {
+    "in1": "The primary input stream",
+    "in2": "The stream to add to in1",
+    "out": "Sum of in1 and in2"
+   }
+  },
+  "and": {
+   "doc": "Logically AND the two input boolean values.",
+   "ports": {
+    "in1": "The first input stream",
+    "in2": "The second input stream",
+    "out": "In1 AND in2"
+   }
+  },
+  "anisotropic_vdf": {
+   "doc": "Constructs a VDF scattering light for a participating medium, based on the Henyey-Greenstein phase function[^Pharr2023]. Forward, backward and uniform scattering is supported and controlled by the anisotropy input.",
+   "ports": {
+    "absorption": "Absorption rate for the medium",
+    "anisotropy": "Anisotropy factor for scattering direction",
+    "out": "The computed VDF",
+    "scattering": "Scattering rate for the medium"
+   }
+  },
+  "artistic_ior": {
+   "doc": "Converts the artistic parameterization reflectivity and edge_colour to complex IOR values. To be used with the <conductor_bsdf> node.",
+   "ports": {
+    "edge_color": "Reflectivity per colour component at grazing angles",
+    "extinction": "Computed extinction coefficient",
+    "ior": "Computed index of refraction",
+    "reflectivity": "Reflectivity per colour component at facing angles"
+   }
+  },
+  "asin": {
+   "doc": "The arcsine of the incoming value. The output will be expressed in radians.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Asin of in"
+   }
+  },
+  "atan2": {
+   "doc": "The arctangent of the expression (iny/inx). The output will be expressed in radians.",
+   "ports": {
+    "inx": "Horizontal component of the point to which the angle is to be found",
+    "iny": "Vertical component of the point to which the the angle is to be found",
+    "out": "Angle relative to the X-axis of the line joining the origin and the point (inx, iny)"
+   }
+  },
+  "bitangent": {
+   "doc": "The geometric bi-tangent vector associated with the currently-processed data, as defined in a specific coordinate space.",
+   "ports": {
+    "index": "The index of the texcoord space to use to compute the bitangent vector",
+    "out": "The bitangent vector associated with the indexth coordinate space, in space",
+    "space": "The coordinate space of the output position"
+   }
+  },
+  "blackbody": {
+   "doc": "Returns the radiant emittance of a blackbody radiator with the given temperature.",
+   "ports": {
+    "out": "The radiant emittance",
+    "temperature": "Temperature in Kelvin"
+   }
+  },
+  "blur": {
+   "doc": "Applies a convolution blur to the input stream.",
+   "ports": {
+    "filtertype": "The spatial filter used in the blur",
+    "in": "The input stream to be blurred",
+    "out": "The blurred in",
+    "size": "The size of the blur kernel in 0-1 UV space"
+   }
+  },
+  "bump": {
+   "doc": "The normalized normal computed by offsetting the surface world space position along its world space normal.",
+   "ports": {
+    "bitangent": "Surface bitangent vector",
+    "height": "Amount to offset the surface normal.",
+    "normal": "Surface normal",
+    "out": "Offset surface normal",
+    "scale": "Scalar to adjust the height amount.",
+    "tangent": "Surface tangent vector"
+   }
+  },
+  "burley_diffuse_bsdf": {
+   "doc": "Constructs a diffuse reflection BSDF based on the corresponding component of the Disney Principled model[^Burley2012].",
+   "ports": {
+    "color": "Diffuse reflectivity or albedo",
+    "normal": "Normal vector of the surface",
+    "out": "The computed BSDF",
+    "roughness": "Surface roughness",
+    "weight": "Weight of the BSDF contribution"
+   }
+  },
+  "burn": {
+   "doc": "Take two 1-4 channel inputs and apply the same operator to all channels:",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'burn' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "ceil": {
+   "doc": "The per-channel nearest integer value greater than or equal to the incoming float/colour/vector. The output remains in floating point per-channel, i.e. the same type as the input, except that <ceil> of a float input also has a variant outputting an integer type.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Nearest integer greater than or equal to in"
+   }
+  },
+  "cellnoise2d": {
+   "doc": "2D cellular noise, 1 or 3 channels (type float or vector3).",
+   "ports": {
+    "out": "The computed noise value",
+    "texcoord": "The 2D texture coordinate at which the noise is evaluated"
+   }
+  },
+  "cellnoise3d": {
+   "doc": "3D cellular noise, 1 or 3 channels (type float or vector3).",
+   "ports": {
+    "out": "The computed noise value",
+    "position": "The 3D position at which the noise is evaluated"
+   }
+  },
+  "checkerboard": {
+   "doc": "2D checkerboard pattern.",
+   "ports": {
+    "color1": "The first colour used in the checkerboard pattern.",
+    "color2": "The second colour used in the checkerboard pattern.",
+    "out": "The checkerboard pattern",
+    "texcoord": "The input 2d space.",
+    "uvoffset": "The offset of the checkerboard pattern along each axis",
+    "uvtiling": "The tiling of the checkerboard pattern along each axis, with higher values producing smaller squares."
+   }
+  },
+  "chiang_hair_absorption_from_color": {
+   "doc": "Converts the hair scattering colour to absorption coefficient using the mapping method described in [^Chiang2016].",
+   "ports": {
+    "absorption": "The computed absorption coefficient",
+    "azimuthal_roughness": "Azimuthal roughness",
+    "color": "Scattering colour"
+   }
+  },
+  "chiang_hair_bsdf": {
+   "doc": "Constructs a hair BSDF based on the Chiang hair shading model[^Chiang2016]. This node does not support vertical layering.",
+   "ports": {
+    "absorption_coefficient": "Absorption coefficient normalized to hair fibre diameter",
+    "curve_direction": "Direction of the hair geometry",
+    "cuticle_angle": "Cuticle angle in radians",
+    "ior": "Index of refraction",
+    "normal": "Normal vector of the surface",
+    "out": "The computed BSDF"
+   }
+  },
+  "chiang_hair_roughness": {
+   "doc": "Converts the artistic parameterization hair roughness to roughness for R, TT and TRT lobes, as described in [^Chiang2016].",
+   "ports": {
+    "azimuthal": "Azimuthal roughness",
+    "longitudinal": "Longitudinal roughness"
+   }
+  },
+  "circle": {
+   "doc": "2D circle (disk) pattern: outputs 1 if texcoord is inside a circle defined by centre and radius, otherwise outputs 0.",
+   "ports": {
+    "center": "The centre coordinate of the circle",
+    "out": "The circle pattern",
+    "radius": "The radius of the circle",
+    "texcoord": "The input 2d space"
+   }
+  },
+  "clamp": {
+   "doc": "Clamp incoming values per-channel to a specified range of float/colour/vector values.",
+   "ports": {
+    "high": "Any value of in higher than this value will be set to this value",
+    "in": "The input stream to be clamped",
+    "low": "Any value of in lower than this value will be set to this value",
+    "out": "Clamped in"
+   }
+  },
+  "cloverleaf": {
+   "doc": "2D cloverleaf pattern: four semicircles on the edges of a square defined by centre and radius. Outputs 1 if texcoord is within the pattern, otherwise outputs 0.",
+   "ports": {
+    "center": "The centre coordinate of the cloverleaf",
+    "out": "The cloverleaf pattern",
+    "radius": "The radius of the cloverleaf",
+    "texcoord": "The input 2d space"
+   }
+  },
+  "colorcorrect": {
+   "doc": "Combines various adjustment nodes into one artist-friendly colour correction node. For color4 inputs, the alpha value is unchanged.",
+   "ports": {
+    "contrast": "Linearly increase or decrease the colour contrast",
+    "contrastpivot": "Pivot value around which contrast applies",
+    "exposure": "Logarithmic brightness multiplier as 2^exposure",
+    "gain": "Multiplier increases lighter colour values, leaving black values unchanged",
+    "gamma": "Applies a gamma correction to the colour",
+    "hue": "Rotates the colour hue",
+    "in": "The input colour stream",
+    "lift": "Raises the dark colour values, leaving the white values unchanged",
+    "out": "The colour-corrected value",
+    "saturation": "Multiplies the input colour saturation level"
+   }
+  },
+  "combine2": {
+   "doc": "Combine the channels from two streams into the same number of channels of a single output stream of a compatible type.",
+   "ports": {
+    "in1": "The input stream that will be sent to the first channel of out",
+    "in2": "The input stream that will be sent to the second channel of out",
+    "out": "The combined value"
+   }
+  },
+  "combine3": {
+   "doc": "Combine the channels from three streams into the same number of channels of a single output stream of a compatible type.",
+   "ports": {
+    "in1": "The input stream that will be sent to the first channel of out",
+    "in2": "The input stream that will be sent to the second channel of out",
+    "in3": "The input stream that will be sent to the third channel of out",
+    "out": "The combined value"
+   }
+  },
+  "combine4": {
+   "doc": "Combine the channels from four streams into the same number of channels of a single output stream of a compatible type.",
+   "ports": {
+    "in1": "The input stream that will be sent to the first channel of out",
+    "in2": "The input stream that will be sent to the second channel of out",
+    "in3": "The input stream that will be sent to the third channel of out",
+    "in4": "The input stream that will be sent to the fourth channel of out",
+    "out": "The combined value"
+   }
+  },
+  "conductor_bsdf": {
+   "doc": "Constructs a reflection BSDF based on a microfacet reflectance model[^Burley2012]. Uses a Fresnel curve with complex refraction index for conductors/metals. If an artistic parametrization[^Gulbrandsen2014] is needed the <artistic_ior> utility node can be connected to handle this.",
+   "ports": {
+    "distribution": "Microfacet distribution type",
+    "extinction": "Extinction coefficient",
+    "ior": "Index of refraction",
+    "normal": "Normal vector of the surface",
+    "out": "The computed BSDF",
+    "retroreflective": "Enable retroreflection mode for the BSDF",
+    "roughness": "Surface roughness",
+    "tangent": "Tangent vector of the surface",
+    "thinfilm_ior": "Index of refraction of the thin-film layer",
+    "thinfilm_thickness": "Thickness of the iridescent thin-film layer in nanometers",
+    "weight": "Weight of the BSDF contribution"
+   }
+  },
+  "conical_edf": {
+   "doc": "Constructs an EDF emitting light inside a cone around the normal direction.",
+   "ports": {
+    "color": "Radiant emittance of light leaving the surface",
+    "inner_angle": "Angle of inner cone where intensity falloff starts",
+    "normal": "Normal vector of the surface",
+    "out": "The computed EDF",
+    "outer_angle": "Angle of outer cone where intensity goes to zero"
+   }
+  },
+  "constant": {
+   "doc": "Outputs a constant value.",
+   "ports": {
+    "out": "Value",
+    "value": "The value that will be sent to out"
+   }
+  },
+  "contrast": {
+   "doc": "Increase or decrease the contrast of the incoming in values using amount as a linear slope multiplier.",
+   "ports": {
+    "amount": "Slope multiplier for contrast adjustment. Values greater than 1.0 increase contrast, values between 0.0 and 1.0 reduce contrast.",
+    "in": "The input colour stream to be adjusted",
+    "out": "The adjusted colour value",
+    "pivot": "Centre pivot value of contrast adjustment; this is the value that will not change as contrast is adjusted."
+   }
+  },
+  "convert": {
+   "doc": "Convert a stream from one data type to another.",
+   "ports": {
+    "in": "The input stream to convert",
+    "out": "The converted value"
+   }
+  },
+  "cos": {
+   "doc": "The cosine of the incoming value, which is expected to be expressed in radians.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Cos of in"
+   }
+  },
+  "creatematrix": {
+   "doc": "Build a 3x3 or 4x4 matrix from three vector3 or four vector3 or vector4 inputs. A matrix44 may also be created from vector3 input values, in which case the fourth value will be set to 0.0 for in1-in3, and to 1.0 for in4 when creating the matrix44.",
+   "ports": {
+    "in1": "The first row of out",
+    "in2": "The second row of out",
+    "in3": "The third row of out",
+    "in4": "The fourth row of out, appended with 1",
+    "out": "The constructed matrix"
+   }
+  },
+  "crosshatch": {
+   "doc": "Creates a crosshatch pattern with the given tiling, offset, and line thickness. Pattern can be regular or staggered.",
+   "ports": {
+    "out": "The crosshatch pattern",
+    "staggered": "If true, every other row will be offset 50% to produce an 'alternating diamond' pattern",
+    "texcoord": "The input 2d space",
+    "thickness": "The thickness of the grid lines",
+    "uvoffset": "UV Offset",
+    "uvtiling": "Tiling factor, with higher values producing a denser grid."
+   }
+  },
+  "crossproduct": {
+   "doc": "Output the (vector3) cross product of two incoming vector3 streams; cannot be used on any other stream type. A disabled crossproduct node passes through the value of in1 unchanged.",
+   "ports": {
+    "in1": "The first input vector stream",
+    "in2": "The second input vector stream",
+    "out": "Cross product of in1 and in2"
+   }
+  },
+  "deon_hair_absorption_from_melanin": {
+   "doc": "Converts the hair melanin parameterization to absorption coefficient based on pigments eumelanin and pheomelanin using the mapping method described in [^d'Eon2011]. The default of eumelanin_colour and pheomelanin_colour are lin_rec709 colour converted from the constants[^d'Eon2011] via exp(-c). They may be transformed to scene-linear rendering colour space.",
+   "ports": {
+    "absorption": "The computed absorption coefficient",
+    "eumelanin_color": "Eumelanin colour",
+    "melanin_concentration": "Amount of melanin affected to the output",
+    "melanin_redness": "Amount of redness affected to the output",
+    "pheomelanin_color": "Pheomelanin colour"
+   }
+  },
+  "determinant": {
+   "doc": "Output the determinant of the incoming matrix.",
+   "ports": {
+    "in": "The input matrix",
+    "out": "Determinant of in"
+   }
+  },
+  "dielectric_bsdf": {
+   "doc": "Constructs a reflection and/or transmission BSDF based on a microfacet reflectance model and a Fresnel curve for dielectrics[^Walter2007]. If reflection scattering is enabled the node may be layered vertically over a base BSDF for the surface beneath the dielectric layer. By chaining multiple <dielectric_bsdf> nodes you can describe a surface with multiple specular lobes. If transmission scattering is enabled the node may be layered over a VDF describing the surface interior to handle absorption and scattering inside the medium, useful for coloured glass, turbid water, etc.",
+   "ports": {
+    "distribution": "Microfacet distribution type",
+    "ior": "Index of refraction of the surface",
+    "normal": "Normal vector of the surface",
+    "out": "The computed BSDF",
+    "retroreflective": "Enable retroreflection mode for the BSDF",
+    "roughness": "Surface roughness along the tangent and bitangent",
+    "scatter_mode": "Surface Scatter mode, specifying reflection and/or transmission",
+    "tangent": "Tangent vector of the surface",
+    "thinfilm_ior": "Index of refraction of the thin-film layer",
+    "thinfilm_thickness": "Thickness of the iridescent thin-film layer in nanometers",
+    "tint": "Colour weight to tint the reflected and transmitted light",
+    "weight": "Weight of the BSDF contribution"
+   }
+  },
+  "difference": {
+   "doc": "Absolute-value difference of two 1-4 channel inputs, with optional mixing between the bg input and the result.",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'difference' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "disjointover": {
+   "doc": "Take two color4 inputs and use the built-in alpha channel(s) to control the compositing of the fg and bg inputs:",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'disjointover' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "displacement": {
+   "doc": "Constructs a displacement shader describing geometric modification to surfaces.",
+   "ports": {
+    "displacement": "Displacement amount or direction",
+    "out": "The computed displacement shader",
+    "scale": "Scale factor for the displacement"
+   }
+  },
+  "distance": {
+   "doc": "Measures the distance between two points in 2D, 3D, or 4D.",
+   "ports": {
+    "in1": "Point to calculate distance from",
+    "in2": "Point to calculate distance to",
+    "out": "Distance between in1 and in2"
+   }
+  },
+  "divide": {
+   "doc": "Divide one value by another. Scalar and vector types divide component-wise, while for matrices in1 is multiplied by the inverse of in2.",
+   "ports": {
+    "in1": "The primary input stream",
+    "in2": "The stream to divide in1 by",
+    "out": "In1 divided by in2"
+   }
+  },
+  "dodge": {
+   "doc": "Take two 1-4 channel inputs and apply the same operator to all channels:",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'dodge' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "dot": {
+   "doc": "A no-op, which passes its input through to its output unchanged.",
+   "ports": {
+    "in": "The input data stream",
+    "out": "The unchanged input stream"
+   }
+  },
+  "dotproduct": {
+   "doc": "Output the (float) dot product of two incoming vector streams; cannot be used on float or colour streams.",
+   "ports": {
+    "in1": "The first input vector stream",
+    "in2": "The second input vector stream",
+    "out": "Dot product of in1 and in2"
+   }
+  },
+  "exp": {
+   "doc": "$e$ to the power of the incoming value.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Exponential of in"
+   }
+  },
+  "extract": {
+   "doc": "Isolate a single channel from a colour, vector, or matrix stream.",
+   "ports": {
+    "in": "The input stream from which to extract out",
+    "index": "The index of the channel in in to extract",
+    "out": "The indexth channel of in"
+   }
+  },
+  "flake2d": {
+   "doc": "Generates a procedural flake pattern in 2D space, suitable for simulating metallic flakes in materials such as car paint.",
+   "ports": {
+    "bitangent": "The surface bitangent vector, used to construct the tangent space",
+    "coverage": "The density of flakes in the pattern, ranging from 0.0 (no flakes) to 1.0 (maximum)",
+    "flakenormal": "The computed flake normal. Base normal if no flake present",
+    "id": "Unique identifier for each flake. 0 for no flake",
+    "normal": "The surface normal vector used as the base for flake normal perturbations",
+    "presence": "Presence per flake; a depth-like value (higher is closer to the surface). 0.0 for no flake.",
+    "rand": "Random value per flake for additional variation. 0.0 for no flake",
+    "roughness": "The surface roughness of individual flakes, controlling the variation in normal",
+    "size": "The size of individual flakes, with smaller values producing larger flakes",
+    "tangent": "The surface tangent vector, used to construct the tangent space",
+    "texcoord": "The 2D texture coordinate at which the flake pattern is evaluated"
+   }
+  },
+  "flake3d": {
+   "doc": "Generates a procedural flake pattern in 3D space, suitable for simulating metallic flakes in materials such as car paint.",
+   "ports": {
+    "bitangent": "The surface bitangent vector, used to construct the tangent space",
+    "coverage": "The density of flakes in the pattern, ranging from 0.0 (no flakes) to 1.0 (maximum)",
+    "flakenormal": "The computed flake normal. Base normal if no flake present",
+    "id": "Unique identifier for each flake. 0 for no flake",
+    "normal": "The surface normal vector used as the base for flake normal perturbations",
+    "position": "The 3D position at which the flake pattern is evaluated",
+    "presence": "Presence per flake; a depth-like value (higher is closer to the surface). 0.0 for no flake.",
+    "rand": "Random value per flake for additional variation. 0.0 for no flake",
+    "roughness": "The surface roughness of individual flakes, controlling the variation in normal",
+    "size": "The size of individual flakes, with smaller values producing larger flakes",
+    "tangent": "The surface tangent vector, used to construct the tangent space"
+   }
+  },
+  "floor": {
+   "doc": "The per-channel nearest integer value less than or equal to the incoming float/colour/vector. The output remains in floating point per-channel, i.e. the same type as the input, except that <floor> of a float input also has a variant outputting an integer type.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Nearest integer less than or equal to in"
+   }
+  },
+  "fract": {
+   "doc": "Returns the fractional part of the floating-point input.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "The fractional part of in"
+   }
+  },
+  "fractal2d": {
+   "doc": "Zero-centred 2D Fractal noise in 1, 2, 3 or 4 channels, created by summing several octaves of 2D Perlin noise, increasing the frequency and decreasing the amplitude at each octave.",
+   "ports": {
+    "amplitude": "The centre-to-peak amplitude of the noise",
+    "diminish": "The rate at which noise amplitude is diminished for each octave",
+    "lacunarity": "The exponential scale between successive octaves of noise",
+    "octaves": "The number of octaves of noise to be summed",
+    "out": "The computed noise value",
+    "texcoord": "The 2D texture coordinate at which the noise is evaluated"
+   }
+  },
+  "fractal3d": {
+   "doc": "Zero-centred 3D Fractal noise in 1, 2, 3 or 4 channels, created by summing several octaves of 3D Perlin noise, increasing the frequency and decreasing the amplitude at each octave.",
+   "ports": {
+    "amplitude": "The centre-to-peak amplitude of the noise",
+    "diminish": "The rate at which noise amplitude is diminished for each octave",
+    "lacunarity": "The exponential scale between successive octaves of noise",
+    "octaves": "The number of octaves of noise to be summed",
+    "out": "The computed noise value",
+    "position": "The 3D position at which the noise is evaluated"
+   }
+  },
+  "frame": {
+   "doc": "The current frame number as defined by the host environment.",
+   "ports": {
+    "out": "Frame number as defined by the host environment"
+   }
+  },
+  "generalized_schlick_bsdf": {
+   "doc": "Constructs a reflection and/or transmission BSDF based on a microfacet model and a generalized Schlick Fresnel curve[^Hoffman2023]. If reflection scattering is enabled the node may be layered vertically over a base BSDF for the surface beneath the dielectric layer. By chaining multiple <generalizedschlickbsdf> nodes you can describe a surface with multiple specular lobes. If transmission scattering is enabled the node may be layered over a VDF describing the surface interior to handle absorption and scattering inside the medium, useful for coloured glass, turbid water, etc.",
+   "ports": {
+    "color0": "Reflectivity per colour component at facing angles",
+    "color82": "Reflectivity multiplier at 82 degrees",
+    "color90": "Reflectivity per colour component at grazing angles",
+    "distribution": "Microfacet distribution type",
+    "exponent": "Exponent for Schlick blending between colour0 and colour90",
+    "normal": "Normal vector of the surface",
+    "out": "The computed BSDF",
+    "retroreflective": "Enable retroreflection mode for the BSDF",
+    "roughness": "Surface roughness along the tangent and bitangent",
+    "scatter_mode": "Surface Scatter mode, specifying reflection and/or transmission",
+    "tangent": "Tangent vector of the surface",
+    "thinfilm_ior": "Index of refraction of the thin-film layer",
+    "thinfilm_thickness": "Thickness of the iridescent thin-film layer in nanometers",
+    "weight": "Weight of the BSDF contribution"
+   }
+  },
+  "generalized_schlick_edf": {
+   "doc": "Adds a directionally varying factor to an EDF. Scales the emission distribution of the base EDF according to a generalized Schlick Fresnel curve.",
+   "ports": {
+    "base": "The base EDF to be modified",
+    "color0": "Scale factor for emittance at facing angles",
+    "color90": "Scale factor for emittance at grazing angles",
+    "exponent": "Exponent for the Schlick blending between colour0 and colour90",
+    "out": "The computed EDF"
+   }
+  },
+  "geomcolor": {
+   "doc": "The colour associated with the current geometry at the current position, generally bound via per-vertex colour values. The type must match the type of the \"colour\" bound to the geometry.",
+   "ports": {
+    "index": "Index of the geometric colour",
+    "out": "Geometric colour"
+   }
+  },
+  "geompropvalue": {
+   "doc": "The value of the specified varying geometric property (defined by a <geompropdef>) of the currently-bound geometry. This node's type must match that of the referenced geomprop.",
+   "ports": {
+    "default": "A value to return if the specified geomprop is not defined on the current geometry",
+    "geomprop": "The geometric property to be referenced",
+    "out": "The geomprop value"
+   }
+  },
+  "geompropvalueuniform": {
+   "doc": "The value of the specified uniform geometric property (defined by a <geompropdef>) of the currently-bound geometry. This node's type must match that of the referenced geomprop.",
+   "ports": {
+    "default": "A value to return if the specified geomprop is not defined on the current geometry",
+    "geomprop": "The geometric property to be referenced",
+    "out": "A value to return if the specified geomprop is not defined on the current geometry"
+   }
+  },
+  "glossiness_anisotropy": {
+   "doc": "Calculates anisotropic surface roughness from a scalar glossiness and anisotropy parameterization. This node gives the same result as roughness anisotropy except that the glossiness value is an inverted roughness value. To be used as a convenience for shading models using the glossiness parameterization.",
+   "ports": {
+    "anisotropy": "Amount of anisotropy",
+    "glossiness": "Glossiness value",
+    "out": "The computed roughness"
+   }
+  },
+  "grid": {
+   "doc": "Creates a grid pattern of (1, 1, 1) white lines on a (0, 0, 0) black background with the given tiling, offset, and line thickness. Pattern can be regular or staggered.",
+   "ports": {
+    "out": "The grid pattern",
+    "staggered": "If true, every other row will be offset 50% to produce a 'brick wall' pattern",
+    "texcoord": "The input 2d space",
+    "thickness": "The thickness of the grid lines",
+    "uvoffset": "UV Offset",
+    "uvtiling": "Tiling factor, with higher values producing a denser grid."
+   }
+  },
+  "heighttonormal": {
+   "doc": "Convert a scalar height map to a tangent-space normal map of type vector3. The output normal map is encoded with all channels in the [0-1] range, enabling its storage in unsigned image formats.",
+   "ports": {
+    "in": "The input scalar height map",
+    "out": "Tangent-space normal computed from in",
+    "scale": "Multiplier applied to the in signal",
+    "texcoord": "The texture coordinates that the heightfield gradient is computed with respect to"
+   }
+  },
+  "hexagon": {
+   "doc": "2D hexagon pattern: outputs 1 if texcoord is inside a hexagon shape inscribed by a circle defined by centre and radius; otherwise outputs 0.",
+   "ports": {
+    "center": "The centre coordinate of the hexagon",
+    "out": "The hexagon pattern",
+    "radius": "The radius of the hexagon",
+    "texcoord": "The input 2d space"
+   }
+  },
+  "hextiledimage": {
+   "doc": "Samples data from a single image, with provisions for hex-tiling and randomizing the image across UV space.",
+   "ports": {
+    "default": "A default value to use if the file reference can not be resolved",
+    "falloff": "Falloff width used to blend neighboring tiles at their edges; larger values produce smoother blends",
+    "falloffcontrast": "Contrast applied to the falloff blending to sharpen (values >1) or soften (values <1) transitions",
+    "file": "The URI of the image file",
+    "lumacoeffs": "The luma coefficients of the current working colour space",
+    "offset": "Per-tile translation randomness in UV units",
+    "offsetrange": "Range of offset values in UV units used to randomize tile positions",
+    "out": "The sampled texture value",
+    "rotation": "Per-tile rotation randomness in degrees",
+    "rotationrange": "Range in degrees used to randomize rotation for each tile",
+    "scale": "Per-tile scale randomness multiplier applied to tile size",
+    "scalerange": "Range of scale multipliers used to randomize tile scale",
+    "texcoord": "The 2D texture coordinate at which the image data is read",
+    "tiling": "The tiling rate for the given image along the U and V axes"
+   }
+  },
+  "hextilednormalmap": {
+   "doc": "Samples data from a single normalmap, with provisions for hex-tiling and randomizing the normalmap across UV space.",
+   "ports": {
+    "bitangent": "Surface bitangent vector",
+    "default": "A default value to use if the file reference can not be resolved",
+    "falloff": "Falloff width used to blend neighboring tiles at their edges; larger values produce smoother blends",
+    "file": "The URI of the image file",
+    "flip_g": "If true, negate the green channel of the sampled normal map to accommodate tangent-space conventions",
+    "normal": "Surface normal",
+    "offset": "Per-tile translation randomness in UV units",
+    "offsetrange": "Range of offset values in UV units used to randomize tile positions",
+    "out": "The sampled normal map value",
+    "rotation": "Per-tile rotation randomness in degrees",
+    "rotationrange": "Range in degrees used to randomize rotation for each tile",
+    "scale": "Per-tile scale randomness multiplier applied to tile size",
+    "scalerange": "Range of scale multipliers used to randomize tile scale",
+    "strength": "Controls how strongly the sampled normal map affects the final normal.",
+    "tangent": "Surface tangent vector",
+    "texcoord": "The 2D texture coordinate at which the image data is read",
+    "tiling": "The tiling rate for the given image along the U and V axes"
+   }
+  },
+  "hsvadjust": {
+   "doc": "Adjust the hue, saturation and value of an RGB colour by converting the input colour to HSV, adding amount.x to the hue, multiplying the saturation by amount.y, multiplying the value by amount.z, then converting back to RGB.",
+   "ports": {
+    "amount": "Hue offset, saturation scale, and luminance scale in (x, y, z), respectively",
+    "in": "The input colour stream to be adjusted",
+    "out": "The adjusted value"
+   }
+  },
+  "hsvtorgb": {
+   "doc": "Convert an incoming colour from HSV to RGB space; the alpha channel is left unchanged if present. This conversion is not affected by the current colour space.",
+   "ports": {
+    "in": "The input colour stream to be converted",
+    "out": "In converted from HSV to RGB"
+   }
+  },
+  "ifequal": {
+   "doc": "Output the value of the in1 or in2 stream depending on whether the value1 input is equal to the value2 input.",
+   "ports": {
+    "in1": "The value stream to output if value1 = value2",
+    "in2": "The value stream to output if value1 != value2",
+    "out": "The result of the comparison",
+    "value1": "The first value to be compared",
+    "value2": "The second value to be compared"
+   }
+  },
+  "ifgreater": {
+   "doc": "Output the value of the in1 or in2 stream depending on whether the value1 input is greater than the value2 input.",
+   "ports": {
+    "in1": "The value stream to output if value1 > value2",
+    "in2": "The value stream to output if value1 <= value2",
+    "out": "The result of the comparison",
+    "value1": "The first value to be compared",
+    "value2": "The second value to be compared"
+   }
+  },
+  "ifgreatereq": {
+   "doc": "Output the value of the in1 or in2 stream depending on whether the value1 input is greater or equal to the value2 input.",
+   "ports": {
+    "in1": "The value stream to output if value1 >= value2",
+    "in2": "The value stream to output if value1 < value2",
+    "out": "The result of the comparison",
+    "value1": "The first value to be compared",
+    "value2": "The second value to be compared"
+   }
+  },
+  "image": {
+   "doc": "Samples data from a single image, or from a layer within a multi-layer image. When used in the context of rendering a geometry, the image is mapped onto the geometry based on geometry UV coordinates, with the lower-left corner of an image mapping to the (0,0) UV coordinate (or to the fractional (0,0) UV coordinate for tiled images).",
+   "ports": {
+    "default": "A default value to use if the file reference can not be resolved",
+    "file": "The URI of the image file",
+    "filtertype": "The type of texture filtering to use",
+    "frameendaction": "What to do when the resolved image frame number is outside the framerange range",
+    "frameoffset": "A number that is added to the current frame number to get the image file frame number",
+    "framerange": "A string \"minframe-maxframe\", e.g. \"10-99\", to specify the range of frames that the image file is allowed to have",
+    "layer": "The name of the layer to extract from a multi-layer input file",
+    "out": "The sampled texture value",
+    "texcoord": "The 2D texture coordinate at which the image data is read",
+    "uaddressmode": "Determines how U coordinates outside the 0-1 range are processed before sampling the image",
+    "vaddressmode": "Determines how V coordinates outside the 0-1 range are processed before sampling the image"
+   }
+  },
+  "in": {
+   "doc": "Take two color4 inputs and use the built-in alpha channel(s) to control the compositing of the fg and bg inputs:",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'in' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "inside": {
+   "doc": "An \"inside\" mask operation returning Fm",
+   "ports": {
+    "in": "The input stream to be masked",
+    "mask": "The masking input signal",
+    "out": "In multiplied by mask"
+   }
+  },
+  "invert": {
+   "doc": "Subtract the incoming float, colour, or vector from amount in all channels, outputting: amount - in.",
+   "ports": {
+    "amount": "The value to subtract in from",
+    "in": "The primary input stream",
+    "out": "Amount minus in"
+   }
+  },
+  "invertmatrix": {
+   "doc": "Invert the incoming matrix.",
+   "ports": {
+    "in": "The input matrix",
+    "out": "Inverse of in"
+   }
+  },
+  "latlongimage": {
+   "doc": "Samples an equiangular map along a view direction with adjustable latitudinal offset.",
+   "ports": {
+    "default": "A default value to use if the file reference can not be resolved",
+    "file": "The URI of the image file",
+    "out": "The sampled texture value",
+    "rotation": "The longitudinal sampling offset, in degrees",
+    "viewdir": "The view direction determining the value sampled from the projected equiangular map"
+   }
+  },
+  "layer": {
+   "doc": "Vertically layer a layerable BSDF such as <dielectric_bsdf>, <generalizedschlickbsdf> or <sheen_bsdf> over a BSDF or VDF. The implementation is target specific, but a standard way of handling this is by albedo scaling, using the function \"base*(1-reflectance(top)) + top\", where the reflectance function calculates the directional albedo of a given BSDF.",
+   "ports": {
+    "base": "The base BSDF or VDF",
+    "out": "The layered distribution",
+    "top": "The top BSDF"
+   }
+  },
+  "light": {
+   "doc": "Constructs a light shader describing an explicit light source. The light shader will emit light according to the connected EDF. If the shader is attached to geometry both sides will be considered for light emission and the EDF controls if light is emitted from both sides or not.",
+   "ports": {
+    "edf": "Emission distribution function for the light source",
+    "exposure": "Exposure control for the EDF's emittance",
+    "intensity": "Intensity multiplier for the EDF's emittance",
+    "out": "The computed light shader"
+   }
+  },
+  "line": {
+   "doc": "2D line pattern: outputs 1 if texcoord is at less than radius distance from a line segment defined by point1 and point2, otherwise outputs 0.",
+   "ports": {
+    "center": "An offset value added to both the point1 and point2 coordinates",
+    "out": "The line pattern",
+    "point1": "The UV coordinate of the first endpoint",
+    "point2": "The UV coordinate of the second endpoint",
+    "radius": "The radius or 'half thickness' of the line",
+    "texcoord": "The input 2d space"
+   }
+  },
+  "ln": {
+   "doc": "The natural logarithm of the incoming value.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Natural logarithm of in"
+   }
+  },
+  "luminance": {
+   "doc": "Output a greyscale value containing the luminance of the incoming RGB colour in all colour channels.",
+   "ports": {
+    "in": "The input colour stream to be converted",
+    "lumacoeffs": "The luma coefficients of the current working colour space",
+    "out": "The luminance of in"
+   }
+  },
+  "magnitude": {
+   "doc": "Output the float magnitude (vector length) of the incoming vector stream; cannot be used on float or colour streams. Note: the fourth channel in vector4 streams is not treated any differently, e.g. not as a homogeneous \"w\" value.",
+   "ports": {
+    "in": "Input vector stream",
+    "out": "Magnitude of in"
+   }
+  },
+  "mask": {
+   "doc": "Take two color4 inputs and use the built-in alpha channel(s) to control the compositing of the fg and bg inputs:",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'mask' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "matte": {
+   "doc": "Take two color4 inputs and use the built-in alpha channel(s) to control the compositing of the fg and bg inputs:",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'matte' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "max": {
+   "doc": "Select the maximum of the two incoming values.",
+   "ports": {
+    "in1": "The first input stream",
+    "in2": "The second input stream",
+    "out": "Maximum of in1 and in2"
+   }
+  },
+  "measured_edf": {
+   "doc": "Constructs an EDF emitting light according to a measured IES light profile.",
+   "ports": {
+    "color": "Radiant emittance of light leaving the surface",
+    "file": "Path to a file containing IES light profile data",
+    "normal": "Normal vector of the surface",
+    "out": "The computed EDF"
+   }
+  },
+  "min": {
+   "doc": "Select the minimum of the two incoming values.",
+   "ports": {
+    "in1": "The first input stream",
+    "in2": "The second input stream",
+    "out": "Minimum of in1 and in2"
+   }
+  },
+  "minus": {
+   "doc": "Subtract two 1-4 channel inputs, with optional mixing between the bg input and the result.",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'minus' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "mix": {
+   "doc": "A \"mix\" operation blending from \"bg\" to \"fg\" according to the mix amount, returning Fm+B(1-m)",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "The amount to mix bg to fg",
+    "out": "The result of the mix operation"
+   }
+  },
+  "modulo": {
+   "doc": "The remaining fraction after dividing an incoming float/colour/vector by a value and subtracting the integer portion. Modulo always returns a non-negative result.",
+   "ports": {
+    "in1": "The primary input stream",
+    "in2": "The stream to modulo in1 by",
+    "out": "In1 modulo in2"
+   }
+  },
+  "multiply": {
+   "doc": "Multiply two values together. Scalar and vector types multiply component-wise, while matrices multiply using a standard matrix product.",
+   "ports": {
+    "in1": "The primary input stream",
+    "in2": "The stream to multiply in1 by",
+    "out": "Product of in1 and in2"
+   }
+  },
+  "noise2d": {
+   "doc": "2D Perlin noise in 1, 2, 3 or 4 channels.",
+   "ports": {
+    "amplitude": "The centre-to-peak amplitude of the noise",
+    "out": "The computed noise value",
+    "pivot": "The centre value of the output noise",
+    "texcoord": "The 2D texture coordinate at which the noise is evaluated"
+   }
+  },
+  "noise3d": {
+   "doc": "3D Perlin noise in 1, 2, 3 or 4 channels.",
+   "ports": {
+    "amplitude": "The centre-to-peak amplitude of the noise",
+    "out": "The computed noise value",
+    "pivot": "The centre value of the output noise",
+    "position": "The 3D position at which the noise is evaluated"
+   }
+  },
+  "normal": {
+   "doc": "The normalized geometric normal associated with the currently-processed data, as defined in a specific coordinate space.",
+   "ports": {
+    "out": "The normal in space",
+    "space": "The coordinate space of the output position"
+   }
+  },
+  "normalize": {
+   "doc": "Output the incoming vector stream normalized.",
+   "ports": {
+    "in": "Vector to be normalized",
+    "out": "Normalized in"
+   }
+  },
+  "normalmap": {
+   "doc": "Transform a normal vector from the encoded tangent space to world space. The input normal vector is assumed to be encoded with all channels in the [0-1] range, as would commonly be output from a normal map.",
+   "ports": {
+    "bitangent": "Bitangent of the local frame from which to transform in",
+    "in": "Input normal in space of frame defined by normal, tangent, bitangent ports",
+    "normal": "Normal of the local frame from which to transform in",
+    "out": "Ouptut normal in world space",
+    "scale": "Scaling factor to apply to the normal",
+    "tangent": "Tangent of the local frame from which to transform in"
+   }
+  },
+  "not": {
+   "doc": "Logically NOT the input boolean value.",
+   "ports": {
+    "in": "The input stream",
+    "out": "NOT in"
+   }
+  },
+  "or": {
+   "doc": "Logically Inclusive OR the two input boolean values.",
+   "ports": {
+    "in1": "The first input stream",
+    "in2": "The second input stream",
+    "out": "In1 OR in2"
+   }
+  },
+  "oren_nayar_diffuse_bsdf": {
+   "doc": "Constructs a diffuse reflection BSDF based on the Oren-Nayar reflectance model.",
+   "ports": {
+    "color": "Diffuse reflectivity or albedo",
+    "energy_compensation": "Enable energy compensation for the BSDF",
+    "normal": "Normal vector of the surface",
+    "out": "The computed BSDF",
+    "roughness": "Surface roughness",
+    "weight": "Weight of the BSDF contribution"
+   }
+  },
+  "out": {
+   "doc": "Take two color4 inputs and use the built-in alpha channel(s) to control the compositing of the fg and bg inputs:",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'out' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "outside": {
+   "doc": "An \"outside\" mask operation returning F(1-m)",
+   "ports": {
+    "in": "The input stream to be masked",
+    "mask": "The masking input signal",
+    "out": "In multiplied by 1-mask"
+   }
+  },
+  "over": {
+   "doc": "Take two color4 inputs and use the built-in alpha channel(s) to control the compositing of the fg and bg inputs:",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'over' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "overlay": {
+   "doc": "Take two 1-4 channel inputs and apply the same operator to all channels:",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'overlay' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "place2d": {
+   "doc": "Transform incoming 2D texture coordinates from one frame of reference to another.",
+   "ports": {
+    "offset": "Amount to translate in",
+    "operationorder": "The order in which transform operations are performed",
+    "out": "Transformed texture coordinates",
+    "pivot": "Pivot point around which to rotate and scale texcoord",
+    "rotate": "Amount to rotate in, in degrees",
+    "scale": "Scaling factor to apply to in",
+    "texcoord": "Input texture coordinates to transform"
+   }
+  },
+  "plus": {
+   "doc": "Add two 1-4 channel inputs, with optional mixing between the bg input and the result.",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'plus' operation (mix=1)",
+    "out": "Fg plus bg"
+   }
+  },
+  "position": {
+   "doc": "The coordinates associated with the currently-processed data, as defined in a specific coordinate space.",
+   "ports": {
+    "out": "The position in space",
+    "space": "The coordinate space of the output position"
+   }
+  },
+  "power": {
+   "doc": "Raise incoming float/colour values to the specified exponent, commonly used for \"gamma\" adjustment.",
+   "ports": {
+    "in1": "The primary input stream",
+    "in2": "The exponent to raise in1 to",
+    "out": "In1 raised to in2"
+   }
+  },
+  "premult": {
+   "doc": "Multiply the RGB channels of the input by the Alpha channel of the input.",
+   "ports": {
+    "in": "The input stream to be premultiplied",
+    "out": "Premultiplied in"
+   }
+  },
+  "ramp4": {
+   "doc": "A 4-corner bilinear value ramp.",
+   "ports": {
+    "out": "The interpolated ramp value",
+    "texcoord": "2D texture coordinate at which the ramp interpolation is evaluated",
+    "valuebl": "Value at the bottom-left (U=0, V=0) corner",
+    "valuebr": "Value at the bottom-right (U=1, V=0) corner",
+    "valuetl": "Value at the top-left (U=0, V=1) corner",
+    "valuetr": "Value at the top-right (U=1, V=1) corner"
+   }
+  },
+  "ramplr": {
+   "doc": "A left-to-right linear value ramp.",
+   "ports": {
+    "out": "The interpolated ramp value",
+    "texcoord": "2D texture coordinate at which the ramp interpolation is evaluated",
+    "valuel": "Value at the left (U=0) edge",
+    "valuer": "Value at the right (U=1) edge"
+   }
+  },
+  "ramptb": {
+   "doc": "A top-to-bottom linear value ramp.",
+   "ports": {
+    "out": "The interpolated ramp value",
+    "texcoord": "2D texture coordinate at which the ramp interpolation is evaluated",
+    "valueb": "Value at the bottom (V=0) edge",
+    "valuet": "Value at the top (V=1) edge"
+   }
+  },
+  "randomcolor": {
+   "doc": "Produces a randomized RGB colour within a randomized hue, saturation and brightness range, based on an input signal and optional seed value. Output type color3.",
+   "ports": {
+    "brightnesshigh": "The maximum brightness value",
+    "brightnesslow": "The minimum brightness value",
+    "huehigh": "The maximum hue value",
+    "huelow": "The minimum hue value",
+    "in": "Initial randomization seed",
+    "out": "The randomized RGB colour value",
+    "saturationhigh": "The maximum saturation value",
+    "saturationlow": "The minimum saturation value",
+    "seed": "Additional randomization seed"
+   }
+  },
+  "randomfloat": {
+   "doc": "Produces a stable randomized float value between min and max, based on an input signal and optional seed value. Uses a 2d cell noise function to produce the output.",
+   "ports": {
+    "in": "Initial randomization seed",
+    "max": "The maximum output value",
+    "min": "The minimum output value",
+    "out": "The randomized value",
+    "seed": "Additional randomization seed"
+   }
+  },
+  "range": {
+   "doc": "Remap incoming values from one range of values to another, optionally applying a gamma correction \"in the middle\".",
+   "ports": {
+    "doclamp": "If true, the output is clamped to [outlow, outhigh]",
+    "gamma": "Reciprocal of the exponent applied to the remapped input",
+    "in": "The input stream to be adjusted",
+    "inhigh": "High value for the input range",
+    "inlow": "Low value for the input range",
+    "out": "The adjusted value",
+    "outhigh": "High value for the output range",
+    "outlow": "Low value for the output range"
+   }
+  },
+  "reflect": {
+   "doc": "Reflect the incoming 3D vector about a surface normal vector.",
+   "ports": {
+    "in": "Input vector to reflect",
+    "normal": "Vector normal to the surface about which to reflect in",
+    "out": "Reflection of in about normal"
+   }
+  },
+  "refract": {
+   "doc": "Refract the incoming 3D vector through a surface with the given surface normal and relative index of refraction.",
+   "ports": {
+    "in": "Input vector to refract",
+    "ior": "The relative index of refraction of the interior of the surface to the exterior",
+    "normal": "Vector normal to the surface through which to refract in",
+    "out": "Refraction of in through normal"
+   }
+  },
+  "remap": {
+   "doc": "Linearly remap incoming values from one range of values [inlow, inhigh] to another [outlow, outhigh].",
+   "ports": {
+    "in": "The input stream to be adjusted",
+    "inhigh": "High value for the input range",
+    "inlow": "Low value for the input range",
+    "out": "The adjusted value",
+    "outhigh": "High value for the output range",
+    "outlow": "Low value for the output range"
+   }
+  },
+  "rgbtohsv": {
+   "doc": "Convert an incoming colour from RGB to HSV space (with H and S ranging from 0 to 1); the alpha channel is left unchanged if present. This conversion is not affected by the current colour space.",
+   "ports": {
+    "in": "The input colour stream to be converted",
+    "out": "In converted from RGB to HSV"
+   }
+  },
+  "rotate2d": {
+   "doc": "Rotate the incoming 2D vector about the origin.",
+   "ports": {
+    "amount": "The angle to rotate, specified in degrees. Positive values rotate counter-clockwise",
+    "in": "The input vector to rotate",
+    "out": "Rotated vector"
+   }
+  },
+  "rotate3d": {
+   "doc": "Rotate the incoming 3D vector about the specified unit axis vector.",
+   "ports": {
+    "amount": "The angle to rotate, specified in degrees. Positive values rotate counter-clockwise",
+    "axis": "The unit axis vector to rotate in around",
+    "in": "The input vector to rotate",
+    "out": "Rotated vector"
+   }
+  },
+  "roughness_anisotropy": {
+   "doc": "Calculates anisotropic surface roughness from a scalar roughness and anisotropy parameterization. An anisotropy value above 0.0 stretches the roughness in the direction of the surface's \"tangent\" vector. An anisotropy value of 0.0 gives isotropic roughness. The roughness value is squared to achieve a more linear roughness look over the input range [0,1].",
+   "ports": {
+    "anisotropy": "Amount of anisotropy",
+    "out": "The computed roughness",
+    "roughness": "Roughness value"
+   }
+  },
+  "roughness_dual": {
+   "doc": "Calculates anisotropic surface roughness from a dual surface roughness parameterization. The roughness is squared to achieve a more linear roughness look over the input range [0,1].",
+   "ports": {
+    "out": "The computed roughness",
+    "roughness": "Roughness in x and y directions"
+   }
+  },
+  "round": {
+   "doc": "Round each channel of the incoming float/colour/vector values to the nearest integer value.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "In rounded to the nearest integer"
+   }
+  },
+  "safepower": {
+   "doc": "Raise incoming float/colour values to the specified exponent. Negative \"in1\" values will result in negative output values.",
+   "ports": {
+    "in1": "The primary input stream",
+    "in2": "The exponent to raise in1 to",
+    "out": "In1 raised to in2"
+   }
+  },
+  "saturate": {
+   "doc": "Adjust the saturation of a colour, the alpha channel will be unchanged if present.",
+   "ports": {
+    "amount": "Multiplier on the saturation in",
+    "in": "The input colour stream to be adjusted",
+    "lumacoeffs": "The luma coefficients to use to calculate the desaturated value",
+    "out": "The adjusted value"
+   }
+  },
+  "screen": {
+   "doc": "Take two 1-4 channel inputs and apply the same operator to all channels:",
+   "ports": {
+    "bg": "The background input stream",
+    "fg": "The foreground input stream",
+    "mix": "A mixing value between bg (mix=0) and the result of the 'screen' operation (mix=1)",
+    "out": "Output"
+   }
+  },
+  "separate2": {
+   "doc": "Split the channels of a 2-channel stream into separate float outputs.",
+   "ports": {
+    "in": "The input stream to be separated",
+    "outx": "The x channel of in",
+    "outy": "The y channel of in"
+   }
+  },
+  "separate3": {
+   "doc": "Split the channels of a 3-channel stream into separate float outputs.",
+   "ports": {
+    "in": "The input stream to be separated",
+    "outb": "The b channel of in",
+    "outg": "The g channel of in",
+    "outr": "The r channel of in",
+    "outx": "The x channel of in",
+    "outy": "The y channel of in",
+    "outz": "The z channel of in"
+   }
+  },
+  "separate4": {
+   "doc": "Split the channels of a 4-channel stream into separate float outputs.",
+   "ports": {
+    "in": "The input stream to be separated",
+    "outa": "The a channel of in",
+    "outb": "The b channel of in",
+    "outg": "The g channel of in",
+    "outr": "The r channel of in",
+    "outw": "The w channel of in",
+    "outx": "The x channel of in",
+    "outy": "The y channel of in",
+    "outz": "The z channel of in"
+   }
+  },
+  "sheen_bsdf": {
+   "doc": "Constructs a microfacet BSDF for the back-scattering properties of cloth-like materials. This node may be layered vertically over a base BSDF using a <layer> node. All energy that is not reflected will be transmitted to the base layer. A mode option selects between two available sheen models, Conty-Kulla[^Conty2017] and Zeltner[^Zeltner2022].",
+   "ports": {
+    "color": "Sheen reflectivity",
+    "mode": "Selects between conty_kulla and zeltner sheen models",
+    "normal": "Normal vector of the surface",
+    "out": "The computed BSDF",
+    "roughness": "Surface roughness",
+    "weight": "Weight of the BSDF contribution"
+   }
+  },
+  "sign": {
+   "doc": "The per-channel sign of the incoming float/colour/vector value: -1 for negative, +1 for positive, or 0 for zero.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Sign of in"
+   }
+  },
+  "sin": {
+   "doc": "The sine of the incoming value, which is expected to be expressed in radians.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Sin of in"
+   }
+  },
+  "smoothstep": {
+   "doc": "Output a smooth, hermite-interpolated remapping of input values from [low, high] to [0,1].",
+   "ports": {
+    "high": "Low value for the output range",
+    "in": "The input value to the smoothstep function",
+    "low": "Low value for the input range",
+    "out": "The adjusted value"
+   }
+  },
+  "splitlr": {
+   "doc": "A left-right split matte, split at a specified U value.",
+   "ports": {
+    "center": "U-coordinate of the split; left of it is valuel, right is valuer",
+    "out": "The interpolated split value",
+    "texcoord": "2D texture coordinate at which the ramp interpolation is evaluated",
+    "valuel": "Value at the left (U=0) edge",
+    "valuer": "Value at the right (U=1) edge"
+   }
+  },
+  "splittb": {
+   "doc": "A top-bottom split matte, split at a specified V value.",
+   "ports": {
+    "center": "V-coordinate of the split; below it is valueb, above is valuet",
+    "out": "The interpolated split value",
+    "texcoord": "2D texture coordinate at which the ramp interpolation is evaluated",
+    "valueb": "Value at the bottom (V=0) edge",
+    "valuet": "Value at the top (V=1) edge"
+   }
+  },
+  "sqrt": {
+   "doc": "The square root of the incoming value.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Square root of in"
+   }
+  },
+  "subsurface_bsdf": {
+   "doc": "Constructs a subsurface scattering BSDF for subsurface scattering within a homogeneous medium. The parameterization is chosen to match random walk Monte Carlo methods as well as approximate empirical methods[^Christensen2015]. Note that this category of subsurface scattering can be defined more rigorously as a BSDF vertically layered over an <anisotropic_vdf>, and we expect these two descriptions of the scattering-surface distribution function to be unified in future versions of MaterialX.",
+   "ports": {
+    "anisotropy": "Anisotropy factor for scattering direction",
+    "color": "Diffuse reflectivity (albedo)",
+    "normal": "Normal vector of the surface",
+    "out": "The computed BSDF",
+    "radius": "Mean free path per colour channel",
+    "weight": "Weight of the BSDF contribution"
+   }
+  },
+  "subtract": {
+   "doc": "Subtract a value from the incoming float/colour/vector/matrix",
+   "ports": {
+    "in1": "The primary input stream",
+    "in2": "The stream to subtract from in1",
+    "out": "In1 minus in2"
+   }
+  },
+  "surface": {
+   "doc": "Constructs a surface shader describing light scattering and emission for surfaces. By default the node will construct a shader for a closed surface, representing an interface to a solid volume. In this mode refraction and scattering is enabled for any transmissive BSDFs connected to this surface. By setting thin_walled to \"true\" the node will instead construct a thin-walled surface, representing a surface with an infinitely thin volume. In thin-walled mode refraction and scattering will be disabled. Thin-walled mode must be enabled to construct a double-sided material with different surface shaders on the front and back side of geometry (using <surfacematerial> in the standard library).",
+   "ports": {
+    "bsdf": "Bidirectional scattering distribution function",
+    "edf": "Emission distribution function for the surface",
+    "opacity": "Cutout opacity for the surface",
+    "out": "The computed surface shader",
+    "thin_walled": "Set to true to make the surface thin-walled"
+   }
+  },
+  "surface_unlit": {
+   "doc": "An unlit surface shader node, representing a surface that can emit and transmit light, but does not receive illumination from light sources or other surfaces.",
+   "ports": {
+    "emission": "The surface emission amount",
+    "emission_color": "Surface emission colour",
+    "opacity": "Surface cutout opacity",
+    "out": "Unlit surface shader closure",
+    "transmission": "The surface transmission amount",
+    "transmission_color": "Surface transmission colour"
+   }
+  },
+  "switch": {
+   "doc": "Output the value of one of up to ten input streams, according to the value of a selector input which. Note that not all inputs need to be connected. The output has the same type as in1, with a default value of zero.",
+   "ports": {
+    "in1": "Input stream to select from using which",
+    "in10": "Input stream to select from using which",
+    "in2": "Input stream to select from using which",
+    "in3": "Input stream to select from using which",
+    "in4": "Input stream to select from using which",
+    "in5": "Input stream to select from using which",
+    "in6": "Input stream to select from using which",
+    "in7": "Input stream to select from using which",
+    "in8": "Input stream to select from using which",
+    "in9": "Input stream to select from using which",
+    "out": "The selected input",
+    "which": "Selector to choose which input to take values from; the output comes from input floor(which)+1, clamped to the 1-10 range"
+   }
+  },
+  "tan": {
+   "doc": "The tangent of the incoming value, which is expected to be expressed in radians.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Tan of in"
+   }
+  },
+  "tangent": {
+   "doc": "The geometric tangent vector associated with the currently-processed data, as defined in a specific coordinate space.",
+   "ports": {
+    "index": "The index of the texcoord space to use to compute the tangent vector",
+    "out": "The tangent vector associated with the indexth coordinate space, in space",
+    "space": "The coordinate space of the output position"
+   }
+  },
+  "texcoord": {
+   "doc": "The 2D or 3D texture coordinates associated with the currently-processed data",
+   "ports": {
+    "index": "Texcoord index",
+    "out": "Texture coordinates"
+   }
+  },
+  "tiledcircles": {
+   "doc": "Creates a black and white pattern of circles with a defined tiling and size (diameter). Pattern can be regular or staggered.",
+   "ports": {
+    "out": "The tiled circle pattern",
+    "size": "The diameter of the circles in the tiled pattern. If size is 1.0, the edges of adjacent circles in the tiling will exactly touch.",
+    "staggered": "If true, every other row will be offset 50%, and the spacing of the tiling will be adjusted in the V direction to centre the circles on the vertices of an equilateral triangle grid",
+    "texcoord": "The input 2d space",
+    "uvoffset": "UV Offset",
+    "uvtiling": "Tiling factor, with higher values producing a denser grid."
+   }
+  },
+  "tiledcloverleafs": {
+   "doc": "Creates a black and white pattern of cloverleafs with a defined tiling and size (diameter of the circles circumscribing the shape). Pattern can be regular or staggered.",
+   "ports": {
+    "out": "The tiled cloverleaf pattern",
+    "size": "The outer diameter of the cloverleafs in the tiled pattern. If size is 1.0, the edges of adjacent cloverleafs in the tiling will exactly touch.",
+    "staggered": "If true, an additional pattern of cloverleafs will be generated in between the originals offset by 50% in both U and V",
+    "texcoord": "The input 2d space",
+    "uvoffset": "UV Offset",
+    "uvtiling": "Tiling factor, with higher values producing a denser grid."
+   }
+  },
+  "tiledhexagons": {
+   "doc": "Creates a black and white pattern of hexagons with a defined tiling and size (diameter of the circles circumscribing the shape). Pattern can be regular or staggered.",
+   "ports": {
+    "out": "The tiled hexagon pattern",
+    "size": "The inner diameter of the hexagons in the tiled pattern. if size is 1.0, the edges of adjacent hexagons in the U-direcction tiling will exactly touch",
+    "staggered": "If true, every other row will be offset 50%, and the spacing of the tiling will be adjusted in the V direction to centre the hexagons on the vertices of an equilateral triangle grid.",
+    "texcoord": "The input 2d space",
+    "uvoffset": "UV Offset",
+    "uvtiling": "Tiling factor, with higher values producing a denser grid."
+   }
+  },
+  "tiledimage": {
+   "doc": "Samples data from a single image, with provisions for tiling and offsetting the image across UV space.",
+   "ports": {
+    "default": "A default value to use if the file reference can not be resolved",
+    "file": "The URI of the image file",
+    "filtertype": "The type of texture filtering to use",
+    "frameendaction": "What to do when the resolved image frame number is outside the framerange range",
+    "frameoffset": "A number that is added to the current frame number to get the image file frame number",
+    "framerange": "A string \"minframe-maxframe\", e.g. \"10-99\", to specify the range of frames that the image file is allowed to have",
+    "out": "The sampled texture value",
+    "realworldimagesize": "The real-world size represented by the file image",
+    "realworldtilesize": "The real-world size of a single square 0-1 UV tile",
+    "texcoord": "The 2D texture coordinate at which the image data is read",
+    "uvoffset": "The offset for the given image along the U and V axes",
+    "uvtiling": "The tiling rate for the given image along the U and V axes"
+   }
+  },
+  "time": {
+   "doc": "The current time in seconds, as defined by the host environment.",
+   "ports": {
+    "out": "Current time in seconds as defined by the host environment"
+   }
+  },
+  "transformmatrix": {
+   "doc": "Transform the incoming vector by the specified matrix.",
+   "ports": {
+    "in": "Vector to be transformed",
+    "mat": "Matrix to transform in by",
+    "out": "In transformed by mat"
+   }
+  },
+  "transformnormal": {
+   "doc": "Transform the incoming vector3 normal from one specified space to another; cannot be used on any other stream type.",
+   "ports": {
+    "fromspace": "The name of a vector space understood by the rendering target to transform the in normal from; may be empty to specify the renderer's working space.",
+    "in": "The normal to be transformed",
+    "out": "Point transformed from fromspace to tospace",
+    "tospace": "The name of a vector space understood by the rendering target for the space to transform the in normal to."
+   }
+  },
+  "transformpoint": {
+   "doc": "Transform the incoming vector3 coordinate from one specified space to another; cannot be used on any other stream type.",
+   "ports": {
+    "fromspace": "The name of a vector space understood by the rendering target to transform the in point from; may be empty to specify the renderer's working space.",
+    "in": "The point to be transformed",
+    "out": "Point transformed from fromspace to tospace",
+    "tospace": "The name of a vector space understood by the rendering target for the space to transform the in point to."
+   }
+  },
+  "transformvector": {
+   "doc": "Transform the incoming vector3 coordinate from one specified space to another; cannot be used on any other stream type.",
+   "ports": {
+    "fromspace": "The name of a vector space understood by the rendering target to transform the in vector from; may be empty to specify the renderer's working space.",
+    "in": "The vector to be transformed",
+    "out": "Point transformed from fromspace to tospace",
+    "tospace": "The name of a vector space understood by the rendering target for the space to transform the in vector to."
+   }
+  },
+  "translucent_bsdf": {
+   "doc": "Constructs a translucent (diffuse transmission) BSDF based on the Lambert reflectance model.",
+   "ports": {
+    "color": "Diffuse transmittance",
+    "normal": "Normal vector of the surface",
+    "out": "The computed BSDF",
+    "weight": "Weight of the BSDF contribution"
+   }
+  },
+  "transpose": {
+   "doc": "Transpose the incoming matrix.",
+   "ports": {
+    "in": "The input matrix",
+    "out": "Transpose of in"
+   }
+  },
+  "trianglewave": {
+   "doc": "Generate a triangle wave from the given scalar input. The generated wave ranges from zero to one and repeats on integer boundaries.",
+   "ports": {
+    "in": "The primary input stream",
+    "out": "Generated wave signal"
+   }
+  },
+  "triplanarprojection": {
+   "doc": "Samples data from three images (or layers within multi-layer images), and projects a tiled representation of the images along each of the three respective coordinate axes, computing a weighted blend of the three samples using the geometric normal.",
+   "ports": {
+    "blend": "Weighting factor for blending samples using the geometric normal, with higher values giving softer blending",
+    "default": "A default value to use if the file reference can not be resolved",
+    "filex": "The URI of the image file to be projected in the direction from the +X axis back toward the origin",
+    "filey": "The URI of the image file to be projected in the direction from the +Y axis back toward the origin",
+    "filez": "The URI of the image file to be projected in the direction from the +Z axis back toward the origin",
+    "filtertype": "The type of texture filtering to use",
+    "frameendaction": "What to do when the resolved image frame number is outside the framerange range",
+    "frameoffset": "A number that is added to the current frame number to get the image file frame number",
+    "framerange": "A string \"minframe-maxframe\", e.g. \"10-99\", to specify the range of frames that the image file is allowed to have",
+    "layerx": "The name of the layer to extract from a multi-layer input file for the X-axis projection",
+    "layery": "The name of the layer to extract from a multi-layer input file for the Y-axis projection",
+    "layerz": "The name of the layer to extract from a multi-layer input file for the Z-axis projection",
+    "normal": "A spatially-varying input specifying the 3D normal vector used for blending",
+    "out": "The blended texture value",
+    "position": "A spatially-varying input specifying the 3D position at which the projection is evaluated",
+    "upaxis": "Which axis is considered to be 'up', either 0 for X, 1 for Y, or 2 for Z"
+   }
+  },
+  "unifiednoise2d": {
+   "doc": "A single node supporting 2D Perlin, Cell, Worley or Fractal noise in a unified interface.",
+   "ports": {
+    "clampoutput": "If enabled the output is clamped between the min and max output values",
+    "diminish": "The rate at which noise amplitude is diminished for each octave",
+    "freq": "The noise frequency, with higher values producing smaller noise shapes.",
+    "jitter": "The amount to jitter the cell centre position",
+    "lacunarity": "The exponential scale between successive octaves of noise",
+    "octaves": "The number of octaves of noise to be summed",
+    "offset": "The amount to offset 2d space",
+    "out": "The computed noise value",
+    "outmax": "The highest output value",
+    "outmin": "The lowest output value",
+    "style": "The output style",
+    "texcoord": "The 2D texture coordinate at which the noise is evaluated",
+    "type": "The type of noise function to use. One of 0 (Perlin), 1 (Cell), 2 (Worley), or 3 (Fractal)"
+   }
+  },
+  "unifiednoise3d": {
+   "doc": "A single node supporting 3D Perlin, Cell, Worley or Fractal noise in a unified interface.",
+   "ports": {
+    "clampoutput": "If enabled the output is clamped between the min and max output values",
+    "diminish": "The rate at which noise amplitude is diminished for each octave",
+    "freq": "The noise frequency, with higher values producing smaller noise shapes.",
+    "jitter": "The amount to jitter the cell centre position",
+    "lacunarity": "The exponential scale between successive octaves of noise",
+    "octaves": "The number of octaves of noise to be summed",
+    "offset": "The amount to offset 3d space",
+    "out": "The computed noise value",
+    "outmax": "The highest output value",
+    "outmin": "The lowest output value",
+    "position": "The 3D position at which the noise is evaluated",
+    "style": "The output style",
+    "type": "The type of noise function to use. One of 0 (Perlin), 1 (Cell), 2 (Worley), or 3 (Fractal)"
+   }
+  },
+  "uniform_edf": {
+   "doc": "Constructs an EDF emitting light uniformly in all directions.",
+   "ports": {
+    "color": "Radiant emittance of light leaving the surface",
+    "out": "The computed EDF"
+   }
+  },
+  "unpremult": {
+   "doc": "Divide the RGB channels of the input by the Alpha channel of the input. If the Alpha value is zero, the in value is passed through unchanged.",
+   "ports": {
+    "in": "The input stream to be unpremultiplied",
+    "out": "Unpremultiplied in"
+   }
+  },
+  "volume": {
+   "doc": "Constructs a volume shader describing a participating medium.",
+   "ports": {
+    "edf": "Emission distribution function for the medium",
+    "out": "The computed volume shader",
+    "vdf": "Volume distribution function for the medium"
+   }
+  },
+  "worleynoise2d": {
+   "doc": "2D Worley noise using centred jitter, outputting float (distance metric to closest feature), vector2 (distance metrics to closest 2 features) or vector3 (distance metrics to closest 3 features) values.",
+   "ports": {
+    "jitter": "The amount to jitter the cell centre position",
+    "out": "The computed noise value",
+    "style": "The output style",
+    "texcoord": "The 2D texture coordinate at which the noise is evaluated"
+   }
+  },
+  "worleynoise3d": {
+   "doc": "3D Worley noise using centred jitter, outputting float (distance metric to closest feature), vector2 (distance metrics to closest 2 features) or vector3 (distance metrics to closest 3 features) values.",
+   "ports": {
+    "jitter": "The amount to jitter the cell centre position",
+    "out": "The computed noise value",
+    "position": "The 3D position at which the noise is evaluated",
+    "style": "The output style"
+   }
+  },
+  "xor": {
+   "doc": "Logically Exclusive OR the two input boolean values.",
+   "ports": {
+    "in1": "The first input stream",
+    "in2": "The second input stream",
+    "out": "In1 XOR in2"
+   }
+  }
+ },
+ "version": "1.39.5"
+}

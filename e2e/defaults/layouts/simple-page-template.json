@@ -1,0 +1,82 @@
+{
+  "format": "jig.layout",
+  "version": 8,
+  "id": "simple-page-template",
+  "type": "web_template",
+  "name": "Simple Page Template",
+  "description": "The site's Pages are drawn in it, inside the site template: a Page's own components go in its Content slot, under its breadcrumbs when it's a subpage.",
+  "catalogue": "5e1d7c2a-6b0f-4c3e-9a1d-51735175e001",
+  "icon": null,
+  "parameters": [
+    {
+      "id": "breadcrumbs",
+      "name": "Breadcrumbs",
+      "type": "list",
+      "default": [],
+      "description": "The way from the site's home to a subpage, through its parent pages: given when it's published, none for a page at the top",
+      "fields": [
+        {
+          "name": "Label",
+          "kind": "text"
+        },
+        {
+          "name": "Link",
+          "kind": "link"
+        }
+      ]
+    }
+  ],
+  "sources": [],
+  "components": [
+    {
+      "id": "page",
+      "type": "column",
+      "parent": null,
+      "props": {
+        "gap": {
+          "kind": "static",
+          "value": "md"
+        }
+      },
+      "on": {},
+      "slot": "Content"
+    },
+    {
+      "id": "crumbs",
+      "type": "linklist",
+      "parent": "page",
+      "props": {
+        "items": {
+          "kind": "param",
+          "param": "breadcrumbs"
+        },
+        "direction": {
+          "kind": "static",
+          "value": "across"
+        },
+        "visible": {
+          "kind": "param",
+          "param": "breadcrumbs"
+        },
+        "breadcrumbs": {
+          "kind": "static",
+          "value": true
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "content",
+      "type": "slot",
+      "parent": "page",
+      "props": {
+        "name": {
+          "kind": "static",
+          "value": "Content"
+        }
+      },
+      "on": {}
+    }
+  ],
+  "template": "layout:simple-site-template"
+}

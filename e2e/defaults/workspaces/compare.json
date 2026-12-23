@@ -1,0 +1,26 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-compare",
+  "name": "Compare",
+  "icon": "lucide:columns-2",
+  "order": 1,
+  "root": {
+    "kind": "split",
+    "id": "s1",
+    "dir": "row",
+    "ratio": 0.5,
+    "a": {
+      "kind": "area",
+      "id": "a1",
+      "type": "node",
+      "spaces": {}
+    },
+    "b": {
+      "kind": "area",
+      "id": "a2",
+      "type": "node",
+      "spaces": {}
+    }
+  }
+}

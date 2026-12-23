@@ -1,0 +1,26 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-assets",
+  "name": "Assets",
+  "icon": "lucide:library",
+  "order": 3,
+  "root": {
+    "kind": "split",
+    "id": "s1",
+    "dir": "column",
+    "ratio": 0.6,
+    "a": {
+      "kind": "area",
+      "id": "a1",
+      "type": "node",
+      "spaces": {}
+    },
+    "b": {
+      "kind": "area",
+      "id": "a2",
+      "type": "assets",
+      "spaces": {}
+    }
+  }
+}

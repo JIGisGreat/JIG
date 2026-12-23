@@ -1,0 +1,45 @@
+/* lists */
+
+/* unordered / ordered */
+
+ul, ol, li {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-md);
+    color: var(--colour-text-primary);
+    line-height: var(--font-leading-relaxed);
+    padding-inline-start: var(--space-xl);
+    margin: 0;
+    list-style-position: inside;
+    margin-inline-start: calc(var(--space-md) * -1);
+}
+
+ul { list-style-type: disc; }
+ol { list-style-type: decimal; }
+
+ul ul { list-style-type: circle; }
+ul ul ul { list-style-type: square; }
+ol ol { list-style-type: lower-roman; }
+
+li { margin-bottom: var(--space-4xs); }
+li ul, li ol { margin-top: var(--space-4xs); }
+
+/* definition list */
+
+dl { margin: 0; }
+
+dt {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--colour-text-primary);
+    margin-top: var(--space-xs);
+}
+
+dd {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-md);
+    color: var(--colour-text-secondary);
+    line-height: var(--font-leading-normal);
+    margin-inline-start: var(--space-lg);
+    margin-top: var(--space-2xs);
+}

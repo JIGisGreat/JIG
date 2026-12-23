@@ -1,0 +1,61 @@
+JIG
+Copyright 2026 The JIG authors
+
+JIG is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, either
+version 3 of the License, or (at your option) any later version. Its text is the LICENSE
+file that comes with JIG: at the root of its source, in the package's
+jig-<version>.dist-info/licenses/, and at /app/LICENSE in the Docker image.
+
+
+Apache ECharts, which the editor includes:
+
+Apache ECharts
+Copyright 2017-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (https://www.apache.org/).
+
+
+Third-party licences:
+
+- The editor's packages and pdf.js's files: licences.txt, beside the built editor
+  (jig/editor/ in the package, /app/build/ in the Docker image).
+- The engine's Python packages: each package's own *.dist-info folder, where it's installed.
+- Unicode CLDR's Windows time zone mapping, which the engine includes:
+  jig/calendar/windows_zones.LICENSE, beside the data (the Unicode License V3).
+- The Docker image's system packages: /usr/share/doc/*/copyright.
+- The Docker image's Node.js (with npm and Corepack) and uv: /app/licences/node.txt and
+  /app/licences/uv.txt; npm's and Corepack's own are in /usr/local/lib/node_modules.
+- What JIG installs at your request (its database server, runtimes, models): the licence
+  beside each one, and a model's own page.
+
+
+FreeType, inside the Pillow and pypdfium2 packages JIG uses, is taken under the FreeType
+License (FTL), which asks for this credit: Portions of this software are copyright © 1996–2026 The
+FreeType Project (www.freetype.org). All rights reserved.
+
+
+The Docker image includes SurrealDB's server, in /opt/surrealdb with its licence beside it. It
+is source-available under the Business Source License 1.1, not free software, and JIG runs it
+as a separate program. Its Additional Use Grant lets you use it "provided that you may not use
+the Licensed Work as a Database Service", which it defines as "any product, service, platform,
+or commercial offering in which the Licensed Work is used to provide database functionality to
+third parties, other than your direct employees or contractors working on your behalf, that
+enables third parties to create, manage, or control schemas or tables". If you host JIG for
+others, keeping to that limit is yours to do.
+
+The Docker image's source: the image includes programs and libraries under the GNU GPL and LGPL
+(Git, FFmpeg, GLib, ATK, Pango, Cairo, ALSA's library, D-Bus's and others from Debian; libiconv
+inside lxml, libgfortran and libquadmath inside NumPy and SciPy). The Debian packages come from
+Debian 13 (trixie), as /var/lib/dpkg/status in the image lists them with their versions; the
+source of each is in Debian's archive, at https://sources.debian.org/ and, for any version
+Debian has released, https://snapshot.debian.org/. The Python packages' versions are those in
+/app/engine/uv.lock; the source of each is on PyPI (https://pypi.org/project/<name>/<version>/),
+and of the libraries inside them at the projects their *.dist-info licence files name.
+
+
+About JIG (JIG › About JIG) lists the software JIG is built on, each with its licence and
+a link; in JIG's source, that list is src/lib/app/acknowledgements.ts.
+
+Product names are trademarks of their owners; JIG isn't affiliated with or endorsed by them.

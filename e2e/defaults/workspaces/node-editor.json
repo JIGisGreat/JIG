@@ -1,0 +1,14 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-node-editor",
+  "name": "Node Editor",
+  "icon": "lucide:workflow",
+  "order": 2,
+  "root": {
+    "kind": "area",
+    "id": "a1",
+    "type": "node",
+    "spaces": {}
+  }
+}

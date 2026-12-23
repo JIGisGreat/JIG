@@ -1,0 +1,151 @@
+/* The Contacts editor (docs/editors/contacts.md): contacts listed by address book and group,
+   changed in the sidebar and undone, dragged onto a group, searched, and thousands drawn only
+   where they're in view. */
+
+import type { Page } from '@playwright/test';
+import { expect, openLayout, test } from './fixtures.ts';
+
+async function openContacts(page: Page) {
+	await openLayout(page);
+	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
+	await page.getByRole('menuitem', { name: 'Contacts', exact: true }).click();
+	const area = page.getByRole('region', { name: 'Contacts', exact: true });
+	await expect(area).toBeVisible();
+	return area;
+}
+
+const contact = async (page: Page, id: string) => (await (await page.request.get(`/api/contacts/${id}`)).json()) as { title: string; groups: string[] };
+
+test('contacts are changed in the sidebar, undone, grouped by dragging and searched', async ({ page, request }) => {
+	const book = await (await request.post('/api/address-books', { data: { name: 'Friends' } })).json();
+	const ana = await (await request.post('/api/contacts', { data: { address_book: book.id, given: 'Ana', family: 'Lima', groups: ['Family'], emails: ['ana@lima.br'] } })).json();
+	const bo = await (await request.post('/api/contacts', { data: { address_book: book.id, name: 'Bo', phones: ['555-0100'] } })).json();
+	const area = await openContacts(page);
+	const panel = page.getByRole('complementary', { name: 'Address Books' });
+
+	await expect(area.locator('[data-contact]')).toHaveCount(2);
+	await expect(area.getByText('ana@lima.br')).toBeVisible();
+	await expect(panel.getByText('Friends')).toBeVisible();
+
+	// Changed in the sidebar, then undone.
+	await area.locator(`[data-contact="${ana.id}"]`).click();
+	const title = page.getByRole('textbox', { name: 'Job Title' });
+	await title.fill('Chef');
+	await title.press('Enter');
+	await expect.poll(async () => (await contact(page, ana.id)).title).toBe('Chef');
+	await area.hover();
+	await page.keyboard.press('Control+z');
+	await expect.poll(async () => (await contact(page, ana.id)).title).toBe('');
+
+	// Dragged onto a group, Bo joins it; the group shows both.
+	const family = panel.getByRole('button', { name: /Family/ });
+	await area.locator(`[data-contact="${bo.id}"]`).dragTo(family);
+	await expect.poll(async () => (await contact(page, bo.id)).groups).toEqual(['Family']);
+	await family.click();
+	await expect(area.locator('[data-contact]')).toHaveCount(2);
+
+	// Searched, closest first.
+	await panel.getByRole('button', { name: /All Contacts/ }).click();
+	await page.getByRole('searchbox', { name: 'Search contacts' }).fill('555');
+	await expect(area.locator('[data-contact]')).toHaveCount(1);
+	await expect(area.locator(`[data-contact="${bo.id}"]`)).toBeVisible();
+});
+
+test('thousands of contacts are listed, drawing only those in view', async ({ page, request }) => {
+	const book = await (await request.post('/api/address-books', { data: { name: 'Many' } })).json();
+	const cards = Array.from({ length: 2000 }, (_, i) => `BEGIN:VCARD\r\nVERSION:3.0\r\nUID:p${i}\r\nFN:Person ${String(i).padStart(4, '0')}\r\nEMAIL:p${i}@x.ca\r\nEND:VCARD\r\n`).join('');
+	await request.post(`/api/address-books/${book.id}/import`, { data: { text: cards } });
+	const area = await openContacts(page);
+
+	const started = Date.now();
+	await expect(area.getByText('Person 0000', { exact: true })).toBeVisible();
+	expect(Date.now() - started).toBeLessThan(3000);
+	const drawn = await area.locator('[data-contact]').count();
+	expect(drawn).toBeGreaterThan(5);
+	expect(drawn).toBeLessThan(200);
+});
+
+test('contacts are grouped by letter, organization or address book, and shown as cards (33e2)', async ({ page, request }) => {
+	const friends = await (await request.post('/api/address-books', { data: { name: 'Friends' } })).json();
+	const work = await (await request.post('/api/address-books', { data: { name: 'Work' } })).json();
+	await request.post('/api/contacts', { data: { address_book: friends.id, name: 'Ana Lima', organization: 'Acme', title: 'Chef', emails: ['ana@lima.br'], phones: ['555-0100'] } });
+	await request.post('/api/contacts', { data: { address_book: work.id, name: 'Bo Chen', organization: 'Acme' } });
+	await request.post('/api/contacts', { data: { address_book: work.id, name: 'Émile Roy' } });
+	const area = await openContacts(page);
+	const header = page.getByRole('toolbar', { name: 'Contacts header' });
+	const headings = () => area.locator('[data-section]').allInnerTexts();
+	const groupBy = async (name: string) => {
+		await header.getByRole('button', { name: 'View', exact: true }).click();
+		await page.getByRole('menuitem', { name: 'Group By' }).hover();
+		await page.getByRole('menuitem', { name, exact: true }).click();
+	};
+
+	// By first letter, its accent aside, as a new area has it.
+	await expect.poll(headings).toEqual(['A\n1', 'B\n1', 'E\n1']);
+	await groupBy('Organization');
+	await expect.poll(headings).toEqual(['Acme\n2', 'No Organization\n1']);
+	// Closed, a section's contacts aren't drawn.
+	await area.locator('[data-section="organization:acme"]').click();
+	await expect(area.locator('[data-contact]')).toHaveCount(1);
+	await groupBy('Address Book');
+	await expect.poll(headings).toEqual(['Friends\n1', 'Work\n2']);
+	// Showing one address book, there's nothing to group by.
+	await page.getByRole('complementary', { name: 'Address Books' }).getByRole('button', { name: /Work/ }).click();
+	await expect.poll(headings).toEqual([]);
+	await expect(area.locator('[data-contact]')).toHaveCount(2);
+
+	// As cards: the picture, name, title and organization, email and phone, and Open.
+	await page.getByRole('complementary', { name: 'Address Books' }).getByRole('button', { name: /All Contacts/ }).click();
+	await header.locator('label[data-tooltip="Cards"]').click();
+	const ana = area.locator('.cc-card', { hasText: 'Ana Lima' });
+	await expect(ana).toContainText('Chef · Acme');
+	await expect(ana).toContainText('ana@lima.br');
+	await expect(ana).toContainText('555-0100');
+	// Card Backgrounds, on by default: a card has a surface of its own; off, it's transparent.
+	const background = () => ana.evaluate((el) => getComputedStyle(el).backgroundColor);
+	expect(await background()).not.toBe('rgba(0, 0, 0, 0)');
+	await header.getByRole('button', { name: 'View', exact: true }).click();
+	await page.getByRole('menuitem', { name: 'Card Backgrounds' }).click();
+	await expect.poll(background).toBe('rgba(0, 0, 0, 0)');
+	await header.getByRole('button', { name: 'View', exact: true }).click();
+	await page.getByRole('menuitem', { name: 'Card Backgrounds' }).click();
+	await expect.poll(background).not.toBe('rgba(0, 0, 0, 0)');
+	await ana.getByRole('button', { name: 'Open' }).click();
+	await expect(page.getByRole('dialog', { name: 'Contact' }).getByRole('heading', { name: 'Ana Lima' })).toBeVisible();
+});
+
+test('thousands of contacts as cards draw only the rows in view', async ({ page, request }) => {
+	const book = await (await request.post('/api/address-books', { data: { name: 'Many' } })).json();
+	const cards = Array.from({ length: 3000 }, (_, i) => `BEGIN:VCARD\r\nVERSION:3.0\r\nUID:p${i}\r\nFN:${String.fromCharCode(65 + (i % 26))}erson ${i}\r\nORG:Org ${i % 40}\r\nEMAIL:p${i}@x.ca\r\nEND:VCARD\r\n`).join('');
+	await request.post(`/api/address-books/${book.id}/import`, { data: { text: cards } });
+	const area = await openContacts(page);
+	await expect(area.locator('[data-section]').first()).toBeVisible();
+	await page.getByRole('toolbar', { name: 'Contacts header' }).locator('label[data-tooltip="Cards"]').click();
+
+	const started = Date.now();
+	await expect(area.locator('.cc-card').first()).toBeVisible();
+	expect(Date.now() - started).toBeLessThan(3000);
+	const drawn = await area.locator('.cc-card').count();
+	expect(drawn).toBeGreaterThan(5);
+	expect(drawn).toBeLessThan(300);
+	await area.locator('.cr').evaluate((el) => el.scrollTo(0, el.scrollHeight / 2));
+	await expect.poll(() => area.locator('.cc-card').count()).toBeLessThan(300);
+});
+
+test("Ctrl+Z in Groups with nothing typed undoes the group added, never the field's own text (QA-99)", async ({ page, request }) => {
+	const book = await (await request.post('/api/address-books', { data: { name: 'Friends' } })).json();
+	const ana = await (await request.post('/api/contacts', { data: { address_book: book.id, name: 'Ana' } })).json();
+	const area = await openContacts(page);
+	await area.locator(`[data-contact="${ana.id}"]`).click();
+	const groups = page.getByRole('textbox', { name: 'Groups' });
+	await groups.fill('Family');
+	await groups.press('Enter');
+	await expect.poll(async () => (await contact(page, ana.id)).groups).toEqual(['Family']);
+	// The field keeps the focus: Ctrl+Z there is the window's undo of the change.
+	await groups.press('Control+z');
+	await expect.poll(async () => (await contact(page, ana.id)).groups).toEqual([]);
+	await expect(groups).toHaveValue('');
+	await groups.blur();
+	await page.waitForTimeout(500);
+	expect((await contact(page, ana.id)).groups).toEqual([]);
+});

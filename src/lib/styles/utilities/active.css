@@ -1,0 +1,40 @@
+/* active */
+
+.outline,
+.active-outline:hover {
+    outline: var(--border-width-sm) solid var(--colour-border-focus);
+}
+
+.active-glow:hover {
+    box-shadow: var(--shadow-focus-ring);
+}
+/* A field shown on an editor's page that's edited in its sidebar (`app/edit-in-sidebar.ts`):
+   a faint wash on hover, as far as its text, and the ring when it has the focus. */
+.edits-field {
+    border-radius: var(--radius-sm);
+    cursor:        pointer;
+    transition:    background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.edits-field:hover {
+    background: var(--colour-state-hover);
+    box-shadow: 0 0 0 var(--space-3xs) var(--colour-state-hover);
+}
+
+.edits-field:focus-visible {
+    outline:    none;
+    box-shadow: var(--shadow-focus-ring);
+}
+
+/* The sidebar's field it went to glows once, as Preferences' cards do when gone to. */
+.edits-field-flash {
+    border-radius: var(--radius-sm);
+    animation:     edits-field-flash 1.6s ease-out;
+}
+
+@keyframes edits-field-flash {
+    0%, 40% { box-shadow: 0 0 0 2px var(--colour-accent); }
+    100%    { box-shadow: 0 0 0 2px transparent; }
+}
+
+:root[data-motion='reduce'] .edits-field-flash { animation: none; box-shadow: 0 0 0 2px var(--colour-accent); }

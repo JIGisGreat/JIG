@@ -1,0 +1,29 @@
+{
+  "format": "jig.layout",
+  "version": 1,
+  "id": "welcome",
+  "type": "widget",
+  "name": "Welcome",
+  "description": "Home's first note: how to make Home your own. Remove it once you have.",
+  "catalogue": null,
+  "icon": "lucide:hand",
+  "w": 4,
+  "h": 6,
+  "parameters": [],
+  "sources": [],
+  "components": [
+    {
+      "id": "text",
+      "type": "markdown",
+      "parent": null,
+      "props": {
+        "text": {
+          "kind": "static",
+          "value": "### Welcome to Home\n\nThis dashboard is yours to change. Try it now:\n\n1. Press **E** to turn on Edit mode. (**N** opens the sidebar, with the dashboard's settings and Edit too.)\n2. Click this note and press **X** to remove it. **Ctrl+Z** brings it back.\n3. Drag something from the list on the left onto the grid: a Chat, the Info log, a File Browser, a Tasks list.\n4. Drag a widget's top bar to move it, and its corner to resize it. Press **E** again when you're done.\n\nThe tabs at the top are workspaces: whole screens of editors, laid out as you like. The little tab above Home shows its header and menus."
+        }
+      },
+      "on": {}
+    }
+  ],
+  "asset": null
+}

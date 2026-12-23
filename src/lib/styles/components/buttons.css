@@ -1,0 +1,86 @@
+/* Buttons, for pages drawn without the Button component (the error page): each variant a kind
+   of control, drawn in its colours and roundness (docs/library/themes.md#controls). */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    padding: var(--space-xs) var(--space-md);
+    --btn-round: var(--button-roundness);
+    border-radius: calc(var(--radius-md) * var(--btn-round));
+    border: var(--border-width-sm) solid transparent;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--colour-state-focus-ring);
+}
+
+/* Still hovered, so a disabled button's tooltip shows, as Blender's do. */
+.btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.btn--primary {
+    background-color: var(--colour-button-primary-inner);
+    color: var(--colour-button-primary-text);
+    border-color: var(--colour-button-primary-outline);
+    --btn-round: var(--button-primary-roundness);
+}
+.btn--primary:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--colour-button-primary-inner), var(--colour-text-primary) 20%);
+    border-color: color-mix(in srgb, var(--colour-button-primary-outline), var(--colour-text-primary) 20%);
+}
+.btn--primary:active:not(:disabled) { filter: brightness(0.95); }
+
+.btn--secondary {
+    background-color: var(--colour-button-inner);
+    color: var(--colour-button-text);
+    border-color: var(--colour-button-outline);
+}
+.btn--secondary:hover:not(:disabled) {
+    background-color: var(--colour-state-hover);
+    border-color: var(--colour-text-secondary);
+}
+
+.btn--ghost {
+    background-color: var(--colour-button-tool-inner);
+    color: var(--colour-button-tool-text);
+    border-color: transparent;
+    --btn-round: var(--button-tool-roundness);
+}
+.btn--ghost:hover:not(:disabled) {
+    background-color: var(--colour-state-hover);
+    color: var(--colour-text-primary);
+}
+
+.btn--danger {
+    background-color: var(--colour-feedback-error);
+    color: var(--colour-feedback-error-subtle);
+    border-color: var(--colour-feedback-error);
+}
+.btn--danger:hover:not(:disabled) { filter: brightness(0.9); }
+
+.btn--sm {
+    font-size: var(--font-size-xs);
+    padding: var(--space-2xs) var(--space-sm);
+    border-radius: calc(var(--radius-sm) * var(--btn-round));
+}
+
+.btn--lg {
+    font-size: var(--font-size-md);
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: calc(var(--radius-lg) * var(--btn-round));
+}

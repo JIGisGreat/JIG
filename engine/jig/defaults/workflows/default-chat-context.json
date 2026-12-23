@@ -1,0 +1,433 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-chat-context",
+  "name": "Chat Context",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Chat Context",
+      "interface": {
+        "inputs": [
+          {
+            "id": "history",
+            "name": "History",
+            "type": "messages",
+            "default": [],
+            "description": "The history the model is sent, as Compact History gives it: what's in it isn't found again"
+          },
+          {
+            "id": "query",
+            "name": "Query",
+            "type": "string",
+            "default": "",
+            "description": "What to look for, such as the message being answered"
+          },
+          {
+            "id": "chat",
+            "name": "Chat",
+            "type": "string",
+            "default": "",
+            "description": "The chat to search, as Agent Input's Chat gives it; empty finds nothing"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "history",
+            "name": "History",
+            "type": "messages",
+            "default": null,
+            "description": "The history with what was found as one message after its summary, or as it was when nothing's found"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -1128.0,
+            -48.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            864.0,
+            -96.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "after",
+          "type": "ai.split_history",
+          "position": [
+            -480.0,
+            -312.0
+          ],
+          "values": {
+            "split": "after_summary"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "search",
+          "type": "chats.search",
+          "position": [
+            -768.0,
+            0.0
+          ],
+          "values": {
+            "by": "both",
+            "scope": "chat",
+            "limit": 3,
+            "around": 1
+          },
+          "properties": {},
+          "ui": {
+            "width": 220
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "found_text",
+          "type": "ai.history_to_text",
+          "position": [
+            -480.0,
+            -72.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "format",
+          "type": "text.format",
+          "position": [
+            -240.0,
+            -96.0
+          ],
+          "values": {
+            "format": "Earlier in this conversation:\n\n{found}"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "it_found",
+                "name": "found",
+                "type": "string"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "found_message",
+          "type": "ai.message",
+          "position": [
+            0.0,
+            -72.0
+          ],
+          "values": {
+            "role": "user"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "found_count",
+          "type": "ai.count_tokens",
+          "position": [
+            -480.0,
+            120.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "any_found",
+          "type": "logic.compare",
+          "position": [
+            -240.0,
+            144.0
+          ],
+          "values": {
+            "operation": "greater",
+            "b": 0
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "found_switch",
+          "type": "logic.switch",
+          "position": [
+            264.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {
+            "data_type": "messages"
+          },
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "with_found",
+          "type": "ai.join_messages",
+          "position": [
+            597.0,
+            -96.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "history"
+          ],
+          "to": [
+            "after",
+            "history"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "in",
+            "query"
+          ],
+          "to": [
+            "search",
+            "query"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "in",
+            "chat"
+          ],
+          "to": [
+            "search",
+            "chat"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "in",
+            "history"
+          ],
+          "to": [
+            "search",
+            "leave_out"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "search",
+            "found"
+          ],
+          "to": [
+            "found_text",
+            "history"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "found_text",
+            "text"
+          ],
+          "to": [
+            "format",
+            "it_found"
+          ]
+        },
+        {
+          "id": "l7",
+          "from": [
+            "format",
+            "string"
+          ],
+          "to": [
+            "found_message",
+            "content"
+          ]
+        },
+        {
+          "id": "l8",
+          "from": [
+            "search",
+            "found"
+          ],
+          "to": [
+            "found_count",
+            "history"
+          ]
+        },
+        {
+          "id": "l9",
+          "from": [
+            "found_count",
+            "tokens"
+          ],
+          "to": [
+            "any_found",
+            "a"
+          ]
+        },
+        {
+          "id": "l10",
+          "from": [
+            "any_found",
+            "result"
+          ],
+          "to": [
+            "found_switch",
+            "switch"
+          ]
+        },
+        {
+          "id": "l11",
+          "from": [
+            "found_message",
+            "messages"
+          ],
+          "to": [
+            "found_switch",
+            "true"
+          ]
+        },
+        {
+          "id": "l12",
+          "from": [
+            "after",
+            "older"
+          ],
+          "to": [
+            "with_found",
+            "histories"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l13",
+          "from": [
+            "found_switch",
+            "output"
+          ],
+          "to": [
+            "with_found",
+            "histories"
+          ],
+          "order": 1
+        },
+        {
+          "id": "l14",
+          "from": [
+            "after",
+            "recent"
+          ],
+          "to": [
+            "with_found",
+            "histories"
+          ],
+          "order": 2
+        },
+        {
+          "id": "l15",
+          "from": [
+            "with_found",
+            "history"
+          ],
+          "to": [
+            "out",
+            "history"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "bda3795a-a4b5-414d-82cd-36a7701adf45",
+        "description": "What Search Chat History finds in this chat for the query that the history doesn't have, sent as one message after the history's summary, under “Earlier in this conversation”; nothing is added when nothing's found.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "agents",
+          "context"
+        ]
+      },
+      "link": null,
+      "icon": "lucide:text-search"
+    }
+  }
+}

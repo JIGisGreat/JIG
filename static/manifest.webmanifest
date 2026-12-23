@@ -1,0 +1,13 @@
+{
+	"name": "JIG",
+	"short_name": "JIG",
+	"description": "A local workbench for you and your agents.",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#090B0C",
+	"theme_color": "#090B0C",
+	"icons": [
+		{ "src": "/jig-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+	]
+}

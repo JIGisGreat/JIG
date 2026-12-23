@@ -1,0 +1,15 @@
+/* Green */
+
+:root {
+    --primitive-green-50:    #F0FDF4;
+    --primitive-green-100:   #DCFCE7;
+    --primitive-green-200:   #B9F8CF;
+    --primitive-green-300:   #7BF1A8;
+    --primitive-green-400:   #05DF72;
+    --primitive-green-500:   #00C950;
+    --primitive-green-600:   #00A63E;
+    --primitive-green-700:   #008236;
+    --primitive-green-800:   #016630;
+    --primitive-green-900:   #0D542B;
+    --primitive-green-950:   #032E15;
+}

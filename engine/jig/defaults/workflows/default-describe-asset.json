@@ -1,0 +1,295 @@
+{
+  "format": "jig.workflow",
+  "version": 11,
+  "id": "default-describe-asset",
+  "name": "Describe Asset",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Describe Asset",
+      "usage": "workflow",
+      "interface": {
+        "inputs": [
+          {
+            "id": "kind",
+            "name": "Kind",
+            "type": "string",
+            "default": "workflow",
+            "description": "What it is: workflow, group, behaviour, agent, skill, prompt, layout or dashboard"
+          },
+          {
+            "id": "name",
+            "name": "Name",
+            "type": "string",
+            "default": "",
+            "description": "Its name"
+          },
+          {
+            "id": "description",
+            "name": "Description",
+            "type": "string",
+            "default": "",
+            "description": "The description it has now, to improve on; empty for none"
+          },
+          {
+            "id": "content",
+            "name": "Content",
+            "type": "string",
+            "default": "",
+            "description": "What it is, as text: Get Asset Content gives it"
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "model",
+            "default": null,
+            "description": "The model that writes it; empty for the default chat model"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "description",
+            "name": "Description",
+            "type": "string",
+            "default": null,
+            "description": "The description drafted"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -420.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "prompt",
+          "type": "text.format",
+          "position": [
+            -160.0,
+            -60.0
+          ],
+          "values": {
+            "format": "Describe this {kind}, named “{name}”.\n\nIts description now, to improve on (empty if it has none):\n{description}\n\nWhat it is:\n{content}"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "it_kind",
+                "name": "kind",
+                "type": "string"
+              },
+              {
+                "id": "it_name",
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "id": "it_description",
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "id": "it_content",
+                "name": "content",
+                "type": "string"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "write",
+          "type": "ai.chat",
+          "position": [
+            100.0,
+            0.0
+          ],
+          "values": {
+            "system": "You write the descriptions of reusable pieces in JIG, a workbench where people and AI agents build and run workflows. A description is read by people browsing the library, and by AI models deciding whether to use the piece as a tool, so it says plainly what the piece does, what it takes, what it gives, and when to use it.\n\n- One to three sentences, under 60 words, in plain Canadian English.\n- Start with a verb in the present tense (\"Summarizes…\", \"Turns…\"), not with its name or \"This workflow\".\n- Name the inputs that matter and what it returns. Say what it changes, such as files written or messages sent.\n- For a skill, say when an agent should load it; for an agent, what to ask it for; for a prompt, what it asks a model to do.\n- Describe only what its content shows. Don't invent features.\n- Answer with the description alone: no heading, quotes or Markdown.",
+            "temperature": 0.3
+          },
+          "properties": {},
+          "ui": {},
+          "items": {
+            "options": [
+              {
+                "id": "temperature",
+                "name": "Temperature",
+                "type": "float"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "clean",
+          "type": "text.trim",
+          "position": [
+            360.0,
+            0.0
+          ],
+          "values": {
+            "characters": " \n\"'“”*#"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            600.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l_kind",
+          "from": [
+            "in",
+            "kind"
+          ],
+          "to": [
+            "prompt",
+            "it_kind"
+          ],
+          "order": null
+        },
+        {
+          "id": "l_name",
+          "from": [
+            "in",
+            "name"
+          ],
+          "to": [
+            "prompt",
+            "it_name"
+          ],
+          "order": null
+        },
+        {
+          "id": "l_desc",
+          "from": [
+            "in",
+            "description"
+          ],
+          "to": [
+            "prompt",
+            "it_description"
+          ],
+          "order": null
+        },
+        {
+          "id": "l_content",
+          "from": [
+            "in",
+            "content"
+          ],
+          "to": [
+            "prompt",
+            "it_content"
+          ],
+          "order": null
+        },
+        {
+          "id": "l_prompt",
+          "from": [
+            "prompt",
+            "string"
+          ],
+          "to": [
+            "write",
+            "prompt"
+          ],
+          "order": null
+        },
+        {
+          "id": "l_model",
+          "from": [
+            "in",
+            "model"
+          ],
+          "to": [
+            "write",
+            "model"
+          ],
+          "order": null
+        },
+        {
+          "id": "l_reply",
+          "from": [
+            "write",
+            "response"
+          ],
+          "to": [
+            "clean",
+            "string"
+          ],
+          "order": null
+        },
+        {
+          "id": "l_out",
+          "from": [
+            "clean",
+            "string"
+          ],
+          "to": [
+            "out",
+            "description"
+          ],
+          "order": null
+        }
+      ],
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1c3",
+        "description": "Drafts an asset's description from Get Asset Content's text, for people browsing the library and for models choosing tools. The Draft Description button beside a description runs it; change its prompt or model here to change how descriptions are written.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "ai",
+          "assets"
+        ]
+      },
+      "icon": null,
+      "icon_colour": null,
+      "link": null
+    }
+  },
+  "locked": false,
+  "catalogue": null
+}

@@ -1,0 +1,8 @@
+{
+	"format": "jig.theme",
+	"version": 2,
+	"id": "warm",
+	"name": "Warm",
+	"description": "Warm stone greys, with an amber primary colour and a teal accent; warnings are orange, apart from the primary.",
+	"palettes": { "primary": "amber", "accent": "teal", "warning": "orange", "neutral": "stone" }
+}

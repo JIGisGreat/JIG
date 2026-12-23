@@ -1,0 +1,8 @@
+{
+	"format": "jig.theme",
+	"version": 2,
+	"id": "slate",
+	"name": "Slate",
+	"description": "Cool slate greys, with sky as the primary colour and a rose accent.",
+	"palettes": { "primary": "sky", "accent": "rose", "neutral": "slate" }
+}

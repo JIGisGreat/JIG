@@ -1,0 +1,17 @@
+/* Spacing */
+
+:root {
+    --space-base:     1rem;
+    --space-factor:   var(--scale-major-third);
+    --space-4xs:      calc(var(--space-3xs) / var(--space-factor));
+    --space-3xs:      calc(var(--space-2xs) / var(--space-factor));
+    --space-2xs:      calc(var(--space-xs) / var(--space-factor));
+    --space-xs:       calc(var(--space-sm) / var(--space-factor));
+    --space-sm:       calc(var(--space-md) / var(--space-factor));
+    --space-md:       var(--space-base);
+    --space-lg:       calc(var(--space-md) * var(--space-factor));
+    --space-xl:       calc(var(--space-lg) * var(--space-factor));
+    --space-2xl:      calc(var(--space-xl) * var(--space-factor));
+    --space-3xl:      calc(var(--space-2xl) * var(--space-factor));
+    --space-4xl:      calc(var(--space-3xl) * var(--space-factor));
+}

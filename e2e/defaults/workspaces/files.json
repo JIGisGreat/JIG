@@ -1,0 +1,38 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-files",
+  "name": "Files",
+  "icon": "lucide:folder",
+  "order": 4,
+  "root": {
+    "kind": "split",
+    "id": "s1",
+    "dir": "column",
+    "ratio": 0.55,
+    "a": {
+      "kind": "split",
+      "id": "s2",
+      "dir": "row",
+      "ratio": 0.5,
+      "a": {
+        "kind": "area",
+        "id": "a1",
+        "type": "files",
+        "spaces": {}
+      },
+      "b": {
+        "kind": "area",
+        "id": "a2",
+        "type": "text",
+        "spaces": {}
+      }
+    },
+    "b": {
+      "kind": "area",
+      "id": "a3",
+      "type": "node",
+      "spaces": {}
+    }
+  }
+}

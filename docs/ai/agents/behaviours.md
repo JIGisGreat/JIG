@@ -1,0 +1,45 @@
+# Behaviours
+
+> Status: Implemented (`agents/`, `nodes/ai/agent.py`).
+
+A **behaviour** is the workflow that says how an agent works: a chat turn runs it, and it gives the reply. This page covers what makes a workflow a behaviour, the two agent nodes that give it its interface, and the **Agent** node that runs a model with tools.
+
+A workflow's **usage** says what it is for, as a Blender geometry node group is marked for use as a *Modifier* or a *Tool* and gets nodes that only make sense there. Usage is set in the node editor sidebar's Workflow tab (Workflow or Behaviour) and saved on the root group (`"usage": "behaviour"`, [graph/model.md](../../graph/model.md#workflow-document)); a group saved without it is an ordinary workflow.
+
+A behaviour has two nodes that only work there. They give it the interface the Chat editor relies on, so any behaviour can drive any chat. Group Input and Group Output sit beside them for anything else:
+
+| Node | Count | Sockets |
+|---|---|---|
+| **Agent Input** (`agent.input`) | One or more (copies, like Group Input) | Outputs. The turn: **Message** (`string`), **Images** (`image`, the pictures sent with it, [models/replies-and-embeddings.md](../models/replies-and-embeddings.md#images-in-messages)), **History** (`messages`, the conversation before this turn), **Chat** (the chat's id, for tools that act on it), **Temporary** (`bool`, [temporary chats](chats.md#temporary-chats)). The agent's settings: **Model**, **Profile** (`string`, a [model profile](../models/nodes.md#model-profiles)'s id, empty for none), **System Prompt** (`string`), **Tools** (`tools`), **Skills** (`skills`), and how the model runs, at the Agent node's own defaults until the agent sets them: **Max Steps** (`int`, 10), **Thinking** (`bool`, off), **Temperature** (`float`, 0.8), **Context Length** (`int`, 0 for the model's own) |
+| **Agent Output** (`agent.output`) | Exactly one | Inputs: **Reply** (`string`), **History** (`messages`, the conversation after this turn, tool calls included) |
+| Group Input | Optional | The behaviour's own inputs, set per agent |
+| Group Output | At most one | The behaviour's own outputs, beside the reply |
+
+## The agent nodes
+
+- **They are Group Input and Group Output** with a fixed set of sockets declared by the node types (`kind` `group_input` / `group_output`, with sockets of their own), so the compiler, groups, linking and tools need no new cases. The fixed interface sockets have reserved ids (`agent_message`, `agent_images`, `agent_history`, `agent_chat`, `agent_temporary`, `agent_model`, `agent_profile`, `agent_system`, `agent_tools`, `agent_skills`; `agent_reply`, `agent_history`, in `document.AGENT_INPUTS` / `AGENT_OUTPUTS`).
+- **The interface is fixed where it matters.** A group with usage Behaviour always has the fixed sockets, first, with their names and types; the engine puts them right when it reads the document. The sidebar shows them locked: they can't be renamed, retyped, moved or removed (their defaults can be set).
+- **Group Input holds anything extra** a particular behaviour wants set per agent (Memory in the default one, a temperature, a second model). It shows only those; agents show them as *Other Settings*.
+- **Group Output gives anything extra** a behaviour produces besides the reply: a file it saved, a score, a summary. It shows only those sockets, as Group Input does. This is also how a side-effect node in a behaviour runs without feeding the reply, since a node that isn't linked to an output never runs ([graph/execution/running.md](../../graph/execution/running.md#group-output-semantics)).
+- **Evaluation is pulled from both outputs.** Agent Output and Group Output are two halves of one interface: the fixed sockets are Agent Output's, the rest the Group Output's, and a run pulls every socket from whichever has it. This is the one place a group has two output nodes, a recorded exception to [principle 2](../../PHILOSOPHY.md#graph-principles); it mirrors Agent Input beside Group Input.
+- **Where the extra outputs go.** A chat keeps them with the reply, and the Chat editor's sidebar shows them for each turn ([editors/chat/chat-editor.md](../../editors/chat/chat-editor.md#sidebar-n)). The Agents editor lists them under the behaviour's settings ([editors/agents.md](../../editors/agents.md#body)). Send to Agent outputs them by name, an agent used as a tool returns them by name beside its reply, and a behaviour placed as a group has them as sockets.
+- **Checks.** A behaviour without an Agent Input or Agent Output, or with two Agent Outputs or two Group Outputs, and agent nodes in an ordinary workflow, are compile errors that say what to do. The Add menu offers the agent nodes only in behaviours.
+- **Changing usage.** To Behaviour: the fixed sockets join the interface first, an Agent Input is added beside the Group Input, and an Agent Output beside the Group Output takes the links that fit (a string for the Reply, a conversation for the History). The other outputs stay on the Group Output as the behaviour's own; with none left, the Group Output goes. Back to Workflow: the fixed sockets become ordinary ones, with their links, Agent Input becomes a Group Input, and Agent Output and Group Output become one Group Output.
+- **New Behaviour** (File › Add › Behaviour, the workflow browser and the Resource Manager's New) copies the default behaviour, as an asset in its catalogue; if that's gone, it makes a workflow and sets it to Behaviour.
+- **As a group or a tool,** a behaviour's interface is the agent sockets and its Group Input sockets as inputs, and Reply, History and its Group Output sockets as outputs, so it can be placed in another workflow like any group, and an agent can be another agent's tool ([Agent Tool](../tools/choosing-tools.md)).
+
+## The Agent node
+
+Inside, the default behaviour uses an **Agent** node, which runs a model with tools.
+
+**Agent** (`ai.agent`) takes Model, Profile ([models/nodes.md](../models/nodes.md#model-profiles)), System Prompt, Message, History, Tools, Skills, Max Steps (10), Thinking, Tell It the Date (on), [Format](../models/replies-and-embeddings.md#json-replies), and [Options](../models/nodes.md#options). It outputs the Reply, its JSON (with a JSON Format), the Thinking, the History (with the calls and results) and the Calls made (each tool, its arguments, and how it went).
+
+- **The loop.** It sends the model the tools' schemas. For each tool call, it runs the tool ([approving it](../tools/approving.md) first if needed) and adds the result to the conversation. It repeats until the model answers without a call, or for Max Steps rounds. After that, the model is asked once more with no tools, so it must answer.
+- **Tell It the Date.** With it on, the system prompt ends with today's date and weekday in the engine's time zone (`Today is Monday, 2026-10-19.`). So a model knows what “tomorrow” or “Friday” is without calling Current Time, which models given a due date tend not to do (they guess one). The time isn't given, so the prompt, and the model's cache of it, stays the same all day.
+- **A turn with nothing in it.** An Agent turn that comes back with neither words nor a call, though the model wrote tokens (Ollama's `eval_count`), fails, saying how many. Ollama drops what it can't read, most often a tool call in a form its parser for that model doesn't know, and an empty reply would hide that. gemma4:12b and qwen3.5 on Ollama do it often; gemma4 did it on most first turns of `scripts/model-tools/`'s automations job, with or without thinking, and a newer Ollama didn't help. A turn with nothing written is an empty reply.
+- **A prompt too big** for the context window fails rather than being cut, since Ollama would cut the start of it without a word ([models/replies-and-embeddings.md](../models/replies-and-embeddings.md#context-length)).
+- **Its [panels](../../graph/nodes/menus-and-panels.md#panels)**, folded until opened: **Output Format** holds Format and Schema, and **Advanced** holds Max Steps, Tell It the Date and the Options list, its items and Add Option. Thinking is outside them, an everyday setting.
+- **A tool that fails** or doesn't exist doesn't fail the node: the model is told what went wrong and carries on. A model that can't use tools fails the node with a message saying so.
+- **The reply** is what the model writes after its last call; text it writes before a tool call isn't the reply. The node isn't cached ([graph/execution/caching-and-live-runs.md](../../graph/execution/caching-and-live-runs.md#caching)): tools change and read the world.
+- **Tool runs happen inside the agent's run**, as nested plans the node runs through its context (`ctx.run_nested`), not as separate runs in the queue. Their nodes show under the agent node's path, `<agent>/call<n>/<node>`, like a group instance's, with their activity records in the run, and the agent node emits `tool_call`, `tool_result`, `approval` and `approval_answered` events in the run's stream.
+- **Anything else** can be built around it: retrieval before the call, a different model for summaries, a check on the reply.

@@ -1,0 +1,34 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-calendar",
+  "name": "Calendar",
+  "icon": "lucide:calendar",
+  "order": 11,
+  "description": "The Calendar, with events, tasks due and automations' runs, and an Event editor beside it for the one selected.",
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "calendar-s1",
+    "dir": "row",
+    "ratio": 0.72,
+    "a": {
+      "kind": "area",
+      "id": "calendar-a1",
+      "type": "calendar",
+      "spaces": {}
+    },
+    "b": {
+      "kind": "area",
+      "id": "calendar-a2",
+      "type": "event",
+      "spaces": {}
+    }
+  }
+}

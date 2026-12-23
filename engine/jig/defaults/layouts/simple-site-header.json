@@ -1,0 +1,105 @@
+{
+  "format": "jig.layout",
+  "version": 8,
+  "id": "simple-site-header",
+  "type": "widget",
+  "name": "Simple Site Header",
+  "description": "The site's name and its menu of pages, across the top of every page.",
+  "catalogue": "5e1d7c2a-6b0f-4c3e-9a1d-51735175e001",
+  "icon": null,
+  "parameters": [
+    {
+      "id": "pages",
+      "name": "Pages",
+      "type": "list",
+      "default": [
+        {
+          "Title": "Home",
+          "Link": ""
+        },
+        {
+          "Title": "About",
+          "Link": ""
+        }
+      ],
+      "description": "The site's pages, for its menu: given when it's published",
+      "fields": [
+        {
+          "name": "Title",
+          "kind": "text"
+        },
+        {
+          "name": "Link",
+          "kind": "link"
+        }
+      ]
+    }
+  ],
+  "sources": [],
+  "components": [
+    {
+      "id": "bar",
+      "type": "row",
+      "parent": null,
+      "props": {
+        "justify": {
+          "kind": "static",
+          "value": "between"
+        },
+        "align": {
+          "kind": "static",
+          "value": "center"
+        },
+        "gap": {
+          "kind": "static",
+          "value": "md"
+        },
+        "padding": {
+          "kind": "static",
+          "value": "md"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "brand",
+      "type": "text",
+      "parent": "bar",
+      "props": {
+        "text": {
+          "kind": "static",
+          "value": "My Site"
+        },
+        "size": {
+          "kind": "static",
+          "value": "xl"
+        },
+        "weight": {
+          "kind": "static",
+          "value": "bold"
+        },
+        "font": {
+          "kind": "static",
+          "value": "display"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "menu",
+      "type": "linklist",
+      "parent": "bar",
+      "props": {
+        "items": {
+          "kind": "param",
+          "param": "pages"
+        },
+        "direction": {
+          "kind": "static",
+          "value": "across"
+        }
+      },
+      "on": {}
+    }
+  ]
+}

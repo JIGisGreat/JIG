@@ -1,0 +1,180 @@
+{
+ "build": "b12445",
+ "types": [
+  {
+   "name": "Q1_0",
+   "about": "1.125 bpw quantization",
+   "imatrix": false
+  },
+  {
+   "name": "Q2_0",
+   "about": "2.25 bpw quantization (group 64)",
+   "imatrix": false
+  },
+  {
+   "name": "Q4_0",
+   "about": "4.34G, +0.4685 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "Q4_1",
+   "about": "4.78G, +0.4511 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "MXFP4_MOE",
+   "about": "MXFP4 MoE",
+   "imatrix": false
+  },
+  {
+   "name": "Q5_0",
+   "about": "5.21G, +0.1316 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "Q5_1",
+   "about": "5.65G, +0.1062 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "IQ2_XXS",
+   "about": "2.06 bpw quantization",
+   "imatrix": true
+  },
+  {
+   "name": "IQ2_XS",
+   "about": "2.31 bpw quantization",
+   "imatrix": true
+  },
+  {
+   "name": "IQ2_S",
+   "about": "2.5  bpw quantization",
+   "imatrix": true
+  },
+  {
+   "name": "IQ2_M",
+   "about": "2.7  bpw quantization",
+   "imatrix": true
+  },
+  {
+   "name": "IQ1_S",
+   "about": "1.56 bpw quantization",
+   "imatrix": true
+  },
+  {
+   "name": "IQ1_M",
+   "about": "1.75 bpw quantization",
+   "imatrix": true
+  },
+  {
+   "name": "TQ1_0",
+   "about": "1.69 bpw ternarization",
+   "imatrix": false
+  },
+  {
+   "name": "TQ2_0",
+   "about": "2.06 bpw ternarization",
+   "imatrix": false
+  },
+  {
+   "name": "Q2_K",
+   "about": "2.96G, +3.5199 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "Q2_K_S",
+   "about": "2.96G, +3.1836 ppl @ Llama-3-8B",
+   "imatrix": true
+  },
+  {
+   "name": "IQ3_XXS",
+   "about": "3.06 bpw quantization",
+   "imatrix": true
+  },
+  {
+   "name": "IQ3_S",
+   "about": "3.44 bpw quantization",
+   "imatrix": false
+  },
+  {
+   "name": "IQ3_M",
+   "about": "3.66 bpw quantization mix",
+   "imatrix": false
+  },
+  {
+   "name": "IQ3_XS",
+   "about": "3.3 bpw quantization",
+   "imatrix": false
+  },
+  {
+   "name": "Q3_K_S",
+   "about": "3.41G, +1.6321 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "Q3_K_M",
+   "about": "3.74G, +0.6569 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "Q3_K_L",
+   "about": "4.03G, +0.5562 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "IQ4_NL",
+   "about": "4.50 bpw non-linear quantization",
+   "imatrix": false
+  },
+  {
+   "name": "IQ4_XS",
+   "about": "4.25 bpw non-linear quantization",
+   "imatrix": false
+  },
+  {
+   "name": "Q4_K_S",
+   "about": "4.37G, +0.2689 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "Q4_K_M",
+   "about": "4.58G, +0.1754 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "Q5_K_S",
+   "about": "5.21G, +0.1049 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "Q5_K_M",
+   "about": "5.33G, +0.0569 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "Q6_K",
+   "about": "6.14G, +0.0217 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "Q8_0",
+   "about": "7.96G, +0.0026 ppl @ Llama-3-8B",
+   "imatrix": false
+  },
+  {
+   "name": "F16",
+   "about": "14.00G, +0.0020 ppl @ Mistral-7B",
+   "imatrix": false
+  },
+  {
+   "name": "BF16",
+   "about": "14.00G, -0.0050 ppl @ Mistral-7B",
+   "imatrix": false
+  },
+  {
+   "name": "F32",
+   "about": "26.00G              @ 7B",
+   "imatrix": false
+  }
+ ]
+}

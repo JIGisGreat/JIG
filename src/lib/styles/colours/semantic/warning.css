@@ -1,0 +1,15 @@
+/* Warning */
+
+:root {
+    --primitive-warning-50:  var(--primitive-amber-50);
+    --primitive-warning-100: var(--primitive-amber-100);
+    --primitive-warning-200: var(--primitive-amber-200);
+    --primitive-warning-300: var(--primitive-amber-300);
+    --primitive-warning-400: var(--primitive-amber-400);
+    --primitive-warning-500: var(--primitive-amber-500);
+    --primitive-warning-600: var(--primitive-amber-600);
+    --primitive-warning-700: var(--primitive-amber-700);
+    --primitive-warning-800: var(--primitive-amber-800);
+    --primitive-warning-900: var(--primitive-amber-900);
+    --primitive-warning-950: var(--primitive-amber-950);
+}

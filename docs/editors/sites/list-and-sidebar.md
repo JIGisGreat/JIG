@@ -1,0 +1,87 @@
+# The list and the sidebar
+
+> Status: Implemented.
+
+This page covers the Pages and Posts lists: their rows, dates, statuses and marks, opening and publishing a row, the tree of subpages, Pages' Order, and the sidebar's Page tab.
+
+## The list
+
+Pages and Posts are each a list (`site-rows.ts`): a row for each page, post, index page, draft Page and redirect the view holds, with its title, address, status, what it's **Drawn In** (a Page's web template, or No template; a post's web template) and its date (a post's own, a page's when it was published).
+
+- **The title keeps its room** (at least 8rem): in a narrow area the address and Drawn In columns give way first, each cut short with an ellipsis.
+- **A Page's title is its layout's name as the Layout Editor has it**, its unsaved rename too.
+- **Pages has an Order column**, each Page's [Order](#order), blank for 0.
+- **Columns are resized** at their headings' edges, as the File Browser's are. Each view's widths (Pages, Posts, Tags and Templates) are kept in the area, so they stay as left.
+- **Empty,** each view says what makes its first: New Page (C) in Pages, New Post (C) in Posts; with a search, that nothing matches.
+
+**Dates.** A date is the day in the viewer's own time zone, in the app's date format, as the sidebar says it. So a post written at 10:53 PM on 2 December is 2 December, not the 3rd in UTC where it's kept. Rows are sorted by the moment. The published page's own date, and the feeds', are kept in UTC, since a static page can't know its reader's.
+
+**Sorting and selecting.** By Order by default: Pages by their Order then title, posts the latest first. A heading sorts by its column, and View › Sort By by Order and kind too. Rows are selected as every list's are ([window/area-header.md](../window/area-header.md#selecting-many)), several at once for what acts on them.
+
+**A long list** (60 rows or more, the Templates view's too) draws only the rows in view and a margin past it, the rest kept as space as tall as it would be. So a site of 300 Pages and 500 posts switches views in under a tenth of a second. The row selected, by J and K, a click, or New Page and New Post, is scrolled into view.
+
+**Statuses:** Published; **Unlisted**, published for whoever has the link ([library/sites](../../library/sites/publishing.md#visibility)); Draft, a post not yet published or a Page of the site's ([library/sites](../../library/sites/a-site.md#a-sites-pages)); Scheduled; and Redirect, an address a page moved from.
+
+**Marks** beside the status say:
+
+- a post was **changed** since it was published (Publish Changes draws it again);
+- a page is **behind**: drawn from a layout, theme or template that's changed since (Publish Again draws it as they are now);
+- what's **shown but not usable when published**: its [Still](../../library/sites/forms.md#what-a-visitor-can-use), named in the tooltip, and in the sidebar with a link to that section. A published page has no workflows behind it, so these show how they start; Forms, Search and link Buttons still work;
+- a redirect **leads nowhere**: the page it leads to isn't published. It's kept, as a link out in the world may name it ([library/sites](../../library/sites/publishing.md#unpublishing-and-moving));
+- its layout (a post's, its template) has **unsaved** changes in the Layout Editor, which publishing saves first ([library/sites](../../library/sites/publishing.md#publishing-a-page)).
+
+**Opening a row.** **Double-click**, or Enter, on a post to [write it](writing-and-undo.md). On a page or a draft Page, it opens its layout in the Layout Editor, where a Page is changed.
+
+**Publishing:**
+
+- **Publish**, on a draft Page, publishes it at its address, asking first over a page that's there.
+- **Publish a Page…** publishes one of the site's Pages, or one of no site's, at an address. It opens with the Page of the row selected and its address (its draft's, or where it's published), else the first. Over another Page it says which it replaces, and that it's kept as a draft; over a post's page, a tag page or an index page it says why it can't, and Publish is off ([library/sites](../../library/sites/publishing.md#addresses)). An address is compared as the engine does, ignoring case.
+- Each saves its unsaved changes, and its web template's, first, as Publish Again and Publish Post save a page's layout or a post's template.
+- A Page of another site isn't offered, and the engine refuses it.
+
+**Unpublish…** asks first, and is offered only for what's published: never a draft. A post becomes a draft, its record kept; a page or a redirect is removed. A tag page, in the Tags view, can't be unpublished or moved: it's there while its tag's posts are. Nor can an index page, which is there while its post type has an Index Template.
+
+**Delete Page…** deletes the draft Pages selected with their layouts, asking first; undo puts each back where it was ([library/sites](../../library/sites/a-site.md#a-sites-pages)). A published Page is unpublished first.
+
+### The tree
+
+**Pages is a tree.** Each [subpage](../../library/sites/a-site.md#subpages) is under its parent Page's row, moved along by a level, as the Outliner nests what's inside.
+
+- A row with subpages has an arrow that folds them away or shows them; Shift+click does every level under it too, as the Outliner's does.
+- Left and Right fold and show the row selected.
+- What's folded is the area's view state, kept for each site.
+- Siblings keep the list's order, so a heading's sort sorts each level, and Order sorts them by their [Order](#order).
+- Posts, tag and index pages, and redirects are never under a Page.
+
+**Drawn as the list is.** The tree is flattened into the rows shown, so a long one still draws only what's in view, and selecting, J and K, Shift's ranges and A work over the rows shown. A **search** shows each match with every row above it, unfolded, so it's seen where it is. A Page whose parent isn't listed is at the top.
+
+**Putting one under another:** the Page tab's **Parent** (every other Page of the site but those under it, or None, at the top); the right-click's **Move Under**, the same in a menu; and **New Subpage**, a new Page under the one right-clicked, its address under its parent's. Each is Set Page's Parent, an undo step, moving the Page and what's under it ([library/sites](../../library/sites/a-site.md#subpages)). A drag sets a Page's [Order](#order), never its parent.
+
+### Order
+
+**A Page's Order** ([library/sites](../../library/sites/a-site.md#order)) says where it comes among its siblings: in the list and its tree, and in the site's Pages menu when it has no Menu of its own.
+
+- **Dragged** onto the top or bottom half of another Page's row under the same parent, it goes before or after it, a line showing where. The siblings are numbered 1, 2, 3 in their new order, and only those whose number changed are set: Set Page Order, one undo step. The list sorts by Order as it drops, so the Page stays where it was put.
+- **Typed** in the Page tab's **Order**, a whole number, set once typing settles; lower comes first, and Pages with the same Order go by title.
+- A drag onto a Page of another parent, a post or a redirect isn't taken: Move Under or Parent changes a Page's parent.
+
+**At scale:** with 300 Pages in a tree four levels deep, Templates to Pages settles in about 0.1 s, as the flat list did. Folding a top Page with 74 under it, or showing them again, takes under 0.1 s. A search for a Page three levels down, shown with its three above it, takes about 50 ms.
+
+## The sidebar
+
+**In Templates** the tab is the template's: what it is, whether it's the site's Page, Post or Tag Template, what it's drawn in, how many templates, Pages and posts are drawn in it, and Open in Layout Editor. Its parent is chosen in the Layout Editor (Drawn In).
+
+**The Page tab** shows the row:
+
+- **A post:** its title, address, visibility, template (Default, or a web template of its own), date and time, tags and summary. Each is its record's field, sent as it settles ([Writing a post](writing-and-undo.md)).
+- **A page:** its address and visibility; its layout and the web template it was drawn in, each with Open in Layout Editor; and its theme, the layout's own or else the site's, which the Layout Editor and Settings change.
+- **An index page:** what it lists, with **Choose in Settings**.
+
+Under them: whether its layout has unsaved changes, is behind, or has what a reader can't use; and what acts on it: Write, Publish or Publish Changes, Schedule…, Publish Again, View, Unpublish… and a draft's Delete….
+
+- **An address** typed is a move, Move Post or Move Page, leaving a redirect at the old one. A draft's address is where it'll be published (a draft Page's is set by Set Page's Site).
+- **A Page's Order**: where it comes among its siblings ([Order](#order)).
+- **A Page's Parent**: the Page it's under, or None ([The tree](#the-tree)), set by Set Page's Parent, which moves it.
+- **A Page's site**: a draft's is moved to another site (Set Page's Site). A published Page's site is shown, not changed: it's unpublished first. A Page that another site has as its own, but that was published on this site before a Page belonged to one site, says so.
+- **A Page's Template**, its layout's own: the site's, **No Template**, or a web template.
+- **Visibility** of what's published is Set Visibility. A draft's is its record's `unlisted`, kept when it's published.

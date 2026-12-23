@@ -1,0 +1,46 @@
+{
+  "version": 14,
+  "root": "root",
+  "groups": {"root": {
+    "id": "root", "name": "Root",
+    "nodes": [
+      {"id": "v", "type": "input.value", "values": {"value": 1}},
+      {"id": "add", "type": "math.math", "properties": {}, "values": {"b": 0.25, "operation": "add"}},
+      {"id": "big", "type": "logic.switch", "properties": {"data_type": "colour"}, "values": {"true": "#ff0000ff", "false": "#000000ff"}, "position": [400, 0], "parent": "frame"},
+      {"id": "wide", "type": "material.add", "properties": {"data_type": "color4"}},
+      {"id": "shade", "type": "material.mix_shader", "properties": {}, "values": {"fg": {}, "bg": {}, "mix": 0.3}},
+      {"id": "tint", "type": "math.mix", "properties": {"data_type": "colour"}, "values": {"b_colour": "#bcbcbcff", "blend_type": "multiply", "clamp_factor": false, "factor": 1.0}},
+      {"id": "move", "type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"a": [1, 2, 3], "b": [0.0, 0.0, 0.0], "operation": "add"}},
+      {"id": "scale", "type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"a": [0.0, 0.0, 0.0], "b": [2.0, 2.0, 2.0], "operation": "multiply"}},
+      {"id": "log", "type": "math.math", "properties": {}, "values": {"a": 1.0, "operation": "logarithm", "b": 2.718281828459045}},
+      {"id": "flip", "type": "math.math", "properties": {}, "values": {"b": 0.0, "a": 1.0, "operation": "subtract"}},
+      {"id": "fit", "type": "math.map_range", "properties": {"data_type": "vector3"}, "values": {"from_min": [0.0, 0.0, 0.0], "from_max": [1.0, 1.0, 1.0], "to_min": [0.0, 0.0, 0.0], "to_max": [1.0, 1.0, 1.0], "interpolation": "linear", "clamp": false}},
+      {"id": "ease", "type": "math.map_range", "properties": {"data_type": "float"}, "values": {"value": 0.0, "from_min": 0.0, "from_max": 0.8, "interpolation": "smoothstep", "clamp": false, "to_min": 0.0, "to_max": 1.0}},
+      {"id": "same", "type": "logic.compare", "properties": {}, "values": {"b": 0.5, "operation": "equal"}},
+      {"id": "both", "type": "logic.boolean_math", "values": {"b": false, "operation": "and"}, "properties": {}},
+      {"id": "join", "type": "math.combine_xyz", "properties": {"dimensions": "vector3"}, "values": {"y": 0.0, "z": 0.0}},
+      {"id": "split", "type": "math.separate_colour", "properties": {}, "values": {"colour": "#000000ff", "mode": "rgb"}},
+      {"id": "blend", "type": "math.mix", "values": {"b_colour": "#000000ff", "a_colour": "#000000ff", "blend_type": "mix", "clamp_factor": false}, "properties": {"data_type": "colour"}},
+      {"id": "each", "type": "math.mix", "properties": {"data_type": "vector_non_uniform"}, "values": {"b_vector": [0.0, 0.0, 0.0], "a_vector": [0.0, 0.0, 0.0], "factor_vector": [0.0, 0.0, 0.0], "blend_type": "mix", "clamp_factor": false}},
+      {"id": "held", "type": "material.clamp", "properties": {"data_type": "vector3"}},
+      {"id": "cross", "type": "material.crossproduct", "properties": {"data_type": "vector2"}},
+      {"id": "noise", "type": "material.noise3d"},
+      {"id": "pbr", "type": "material.open_pbr_surface"},
+      {"id": "big_compare_1", "type": "logic.compare", "position": [200, 0], "values": {"operation": "greater", "b": 0.5}, "parent": "frame"}
+    ],
+    "links": [
+      {"id": "l1", "from": ["v", "value"], "to": ["add", "a"]},
+      {"id": "l3", "from": ["add", "result"], "to": ["pbr", "base_color"]},
+      {"id": "l4", "from": ["add", "result"], "to": ["big_compare_1", "a"]},
+      {"id": "l5", "from": ["big", "output"], "to": ["pbr", "specular_color"]},
+      {"id": "l6", "from": ["v", "value"], "to": ["same", "a"]},
+      {"id": "l7", "from": ["same", "result"], "to": ["both", "a"]},
+      {"id": "l8", "from": ["split", "red"], "to": ["join", "x"]},
+      {"id": "l9", "from": ["join", "vector"], "to": ["fit", "value"]},
+      {"id": "l10", "from": ["noise", "out_float"], "to": ["blend", "factor"]},
+      {"id": "l11", "from": ["blend", "result_colour"], "to": ["tint", "a_colour"]},
+      {"id": "big_link_1", "from": ["big_compare_1", "result"], "to": ["big", "switch"]}
+    ],
+    "interface": {"inputs": [{"id": "c", "name": "C", "type": "colour"}], "outputs": [{"id": "p", "name": "P", "type": "vector3"}]}
+  }}
+}

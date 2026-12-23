@@ -1,0 +1,15 @@
+/* Primary */
+
+:root {
+    --primitive-primary-50:  var(--primitive-blue-50);
+    --primitive-primary-100: var(--primitive-blue-100);
+    --primitive-primary-200: var(--primitive-blue-200);
+    --primitive-primary-300: var(--primitive-blue-300);
+    --primitive-primary-400: var(--primitive-blue-400);
+    --primitive-primary-500: var(--primitive-blue-500);
+    --primitive-primary-600: var(--primitive-blue-600);
+    --primitive-primary-700: var(--primitive-blue-700);
+    --primitive-primary-800: var(--primitive-blue-800);
+    --primitive-primary-900: var(--primitive-blue-900);
+    --primitive-primary-950: var(--primitive-blue-950);
+}

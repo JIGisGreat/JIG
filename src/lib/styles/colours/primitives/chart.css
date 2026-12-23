@@ -1,0 +1,31 @@
+/* Chart */
+
+/* Charts' categorical colours (docs/graph/charts.md#colours): eight hues in a fixed order, each
+   stepped for a light surface and a dark one, the order chosen so neighbours stay apart for
+   colour-blind readers (checked against the light and dark surfaces' neutral-100 and
+   neutral-900). A sequential ramp's ends for magnitude, blue light to dark. */
+
+:root {
+    --primitive-chart-1-light:     #2A78D6;
+    --primitive-chart-2-light:     #EB6834;
+    --primitive-chart-3-light:     #1BAF7A;
+    --primitive-chart-4-light:     #EDA100;
+    --primitive-chart-5-light:     #E87BA4;
+    --primitive-chart-6-light:     #008300;
+    --primitive-chart-7-light:     #6250D6;
+    --primitive-chart-8-light:     #E34948;
+
+    --primitive-chart-1-dark:      #3987E5;
+    --primitive-chart-2-dark:      #D95926;
+    --primitive-chart-3-dark:      #199E70;
+    --primitive-chart-4-dark:      #C98500;
+    --primitive-chart-5-dark:      #D55181;
+    --primitive-chart-6-dark:      #008300;
+    --primitive-chart-7-dark:      #9085E9;
+    --primitive-chart-8-dark:      #E66767;
+
+    --primitive-chart-low-light:   #CDE2FB;
+    --primitive-chart-high-light:  #104281;
+    --primitive-chart-low-dark:    #184F95;
+    --primitive-chart-high-dark:   #CDE2FB;
+}

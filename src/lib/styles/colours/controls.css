@@ -1,0 +1,118 @@
+/* What each kind of control draws with (docs/library/themes.md#controls), as Blender's Themes
+   give each kind of widget its Outline, Inner, Inner Selected, Item, Text and Text Selected: a
+   kind's components use these rather than the colours below them, so a theme can set them apart.
+   Each follows one of the design system's colours, so it's the same on both sides and changes
+   with them, and a theme sets its own on either side (`theme-css.ts`). Its roundness is in
+   `tokens/controls.css`. */
+
+:root {
+    --colour-button-outline:        var(--colour-border-strong);
+    --colour-button-inner:          #00000000;
+    --colour-button-inner-selected: var(--colour-primary);
+    --colour-button-text:           var(--colour-text-primary);
+    --colour-button-text-selected:  var(--colour-text-on-primary);
+
+    --colour-button-primary-outline: var(--colour-primary);
+    --colour-button-primary-inner:   var(--colour-primary);
+    --colour-button-primary-text:    var(--colour-text-on-primary);
+
+    --colour-button-tool-inner: #00000000;
+    --colour-button-tool-text:  var(--colour-text-secondary);
+
+    --colour-field-outline: var(--colour-border-default);
+    --colour-field-inner:   var(--colour-bg-surface);
+    --colour-field-text:    var(--colour-text-input);
+
+    --colour-number-outline: var(--colour-border-default);
+    --colour-number-inner:   var(--colour-bg-surface);
+    --colour-number-item:    color-mix(in srgb, var(--colour-primary) 45%, transparent);
+    --colour-number-text:    var(--colour-text-input);
+
+    --colour-pulldown-outline: var(--colour-border-default);
+    --colour-pulldown-inner:   var(--colour-bg-surface);
+    --colour-pulldown-text:    var(--colour-text-primary);
+
+    --colour-checkbox-outline:        var(--colour-border-default);
+    --colour-checkbox-inner:          #00000000;
+    --colour-checkbox-inner-selected: var(--colour-primary);
+    --colour-checkbox-item:           var(--colour-bg-base);
+    --colour-checkbox-text:           var(--colour-text-primary);
+
+    --colour-radio-outline:        var(--colour-border-default);
+    --colour-radio-inner:          #00000000;
+    --colour-radio-inner-selected: var(--colour-state-highlight);
+    --colour-radio-item:           var(--colour-primary);
+    --colour-radio-text:           var(--colour-text-secondary);
+    --colour-radio-text-selected:  var(--colour-text-primary);
+
+    --colour-segmented-outline:        var(--colour-border-default);
+    --colour-segmented-inner:          var(--colour-bg-base);
+    --colour-segmented-inner-selected: var(--colour-bg-surface);
+    --colour-segmented-text:           var(--colour-text-secondary);
+    --colour-segmented-text-selected:  var(--colour-text-primary);
+
+    --colour-switch-inner:          color-mix(in srgb, var(--colour-text-primary) 20%, transparent);
+    --colour-switch-inner-selected: var(--colour-primary);
+    --colour-switch-item:           var(--colour-bg-base);
+    --colour-switch-text:           var(--colour-text-primary);
+
+    --colour-slider-inner: var(--colour-border-default);
+    --colour-slider-item:  var(--colour-primary);
+    --colour-slider-text:  var(--colour-text-primary);
+
+    --colour-progress-inner: color-mix(in srgb, var(--colour-text-primary) 12%, transparent);
+    --colour-progress-item:  var(--colour-accent);
+    --colour-progress-text:  var(--colour-text-secondary);
+
+    --colour-box-outline: var(--colour-border-default);
+    --colour-box-inner:   var(--colour-bg-surface);
+    --colour-box-text:    var(--colour-text-primary);
+
+    --colour-menu-outline: var(--colour-border-default);
+    --colour-menu-inner:   var(--colour-bg-surface);
+    --colour-menu-text:    var(--colour-text-primary);
+
+    --colour-menu-item-inner:          #00000000;
+    --colour-menu-item-inner-selected: color-mix(in srgb, var(--colour-primary) 25%, transparent);
+    --colour-menu-item-item:           var(--colour-primary);
+    --colour-menu-item-text:           var(--colour-text-primary);
+    --colour-menu-item-text-selected:  var(--colour-text-primary);
+
+    --colour-pie-outline:        var(--colour-border-default);
+    --colour-pie-inner:          var(--colour-bg-surface);
+    --colour-pie-inner-selected: var(--colour-primary);
+    --colour-pie-item:           var(--colour-text-secondary);
+    --colour-pie-text:           var(--colour-text-primary);
+    --colour-pie-text-selected:  var(--colour-text-on-primary);
+
+    --colour-tooltip-inner: var(--colour-bg-inverse);
+    --colour-tooltip-text:  var(--colour-text-inverse);
+
+    --colour-scrollbar-inner: #00000000;
+    --colour-scrollbar-item:  var(--colour-border-strong);
+
+    --colour-list-item-inner:          #00000000;
+    --colour-list-item-inner-selected: color-mix(in srgb, var(--colour-primary) 22%, transparent);
+    --colour-list-item-text:           var(--colour-text-primary);
+    --colour-list-item-text-selected:  var(--colour-text-primary);
+
+    --colour-tab-inner:          var(--colour-state-hover);
+    --colour-tab-inner-selected: var(--colour-bg-surface);
+    --colour-tab-text:           var(--colour-text-secondary);
+    --colour-tab-text-selected:  var(--colour-text-primary);
+
+    --colour-tag-outline: var(--colour-border-default);
+    --colour-tag-inner:   var(--colour-state-hover);
+    --colour-tag-text:    var(--colour-text-secondary);
+
+    --colour-compact-inner: var(--colour-bg-base);
+    --colour-compact-item:  color-mix(in srgb, var(--colour-primary) 45%, transparent);
+    --colour-compact-text:  var(--colour-text-secondary);
+}
+
+/* Every scroll bar, the browser's shape in the kind's colours: set on each element, so a
+   container drawn in another theme (the Theme Editor's gallery) draws its own. */
+
+* {
+    scrollbar-color: var(--colour-scrollbar-item) var(--colour-scrollbar-inner);
+}

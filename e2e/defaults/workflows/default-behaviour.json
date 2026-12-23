@@ -1,0 +1,397 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-behaviour",
+  "name": "Default Behaviour",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Default Behaviour",
+      "usage": "behaviour",
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1c3",
+        "description": "JIG's default behaviour: the model answers the message, using the tools and skills its agent was given, and Remember and Recall when Memory is on (never in temporary chats).",
+        "tags": [
+          "agents"
+        ]
+      },
+      "icon": "lucide:bot",
+      "interface": {
+        "inputs": [
+          {
+            "id": "memory",
+            "name": "Memory",
+            "type": "bool",
+            "default": true,
+            "description": "Let the agent remember things across chats and recall them. Never in temporary chats"
+          }
+        ],
+        "outputs": []
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "agent.input",
+          "position": [
+            -760,
+            -40
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "extras",
+          "type": "core.group_input",
+          "position": [
+            -760,
+            420
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "not_temp",
+          "type": "logic.boolean_math",
+          "position": [
+            -480,
+            300
+          ],
+          "values": {
+            "operation": "not"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Not Temporary"
+          }
+        },
+        {
+          "id": "use_memory",
+          "type": "logic.boolean_math",
+          "position": [
+            -260,
+            380
+          ],
+          "values": {
+            "operation": "and"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Use Memory"
+          }
+        },
+        {
+          "id": "memory_tools",
+          "type": "agents.tools",
+          "position": [
+            -480,
+            520
+          ],
+          "values": {
+            "tools": [
+              {
+                "kind": "workflow",
+                "ref": "lib:default-remember:root",
+                "approval": "never"
+              },
+              {
+                "kind": "workflow",
+                "ref": "lib:default-recall:root",
+                "approval": "never"
+              }
+            ]
+          },
+          "properties": {},
+          "ui": {
+            "label": "Memory Tools"
+          }
+        },
+        {
+          "id": "switch",
+          "type": "logic.switch",
+          "position": [
+            -40,
+            400
+          ],
+          "values": {},
+          "properties": {
+            "data_type": "tools"
+          },
+          "ui": {}
+        },
+        {
+          "id": "join",
+          "type": "agents.join_tools",
+          "position": [
+            180,
+            220
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "agent",
+          "type": "ai.agent",
+          "position": [
+            420,
+            -40
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {
+            "options": [
+              {
+                "id": "temperature",
+                "name": "Temperature",
+                "type": "float"
+              },
+              {
+                "id": "context_length",
+                "name": "Context Length",
+                "type": "int"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out",
+          "type": "agent.output",
+          "position": [
+            780,
+            0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "agent_message"
+          ],
+          "to": [
+            "agent",
+            "message"
+          ]
+        },
+        {
+          "id": "l_images",
+          "from": [
+            "in",
+            "agent_images"
+          ],
+          "to": [
+            "agent",
+            "images"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "in",
+            "agent_history"
+          ],
+          "to": [
+            "agent",
+            "history"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "in",
+            "agent_model"
+          ],
+          "to": [
+            "agent",
+            "model"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "in",
+            "agent_system"
+          ],
+          "to": [
+            "agent",
+            "system"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "agent_skills"
+          ],
+          "to": [
+            "agent",
+            "skills"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "in",
+            "agent_temporary"
+          ],
+          "to": [
+            "not_temp",
+            "a"
+          ]
+        },
+        {
+          "id": "l7",
+          "from": [
+            "extras",
+            "memory"
+          ],
+          "to": [
+            "use_memory",
+            "a"
+          ]
+        },
+        {
+          "id": "l8",
+          "from": [
+            "not_temp",
+            "result"
+          ],
+          "to": [
+            "use_memory",
+            "b"
+          ]
+        },
+        {
+          "id": "l9",
+          "from": [
+            "use_memory",
+            "result"
+          ],
+          "to": [
+            "switch",
+            "switch"
+          ]
+        },
+        {
+          "id": "l10",
+          "from": [
+            "memory_tools",
+            "tools"
+          ],
+          "to": [
+            "switch",
+            "true"
+          ]
+        },
+        {
+          "id": "l11",
+          "from": [
+            "in",
+            "agent_tools"
+          ],
+          "to": [
+            "join",
+            "sets"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l12",
+          "from": [
+            "switch",
+            "output"
+          ],
+          "to": [
+            "join",
+            "sets"
+          ],
+          "order": 1
+        },
+        {
+          "id": "l13",
+          "from": [
+            "join",
+            "tools"
+          ],
+          "to": [
+            "agent",
+            "tools"
+          ]
+        },
+        {
+          "id": "l14",
+          "from": [
+            "agent",
+            "reply"
+          ],
+          "to": [
+            "out",
+            "agent_reply"
+          ]
+        },
+        {
+          "id": "l15",
+          "from": [
+            "agent",
+            "history"
+          ],
+          "to": [
+            "out",
+            "agent_history"
+          ]
+        },
+        {
+          "id": "l16",
+          "from": [
+            "in",
+            "agent_max_steps"
+          ],
+          "to": [
+            "agent",
+            "max_steps"
+          ]
+        },
+        {
+          "id": "l17",
+          "from": [
+            "in",
+            "agent_thinking"
+          ],
+          "to": [
+            "agent",
+            "thinking"
+          ]
+        },
+        {
+          "id": "l18",
+          "from": [
+            "in",
+            "agent_temperature"
+          ],
+          "to": [
+            "agent",
+            "temperature"
+          ]
+        },
+        {
+          "id": "l19",
+          "from": [
+            "in",
+            "agent_context"
+          ],
+          "to": [
+            "agent",
+            "context_length"
+          ]
+        }
+      ]
+    }
+  }
+}

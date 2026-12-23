@@ -1,0 +1,88 @@
+{
+  "format": "jig.layout",
+  "version": 8,
+  "id": "simple-side-page-template",
+  "type": "web_template",
+  "name": "Simple Side Page Template",
+  "description": "A page with a column beside its content, inside the site template: a Page's own components go in its Content and Side slots.",
+  "catalogue": "5e1d7c2a-6b0f-4c3e-9a1d-51735175e001",
+  "icon": null,
+  "parameters": [],
+  "sources": [],
+  "components": [
+    {
+      "id": "columns",
+      "type": "grid",
+      "parent": null,
+      "props": {
+        "columns": {
+          "kind": "static",
+          "value": 3
+        },
+        "phone_columns": {
+          "kind": "static",
+          "value": 1
+        },
+        "gap": {
+          "kind": "static",
+          "value": "lg"
+        }
+      },
+      "on": {},
+      "slot": "Content"
+    },
+    {
+      "id": "main",
+      "type": "column",
+      "parent": "columns",
+      "props": {
+        "gap": {
+          "kind": "static",
+          "value": "md"
+        },
+        "span_columns": {
+          "kind": "static",
+          "value": 2
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "content",
+      "type": "slot",
+      "parent": "main",
+      "props": {
+        "name": {
+          "kind": "static",
+          "value": "Content"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "side",
+      "type": "column",
+      "parent": "columns",
+      "props": {
+        "gap": {
+          "kind": "static",
+          "value": "sm"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "side_slot",
+      "type": "slot",
+      "parent": "side",
+      "props": {
+        "name": {
+          "kind": "static",
+          "value": "Side"
+        }
+      },
+      "on": {}
+    }
+  ],
+  "template": "layout:simple-site-template"
+}

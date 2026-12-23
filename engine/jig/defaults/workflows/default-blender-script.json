@@ -1,0 +1,393 @@
+{
+  "format": "jig.workflow",
+  "version": 12,
+  "id": "default-blender-script",
+  "name": "Run Script in Blender",
+  "root": "root",
+  "locked": false,
+  "catalogue": null,
+  "groups": {
+    "root": {
+      "name": "Run Script in Blender",
+      "interface": {
+        "inputs": [
+          {
+            "id": "file",
+            "name": "File",
+            "type": "string",
+            "default": "",
+            "description": "A .blend file, in the files folder unless the path is absolute; empty for Blender's start-up scene"
+          },
+          {
+            "id": "script",
+            "name": "Script",
+            "type": "string",
+            "default": "import bpy\n\nfor ob in bpy.data.objects:\n    print(ob.name, ob.type)\n",
+            "description": "Python run in Blender, with bpy"
+          },
+          {
+            "id": "arguments",
+            "name": "Arguments",
+            "type": "json",
+            "default": [],
+            "description": "A list given to the script after -- in sys.argv"
+          },
+          {
+            "id": "blender",
+            "name": "Blender",
+            "type": "string",
+            "default": "blender",
+            "description": "The Blender program: blender when it's on the PATH, or its path, such as /opt/blender/blender"
+          },
+          {
+            "id": "timeout",
+            "name": "Timeout",
+            "type": "float",
+            "default": 600.0,
+            "description": "Seconds before Blender is stopped, which fails the run; 0 waits as long as it takes"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "Output",
+            "type": "string",
+            "default": null,
+            "description": "What Blender and the script wrote"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -900.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "options",
+          "type": "data.parse_list",
+          "position": [
+            -560.0,
+            -320.0
+          ],
+          "values": {
+            "format": "lines",
+            "text": "--background\n--python-exit-code\n1\n--python-expr"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Blender's Options",
+            "width": 220
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "job",
+          "type": "input.string",
+          "position": [
+            -560.0,
+            -120.0
+          ],
+          "values": {
+            "string": "# Run Script in Blender: Script run in the .blend File opens, or in Blender's start-up scene\n# when it's empty, with the Arguments after -- in sys.argv, as Blender's --python has them.\nimport os\nimport sys\nimport traceback\n\nimport bpy\n\nat = sys.argv.index(\"--\")\nargs = sys.argv[at + 1 :]\nblend = args.pop(0)\nif blend:\n    if not os.path.isfile(blend):\n        sys.exit(f\"{blend} isn't there\")\n    bpy.ops.wm.open_mainfile(filepath=blend)\nscript = args.pop(0)\nsys.argv[at + 1 :] = args\ntry:\n    exec(compile(script, \"Script\", \"exec\"), {\"__name__\": \"__main__\"})\nexcept Exception as e:\n    traceback.print_exception(type(e), e, e.__traceback__.tb_next)\n    sys.exit(1)\n"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Job",
+            "width": 300
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "dashes",
+          "type": "input.string",
+          "position": [
+            -560.0,
+            80.0
+          ],
+          "values": {
+            "string": "--"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Then Its Own"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "args",
+          "type": "data.make_list",
+          "position": [
+            -220.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "all",
+          "type": "data.join_lists",
+          "position": [
+            20.0,
+            -160.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "run",
+          "type": "system.run_command",
+          "position": [
+            260.0,
+            -120.0
+          ],
+          "values": {
+            "fail_on_error": true
+          },
+          "properties": {},
+          "ui": {
+            "label": "Run Blender",
+            "width": 260
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "text",
+          "type": "input.string",
+          "position": [
+            -900.0,
+            360.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {
+            "label": "Script",
+            "width": 300
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            1000.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l0",
+          "from": [
+            "options",
+            "list"
+          ],
+          "to": [
+            "all",
+            "lists"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l1",
+          "from": [
+            "args",
+            "list"
+          ],
+          "to": [
+            "all",
+            "lists"
+          ],
+          "order": 1
+        },
+        {
+          "id": "l2",
+          "from": [
+            "job",
+            "string"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l3",
+          "from": [
+            "dashes",
+            "string"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 1
+        },
+        {
+          "id": "l4",
+          "from": [
+            "all",
+            "list"
+          ],
+          "to": [
+            "run",
+            "arguments"
+          ],
+          "order": null
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "blender"
+          ],
+          "to": [
+            "run",
+            "command"
+          ],
+          "order": null
+        },
+        {
+          "id": "l6",
+          "from": [
+            "in",
+            "timeout"
+          ],
+          "to": [
+            "run",
+            "timeout"
+          ],
+          "order": null
+        },
+        {
+          "id": "l10",
+          "from": [
+            "in",
+            "file"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 2
+        },
+        {
+          "id": "l11",
+          "from": [
+            "text",
+            "string"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 3
+        },
+        {
+          "id": "l12",
+          "from": [
+            "in",
+            "script"
+          ],
+          "to": [
+            "text",
+            "string"
+          ],
+          "order": null
+        },
+        {
+          "id": "l13",
+          "from": [
+            "in",
+            "arguments"
+          ],
+          "to": [
+            "all",
+            "lists"
+          ],
+          "order": 2
+        },
+        {
+          "id": "l30",
+          "from": [
+            "run",
+            "stdout"
+          ],
+          "to": [
+            "out",
+            "output"
+          ],
+          "order": null
+        }
+      ],
+      "asset": {
+        "catalogue": "b85634d7-6b0f-4dbf-871e-a848a4683646",
+        "description": "Runs a Python script inside Blender, in the background through Run Command, with bpy, Blender's own API: in a .blend file, or Blender's start-up scene when File is empty, its Arguments after -- in sys.argv. It saves nothing unless the script does (bpy.ops.wm.save_mainfile()). It runs any code, as Run Command does.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "3d",
+          "blender",
+          "script",
+          "python"
+        ]
+      },
+      "icon": "lucide:file-code",
+      "icon_colour": null,
+      "link": null
+    }
+  }
+}

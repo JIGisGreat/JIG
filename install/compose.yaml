@@ -1,0 +1,24 @@
+services:
+  jig:
+    image: jigisgreat/jig:latest
+    container_name: jig
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    ports:
+      - "${ADDRESS:-127.0.0.1}:${PORT}:8730"
+    environment:
+      - TZ=${TZ}
+      - OLLAMA_HOST=${OLLAMA_HOST}
+      - JIG_ALLOWED_HOSTS=${JIG_ALLOWED_HOSTS:-}
+      - JIG_TRUSTED_PROXIES=${JIG_TRUSTED_PROXIES:-}
+    volumes:
+      - ./jig-data:/jig
+      - ./files:/files
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8730/api/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3

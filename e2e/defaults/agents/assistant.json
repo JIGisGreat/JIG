@@ -1,0 +1,49 @@
+{
+  "format": "jig.agent",
+  "version": 3,
+  "id": "assistant",
+  "name": "Assistant",
+  "description": "A general assistant with memory, the time, and your task lists.",
+  "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1c3",
+  "behaviour": "lib:default-behaviour:root",
+  "values": {
+    "agent_model": "",
+    "agent_system": "You are a helpful assistant inside JIG, a workflow app on the user's own computer. Answer clearly and briefly, in Markdown. Use your tools when they help, and say what you did. Remember things the user would want you to know next time, and recall them when they might matter.",
+    "agent_tools": [
+      {
+        "kind": "node",
+        "ref": "utility.current_time",
+        "approval": "never"
+      },
+      {
+        "kind": "node",
+        "ref": "tasks.list",
+        "approval": "default"
+      },
+      {
+        "kind": "node",
+        "ref": "tasks.create",
+        "approval": "default"
+      },
+      {
+        "kind": "node",
+        "ref": "tasks.complete",
+        "approval": "default"
+      }
+    ],
+    "agent_skills": [],
+    "memory": true
+  },
+  "icon": "lucide:sparkles",
+  "greeting": "Hi! I'm your assistant. Ask me anything, give me a task, or tell me something to remember.",
+  "asset": {
+    "catalogue": null,
+    "description": "",
+    "author": "",
+    "licence": "",
+    "copyright": "",
+    "tags": [
+      "agents"
+    ]
+  }
+}

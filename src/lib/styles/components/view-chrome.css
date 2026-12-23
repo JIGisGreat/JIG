@@ -1,0 +1,64 @@
+/* A view's floating chrome, its zoom buttons and its minimap (E76): the Node Editor's are Svelte
+   Flow's Controls and MiniMap, given these tokens through its `--xy-*` variables
+   (node-editor.css), and a canvas's are drawn with these classes (app/canvas/CanvasControls.svelte,
+   Minimap.svelte), so a change here reaches both. Svelte Flow's own stylesheet isn't in a layer,
+   so it beats a rule here on what it sets itself: its look is changed through its variables. */
+
+:root {
+    /* Svelte Flow's sizes, which it sets in px: 26px buttons with 12px icons, a 200 by 150px
+       minimap. */
+    --view-button-size:          1.625rem;
+    --view-button-icon:          0.75rem;
+    --view-button-bg:            var(--colour-bg-surface);
+    --view-button-bg-hover:      var(--colour-border-default);
+    --view-button-colour:        var(--colour-text-primary);
+    --view-button-border:        var(--colour-border-default);
+
+    --minimap-inline-size:       12.5rem;
+    --minimap-block-size:        9.375rem;
+    --minimap-bg:                var(--colour-bg-surface);
+    --minimap-mask:              color-mix(in srgb, var(--colour-bg-base) 60%, transparent);
+    --minimap-view-stroke:       var(--colour-primary);
+    --minimap-view-stroke-width: 2;
+    --minimap-node:              color-mix(in srgb, var(--colour-text-tertiary) 55%, transparent);
+}
+
+/* The buttons' column and the minimap, rounded like the rest of the window's floating panels. */
+.view-panel,
+.svelte-flow .svelte-flow__controls,
+.svelte-flow .svelte-flow__minimap {
+    overflow:      hidden;
+    border:        var(--border-width-sm) solid var(--colour-border-default);
+    border-radius: var(--radius-md);
+    box-shadow:    var(--shadow-md);
+}
+
+/* A canvas's buttons, as Svelte Flow draws its own. */
+.view-button {
+    display:          flex;
+    justify-content:  center;
+    align-items:      center;
+    inline-size:      var(--view-button-size);
+    block-size:       var(--view-button-size);
+    padding:          0.25rem;
+    border:           none;
+    border-block-end: 1px solid var(--view-button-border);
+    background:       var(--view-button-bg);
+    color:            var(--view-button-colour);
+    cursor:           pointer;
+    user-select:      none;
+}
+
+.view-button:last-child,
+.svelte-flow .svelte-flow__controls-button:last-child { border-block-end: none; }
+.view-button:hover         { background: var(--view-button-bg-hover); }
+.view-button:focus-visible { box-shadow: var(--shadow-focus-ring); outline: none; }
+.view-button:disabled      { pointer-events: none; }
+.view-button:disabled svg  { fill-opacity: 0.4; }
+
+.view-button svg {
+    inline-size:     100%;
+    max-inline-size: var(--view-button-icon);
+    max-block-size:  var(--view-button-icon);
+    fill:            currentColor;
+}

@@ -1,0 +1,44 @@
+[
+	{
+		"name": "a Repeat over the list: its Item bindings follow, the whole item and other fields stay",
+		"mine": ["menu"],
+		"from": "Label",
+		"to": "Title",
+		"components": [
+			{ "id": "r", "type": "repeat", "parent": null, "props": { "items": { "kind": "param", "param": "menu" } } },
+			{ "id": "a", "type": "text", "parent": "r", "props": { "text": { "kind": "item", "field": "Label" } } },
+			{ "id": "b", "type": "text", "parent": "r", "props": { "text": { "kind": "item" } } },
+			{ "id": "c", "type": "text", "parent": "r", "props": { "text": { "kind": "item", "field": "Link" } } },
+			{ "id": "d", "type": "text", "parent": "r", "props": { "text": { "kind": "static", "value": "Label" } } }
+		],
+		"fields": { "a": "Title", "c": "Link" }
+	},
+	{
+		"name": "matched as a component reads a field, and one already named so is left",
+		"mine": ["menu"],
+		"from": "Label",
+		"to": "Title",
+		"components": [
+			{ "id": "r", "type": "repeat", "parent": null, "props": { "items": { "kind": "param", "param": "menu" } } },
+			{ "id": "a", "type": "text", "parent": "r", "props": { "text": { "kind": "item", "field": "label" } } },
+			{ "id": "b", "type": "text", "parent": "r", "props": { "text": { "kind": "item", "field": "Title" } } }
+		],
+		"fields": { "a": "Title", "b": "Title" }
+	},
+	{
+		"name": "the nearest Repeat is the one that counts, through containers, and a widget's parameter bindings follow",
+		"mine": ["menu"],
+		"from": "Label",
+		"to": "Title",
+		"components": [
+			{ "id": "r", "type": "repeat", "parent": null, "props": { "items": { "kind": "param", "param": "menu" } } },
+			{ "id": "box", "type": "card", "parent": "r", "props": {} },
+			{ "id": "a", "type": "text", "parent": "box", "props": { "text": { "kind": "item", "field": "Label" } } },
+			{ "id": "w", "type": "widget", "parent": "box", "props": {}, "params": { "x": { "kind": "item", "field": "Label" } } },
+			{ "id": "other", "type": "repeat", "parent": "box", "props": { "items": { "kind": "param", "param": "links" } } },
+			{ "id": "in", "type": "text", "parent": "other", "props": { "text": { "kind": "item", "field": "Label" } } },
+			{ "id": "out", "type": "text", "parent": null, "props": { "text": { "kind": "item", "field": "Label" } } }
+		],
+		"fields": { "a": "Title", "w": "Title", "in": "Label", "out": "Label" }
+	}
+]

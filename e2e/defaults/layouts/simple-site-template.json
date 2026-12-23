@@ -1,0 +1,103 @@
+{
+  "format": "jig.layout",
+  "version": 8,
+  "id": "simple-site-template",
+  "type": "web_template",
+  "name": "Simple Site Template",
+  "description": "The site template: its header, a Content slot every page and post fills, and its footer.",
+  "catalogue": "5e1d7c2a-6b0f-4c3e-9a1d-51735175e001",
+  "icon": null,
+  "parameters": [
+    {
+      "id": "pages",
+      "name": "Pages",
+      "type": "list",
+      "default": [
+        {
+          "Title": "Home",
+          "Link": ""
+        },
+        {
+          "Title": "About",
+          "Link": ""
+        }
+      ],
+      "description": "The site's pages, for its menu: given when it's published",
+      "fields": [
+        {
+          "name": "Title",
+          "kind": "text"
+        },
+        {
+          "name": "Link",
+          "kind": "link"
+        }
+      ]
+    }
+  ],
+  "sources": [],
+  "components": [
+    {
+      "id": "header",
+      "type": "widget",
+      "parent": null,
+      "props": {},
+      "on": {},
+      "widget": "layout:simple-site-header",
+      "params": {
+        "pages": {
+          "kind": "param",
+          "param": "pages"
+        }
+      }
+    },
+    {
+      "id": "main",
+      "type": "column",
+      "parent": null,
+      "props": {
+        "gap": {
+          "kind": "static",
+          "value": "lg"
+        },
+        "padding": {
+          "kind": "static",
+          "value": "lg"
+        },
+        "width": {
+          "kind": "static",
+          "value": "fixed"
+        },
+        "fixed_width": {
+          "kind": "static",
+          "value": 760
+        },
+        "place": {
+          "kind": "static",
+          "value": "top"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "content",
+      "type": "slot",
+      "parent": "main",
+      "props": {
+        "name": {
+          "kind": "static",
+          "value": "Content"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "footer",
+      "type": "widget",
+      "parent": null,
+      "props": {},
+      "on": {},
+      "widget": "layout:simple-site-footer"
+    }
+  ]
+}

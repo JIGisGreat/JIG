@@ -1,0 +1,93 @@
+{
+  "format": "jig.layout",
+  "version": 8,
+  "id": "simple-site-footer",
+  "type": "widget",
+  "name": "Simple Site Footer",
+  "description": "The site's name and a line, along the foot of every page.",
+  "catalogue": "5e1d7c2a-6b0f-4c3e-9a1d-51735175e001",
+  "icon": null,
+  "parameters": [],
+  "sources": [],
+  "components": [
+    {
+      "id": "foot",
+      "type": "column",
+      "parent": null,
+      "props": {
+        "gap": {
+          "kind": "static",
+          "value": "sm"
+        },
+        "padding": {
+          "kind": "static",
+          "value": "md"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "line",
+      "type": "divider",
+      "parent": "foot",
+      "props": {},
+      "on": {}
+    },
+    {
+      "id": "names",
+      "type": "row",
+      "parent": "foot",
+      "props": {
+        "justify": {
+          "kind": "static",
+          "value": "between"
+        },
+        "gap": {
+          "kind": "static",
+          "value": "md"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "parent": "names",
+      "props": {
+        "text": {
+          "kind": "static",
+          "value": "My Site"
+        },
+        "size": {
+          "kind": "static",
+          "value": "xs"
+        },
+        "tone": {
+          "kind": "static",
+          "value": "secondary"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "made",
+      "type": "text",
+      "parent": "names",
+      "props": {
+        "text": {
+          "kind": "static",
+          "value": "Made with JIG"
+        },
+        "size": {
+          "kind": "static",
+          "value": "xs"
+        },
+        "tone": {
+          "kind": "static",
+          "value": "tertiary"
+        }
+      },
+      "on": {}
+    }
+  ]
+}

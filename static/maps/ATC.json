@@ -1,0 +1,1 @@
+{"type":"Topology","centre":[123.586,-12.433],"transform":{"scale":[0.0005,0.0005],"translate":[123.575043,-12.438572]},"objects":{"regions":{"type":"GeometryCollection","geometries":[{"type":"Polygon","arcs":[[0,1]],"properties":{"name":"Ashmore and Cartier Islands","code":"ATC+00?"}}]}},"arcs":[[[0,24],[44,-3],[1,-21]],[[45,0],[-44,4],[-1,20]]]}

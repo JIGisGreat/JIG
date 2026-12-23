@@ -1,0 +1,52 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-automation",
+  "name": "Automation",
+  "icon": "lucide:clock",
+  "order": 2,
+  "description": "The Automations editor, for making and running automations, with Info for what they did.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "automation-s1",
+    "dir": "column",
+    "ratio": 0.744,
+    "a": {
+      "kind": "area",
+      "id": "automation-a1",
+      "type": "automations",
+      "spaces": {
+        "automations": {
+          "query": "",
+          "filter": "all",
+          "selected": null,
+          "sidebar": true
+        }
+      },
+      "settings": {
+        "automations": {
+          "open": false
+        }
+      }
+    },
+    "b": {
+      "kind": "area",
+      "id": "automation-a2",
+      "type": "info",
+      "spaces": {
+        "info": {
+          "filter": "all",
+          "query": ""
+        }
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

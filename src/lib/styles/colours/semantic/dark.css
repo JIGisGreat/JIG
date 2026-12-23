@@ -1,0 +1,312 @@
+/* Dark */
+
+:root {
+
+    /* Primary & Accent */
+
+    --colour-primary-dark:                    var(--primitive-primary-500);
+    --colour-primary-subtle-dark:             var(--primitive-primary-900);
+    --colour-accent-dark:                     var(--primitive-accent-500);
+    --colour-accent-subtle-dark:              var(--primitive-accent-900);
+
+    /* Text */
+
+    --colour-text-primary-dark:               var(--primitive-neutral-50);
+    --colour-text-secondary-dark:             var(--primitive-neutral-400);
+    --colour-text-tertiary-dark:              var(--primitive-neutral-500);
+    --colour-text-on-primary-dark:            var(--primitive-neutral-1000);
+    --colour-text-input-dark:                 var(--primitive-neutral-200);
+    --colour-text-inverse-dark:               var(--primitive-neutral-900);
+    --colour-text-link-dark:                  var(--primitive-primary-400);
+    --colour-text-link-hover-dark:            var(--primitive-primary-300);
+    --colour-text-link-visited-dark:          var(--primitive-primary-100);
+    --colour-text-disabled-dark:              var(--primitive-primary-600);
+
+    /* Background */
+
+    --colour-bg-base-dark:                    var(--primitive-neutral-950);
+    --colour-bg-subtle-dark:                  var(--primitive-neutral-950);
+    --colour-bg-inverse-dark:                 var(--primitive-neutral-100);
+    --colour-bg-surface-dark:                 var(--primitive-neutral-900);
+    --colour-bg-surface-raised-dark:          var(--primitive-neutral-800);
+    --colour-bg-overlay-dark:                 color-mix(in srgb, var(--primitive-neutral-900) calc(var(--opacity-70) * 100%), transparent);
+    --colour-bg-shadow-dark:                  color-mix(in srgb, var(--primitive-neutral-1000) calc(var(--opacity-25) * 100%), transparent);
+
+    /* Border */
+
+    --colour-border-default-dark:             var(--primitive-neutral-800);
+    --colour-border-hover-dark:               var(--primitive-neutral-700);
+    --colour-border-error-dark:               var(--primitive-error-500);
+    --colour-border-focus-dark:               var(--primitive-primary-500);
+    --colour-border-strong-dark:              var(--primitive-neutral-600);
+
+    /* State */
+
+    --colour-state-disabled-bg-dark:          var(--primitive-neutral-900);
+    --colour-state-disabled-text-dark:        var(--primitive-neutral-600);
+    --colour-state-focus-ring-dark:           color-mix(in srgb, var(--colour-primary) calc(var(--opacity-30) * 100%), transparent);
+    --colour-state-highlight-dark:            var(--primitive-primary-900);
+    --colour-state-hover-dark:                color-mix(in srgb, var(--primitive-neutral-50) calc(var(--opacity-10) * 100%), transparent);
+    --colour-state-pressed-dark:              color-mix(in srgb, var(--primitive-neutral-50) calc(var(--opacity-15) * 100%), transparent);
+    --colour-state-selected-dark:             var(--primitive-primary-900);
+    --colour-state-skeleton-dark:             var(--primitive-neutral-800);
+
+    /* Feedback */
+
+    /* Error */
+
+    --colour-feedback-error-dark:             var(--primitive-error-500);
+    --colour-feedback-error-subtle-dark:      var(--primitive-error-900);
+    --colour-feedback-error-text-dark:        var(--primitive-error-200);
+    
+    /* Info */
+
+    --colour-feedback-info-dark:              var(--primitive-info-500);
+    --colour-feedback-info-subtle-dark:       var(--primitive-info-900);
+    --colour-feedback-info-text-dark:         var(--primitive-info-200);
+    
+    /* Success */
+    
+    --colour-feedback-success-dark:           var(--primitive-success-500);
+    --colour-feedback-success-subtle-dark:    var(--primitive-success-900);
+    --colour-feedback-success-text-dark:      var(--primitive-success-200);
+    
+    /* Warning */
+    
+    --colour-feedback-warning-dark:           var(--primitive-warning-500);
+    --colour-feedback-warning-subtle-dark:    var(--primitive-warning-900);
+    --colour-feedback-warning-text-dark:      var(--primitive-warning-200);
+
+    /* Undetermined */
+    --colour-feedback-undetermined-dark:        var(--primitive-neutral-500);
+    --colour-feedback-undetermined-subtle-dark: var(--primitive-neutral-900);
+    --colour-feedback-undetermined-text-dark:   var(--primitive-neutral-200);
+ 
+    --shadow-focus-ring-dark:                 0 0 0 2px var(--colour-border-focus-dark), 0 0 var(--size-sm) var(--colour-state-focus-ring-dark);
+
+    /* Star rating */
+
+    --colour-star-dark:                       var(--primitive-amber-400);
+
+    /* Charts */
+
+    --colour-chart-1-dark:                    var(--primitive-chart-1-dark);
+    --colour-chart-2-dark:                    var(--primitive-chart-2-dark);
+    --colour-chart-3-dark:                    var(--primitive-chart-3-dark);
+    --colour-chart-4-dark:                    var(--primitive-chart-4-dark);
+    --colour-chart-5-dark:                    var(--primitive-chart-5-dark);
+    --colour-chart-6-dark:                    var(--primitive-chart-6-dark);
+    --colour-chart-7-dark:                    var(--primitive-chart-7-dark);
+    --colour-chart-8-dark:                    var(--primitive-chart-8-dark);
+    --colour-chart-low-dark:                  var(--primitive-chart-low-dark);
+    --colour-chart-high-dark:                 var(--primitive-chart-high-dark);
+
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+
+        /* Primary & Accent */
+
+        --colour-primary:                     var(--colour-primary-dark);
+        --colour-primary-subtle:              var(--colour-primary-subtle-dark);
+        --colour-accent:                      var(--colour-accent-dark);
+        --colour-accent-subtle:               var(--colour-accent-subtle-dark);
+
+        /* Text */
+
+        --colour-text-primary:                var(--colour-text-primary-dark);
+        --colour-text-secondary:              var(--colour-text-secondary-dark);
+        --colour-text-tertiary:               var(--colour-text-tertiary-dark);
+        --colour-text-on-primary:             var(--colour-text-on-primary-dark);
+        --colour-text-input:                  var(--colour-text-input-dark);
+        --colour-text-inverse:                var(--colour-text-inverse-dark);
+        --colour-text-link:                   var(--colour-text-link-dark);
+        --colour-text-link-hover:             var(--colour-text-link-hover-dark);
+        --colour-text-link-visited:           var(--colour-text-link-visited-dark);
+        --colour-text-disabled:               var(--colour-text-disabled-dark);
+
+        /* Background */
+
+        --colour-bg-base:                     var(--colour-bg-base-dark);
+        --colour-bg-subtle:                   var(--colour-bg-subtle-dark);
+        --colour-bg-inverse:                  var(--colour-bg-inverse-dark);
+        --colour-bg-surface:                  var(--colour-bg-surface-dark);
+        --colour-bg-surface-raised:           var(--colour-bg-surface-raised-dark);
+        --colour-bg-overlay:                  var(--colour-bg-overlay-dark);
+        --colour-bg-shadow:                   var(--colour-bg-shadow-dark);
+
+        /* Border */
+
+        --colour-border-default:              var(--colour-border-default-dark);
+        --colour-border-hover:                var(--colour-border-hover-dark);
+        --colour-border-error:                var(--colour-border-error-dark);
+        --colour-border-focus:                var(--colour-border-focus-dark);
+        --colour-border-strong:               var(--colour-border-strong-dark);
+
+        /* State */
+
+        --colour-state-disabled-bg:           var(--colour-state-disabled-bg-dark);
+        --colour-state-disabled-text:         var(--colour-state-disabled-text-dark);
+        --colour-state-focus-ring:            var(--colour-state-focus-ring-dark);
+        --colour-state-highlight:             var(--colour-state-highlight-dark);
+        --colour-state-hover:                 var(--colour-state-hover-dark);
+        --colour-state-pressed:               var(--colour-state-pressed-dark);
+        --colour-state-selected:              var(--colour-state-selected-dark);
+        --colour-state-skeleton:              var(--colour-state-skeleton-dark);
+
+        /* Feedback */
+
+        /* Error */
+
+        --colour-feedback-error:              var(--colour-feedback-error-dark);
+        --colour-feedback-error-subtle:       var(--colour-feedback-error-subtle-dark);
+        --colour-feedback-error-text:         var(--colour-feedback-error-text-dark);
+
+        /* Info */
+
+        --colour-feedback-info:               var(--colour-feedback-info-dark);
+        --colour-feedback-info-subtle:        var(--colour-feedback-info-subtle-dark);
+        --colour-feedback-info-text:          var(--colour-feedback-info-text-dark);
+
+        /* Success */
+
+        --colour-feedback-success:            var(--colour-feedback-success-dark);
+        --colour-feedback-success-subtle:     var(--colour-feedback-success-subtle-dark);
+        --colour-feedback-success-text:       var(--colour-feedback-success-text-dark);
+
+        /* Warning */
+
+        --colour-feedback-warning:            var(--colour-feedback-warning-dark);
+        --colour-feedback-warning-subtle:     var(--colour-feedback-warning-subtle-dark);
+        --colour-feedback-warning-text:       var(--colour-feedback-warning-text-dark);
+
+        /* Undetermined */
+        --colour-feedback-undetermined:         var(--colour-feedback-undetermined-dark);
+        --colour-feedback-undetermined-subtle:  var(--colour-feedback-undetermined-subtle-dark);
+        --colour-feedback-undetermined-text:    var(--colour-feedback-undetermined-text-dark);
+
+        --shadow-focus-ring:                  var(--shadow-focus-ring-dark);
+
+        /* Star rating */
+
+        --colour-star:                        var(--colour-star-dark);
+
+        /* Charts */
+
+        --colour-chart-1:                     var(--colour-chart-1-dark);
+        --colour-chart-2:                     var(--colour-chart-2-dark);
+        --colour-chart-3:                     var(--colour-chart-3-dark);
+        --colour-chart-4:                     var(--colour-chart-4-dark);
+        --colour-chart-5:                     var(--colour-chart-5-dark);
+        --colour-chart-6:                     var(--colour-chart-6-dark);
+        --colour-chart-7:                     var(--colour-chart-7-dark);
+        --colour-chart-8:                     var(--colour-chart-8-dark);
+        --colour-chart-low:                   var(--colour-chart-low-dark);
+        --colour-chart-high:                  var(--colour-chart-high-dark);
+
+    }
+}
+
+:root[data-theme="dark"] {
+
+    /* Primary & Accent */
+
+    --colour-primary:                         var(--colour-primary-dark);
+    --colour-primary-subtle:                  var(--colour-primary-subtle-dark);
+    --colour-accent:                          var(--colour-accent-dark);
+    --colour-accent-subtle:                   var(--colour-accent-subtle-dark);
+
+    /* Text */
+
+    --colour-text-primary:                    var(--colour-text-primary-dark);
+    --colour-text-secondary:                  var(--colour-text-secondary-dark);
+    --colour-text-tertiary:                   var(--colour-text-tertiary-dark);
+    --colour-text-on-primary:                 var(--colour-text-on-primary-dark);
+    --colour-text-input:                      var(--colour-text-input-dark);
+    --colour-text-inverse:                    var(--colour-text-inverse-dark);
+    --colour-text-link:                       var(--colour-text-link-dark);
+    --colour-text-link-hover:                 var(--colour-text-link-hover-dark);
+    --colour-text-link-visited:               var(--colour-text-link-visited-dark);
+    --colour-text-disabled:                   var(--colour-text-disabled-dark);
+
+    /* Background */
+
+    --colour-bg-base:                         var(--colour-bg-base-dark);
+    --colour-bg-subtle:                       var(--colour-bg-subtle-dark);
+    --colour-bg-inverse:                      var(--colour-bg-inverse-dark);
+    --colour-bg-surface:                      var(--colour-bg-surface-dark);
+    --colour-bg-surface-raised:               var(--colour-bg-surface-raised-dark);
+    --colour-bg-overlay:                      var(--colour-bg-overlay-dark);
+    --colour-bg-shadow:                       var(--colour-bg-shadow-dark);
+
+    /* Border */
+
+    --colour-border-default:                  var(--colour-border-default-dark);
+    --colour-border-hover:                    var(--colour-border-hover-dark);
+    --colour-border-error:                    var(--colour-border-error-dark);
+    --colour-border-focus:                    var(--colour-border-focus-dark);
+    --colour-border-strong:                   var(--colour-border-strong-dark);
+
+    /* State */
+
+    --colour-state-disabled-bg:               var(--colour-state-disabled-bg-dark);
+    --colour-state-disabled-text:             var(--colour-state-disabled-text-dark);
+    --colour-state-focus-ring:                var(--colour-state-focus-ring-dark);
+    --colour-state-highlight:                 var(--colour-state-highlight-dark);
+    --colour-state-hover:                     var(--colour-state-hover-dark);
+    --colour-state-pressed:                   var(--colour-state-pressed-dark);
+    --colour-state-selected:                  var(--colour-state-selected-dark);
+    --colour-state-skeleton:                  var(--colour-state-skeleton-dark);
+
+    /* Feedback */
+
+    /* Error */
+
+    --colour-feedback-error:                  var(--colour-feedback-error-dark);
+    --colour-feedback-error-subtle:           var(--colour-feedback-error-subtle-dark);
+    --colour-feedback-error-text:             var(--colour-feedback-error-text-dark);
+
+    /* Info */
+
+    --colour-feedback-info:                   var(--colour-feedback-info-dark);
+    --colour-feedback-info-subtle:            var(--colour-feedback-info-subtle-dark);
+    --colour-feedback-info-text:              var(--colour-feedback-info-text-dark);
+
+    /* Success */
+
+    --colour-feedback-success:                var(--colour-feedback-success-dark);
+    --colour-feedback-success-subtle:         var(--colour-feedback-success-subtle-dark);
+    --colour-feedback-success-text:           var(--colour-feedback-success-text-dark);
+
+    /* Warning */
+
+    --colour-feedback-warning:                var(--colour-feedback-warning-dark);
+    --colour-feedback-warning-subtle:         var(--colour-feedback-warning-subtle-dark);
+    --colour-feedback-warning-text:           var(--colour-feedback-warning-text-dark);
+
+    /* Undetermined */
+    --colour-feedback-undetermined:           var(--colour-feedback-undetermined-dark);
+    --colour-feedback-undetermined-subtle:    var(--colour-feedback-undetermined-subtle-dark);
+    --colour-feedback-undetermined-text:      var(--colour-feedback-undetermined-text-dark);
+
+    --shadow-focus-ring:                      var(--shadow-focus-ring-dark);
+
+    /* Star rating */
+
+    --colour-star:                            var(--colour-star-dark);
+
+    /* Charts */
+
+    --colour-chart-1:                         var(--colour-chart-1-dark);
+    --colour-chart-2:                         var(--colour-chart-2-dark);
+    --colour-chart-3:                         var(--colour-chart-3-dark);
+    --colour-chart-4:                         var(--colour-chart-4-dark);
+    --colour-chart-5:                         var(--colour-chart-5-dark);
+    --colour-chart-6:                         var(--colour-chart-6-dark);
+    --colour-chart-7:                         var(--colour-chart-7-dark);
+    --colour-chart-8:                         var(--colour-chart-8-dark);
+    --colour-chart-low:                       var(--colour-chart-low-dark);
+    --colour-chart-high:                      var(--colour-chart-high-dark);
+
+}

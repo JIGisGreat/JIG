@@ -1,0 +1,15 @@
+/* Accent */
+
+:root {
+    --primitive-accent-50:   var(--primitive-orange-50);
+    --primitive-accent-100:  var(--primitive-orange-100);
+    --primitive-accent-200:  var(--primitive-orange-200);
+    --primitive-accent-300:  var(--primitive-orange-300);
+    --primitive-accent-400:  var(--primitive-orange-400);
+    --primitive-accent-500:  var(--primitive-orange-500);
+    --primitive-accent-600:  var(--primitive-orange-600);
+    --primitive-accent-700:  var(--primitive-orange-700);
+    --primitive-accent-800:  var(--primitive-orange-800);
+    --primitive-accent-900:  var(--primitive-orange-900);
+    --primitive-accent-950:  var(--primitive-orange-950);
+}

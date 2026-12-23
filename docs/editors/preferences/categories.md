@@ -1,0 +1,40 @@
+# Categories
+
+> Status: Implemented; Planned: a default image model, further asset library locations, an editable keymap, pies of the user's own, and restarting the engine from Environment.
+
+Preferences lists its categories in a column on the left, under a [search](layout.md#search), Interface first, the one it opens on. The chosen category's settings are in the body, on inner tabs where a page has several parts ([Layout](layout.md#layout)). This page says what each category holds, with the inner tabs named in **bold**, then how a project's settings are edited, and what's planned.
+
+## What each holds
+
+| Category | Holds |
+|---|---|
+| **Interface** | **Display**: the Resolution Scale and Reduce Motion, Translation, and Pictures from the Web ([Interface](interface.md)); **Window**: Home, the Status Bar, the Tray and desktop Notifications; **Sounds**: the pack, the master volume and Mute, and the events' and interactions' sounds ([Sounds](interface.md#sounds)); **Editors**: Open Editors, All Editors' Toolbar & Sidebar, and Per Editor, each kind's own and its view options ([Editors](interface.md#editors)) |
+| **Themes** | **Theme**: the theme, light or dark, and the Maximized Area's outline; **Background**: All Editors', Per Editor's and the Sign-in Screen's; **Node Editor**: Noodle Curving and zone colours ([Themes](themes.md)) |
+| **AI** | **Models**, JIG's and the image files as cards in a panel for each type ([Models](models.md#models)), and Loading: Keep Models Loaded ([by demand](../../ai/models/runtime.md#loading-by-demand)) and Context When Not Set ([ai/context.md](../../ai/context.md#the-context-window)); **Add Model**, from a repository, a link or a file ([the store](../../ai/models/model-store.md)); **Model Providers**, a card each, with Test Connection ([ai/models/connections.md](../../ai/models/connections.md)); **Default Models** ([the value](../../ai/models/connections.md#the-model-value)), Image among them, with a Text Encoder and VAE when it's a diffusion model, and Speech for [dictation](../window/status-bar.md#dictation); **Model Profiles**, options kept per model and use ([ai/models/nodes.md](../../ai/models/nodes.md#model-profiles)); **Agents**: approvals ([ai/tools/approving.md](../../ai/tools/approving.md)), Keep Old Branches ([branches](../../ai/context.md#branches)) and Web Search, its provider: SearXNG, Tavily or DuckDuckGo's results page ([nodes/web.md](../../nodes/web.md#search-providers)) |
+| **Connections** | **Accounts**, a card for each account on another service, for calendars, contacts and mail: its servers, password or OAuth client, Sign In and Test Account; Add Account from an email address ([communication/accounts.md](../../communication/accounts.md#preferences--connections--accounts)). **MCP**: the servers agents reach tools through, a card each, with Test Server ([ai/mcp/servers.md](../../ai/mcp/servers.md#preferences--connections--mcp)), and MCP Server, JIG offering the tools picked to other clients ([ai/mcp/jig-as-a-server.md](../../ai/mcp/jig-as-a-server.md)). **SSH Keys**: the agent and keys as status lines, each with Rotate and Install on Host, and known hosts, host nicknames and Trusted Signers as tables ([ssh-keys/preferences.md](../../architecture/ssh-keys/preferences.md)). A line over the tabs says the model providers are under AI, and goes there |
+| **Database** | JIG's own database or a SurrealDB server's address and user (its password only from the system's environment), with where it is and whether it's connected ([architecture/database/server.md](../../architecture/database/server.md#surrealdb)) |
+| **Environment** | Environment variables: JIG's own changes, the system's too with Show All, saying what a change reaches and which wait for the engine to restart ([deployment/settings.md](../../architecture/deployment/settings.md#settings)), each with a *Secret* box, and whether the secrets are locked or, with no account, kept plain ([sign-in/secrets.md](../../architecture/sign-in/secrets.md#secrets)) |
+| **Save & Load** | **Saving**: Auto Save, off by default, and its Timer in minutes; **Assets**: the Author, Licence and Copyright new assets get, and the Asset Libraries ([Save & Load](save-and-load.md)) |
+| **File Paths** | **Locations**: the storage locations in a table, each with its path and what it holds (config, data, cache, files and logs, and the folders in Data that are large or kept apart: models, runtimes and the database) ([deployment/running.md](../../architecture/deployment/running.md#files-and-storage)); **Cache & Logs**: the result cache with its size and Clear Cache, and the log files with their size and rotation limits ([logging.md](../../architecture/logging.md#log-files)) |
+| **Defaults** | **Shipped**: everything JIG ships (workflows, prompts, skills, agents, automations, dashboards, widgets, task lists and catalogues), with its state, Revert / Restore / Add for each, and Restore Shipped Assets for all ([library/sharing/defaults.md](../../library/sharing/defaults.md)); **Start Over** deletes everything made, keeping only the defaults, confirmed by the authenticator's code with sign-in on ([library/sharing/defaults.md](../../library/sharing/defaults.md#delete-everything)). File › Restore Defaults… opens it |
+| **Imports** | Every import but a backup, newest first: its name, when, size and the Keep ticks it took, and each thing it added or replaced with its state (as imported, changed or removed); **Reset** for one thing or all, **Remove…** and **Forget…** ([library/sharing/importing.md](../../library/sharing/importing.md#the-imports-list)) |
+| **Keymap** | Every shortcut, read only for now: a panel for the window and each editor, its shortcuts in a table, on a tab for the **Window** and one for each group of editors as the editor menus group them (**Build**, **AI**, **Organize**, **Data**, **Media**, **System**) |
+| **System** | **About**: version and build ([architecture/deployment/running.md](../../architecture/deployment/running.md#version)), Python, platform, connection, and the [Machine](models.md#machine) it runs on: storage, CPU, memory and GPUs; **Runs**: the run queue's maximum wait, how often a slow run can be passed, and how many light runs go alongside ([graph/execution/run-queue.md](../../graph/execution/run-queue.md#run-priority)); **Runtimes**: llama.cpp, PyTorch and Chromium ([installed](../../ai/models/runtime.md#installed-from-preferences)); **Containers**: Longest Run Timeout, the most the Containers editor's Run tab waits, a day by default, 0 for no cap ([The Run tab](../containers/logs-and-console.md#the-run-tab)) |
+| **Account** | The one account ([architecture/sign-in/account.md](../../architecture/sign-in/account.md#preferences--account)): **Signed In**, signing out and the browsers signed in; **Secrets**, their lock, the key file and the recovery key; **Password & Codes**, the password, a new authenticator and recovery codes; **API Tokens**; **Limits**, the limits on what goes out ([architecture/safeguards/what-goes-out.md](../../architecture/safeguards/what-goes-out.md#the-limits)) |
+
+## Settings For
+
+**Settings For** sits above AI and Environment, as VS Code's *User* and *Workspace* tabs do ([library/projects.md](../../library/projects.md#settings)). It's one of:
+
+- *All Projects*, Preferences' own settings;
+- a project (the window's, when there is one). Those pages then edit the project's overrides, each marked with Use Preferences' to clear it.
+
+AI's Models, Add Model and Model Providers tabs say they're the same in every project.
+
+## Planned
+
+- **AI**: a default image model, beside the chat, embedding and vision models' ([ai/models/README.md](../../ai/models/README.md)).
+- **Libraries**: further asset library locations ([library/assets.md](../../library/assets.md#the-library)).
+- An editable keymap.
+- **Interface › Pies:** pies of the user's own besides the Quick Menu, planned in no version yet.
+- **Environment › Restart**: restarting the engine from the line a start-up variable's change shows, once there's a way to do it on every OS and in Docker.

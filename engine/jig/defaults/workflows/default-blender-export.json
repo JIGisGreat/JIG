@@ -1,0 +1,443 @@
+{
+  "format": "jig.workflow",
+  "version": 12,
+  "id": "default-blender-export",
+  "name": "Export with Blender",
+  "root": "root",
+  "locked": false,
+  "catalogue": null,
+  "groups": {
+    "root": {
+      "name": "Export with Blender",
+      "interface": {
+        "inputs": [
+          {
+            "id": "file",
+            "name": "File",
+            "type": "string",
+            "default": "scene.blend",
+            "description": "A .blend file, in the files folder unless the path is absolute"
+          },
+          {
+            "id": "save_to",
+            "name": "Save To",
+            "type": "string",
+            "default": "scene.glb",
+            "description": "The file to write, in the files folder unless absolute: .glb, .gltf, .usd, .usda, .usdc, .usdz or .obj. One there is replaced"
+          },
+          {
+            "id": "blender",
+            "name": "Blender",
+            "type": "string",
+            "default": "blender",
+            "description": "The Blender program: blender when it's on the PATH, or its path, such as /opt/blender/blender"
+          },
+          {
+            "id": "timeout",
+            "name": "Timeout",
+            "type": "float",
+            "default": 600.0,
+            "description": "Seconds before Blender is stopped, which fails the run; 0 waits as long as it takes"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "geometry",
+            "name": "Geometry",
+            "type": "geometry",
+            "default": null,
+            "description": "What was written, loaded"
+          },
+          {
+            "id": "path",
+            "name": "Path",
+            "type": "string",
+            "default": null,
+            "description": "The file written"
+          },
+          {
+            "id": "log",
+            "name": "Log",
+            "type": "string",
+            "default": null,
+            "description": "What Blender wrote"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -900.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "options",
+          "type": "data.parse_list",
+          "position": [
+            -560.0,
+            -320.0
+          ],
+          "values": {
+            "format": "lines",
+            "text": "--background\n--python-exit-code\n1\n--python-expr"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Blender's Options",
+            "width": 220
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "job",
+          "type": "input.string",
+          "position": [
+            -560.0,
+            -120.0
+          ],
+          "values": {
+            "string": "# Export with Blender: the .blend's scene saved as glTF, USD or OBJ, by Save To's extension, by\n# Blender's own exporters, its path printed after \"Exported: \".\nimport os\nimport sys\n\nimport bpy\n\nargs = sys.argv[sys.argv.index(\"--\") + 1 :]\nblend = args.pop(0)\nif blend:\n    if not os.path.isfile(blend):\n        sys.exit(f\"{blend} isn't there\")\n    bpy.ops.wm.open_mainfile(filepath=blend)\n(path,) = args\nkind = os.path.splitext(path)[1].lower()\nos.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)\ntry:\n    if kind in (\".glb\", \".gltf\"):\n        glb = kind == \".glb\"\n        bpy.ops.export_scene.gltf(filepath=path, export_format=\"GLB\" if glb else \"GLTF_SEPARATE\")\n    elif kind in (\".usd\", \".usda\", \".usdc\", \".usdz\"):\n        bpy.ops.wm.usd_export(filepath=path)\n    elif kind == \".obj\":\n        bpy.ops.wm.obj_export(filepath=path)\n    else:\n        known = \".glb, .gltf, .usd, .usda, .usdc, .usdz or .obj\"\n        sys.exit(f\"Save To ends in {known}, not {kind or 'nothing'}\")\nexcept RuntimeError as e:\n    sys.exit(str(e))\nprint(\"Exported:\", path)\n"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Job",
+            "width": 300
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "dashes",
+          "type": "input.string",
+          "position": [
+            -560.0,
+            80.0
+          ],
+          "values": {
+            "string": "--"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Then Its Own"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "args",
+          "type": "data.make_list",
+          "position": [
+            -220.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "all",
+          "type": "data.join_lists",
+          "position": [
+            20.0,
+            -160.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "run",
+          "type": "system.run_command",
+          "position": [
+            260.0,
+            -120.0
+          ],
+          "values": {
+            "fail_on_error": true
+          },
+          "properties": {},
+          "ui": {
+            "label": "Run Blender",
+            "width": 260
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "exported",
+          "type": "text.match_regex",
+          "position": [
+            620.0,
+            -120.0
+          ],
+          "values": {
+            "pattern": "(?<=^Exported: ).+",
+            "multiline": true
+          },
+          "properties": {},
+          "ui": {
+            "label": "What It Wrote",
+            "width": 260
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "load",
+          "type": "geometry.load",
+          "position": [
+            860.0,
+            160.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            1000.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l0",
+          "from": [
+            "options",
+            "list"
+          ],
+          "to": [
+            "all",
+            "lists"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l1",
+          "from": [
+            "args",
+            "list"
+          ],
+          "to": [
+            "all",
+            "lists"
+          ],
+          "order": 1
+        },
+        {
+          "id": "l2",
+          "from": [
+            "job",
+            "string"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l3",
+          "from": [
+            "dashes",
+            "string"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 1
+        },
+        {
+          "id": "l4",
+          "from": [
+            "all",
+            "list"
+          ],
+          "to": [
+            "run",
+            "arguments"
+          ],
+          "order": null
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "blender"
+          ],
+          "to": [
+            "run",
+            "command"
+          ],
+          "order": null
+        },
+        {
+          "id": "l6",
+          "from": [
+            "in",
+            "timeout"
+          ],
+          "to": [
+            "run",
+            "timeout"
+          ],
+          "order": null
+        },
+        {
+          "id": "l10",
+          "from": [
+            "in",
+            "file"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 2
+        },
+        {
+          "id": "l11",
+          "from": [
+            "in",
+            "save_to"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 3
+        },
+        {
+          "id": "l30",
+          "from": [
+            "run",
+            "stdout"
+          ],
+          "to": [
+            "exported",
+            "string"
+          ],
+          "order": null
+        },
+        {
+          "id": "l31",
+          "from": [
+            "exported",
+            "match"
+          ],
+          "to": [
+            "load",
+            "path"
+          ],
+          "order": null
+        },
+        {
+          "id": "l32",
+          "from": [
+            "load",
+            "geometry"
+          ],
+          "to": [
+            "out",
+            "geometry"
+          ],
+          "order": null
+        },
+        {
+          "id": "l33",
+          "from": [
+            "exported",
+            "match"
+          ],
+          "to": [
+            "out",
+            "path"
+          ],
+          "order": null
+        },
+        {
+          "id": "l34",
+          "from": [
+            "run",
+            "stdout"
+          ],
+          "to": [
+            "out",
+            "log"
+          ],
+          "order": null
+        }
+      ],
+      "asset": {
+        "catalogue": "b85634d7-6b0f-4dbf-871e-a848a4683646",
+        "description": "Exports a .blend file's scene as glTF, GLB, USD or OBJ, by Save To's extension, with Blender's own exporters run in the background through Run Command, and loads what it wrote as Geometry. Blender is the program, blender if it's on the PATH; open it to change the exporter's settings.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "3d",
+          "blender",
+          "export",
+          "geometry"
+        ]
+      },
+      "icon": "lucide:package",
+      "icon_colour": null,
+      "link": null
+    }
+  }
+}

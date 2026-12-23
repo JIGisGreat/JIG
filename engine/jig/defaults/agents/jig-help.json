@@ -1,0 +1,48 @@
+{
+  "format": "jig.agent",
+  "version": 3,
+  "id": "jig-help",
+  "name": "JIG Help",
+  "description": "Guides users building workflows by answering questions, searching documentation, and showing interactive forms. It takes queries about JIG features or tasks and returns clear answers, links, or widgets as needed.",
+  "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1c3",
+  "behaviour": "lib:default-behaviour:root",
+  "values": {
+    "agent_model": "",
+    "agent_thinking": true,
+    "agent_max_steps": 10,
+    "agent_skills": [
+      {
+        "kind": "skill",
+        "ref": "skill:jig-docs"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:widgets"
+      }
+    ],
+    "agent_system": "",
+    "memory": false
+  },
+  "prompt": "prompt:jig-help-prompt",
+  "prompt_variables": {},
+  "tool_approval": "default",
+  "icon": "lucide:message-circle-question-mark",
+  "icon_colour": null,
+  "greeting": "",
+  "voice": "",
+  "pinned": false,
+  "avatar": null,
+  "background": null,
+  "background_dim": 50,
+  "background_blur": 0,
+  "properties": [],
+  "asset": {
+    "catalogue": null,
+    "description": "",
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": [],
+    "preview": ""
+  }
+}

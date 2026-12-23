@@ -1,0 +1,828 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-compact-history",
+  "name": "Compact History",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Compact History",
+      "interface": {
+        "inputs": [
+          {
+            "id": "history",
+            "name": "History",
+            "type": "messages",
+            "default": null,
+            "description": "The conversation to compact, as the agent's History gives it"
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "model",
+            "default": null,
+            "description": "The model the history is sent to, which summarizes it too; empty for the default"
+          },
+          {
+            "id": "context_length",
+            "name": "Context Length",
+            "type": "int",
+            "default": 0,
+            "description": "The model's window; 0 for what fits, as the Agent node's"
+          },
+          {
+            "id": "system",
+            "name": "System Prompt",
+            "type": "string",
+            "default": "",
+            "description": "The instructions sent with the history, counted with it"
+          },
+          {
+            "id": "tools",
+            "name": "Tools",
+            "type": "tools",
+            "default": null,
+            "description": "The tools sent with the history, counted with it"
+          },
+          {
+            "id": "skills",
+            "name": "Skills",
+            "type": "skills",
+            "default": null,
+            "description": "The skills listed with the history, counted with them"
+          },
+          {
+            "id": "threshold",
+            "name": "Threshold",
+            "type": "float",
+            "default": 0.75,
+            "description": "The share of the window past which it compacts: 0.75 for three quarters"
+          },
+          {
+            "id": "keep",
+            "name": "Keep",
+            "type": "float",
+            "default": 0.25,
+            "description": "The share of the window kept as it was, the latest messages; the rest is summarized"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "history",
+            "name": "History",
+            "type": "messages",
+            "default": null,
+            "description": "Everything since the last summary, compacted into a new one once it nears the window"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -1100.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "since",
+          "type": "ai.split_history",
+          "position": [
+            -820.0,
+            -160.0
+          ],
+          "values": {
+            "split": "at_summary"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Since the Last Summary"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "window",
+          "type": "ai.context_window",
+          "position": [
+            -820.0,
+            160.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "count",
+          "type": "ai.count_tokens",
+          "position": [
+            -560.0,
+            -260.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "limit",
+          "type": "math.math",
+          "position": [
+            -560.0,
+            120.0
+          ],
+          "values": {
+            "operation": "multiply"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Threshold Tokens"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "keep_tokens",
+          "type": "math.math",
+          "position": [
+            -560.0,
+            320.0
+          ],
+          "values": {
+            "operation": "multiply"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Keep Tokens"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "over",
+          "type": "logic.compare",
+          "position": [
+            -300.0,
+            -120.0
+          ],
+          "values": {
+            "operation": "greater"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Over Threshold"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "cut",
+          "type": "ai.split_history",
+          "position": [
+            -300.0,
+            240.0
+          ],
+          "values": {
+            "split": "last_tokens"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Keep the Latest"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "older_count",
+          "type": "ai.count_tokens",
+          "position": [
+            -40.0,
+            360.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {
+            "label": "Older Tokens"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "has_older",
+          "type": "logic.compare",
+          "position": [
+            200.0,
+            360.0
+          ],
+          "values": {
+            "operation": "greater",
+            "b": 0.0
+          },
+          "properties": {},
+          "ui": {
+            "label": "Anything Older"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "known",
+          "type": "logic.compare",
+          "position": [
+            -300.0,
+            40.0
+          ],
+          "values": {
+            "operation": "greater",
+            "b": 0.0
+          },
+          "properties": {},
+          "ui": {
+            "label": "Window Known"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "and_known",
+          "type": "logic.boolean_math",
+          "position": [
+            -40.0,
+            -40.0
+          ],
+          "values": {
+            "operation": "and"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "compact",
+          "type": "logic.boolean_math",
+          "position": [
+            440.0,
+            0.0
+          ],
+          "values": {
+            "operation": "and"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Compact"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "text",
+          "type": "ai.history_to_text",
+          "position": [
+            -40.0,
+            160.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "prompt",
+          "type": "prompts.get",
+          "position": [
+            -40.0,
+            600.0
+          ],
+          "values": {
+            "prompt": "prompt:summarize-conversation"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "summarize",
+          "type": "ai.chat",
+          "position": [
+            200.0,
+            600.0
+          ],
+          "values": {
+            "temperature": 0.3
+          },
+          "properties": {},
+          "ui": {
+            "label": "Summarize"
+          },
+          "items": {
+            "options": [
+              {
+                "id": "temperature",
+                "name": "Temperature",
+                "type": "float"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "summary",
+          "type": "ai.summary_message",
+          "position": [
+            440.0,
+            400.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "join",
+          "type": "ai.join_messages",
+          "position": [
+            680.0,
+            300.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "switch",
+          "type": "logic.switch",
+          "position": [
+            900.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {
+            "data_type": "messages"
+          },
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            1120.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "history"
+          ],
+          "to": [
+            "since",
+            "history"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "in",
+            "model"
+          ],
+          "to": [
+            "window",
+            "model"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "in",
+            "context_length"
+          ],
+          "to": [
+            "window",
+            "context_length"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "since",
+            "recent"
+          ],
+          "to": [
+            "count",
+            "history"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "system"
+          ],
+          "to": [
+            "count",
+            "system"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "in",
+            "tools"
+          ],
+          "to": [
+            "count",
+            "tools"
+          ]
+        },
+        {
+          "id": "l7",
+          "from": [
+            "in",
+            "skills"
+          ],
+          "to": [
+            "count",
+            "skills"
+          ]
+        },
+        {
+          "id": "l8",
+          "from": [
+            "window",
+            "window"
+          ],
+          "to": [
+            "limit",
+            "a"
+          ]
+        },
+        {
+          "id": "l9",
+          "from": [
+            "in",
+            "threshold"
+          ],
+          "to": [
+            "limit",
+            "b"
+          ]
+        },
+        {
+          "id": "l10",
+          "from": [
+            "window",
+            "window"
+          ],
+          "to": [
+            "keep_tokens",
+            "a"
+          ]
+        },
+        {
+          "id": "l11",
+          "from": [
+            "in",
+            "keep"
+          ],
+          "to": [
+            "keep_tokens",
+            "b"
+          ]
+        },
+        {
+          "id": "l12",
+          "from": [
+            "count",
+            "tokens"
+          ],
+          "to": [
+            "over",
+            "a"
+          ]
+        },
+        {
+          "id": "l13",
+          "from": [
+            "limit",
+            "result"
+          ],
+          "to": [
+            "over",
+            "b"
+          ]
+        },
+        {
+          "id": "l14",
+          "from": [
+            "window",
+            "window"
+          ],
+          "to": [
+            "known",
+            "a"
+          ]
+        },
+        {
+          "id": "l15",
+          "from": [
+            "over",
+            "result"
+          ],
+          "to": [
+            "and_known",
+            "a"
+          ]
+        },
+        {
+          "id": "l16",
+          "from": [
+            "known",
+            "result"
+          ],
+          "to": [
+            "and_known",
+            "b"
+          ]
+        },
+        {
+          "id": "l17",
+          "from": [
+            "since",
+            "recent"
+          ],
+          "to": [
+            "cut",
+            "history"
+          ]
+        },
+        {
+          "id": "l18",
+          "from": [
+            "keep_tokens",
+            "result"
+          ],
+          "to": [
+            "cut",
+            "keep"
+          ]
+        },
+        {
+          "id": "l19",
+          "from": [
+            "cut",
+            "older"
+          ],
+          "to": [
+            "older_count",
+            "history"
+          ]
+        },
+        {
+          "id": "l20",
+          "from": [
+            "older_count",
+            "tokens"
+          ],
+          "to": [
+            "has_older",
+            "a"
+          ]
+        },
+        {
+          "id": "l21",
+          "from": [
+            "and_known",
+            "result"
+          ],
+          "to": [
+            "compact",
+            "a"
+          ]
+        },
+        {
+          "id": "l22",
+          "from": [
+            "has_older",
+            "result"
+          ],
+          "to": [
+            "compact",
+            "b"
+          ]
+        },
+        {
+          "id": "l23",
+          "from": [
+            "cut",
+            "older"
+          ],
+          "to": [
+            "text",
+            "history"
+          ]
+        },
+        {
+          "id": "l24",
+          "from": [
+            "in",
+            "model"
+          ],
+          "to": [
+            "summarize",
+            "model"
+          ]
+        },
+        {
+          "id": "l25",
+          "from": [
+            "prompt",
+            "template"
+          ],
+          "to": [
+            "summarize",
+            "system"
+          ]
+        },
+        {
+          "id": "l26",
+          "from": [
+            "text",
+            "text"
+          ],
+          "to": [
+            "summarize",
+            "prompt"
+          ]
+        },
+        {
+          "id": "l27",
+          "from": [
+            "summarize",
+            "response"
+          ],
+          "to": [
+            "summary",
+            "text"
+          ]
+        },
+        {
+          "id": "l28",
+          "from": [
+            "cut",
+            "older"
+          ],
+          "to": [
+            "summary",
+            "covers"
+          ]
+        },
+        {
+          "id": "l29",
+          "from": [
+            "summary",
+            "history"
+          ],
+          "to": [
+            "join",
+            "histories"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l30",
+          "from": [
+            "cut",
+            "recent"
+          ],
+          "to": [
+            "join",
+            "histories"
+          ],
+          "order": 1
+        },
+        {
+          "id": "l31",
+          "from": [
+            "compact",
+            "result"
+          ],
+          "to": [
+            "switch",
+            "switch"
+          ]
+        },
+        {
+          "id": "l32",
+          "from": [
+            "since",
+            "recent"
+          ],
+          "to": [
+            "switch",
+            "false"
+          ]
+        },
+        {
+          "id": "l33",
+          "from": [
+            "join",
+            "history"
+          ],
+          "to": [
+            "switch",
+            "true"
+          ]
+        },
+        {
+          "id": "l34",
+          "from": [
+            "switch",
+            "output"
+          ],
+          "to": [
+            "out",
+            "history"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "bda3795a-a4b5-414d-82cd-36a7701adf45",
+        "description": "A history kept within a model's window: everything since the last summary, and once that passes Threshold of the window, all but the latest Keep of it summarized by the model, the summary in its place.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "agents",
+          "context"
+        ]
+      },
+      "icon": "lucide:fold-vertical",
+      "link": null
+    }
+  }
+}

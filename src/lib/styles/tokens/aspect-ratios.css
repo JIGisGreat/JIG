@@ -1,0 +1,13 @@
+/* aspect ratios */
+
+:root {
+    --aspect-ratio--square:     1 / 1;
+    --aspect-ratio--3-2:        3 / 2;
+    --aspect-ratio--4-3:        4 / 3;
+    --aspect-ratio--4-5:        4 / 5;
+    --aspect-ratio--16-9:       16 / 9;
+    --aspect-ratio--9-16:       9 / 16;
+    --aspect-ratio--widescreen: 1.85 / 1;
+    --aspect-ratio--anamorphic: 2.39 / 1;
+    --aspect-ratio--imax:       1.43 / 1;
+}

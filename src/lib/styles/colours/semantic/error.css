@@ -1,0 +1,15 @@
+/* Error */
+
+:root {
+    --primitive-error-50:    var(--primitive-rose-50);
+    --primitive-error-100:   var(--primitive-rose-100);
+    --primitive-error-200:   var(--primitive-rose-200);
+    --primitive-error-300:   var(--primitive-rose-300);
+    --primitive-error-400:   var(--primitive-rose-400);
+    --primitive-error-500:   var(--primitive-rose-500);
+    --primitive-error-600:   var(--primitive-rose-600);
+    --primitive-error-700:   var(--primitive-rose-700);
+    --primitive-error-800:   var(--primitive-rose-800);
+    --primitive-error-900:   var(--primitive-rose-900);
+    --primitive-error-950:   var(--primitive-rose-950);
+}

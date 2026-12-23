@@ -1,0 +1,1 @@
+{"type":"Topology","centre":[7.4,43.739],"transform":{"scale":[0.0005,0.0005],"translate":[7.36575,43.717969]},"objects":{"regions":{"type":"GeometryCollection","geometries":[{"type":"Polygon","arcs":[[0,1]],"properties":{"name":"Monaco","code":"MCO+00?"}}]}},"arcs":[[[0,10],[14,46],[30,24],[38,11],[39,-16],[22,-24]],[[143,51],[-66,-51],[-77,10]]]}

@@ -1,0 +1,168 @@
+{
+  "format": "jig.workflow",
+  "version": 4,
+  "id": "default-text-basics",
+  "name": "Text Basics",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Text Basics",
+      "interface": {
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "text",
+            "name": "Text",
+            "type": "string",
+            "default": null,
+            "description": ""
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "a",
+          "type": "input.string",
+          "position": [
+            -650,
+            -220
+          ],
+          "values": {
+            "string": "JIG"
+          }
+        },
+        {
+          "id": "b",
+          "type": "input.string",
+          "position": [
+            -650,
+            -20
+          ],
+          "values": {
+            "string": "joins"
+          }
+        },
+        {
+          "id": "c",
+          "type": "input.string",
+          "position": [
+            -650,
+            180
+          ],
+          "values": {
+            "string": "strings"
+          }
+        },
+        {
+          "id": "join",
+          "type": "text.join",
+          "position": [
+            -300,
+            -20
+          ],
+          "values": {
+            "delimiter": " "
+          }
+        },
+        {
+          "id": "case",
+          "type": "text.case",
+          "position": [
+            0,
+            -20
+          ],
+          "values": {
+            "case": "upper"
+          }
+        },
+        {
+          "id": "view",
+          "type": "utility.preview",
+          "position": [
+            0,
+            180
+          ]
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            300,
+            -20
+          ]
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "a",
+            "string"
+          ],
+          "to": [
+            "join",
+            "strings"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l2",
+          "from": [
+            "b",
+            "string"
+          ],
+          "to": [
+            "join",
+            "strings"
+          ],
+          "order": 1
+        },
+        {
+          "id": "l3",
+          "from": [
+            "c",
+            "string"
+          ],
+          "to": [
+            "join",
+            "strings"
+          ],
+          "order": 2
+        },
+        {
+          "id": "l4",
+          "from": [
+            "join",
+            "string"
+          ],
+          "to": [
+            "case",
+            "string"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "join",
+            "string"
+          ],
+          "to": [
+            "view",
+            "value"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "case",
+            "string"
+          ],
+          "to": [
+            "out",
+            "text"
+          ]
+        }
+      ]
+    }
+  }
+}

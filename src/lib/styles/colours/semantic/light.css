@@ -1,0 +1,107 @@
+/* Light */
+
+:root,
+:root[data-theme="light"] {
+
+    /* Primary & Accent */
+
+    --colour-primary:           var(--primitive-primary-500);
+    --colour-primary-subtle:    var(--primitive-primary-100);
+    --colour-accent:            var(--primitive-accent-500);
+    --colour-accent-subtle:     var(--primitive-accent-100);
+
+    /* Text */
+
+    --colour-text-primary:            var(--primitive-neutral-950);
+    --colour-text-secondary:          var(--primitive-neutral-600);
+    --colour-text-tertiary:           var(--primitive-neutral-500);
+    --colour-text-on-primary:         var(--primitive-neutral-950);
+    --colour-text-input:              var(--primitive-neutral-800);
+    --colour-text-inverse:            var(--primitive-neutral-50);
+    --colour-text-link:               var(--primitive-primary-700);
+    --colour-text-link-hover:         var(--primitive-primary-800);
+    --colour-text-link-visited:       var(--primitive-primary-900);
+    --colour-text-disabled:           var(--primitive-primary-400);
+
+    /* Background */
+
+    --colour-bg-base:                 var(--primitive-neutral-50);
+    --colour-bg-subtle:               var(--primitive-neutral-50);
+    --colour-bg-inverse:              var(--primitive-neutral-900);
+    --colour-bg-surface:              var(--primitive-neutral-100);
+    --colour-bg-surface-raised:       var(--primitive-neutral-0);
+    --colour-bg-overlay:              color-mix(in srgb, var(--primitive-neutral-900) calc(var(--opacity-50) * 100%), transparent);
+    --colour-bg-shadow:               color-mix(in srgb, var(--primitive-neutral-900) calc(var(--opacity-10) * 100%), transparent);
+
+    /* Border */
+
+    --colour-border-default:          var(--primitive-neutral-200);
+    --colour-border-hover:            var(--primitive-neutral-300);
+    --colour-border-error:            var(--primitive-error-500);
+    --colour-border-focus:            var(--primitive-primary-500);
+    --colour-border-strong:           var(--primitive-neutral-400);
+
+    /* State */
+
+    --colour-state-disabled-bg:       var(--primitive-neutral-100);
+    --colour-state-disabled-text:     var(--primitive-neutral-400);
+    --colour-state-focus-ring:        color-mix(in srgb, var(--colour-primary) calc(var(--opacity-20) * 100%), transparent);
+    --colour-state-highlight:         var(--primitive-primary-100);
+    --colour-state-hover:             color-mix(in srgb, var(--primitive-neutral-900) calc(var(--opacity-5) * 100%), transparent);
+    --colour-state-pressed:           color-mix(in srgb, var(--primitive-neutral-900) calc(var(--opacity-10) * 100%), transparent);
+    --colour-state-selected:          var(--primitive-primary-100);
+    --colour-state-skeleton:          var(--primitive-neutral-200);
+
+    /* Feedback */
+
+    /* Error */
+
+    --colour-feedback-error:          var(--primitive-error-500);
+    --colour-feedback-error-subtle:   var(--primitive-error-100);
+    --colour-feedback-error-text:     var(--primitive-error-800);
+
+    /* Info */
+
+    --colour-feedback-info:           var(--primitive-info-500);
+    --colour-feedback-info-subtle:    var(--primitive-info-100);
+    --colour-feedback-info-text:      var(--primitive-info-800);
+
+    /* Success */
+
+    --colour-feedback-success:        var(--primitive-success-500);
+    --colour-feedback-success-subtle: var(--primitive-success-100);
+    --colour-feedback-success-text:   var(--primitive-success-800);
+
+    /* Warning */
+
+    --colour-feedback-warning:        var(--primitive-warning-500);
+    --colour-feedback-warning-subtle: var(--primitive-warning-100);
+    --colour-feedback-warning-text:   var(--primitive-warning-800);
+
+    /* Undetermined */
+    --colour-feedback-undetermined:         var(--primitive-neutral-500);
+    --colour-feedback-undetermined-subtle:  var(--primitive-neutral-100);
+    --colour-feedback-undetermined-text:    var(--primitive-neutral-800);
+
+
+    /* A solid ring that reads on any ground, then the glow round it. */
+    --shadow-focus-ring:              0 0 0 2px var(--colour-border-focus), 0 0 var(--size-sm) var(--colour-state-focus-ring);
+
+    /* Star rating */
+
+    --colour-star:                    var(--primitive-amber-400);
+
+    /* Charts (docs/graph/charts.md#colours) */
+
+    --colour-chart-1:                 var(--primitive-chart-1-light);
+    --colour-chart-2:                 var(--primitive-chart-2-light);
+    --colour-chart-3:                 var(--primitive-chart-3-light);
+    --colour-chart-4:                 var(--primitive-chart-4-light);
+    --colour-chart-5:                 var(--primitive-chart-5-light);
+    --colour-chart-6:                 var(--primitive-chart-6-light);
+    --colour-chart-7:                 var(--primitive-chart-7-light);
+    --colour-chart-8:                 var(--primitive-chart-8-light);
+    --colour-chart-low:               var(--primitive-chart-low-light);
+    --colour-chart-high:              var(--primitive-chart-high-light);
+
+}

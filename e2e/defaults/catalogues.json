@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "catalogues": [
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1a1",
+      "path": "AI"
+    },
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1b2",
+      "path": "AI/Text"
+    },
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1c3",
+      "path": "AI/Agents"
+    },
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1d4",
+      "path": "AI/Agent Tools"
+    },
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1e5",
+      "path": "Maintenance"
+    },
+    {
+      "id": "c0230008-b206-4532-a0c3-42198d5c09fd",
+      "path": "Media"
+    },
+    {
+      "id": "5e1d7c2a-6b0f-4c3e-9a1d-51735175e001",
+      "path": "Sites"
+    }
+  ]
+}

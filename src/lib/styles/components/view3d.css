@@ -1,0 +1,15 @@
+/* The 3D Viewer's colours (docs/editors/3d-viewer.md), Blender's theme's for its 3D Viewport:
+   the axes, on the floor and the navigation gizmo, the selected and active parts' outlines,
+   Wireframe's lines and Solid's Single colour. The scene reads them as it's drawn
+   (`editors/view3d/scene-model.ts`, `sceneColours`), again when the look changes. */
+
+:root {
+    --view3d-axis-x:       var(--primitive-red-500);
+    --view3d-axis-y:       var(--primitive-lime-500);
+    --view3d-axis-z:       var(--primitive-blue-500);
+    --view3d-axis-label:   var(--primitive-neutral-1000);
+    --view3d-selected:     var(--primitive-orange-600);
+    --view3d-active:       var(--primitive-amber-400);
+    --view3d-wire:         var(--primitive-neutral-300);
+    --view3d-single:       var(--primitive-neutral-300);
+}

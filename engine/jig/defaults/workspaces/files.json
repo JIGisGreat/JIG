@@ -1,0 +1,74 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-files",
+  "name": "Files",
+  "icon": "lucide:folder",
+  "order": 9,
+  "description": "The File Browser with a Text Editor beside it, for the files folder.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "files-s1",
+    "dir": "row",
+    "ratio": 0.72,
+    "a": {
+      "kind": "area",
+      "id": "files-a1",
+      "type": "files",
+      "spaces": {
+        "files": {
+          "path": null,
+          "show": "all",
+          "query": "",
+          "places": true,
+          "sidebar": false,
+          "selected": [],
+          "columns_hidden": [],
+          "back": [],
+          "forward": []
+        }
+      },
+      "settings": {
+        "files": {
+          "sidebar_width": 266,
+          "background": {
+            "dim": 67,
+            "blur": 17
+          },
+          "view": {
+            "display": "list",
+            "thumbnails": "128"
+          },
+          "open": false
+        }
+      }
+    },
+    "b": {
+      "kind": "area",
+      "id": "files-a2",
+      "type": "text",
+      "spaces": {
+        "text": {
+          "text": null,
+          "path": null,
+          "sidebar": false
+        }
+      },
+      "settings": {
+        "text": {
+          "view": {
+            "preview": false
+          }
+        }
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

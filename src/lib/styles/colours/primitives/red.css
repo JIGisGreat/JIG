@@ -1,0 +1,15 @@
+/* Red */
+
+:root {
+    --primitive-red-50:  #FEF2F2;
+    --primitive-red-100: #FFE2E2;
+    --primitive-red-200: #FFC9C9;
+    --primitive-red-300: #FFA2A2;
+    --primitive-red-400: #FF6467;
+    --primitive-red-500: #FB2C36;
+    --primitive-red-600: #E7000B;
+    --primitive-red-700: #C10007;
+    --primitive-red-800: #9F0712;
+    --primitive-red-900: #82181A;
+    --primitive-red-950: #460809;
+}

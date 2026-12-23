@@ -1,0 +1,15 @@
+/* Pink */
+
+:root {
+    --primitive-pink-50:     #FDF2F8;
+    --primitive-pink-100:    #FCE7F3;
+    --primitive-pink-200:    #FCCEE8;
+    --primitive-pink-300:    #FDA5D5;
+    --primitive-pink-400:    #FB64B6;
+    --primitive-pink-500:    #F6339A;
+    --primitive-pink-600:    #E60076;
+    --primitive-pink-700:    #C6005C;
+    --primitive-pink-800:    #A3004C;
+    --primitive-pink-900:    #861043;
+    --primitive-pink-950:    #510424;
+}

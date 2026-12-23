@@ -1,0 +1,76 @@
+/* Root */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    color-scheme: light dark;
+    color: var(--colour-text-primary);
+    background: var(--colour-bg-base);
+}
+
+/* skip navigation */
+
+.skip-link {
+    position: absolute;
+    top: -100%;
+    inset-inline-start: var(--space-md);
+    z-index: var(--z-overlay);
+    padding: var(--space-xs) var(--space-md);
+    background: var(--colour-bg-surface-raised);
+    color: var(--colour-text-primary);
+    border-radius: var(--radius-md);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    border: var(--border-width-sm) solid var(--colour-border-focus);
+}
+
+.skip-link:focus-visible {
+    top: var(--space-md);
+}
+
+/* focus */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: var(--border-width-md) solid var(--colour-border-focus);
+    border-radius: var(--radius-md);
+}
+
+/* body */
+
+body {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    min-height: 100dvh;
+}
+
+/* reduced motion */
+
+/* The system's Reduce Motion or Preferences' (`components/motion.svelte.ts`). */
+:root[data-motion='reduce'] *, :root[data-motion='reduce'] *::before, :root[data-motion='reduce'] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+}
+/* Text that isn't JIG's (a name, a title, the engine's words, a time the browser wrote), marked
+   `translate="no"`, runs in its own direction and is set apart from what's around it, so in a
+   language written the other way its punctuation stays at its end and it's cut short at its
+   end (docs/architecture/i18n/language.md#right-to-left). Inline text takes its direction from
+   its letters (`plaintext`); a block, which sits where the page puts it (a number alone stays at
+   the page's start), is only isolated. */
+
+[translate='no'] {
+    unicode-bidi: isolate;
+}
+:is(span, a, b, i, em, strong, code, small, label, kbd, time, mark)[translate='no'] {
+    unicode-bidi: plaintext;
+}

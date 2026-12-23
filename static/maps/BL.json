@@ -1,0 +1,1 @@
+{"type":"Topology","centre":[-62.837,17.905],"transform":{"scale":[0.0005,0.0005],"translate":[-62.86734,17.881985]},"objects":{"regions":{"type":"GeometryCollection","geometries":[{"type":"Polygon","arcs":[[0,1]],"properties":{"name":"Saint Barthélemy","code":"BLM-5113"}}]}},"arcs":[[[0,77],[2,17],[18,-8],[131,-19]],[[151,67],[-37,-46],[-27,-18],[-30,-3],[-24,17],[-33,60]]]}

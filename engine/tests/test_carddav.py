@@ -1,0 +1,235 @@
+"""Accounts' address books over CardDAV (docs/communication/contacts.md#address-books): found on
+the server, synced both ways with sync tokens and ETags, changes sent in the server's vCard
+version, conflicts keeping the server's copy, and address books left out or gone with their
+account. `test_caldav`'s server stands in, with address books besides."""
+
+from __future__ import annotations
+
+import asyncio
+import re
+from xml.sax.saxutils import escape
+
+import httpx2 as httpx
+import pytest
+from helpers import state
+from test_caldav import CalDav, connected, passes, setup
+
+from jig.accounts import http
+from jig.operations.caldav import CalDavOps
+
+
+def card(uid: str, name: str, version: str = "3.0", *lines: str) -> str:
+    body = "".join(f"{x}\r\n" for x in lines)
+    return (
+        f"BEGIN:VCARD\r\nVERSION:{version}\r\nUID:{uid}\r\nFN:{name}\r\nN:;{name};;;\r\n{body}"
+        "X-OTHER-APP:kept\r\nEND:VCARD\r\n"
+    )
+
+
+def book(href: str, name: str, writable: bool) -> str:
+    privilege = "<d:privilege><d:write/></d:privilege>" if writable else ""
+    return (
+        f"<d:response><d:href>{href}</d:href><d:propstat><d:prop><d:resourcetype><d:collection/>"
+        f"<card:addressbook/></d:resourcetype><d:displayname>{name}</d:displayname>"
+        f"<d:current-user-privilege-set><d:privilege><d:read/></d:privilege>{privilege}"
+        "</d:current-user-privilege-set></d:prop></d:propstat></d:response>"
+    )
+
+
+def cards_answer(inner: str) -> httpx.Response:
+    body = (
+        '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" '
+        f'xmlns:card="urn:ietf:params:xml:ns:carddav">{inner}</d:multistatus>'
+    )
+    return httpx.Response(207, content=body.encode())
+
+
+class Cards(CalDav):
+    """`test_caldav`'s server with an address book home, `/card/`: one to change and one only
+    read."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.cals |= {"/card/main/": {}, "/card/shared/": {}}
+
+    def propfind(self, path: str, body: str) -> httpx.Response:
+        if "addressbook-home-set" in body:
+            return cards_answer(
+                "<d:response><d:href>/p/me/</d:href><d:propstat><d:prop><card:addressbook-home-set>"
+                "<d:href>/card/</d:href></card:addressbook-home-set></d:prop></d:propstat>"
+                "</d:response>"
+            )
+        if path == "/card/":
+            return cards_answer(
+                book("/card/main/", "Main", True) + book("/card/shared/", "Shared", False)
+            )
+        return super().propfind(path, body)
+
+    def report(self, path: str, body: str) -> httpx.Response:
+        if "addressbook-multiget" not in body:
+            return super().report(path, body)
+        hrefs = re.findall(r"<(?:\w+:)?href>(.*?)</", body)
+        return cards_answer(
+            "".join(
+                f"<d:response><d:href>{h}</d:href><d:propstat><d:prop><d:getetag>"
+                f"{self.cals[path][h][0]}</d:getetag><card:address-data>"
+                f"{escape(self.cals[path][h][1])}</card:address-data></d:prop></d:propstat>"
+                "</d:response>"
+                for h in hrefs
+                if h in self.cals[path]
+            )
+        )
+
+    def __call__(self, r: httpx.Request) -> httpx.Response:
+        if r.method in ("PUT", "DELETE") and r.url.path.startswith("/card/shared/"):
+            self.seen.append(r)
+            return httpx.Response(403)
+        return super().__call__(r)
+
+
+@pytest.fixture(name="server")
+def cards_server(monkeypatch):
+    found = Cards()
+    monkeypatch.setattr(http, "TRANSPORT", httpx.MockTransport(found))
+
+    async def held(self) -> None:
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(CalDavOps, "sync_account_calendars", held)
+    return found
+
+
+def books(c) -> dict[str, dict]:
+    return {b["name"]: b for b in c.get("/api/address-books").json()["address_books"]}
+
+
+def people(c, book_id: str) -> dict[str, dict]:
+    got = c.get("/api/contacts", params={"address_books": book_id}).json()["contacts"]
+    return {x["name"]: x for x in got}
+
+
+def sync(c, book_id: str) -> dict:
+    res = c.post(f"/api/address-books/{book_id}/sync")
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def sent(server: CalDav, method: str) -> list[httpx.Request]:
+    return [r for r in server.seen if r.method == method and r.url.path.startswith("/card/")]
+
+
+def test_an_accounts_address_books_are_found_and_synced_both_ways(tmp_path, server):
+    server.put("/card/main/ana.vcf", card("ana", "Ana", "3.0", "EMAIL;TYPE=WORK:ana@x.ca"))
+    server.put("/card/shared/team.vcf", card("team", "Team Lead"))
+    with connected(tmp_path) as c:
+        setup(c)
+        found = books(c)
+        assert sorted(found) == ["Main", "Shared"]
+        main, shared = found["Main"], found["Shared"]
+        assert main["kind"] == "account" and main["account_name"] == "Work"
+        assert main["refresh"] == 15 and main["contacts"] == 1
+        assert shared["read_only"] is True
+        ana = people(c, main["id"])["Ana"]
+        assert ana["id"] == "ana" and ana["emails"] == [{"value": "ana@x.ca", "label": "work"}]
+
+        # Changed, added and removed on the server: what changed since the token comes in.
+        server.put("/card/main/ana.vcf", card("ana", "Ana Lima"))
+        server.put("/card/main/bo.vcf", card("bo", "Bo"))
+        got = sync(c, main["id"])
+        assert (got["added"], got["changed"], got["removed"]) == (1, 1, 0)
+        assert people(c, main["id"])["Ana Lima"]["history"][0]["text"] == "Changed on the server"
+        server.put("/card/main/bo.vcf", None)
+        assert sync(c, main["id"])["removed"] == 1
+
+        # Made in JIG: sent as vCard to <uid>.vcf, new; then changed with its ETag, what JIG
+        # doesn't use kept; then deleted with it.
+        server.seen.clear()
+        res = c.post("/api/contacts", json={"name": "Cy", "address_book": main["id"]})
+        cy = res.json()
+        assert cy["not_synced"] is True
+        passes(c)
+        [put] = sent(server, "PUT")
+        assert put.url.path == f"/card/main/{cy['id']}.vcf"
+        assert put.headers["if-none-match"] == "*"
+        assert put.headers["content-type"].startswith("text/vcard")
+        assert people(c, main["id"])["Cy"]["not_synced"] is False
+        server.seen.clear()
+        c.patch("/api/contacts/ana", json={"phones": ["555-0100"]})
+        passes(c)
+        [put] = sent(server, "PUT")
+        assert put.headers["if-match"] and b"X-OTHER-APP:kept" in put.content
+        assert b"TEL:555-0100" in put.content
+        server.seen.clear()
+        c.delete(f"/api/contacts/{cy['id']}")
+        passes(c)
+        [gone] = sent(server, "DELETE")
+        assert gone.headers["if-match"] and f"/card/main/{cy['id']}.vcf" not in str(
+            server.cals["/card/main/"]
+        )
+
+        # One the server lets only be read can't be changed.
+        res = c.post("/api/contacts", json={"name": "No", "address_book": shared["id"]})
+        assert res.status_code == 400 and "only be read" in res.text
+
+
+def test_a_conflict_keeps_the_servers_copy(tmp_path, server):
+    server.put("/card/main/ana.vcf", card("ana", "Ana"))
+    with connected(tmp_path) as c:
+        setup(c)
+        main = books(c)["Main"]
+        # Changed on the server and in JIG before JIG's change goes.
+        server.put("/card/main/ana.vcf", card("ana", "Ana (server)"))
+        c.patch("/api/contacts/ana", json={"title": "Chef"})
+        got = sync(c, main["id"])
+        assert got["conflicts"] == 1 and got["sent"] == 0
+        ana = c.get("/api/contacts/ana").json()
+        assert ana["name"] == "Ana (server)" and ana["title"] == "" and not ana["not_synced"]
+        texts = [h["text"] for h in ana["history"]]
+        assert (
+            "Not sent (Changed the job title): it changed on the server too, whose copy was kept"
+            in texts
+        )
+        # The change not sent is in it as its message, translated in its place.
+        said = next(h["said"] for h in ana["history"] if h["text"].startswith("Not sent"))
+        assert said["values"]["change"]["id"] == "Changed {fields}"
+
+
+def test_new_contacts_take_the_servers_version_and_books_are_left_out(tmp_path, server):
+    server.put("/card/main/bo.vcf", card("bo", "Bo", "4.0"))
+    with connected(tmp_path) as c:
+        setup(c)
+        main = books(c)["Main"]
+        made = c.post(
+            "/api/contacts", json={"name": "Di", "address_book": main["id"], "birthday": "--05-06"}
+        )
+        passes(c)
+        text = server.cals["/card/main/"][f"/card/main/{made.json()['id']}.vcf"][1]
+        assert "VERSION:4.0" in text and "BDAY:--0506" in text
+
+        # Deleted in JIG: left out of it, kept on the server, not found again.
+        assert c.delete(f"/api/address-books/{main['id']}").json()["contacts"] == 2
+        account = c.get("/api/accounts").json()["accounts"][0]
+        assert {"url": main["url"], "name": "Main", "what": "contacts"} in account["left_out"]
+        state(c).ops.syncing.found.clear()
+        passes(c)
+        assert sorted(books(c)) == ["Shared"]
+        assert "/card/main/bo.vcf" in server.cals["/card/main/"]
+
+        # Its account removed: its address books go with it.
+        c.delete(f"/api/accounts/{account['id']}")
+        passes(c)
+        assert books(c) == {}
+
+
+def test_an_address_book_with_changes_not_sent_is_removed_only_when_discarded(tmp_path, server):
+    with connected(tmp_path) as c:
+        setup(c)
+        main = books(c)["Main"]
+        server.down = True
+        c.post("/api/contacts", json={"name": "Lost", "address_book": main["id"]})
+        refused = c.delete(f"/api/address-books/{main['id']}")
+        assert refused.status_code == 409 and refused.json()["detail"]["unsent"] == 1
+        assert "Main" in books(c)
+        gone = c.delete(f"/api/address-books/{main['id']}", params={"discard": True})
+        assert gone.json()["contacts"] == 1
+        assert not any("Lost" in t for _, t in server.cals["/card/main/"].values())

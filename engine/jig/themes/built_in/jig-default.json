@@ -1,0 +1,7 @@
+{
+	"format": "jig.theme",
+	"version": 2,
+	"id": "jig-default",
+	"name": "JIG Default",
+	"description": "JIG's own look, the design system as it is: every other theme sets only what differs from it."
+}

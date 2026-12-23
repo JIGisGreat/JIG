@@ -1,0 +1,154 @@
+"""The Spreadsheet editor's windows of a sheet (docs/editors/spreadsheet.md#how-it-works): values
+as Read Spreadsheet gives them, formulas as written, columns' widths, and the sheet kept until its
+file changes."""
+
+import asyncio
+import os
+import time
+import zipfile
+
+import pytest
+from helpers import make_ops
+from spreadsheet_files import write_xlsx
+
+from jig import sheet_layout, spreadsheet_view
+from jig.operations.base import Invalid
+
+ROWS = [
+    ["Name", "Price", "Double", "Error"],
+    ["Ann", 3, ("=B2*2", 6), ("=1/0", "#DIV/0!")],
+    ["Bob", 4.5, None, None],
+]
+
+
+def with_parts(path, change):
+    """The XLSX at `path` with its first sheet's XML put through `change`."""
+    with zipfile.ZipFile(path) as z:
+        parts = {n: z.read(n) for n in z.namelist()}
+    parts["xl/worksheets/sheet1.xml"] = change(parts["xl/worksheets/sheet1.xml"].decode()).encode()
+    with zipfile.ZipFile(path, "w") as z:
+        for name, data in parts.items():
+            z.writestr(name, data)
+    return path
+
+
+@pytest.fixture(name="book")
+def sheet_book(tmp_path):
+    path = write_xlsx(tmp_path / "prices.xlsx", {"Prices": ROWS, "Hidden": [["x"]]}, ("Hidden",))
+
+    def change(xml):
+        # Column B 20 characters wide, C hidden, a shared formula down D4:D5 from D4, an array.
+        cols = (
+            '<cols><col min="2" max="2" width="20" customWidth="1"/>'
+            '<col min="3" max="3" hidden="1"/></cols>'
+        )
+        shared = (
+            '<row r="4"><c r="D4"><f t="shared" ref="D4:D5" si="0">B2+$B$2</f>'
+            "<v>6</v></c></row>"
+            '<row r="5"><c r="D5"><f t="shared" si="0"/><v>7.5</v></c>'
+            '<c r="E5"><f t="array" ref="E5">SUM(B2:B3*2)</f><v>15</v></c></row>'
+        )
+        xml = xml.replace("<sheetData>", f"{cols}<sheetData>")
+        return xml.replace("</sheetData>", f"{shared}</sheetData>")
+
+    return with_parts(path, change)
+
+
+def test_a_window_has_values_formulas_widths_and_the_sheets(book):
+    got = spreadsheet_view.window(book)
+    assert got["sheet"] == "Prices" and got["format"] == "xlsx"
+    assert got["sheets"] == [
+        {"name": "Prices", "hidden": False, "chart": False},
+        {"name": "Hidden", "hidden": True, "chart": False},
+    ]
+    assert (got["rows"], got["columns"]) == (5, 5)
+    assert got["cells"][:3] == [ROWS[0], ["Ann", 3, 6, "#DIV/0!"], ["Bob", 4.5]]
+    assert got["formulas"] == [
+        [1, 2, "=B2*2"],
+        [1, 3, "=1/0"],
+        [3, 3, "=B2+$B$2"],
+        [4, 3, "=B3+$B$2"],
+        [4, 4, "{=SUM(B2:B3*2)}"],
+    ]
+    assert got["widths"] == [[1, 1, 140], [2, 2, 0]] and got["width"] == 64
+
+
+def test_a_window_is_a_part_of_the_sheet(book):
+    got = spreadsheet_view.window(book, "1", top=1, left=1, rows=1, columns=2)
+    assert got["cells"] == [[3, 6]] and got["formulas"] == [[1, 2, "=B2*2"]]
+    assert spreadsheet_view.window(book, "Hidden")["cells"] == [["x"]]
+
+
+def test_a_sheet_is_read_again_once_its_file_changes(book):
+    assert spreadsheet_view.window(book)["cells"][1][0] == "Ann"
+    with_parts(book, lambda xml: xml.replace("Ann", "Ada"))
+    stat = book.stat()
+    os.utime(book, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
+    assert spreadsheet_view.window(book)["cells"][1][0] == "Ada"
+
+
+def test_an_ods_shows_its_formulas_in_excels_notation_and_its_widths(tmp_path):
+    t = "urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+    content = (
+        '<?xml version="1.0" encoding="UTF-8"?><office:document-content '
+        'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
+        'xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" '
+        'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" '
+        f'xmlns:table="{t}" office:version="1.2"><office:automatic-styles>'
+        '<style:style style:name="co1" style:family="table-column">'
+        '<style:table-column-properties style:column-width="1in"/></style:style>'
+        "</office:automatic-styles><office:body><office:spreadsheet>"
+        '<table:table table:name="Data"><table:table-column table:number-columns-repeated="2"/>'
+        '<table:table-column table:style-name="co1"/>'
+        '<table:table-row><table:table-cell office:value-type="float" office:value="2">'
+        "<text:p>2</text:p></table:table-cell>"
+        '<table:table-cell table:number-columns-repeated="1"/>'
+        '<table:table-cell table:formula="of:=SUM([.A1:.A3];[$Other.B2])&amp;&quot;;[.A1]&quot;" '
+        'office:value-type="string"><text:p>x</text:p></table:table-cell></table:table-row>'
+        "</table:table></office:spreadsheet></office:body></office:document-content>"
+    )
+    path = tmp_path / "data.ods"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("mimetype", "application/vnd.oasis.opendocument.spreadsheet")
+        z.writestr(
+            "META-INF/manifest.xml",
+            '<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest='
+            '"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry '
+            'manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.'
+            'spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" '
+            'manifest:media-type="text/xml"/></manifest:manifest>',
+        )
+        z.writestr("content.xml", content)
+    got = spreadsheet_view.window(path)
+    assert got["cells"] == [[2, None, "x"]]
+    assert got["formulas"] == [[0, 2, '=SUM(A1:A3,Other!B2)&";[.A1]"']]
+    assert got["widths"] == [[2, 2, 96]] and got["width"] == sheet_layout.ODS_WIDTH
+
+
+def test_the_operation_refuses_what_it_cant_show(tmp_path):
+    ops = make_ops(tmp_path)
+    ops.paths.files.mkdir(parents=True, exist_ok=True)
+    (ops.paths.files / "notes.txt").write_text("hi")
+    with pytest.raises(Invalid):
+        asyncio.run(ops.spreadsheet_window("notes.txt"))
+    write_xlsx(ops.paths.files / "a.xlsx", {"A": [[1]]})
+    with pytest.raises(Invalid, match="No sheet B"):
+        asyncio.run(ops.spreadsheet_window("a.xlsx", "B"))
+    assert asyncio.run(ops.spreadsheet_window("a.xlsx", rows=9999))["cells"] == [[1]]
+
+
+def test_a_100000_row_sheet_opens_in_a_moment_and_scrolls_at_once(tmp_path):
+    """F27d's check at scale: the first window reads the sheet; the next ones read what's kept."""
+    rows = [["Id", "Name", "Price", "Double", "Note"]] + [
+        [i, f"Item {i}", i * 1.25, (f"=C{i + 2}*2", i * 2.5), "x" * (i % 5)] for i in range(100_000)
+    ]
+    path = write_xlsx(tmp_path / "big.xlsx", {"Big": rows})
+    began = time.perf_counter()
+    first = spreadsheet_view.window(path, rows=60, columns=10)
+    opened = time.perf_counter() - began
+    began = time.perf_counter()
+    last = spreadsheet_view.window(path, top=99_950, rows=60, columns=10)
+    scrolled = time.perf_counter() - began
+    assert first["rows"] == 100_001 and last["cells"][-1][0] == 99_999
+    assert last["formulas"][-1] == [100_000, 3, "=C100001*2"]
+    assert opened < 5 and scrolled < 0.05, (opened, scrolled)

@@ -1,0 +1,81 @@
+{
+  "format": "jig.workflow",
+  "version": 8,
+  "id": "default-clear-old-branches",
+  "name": "Clear Old Branches",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Clear Old Branches",
+      "interface": {
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "deleted",
+            "name": "Deleted",
+            "type": "int",
+            "default": null,
+            "description": "How many branches went"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "clear",
+          "type": "chats.clear_old_branches",
+          "position": [
+            -120.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            180.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l2",
+          "from": [
+            "clear",
+            "deleted"
+          ],
+          "to": [
+            "out",
+            "deleted"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1e5",
+        "description": "Delete chats' old versions, the branches an edit or a regenerated reply left, once they've gone unshown for longer than Keep Old Branches in Preferences. The Clear Old Branches automation runs it at start-up and each night at 1:00.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "chats"
+        ]
+      },
+      "icon": "lucide:git-branch",
+      "link": null
+    }
+  }
+}

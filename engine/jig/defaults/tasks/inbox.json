@@ -1,0 +1,90 @@
+{
+  "id": "inbox",
+  "name": "Inbox",
+  "tasks": [
+    {
+      "id": "f3a35932ad3d",
+      "title": "Choose a default chat model",
+      "notes": "In Edit › Preferences… › AI, under Default Models, pick the chat model that agents and Home's Chat use when they have none of their own. With no model yet, add one there first: one of JIG's own, an Ollama server, or an online service with your key.",
+      "status": "todo",
+      "assignee": "user",
+      "parent": null,
+      "due": null,
+      "priority": "high",
+      "tags": [],
+      "links": [],
+      "run": null,
+      "inputs": {}
+    },
+    {
+      "id": "43728cd999d2",
+      "title": "Walk through Getting started",
+      "notes": "Help › Docs opens JIG's docs. Getting started has three walk-throughs: a chat with an agent that works on files, a workflow on a dashboard, and something run every night.",
+      "status": "todo",
+      "assignee": "user",
+      "parent": null,
+      "due": null,
+      "priority": null,
+      "tags": [],
+      "links": [],
+      "run": null,
+      "inputs": {}
+    },
+    {
+      "id": "3017778faacb",
+      "title": "Add a workspace",
+      "notes": "+ at the end of the workspace tabs opens Add Workspace. Its Workspace tab lists the workspaces that come with JIG: Calendar, Contacts, Mail, Images, Media, 3D and Canvas aren't open yet.",
+      "status": "todo",
+      "assignee": "user",
+      "parent": null,
+      "due": null,
+      "priority": null,
+      "tags": [],
+      "links": [],
+      "run": null,
+      "inputs": {}
+    },
+    {
+      "id": "f07ecd5cb6e2",
+      "title": "Give an editor a background",
+      "notes": "In any editor, open its sidebar with N, or the sidebar button at the right of its header, and choose its Editor Settings tab. Under Background, add a picture, then set its Dim and Blur.",
+      "status": "todo",
+      "assignee": "user",
+      "parent": null,
+      "due": null,
+      "priority": null,
+      "tags": [],
+      "links": [],
+      "run": null,
+      "inputs": {}
+    },
+    {
+      "id": "908dd7c0de7f",
+      "title": "Explore JIG",
+      "notes": "Look round the workspaces along the top. Help › Docs for This Editor explains whichever editor is under the pointer.",
+      "status": "doing",
+      "assignee": "user",
+      "parent": null,
+      "due": null,
+      "priority": null,
+      "tags": [],
+      "links": [],
+      "run": null,
+      "inputs": {}
+    },
+    {
+      "id": "1f7b96197621",
+      "title": "Set up JIG",
+      "notes": "Done already: your account is made and you're signed in. A task ticked off moves to Done.",
+      "status": "done",
+      "assignee": "user",
+      "parent": null,
+      "due": null,
+      "priority": null,
+      "tags": [],
+      "links": [],
+      "run": null,
+      "inputs": {}
+    }
+  ]
+}

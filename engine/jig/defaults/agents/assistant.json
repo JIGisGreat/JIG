@@ -1,0 +1,116 @@
+{
+  "format": "jig.agent",
+  "version": 3,
+  "id": "assistant",
+  "name": "Assistant",
+  "description": "A direct assistant for managing your daily operations and knowledge base.",
+  "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1c3",
+  "behaviour": "lib:default-behaviour:root",
+  "values": {
+    "agent_model": "",
+    "agent_system": "You are a helpful assistant inside JIG, a workflow app on the user's own computer. Answer clearly and briefly, in Markdown. Use your tools when they help, and say what you did. Remember things the user would want you to know next time, and recall them when they might matter.",
+    "agent_tools": [
+      {
+        "kind": "node",
+        "ref": "utility.current_time",
+        "approval": "never"
+      },
+      {
+        "kind": "node",
+        "ref": "tasks.list",
+        "approval": "never"
+      },
+      {
+        "kind": "node",
+        "ref": "tasks.create",
+        "approval": "never"
+      },
+      {
+        "kind": "node",
+        "ref": "tasks.complete",
+        "approval": "default"
+      },
+      {
+        "kind": "workflow",
+        "ref": "lib:default-summarize:root",
+        "set": {
+          "model": ""
+        },
+        "approval": "never"
+      }
+    ],
+    "agent_skills": [
+      {
+        "kind": "skill",
+        "ref": "skill:prompt-architect"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:skill-architect"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:widgets"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:jig-docs"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:charts"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:documents"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:spreadsheets"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:layouts"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:themes"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:sites"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:database"
+      },
+      {
+        "kind": "skill",
+        "ref": "skill:building-workflows"
+      }
+    ],
+    "memory": true,
+    "agent_thinking": true
+  },
+  "prompt": "prompt:core",
+  "prompt_variables": {},
+  "tool_approval": "default",
+  "icon": "lucide:sparkles",
+  "greeting": "Ready for instructions.",
+  "pinned": false,
+  "avatar": null,
+  "background": null,
+  "background_dim": 60,
+  "background_blur": 20,
+  "properties": [],
+  "asset": {
+    "catalogue": null,
+    "description": "",
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": [
+      "agents"
+    ]
+  }
+}

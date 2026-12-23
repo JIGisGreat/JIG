@@ -1,0 +1,56 @@
+/* Typography */
+
+:root {
+
+    /* Font Family */
+
+    --font-family-display:    Tahoma, sans-serif;
+    --font-family-body:       Tahoma, sans-serif;
+    --font-family-mono:       "Courier New", monospace;
+    --font-family-quote:      Garamond, serif;
+
+    /* Font Size */
+
+    --font-size-base:         var(--size-base);
+    --font-size-factor:       var(--scale-major-third);
+    --font-size-2xs:          calc(var(--font-size-xs) / var(--font-size-factor));
+    --font-size-xs:           calc(var(--font-size-sm) / var(--font-size-factor));
+    --font-size-sm:           calc(var(--font-size-md) / var(--font-size-factor));
+    --font-size-md:           var(--font-size-base);
+    --font-size-lg:           calc(var(--font-size-md) * var(--font-size-factor));
+    --font-size-xl:           calc(var(--font-size-lg) * var(--font-size-factor));
+    --font-size-2xl:          calc(var(--font-size-xl) * var(--font-size-factor));
+    --font-size-3xl:          calc(var(--font-size-2xl) * var(--font-size-factor));
+    --font-size-4xl:          calc(var(--font-size-3xl) * var(--font-size-factor));
+    --font-size-5xl:          calc(var(--font-size-4xl) * var(--font-size-factor));
+
+
+    /* Font Weight */
+
+    --font-weight-light:      300;
+    --font-weight-regular:    400;
+    --font-weight-normal:     400;
+    --font-weight-medium:     500;
+    --font-weight-semibold:   600;
+    --font-weight-bold:       700;
+    --font-weight-black:      900;
+
+    /* Line Height (Leading) */
+
+    --font-leading-none:      1;
+    --font-leading-tight:     1.25;
+    --font-leading-snug:      1.375;
+    --font-leading-normal:    1.5;
+    --font-leading-relaxed:   1.625;
+    --font-leading-loose:     2;
+
+    /* Letter Spacing (Tracking) */
+
+    --font-tracking-tightest: -0.25em;
+    --font-tracking-tight:    -0.05em;
+    --font-tracking-normal:   0em;
+    --font-tracking-wide:     0.05em;
+    --font-tracking-wider:    0.1em;
+    --font-tracking-widest:   0.25em;
+
+}

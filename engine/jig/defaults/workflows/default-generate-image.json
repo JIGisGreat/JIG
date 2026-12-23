@@ -1,0 +1,507 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-generate-image",
+  "name": "Generate Image",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Generate Image",
+      "interface": {
+        "inputs": [
+          {
+            "id": "prompt",
+            "name": "Prompt",
+            "type": "string",
+            "default": "",
+            "description": "What the picture shows, in words"
+          },
+          {
+            "id": "width",
+            "name": "Width",
+            "type": "int",
+            "default": 1024,
+            "description": "In pixels, rounded to a multiple of 16"
+          },
+          {
+            "id": "height",
+            "name": "Height",
+            "type": "int",
+            "default": 1024,
+            "description": "In pixels, rounded to a multiple of 16"
+          },
+          {
+            "id": "seed",
+            "name": "Seed",
+            "type": "int",
+            "default": 0,
+            "description": "The same seed makes the same picture; 0 for a random one"
+          },
+          {
+            "id": "steps",
+            "name": "Steps",
+            "type": "int",
+            "default": 8,
+            "description": "How many steps: Z-Image Turbo's 8"
+          },
+          {
+            "id": "diffusion_model",
+            "name": "Diffusion Model",
+            "type": "string",
+            "default": "",
+            "description": "The diffusion model's file, in diffusion_models/; empty uses the default image model's"
+          },
+          {
+            "id": "text_encoder",
+            "name": "Text Encoder",
+            "type": "string",
+            "default": "",
+            "description": "The text encoder's file, in text_encoders/; empty uses the default image model's"
+          },
+          {
+            "id": "vae",
+            "name": "VAE",
+            "type": "string",
+            "default": "",
+            "description": "The VAE's file, in vae/; empty uses the default image model's"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "image",
+            "name": "Image",
+            "type": "image",
+            "default": null,
+            "description": "The picture"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -900.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "dm",
+          "type": "image.load_diffusion_model",
+          "position": [
+            -600.0,
+            -200.0
+          ],
+          "values": {
+            "file": "",
+            "weight_type": "auto"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "te",
+          "type": "image.load_text_encoder",
+          "position": [
+            -600.0,
+            0.0
+          ],
+          "values": {
+            "file": ""
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "vae",
+          "type": "image.load_vae",
+          "position": [
+            -600.0,
+            200.0
+          ],
+          "values": {
+            "file": ""
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "prompt",
+          "type": "image.encode_prompt",
+          "position": [
+            -300.0,
+            0.0
+          ],
+          "values": {
+            "text": ""
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "sched",
+          "type": "image.basic_scheduler",
+          "position": [
+            -300.0,
+            -250.0
+          ],
+          "values": {
+            "scheduler": "simple",
+            "steps": 8,
+            "denoise": 1.0
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "guide",
+          "type": "image.basic_guider",
+          "position": [
+            0.0,
+            -50.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "noise",
+          "type": "image.random_noise",
+          "position": [
+            0.0,
+            -250.0
+          ],
+          "values": {
+            "seed": 0
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "empty",
+          "type": "image.empty_latent",
+          "position": [
+            0.0,
+            150.0
+          ],
+          "values": {
+            "width": 1024,
+            "height": 1024,
+            "batch_size": 1
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "sample",
+          "type": "image.sample",
+          "position": [
+            300.0,
+            -50.0
+          ],
+          "values": {
+            "sampler": "res_multistep"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "decode",
+          "type": "image.vae_decode",
+          "position": [
+            600.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            900.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l0",
+          "from": [
+            "in",
+            "prompt"
+          ],
+          "to": [
+            "prompt",
+            "text"
+          ]
+        },
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "width"
+          ],
+          "to": [
+            "empty",
+            "width"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "in",
+            "height"
+          ],
+          "to": [
+            "empty",
+            "height"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "in",
+            "seed"
+          ],
+          "to": [
+            "noise",
+            "seed"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "in",
+            "steps"
+          ],
+          "to": [
+            "sched",
+            "steps"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "diffusion_model"
+          ],
+          "to": [
+            "dm",
+            "file"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "in",
+            "text_encoder"
+          ],
+          "to": [
+            "te",
+            "file"
+          ]
+        },
+        {
+          "id": "l7",
+          "from": [
+            "in",
+            "vae"
+          ],
+          "to": [
+            "vae",
+            "file"
+          ]
+        },
+        {
+          "id": "l8",
+          "from": [
+            "te",
+            "text_encoder"
+          ],
+          "to": [
+            "prompt",
+            "text_encoder"
+          ]
+        },
+        {
+          "id": "l9",
+          "from": [
+            "dm",
+            "model"
+          ],
+          "to": [
+            "sched",
+            "model"
+          ]
+        },
+        {
+          "id": "l10",
+          "from": [
+            "dm",
+            "model"
+          ],
+          "to": [
+            "guide",
+            "model"
+          ]
+        },
+        {
+          "id": "l11",
+          "from": [
+            "prompt",
+            "conditioning"
+          ],
+          "to": [
+            "guide",
+            "conditioning"
+          ]
+        },
+        {
+          "id": "l12",
+          "from": [
+            "noise",
+            "noise"
+          ],
+          "to": [
+            "sample",
+            "noise"
+          ]
+        },
+        {
+          "id": "l13",
+          "from": [
+            "guide",
+            "guider"
+          ],
+          "to": [
+            "sample",
+            "guider"
+          ]
+        },
+        {
+          "id": "l14",
+          "from": [
+            "sched",
+            "sigmas"
+          ],
+          "to": [
+            "sample",
+            "sigmas"
+          ]
+        },
+        {
+          "id": "l15",
+          "from": [
+            "empty",
+            "latent"
+          ],
+          "to": [
+            "sample",
+            "latent"
+          ]
+        },
+        {
+          "id": "l16",
+          "from": [
+            "sample",
+            "output"
+          ],
+          "to": [
+            "decode",
+            "latent"
+          ]
+        },
+        {
+          "id": "l17",
+          "from": [
+            "vae",
+            "vae"
+          ],
+          "to": [
+            "decode",
+            "vae"
+          ]
+        },
+        {
+          "id": "l18",
+          "from": [
+            "decode",
+            "image"
+          ],
+          "to": [
+            "out",
+            "image"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1f6",
+        "description": "Makes a picture from a prompt with the default image model, or the files chosen, run by JIG on PyTorch. Open it to see or change each step.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "ai",
+          "image"
+        ]
+      },
+      "link": null
+    }
+  }
+}

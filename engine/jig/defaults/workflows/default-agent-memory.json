@@ -1,0 +1,310 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-agent-memory",
+  "name": "Agent Memory",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Agent Memory",
+      "interface": {
+        "inputs": [
+          {
+            "id": "temporary",
+            "name": "Temporary",
+            "type": "bool",
+            "default": false,
+            "description": "The chat won't be kept: no memory tools, whatever Memory says"
+          },
+          {
+            "id": "memory",
+            "name": "Memory",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the agent remembers things across chats and recalls them"
+          },
+          {
+            "id": "tools",
+            "name": "Tools",
+            "type": "tools",
+            "default": [],
+            "description": "The agent's own tools, which the memory tools join"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "tools",
+            "name": "Tools",
+            "type": "tools",
+            "default": null,
+            "description": "The agent's tools, with Remember and Recall when Memory is on and the chat isn't temporary"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -672.0,
+            -144.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {
+            "hide_unused": true
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            720.0,
+            -312.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "not_temp",
+          "type": "logic.boolean_math",
+          "position": [
+            -360.0,
+            -264.0
+          ],
+          "values": {
+            "operation": "not"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Not Temporary"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "use_memory",
+          "type": "logic.boolean_math",
+          "position": [
+            -96.0,
+            -216.0
+          ],
+          "values": {
+            "operation": "and"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Use Memory"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "memory_tools",
+          "type": "agents.tools",
+          "position": [
+            -336.0,
+            -24.0
+          ],
+          "values": {
+            "tools": [
+              {
+                "kind": "workflow",
+                "ref": "lib:default-remember:root",
+                "approval": "never"
+              },
+              {
+                "kind": "workflow",
+                "ref": "lib:default-recall:root",
+                "approval": "never"
+              }
+            ]
+          },
+          "properties": {},
+          "ui": {
+            "label": "Memory Tools"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "switch",
+          "type": "logic.switch",
+          "position": [
+            192.0,
+            -192.0
+          ],
+          "values": {},
+          "properties": {
+            "data_type": "tools"
+          },
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "join",
+          "type": "agents.join_tools",
+          "position": [
+            456.0,
+            -312.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "tools_in",
+          "type": "core.group_input",
+          "position": [
+            0.0,
+            -360.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {
+            "hide_unused": true
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "not_temp",
+            "result"
+          ],
+          "to": [
+            "use_memory",
+            "b"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "use_memory",
+            "result"
+          ],
+          "to": [
+            "switch",
+            "switch"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "memory_tools",
+            "tools"
+          ],
+          "to": [
+            "switch",
+            "true"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "in",
+            "temporary"
+          ],
+          "to": [
+            "not_temp",
+            "a"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "memory"
+          ],
+          "to": [
+            "use_memory",
+            "a"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "join",
+            "tools"
+          ],
+          "to": [
+            "out",
+            "tools"
+          ]
+        },
+        {
+          "id": "l7",
+          "from": [
+            "tools_in",
+            "tools"
+          ],
+          "to": [
+            "join",
+            "sets"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l8",
+          "from": [
+            "switch",
+            "output"
+          ],
+          "to": [
+            "join",
+            "sets"
+          ],
+          "order": 1
+        }
+      ],
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1d4",
+        "description": "An agent's tools with Remember and Recall joined in when Memory is on and the chat isn't temporary, so what it remembers stays out of chats that won't be kept.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "agents",
+          "memory"
+        ]
+      },
+      "link": null,
+      "icon": "lucide:book-heart"
+    }
+  }
+}

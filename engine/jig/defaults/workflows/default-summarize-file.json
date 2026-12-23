@@ -1,0 +1,249 @@
+{
+  "format": "jig.workflow",
+  "version": 8,
+  "id": "default-summarize-file",
+  "name": "Summarize a File",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Summarize a File",
+      "interface": {
+        "inputs": [
+          {
+            "id": "path",
+            "name": "File",
+            "type": "string",
+            "default": "notes.txt",
+            "description": "A text file, in the files folder unless the path is absolute"
+          },
+          {
+            "id": "save_to",
+            "name": "Save To",
+            "type": "string",
+            "default": "notes-summary.txt",
+            "description": "Where to write the summary"
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "model",
+            "default": null,
+            "description": "The chat model that writes the summary; empty uses the default chat model"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "summary",
+            "name": "Summary",
+            "type": "string",
+            "default": null,
+            "description": ""
+          },
+          {
+            "id": "saved",
+            "name": "Saved To",
+            "type": "string",
+            "default": null,
+            "description": ""
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -650.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "read",
+          "type": "file.load",
+          "position": [
+            -350.0,
+            -80.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "sum",
+          "type": "core.group",
+          "position": [
+            -50.0,
+            -40.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": "lib:default-summarize:root"
+        },
+        {
+          "id": "save",
+          "type": "file.save_text",
+          "position": [
+            250.0,
+            80.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            550.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "path"
+          ],
+          "to": [
+            "read",
+            "file"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "read",
+            "contents"
+          ],
+          "to": [
+            "sum",
+            "text"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "in",
+            "model"
+          ],
+          "to": [
+            "sum",
+            "model"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "sum",
+            "summary"
+          ],
+          "to": [
+            "save",
+            "text"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "save_to"
+          ],
+          "to": [
+            "save",
+            "file"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "sum",
+            "summary"
+          ],
+          "to": [
+            "out",
+            "summary"
+          ]
+        },
+        {
+          "id": "l7",
+          "from": [
+            "save",
+            "path"
+          ],
+          "to": [
+            "out",
+            "saved"
+          ]
+        }
+      ],
+      "asset": null,
+      "link": null
+    },
+    "lib:default-summarize:root": {
+      "name": "Summarize Text",
+      "interface": {
+        "inputs": [
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "model",
+            "default": null,
+            "description": "The chat model that writes the summary; empty uses the default chat model"
+          },
+          {
+            "id": "text",
+            "name": "Text",
+            "type": "string",
+            "default": "",
+            "description": "The text to summarize"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "summary",
+            "name": "Summary",
+            "type": "string",
+            "default": null,
+            "description": "A few sentences"
+          }
+        ]
+      },
+      "nodes": [],
+      "links": [],
+      "asset": null,
+      "link": {
+        "workflow": "default-summarize",
+        "group": "root"
+      }
+    }
+  },
+  "catalogue": "2bf6b4d4-bf25-44b8-b577-79f93b084107"
+}

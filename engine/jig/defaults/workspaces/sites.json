@@ -1,0 +1,78 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-sites",
+  "name": "Sites",
+  "icon": "lucide:globe",
+  "order": 7,
+  "description": "The Sites editor beside the Layout Editor, for building a site: its pages, posts and templates listed on the left and opened on the right, with Info under them.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "sites-s1",
+    "dir": "row",
+    "ratio": 0.4,
+    "a": {
+      "kind": "area",
+      "id": "sites-a1",
+      "type": "sites",
+      "spaces": {
+        "sites": {
+          "site": null,
+          "selected": null,
+          "query": "",
+          "view": "pages",
+          "writing": null,
+          "toolbar": true,
+          "sidebar": false,
+          "tab": "row"
+        }
+      }
+    },
+    "b": {
+      "kind": "split",
+      "id": "sites-s2",
+      "dir": "column",
+      "ratio": 0.84,
+      "a": {
+        "kind": "area",
+        "id": "sites-a2",
+        "type": "layout",
+        "spaces": {
+          "layout": {
+            "layout": null,
+            "selected": null,
+            "edit": true,
+            "toolbar": true,
+            "sidebar": true,
+            "tab": "layout"
+          }
+        },
+        "settings": {
+          "layout": {
+            "sidebar_width": 293,
+            "open": false
+          }
+        }
+      },
+      "b": {
+        "kind": "area",
+        "id": "sites-a3",
+        "type": "info",
+        "spaces": {
+          "info": {
+            "filter": "all",
+            "query": ""
+          }
+        }
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

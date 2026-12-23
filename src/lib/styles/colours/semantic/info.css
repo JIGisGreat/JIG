@@ -1,0 +1,15 @@
+/* Info */
+
+:root {
+    --primitive-info-50:     var(--primitive-sky-50);
+    --primitive-info-100:    var(--primitive-sky-100);
+    --primitive-info-200:    var(--primitive-sky-200);
+    --primitive-info-300:    var(--primitive-sky-300);
+    --primitive-info-400:    var(--primitive-sky-400);
+    --primitive-info-500:    var(--primitive-sky-500);
+    --primitive-info-600:    var(--primitive-sky-600);
+    --primitive-info-700:    var(--primitive-sky-700);
+    --primitive-info-800:    var(--primitive-sky-800);
+    --primitive-info-900:    var(--primitive-sky-900);
+    --primitive-info-950:    var(--primitive-sky-950);
+}

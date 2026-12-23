@@ -1,0 +1,166 @@
+/* Node editor: shared styling for graph nodes and socket widgets, plus Svelte Flow theming.
+   Layout follows Blender's node editor: outputs, then properties, then inputs. */
+
+:root {
+    --ne-font-size:      var(--font-size-xs);
+    --ne-row-height:     1.5rem;
+    --ne-node-width:     11rem;
+    --ne-node-radius:    var(--radius-md);
+    --ne-node-bg:        var(--colour-bg-surface);
+    --ne-node-border:    var(--colour-border-default);
+    --ne-node-selected:  var(--colour-primary);
+    --ne-node-active:    var(--colour-accent);
+    --ne-socket-size:    0.6rem;
+    /* A socket's outline, and the dot of one that takes a field or one value (docs/graph/fields.md#socket-shapes). */
+    --ne-socket-outline: color-mix(in srgb, var(--primitive-neutral-950) 70%, transparent);
+    /* A dashboard's events and actions in its Wiring view, and their links (docs/editors/dashboard/wiring.md#the-wiring-view). */
+    --ne-event:          var(--primitive-amber-400);
+
+    /* Header colours by node category (Blender-style). */
+    --ne-header-default: var(--primitive-neutral-500);
+    --ne-header-muted:   var(--primitive-neutral-600);
+    /* Group instances stand out from everything else; Group Input and Output are plainer. */
+    --ne-header-instance: var(--primitive-lime-700);
+    --ne-header-group:   var(--primitive-zinc-600);
+    /* Blender's Input maroon, darker and greyer than a bright crimson, which read as an error. */
+    --ne-header-input:   color-mix(in srgb, var(--primitive-rose-800) 70%, var(--primitive-neutral-600));
+    --ne-header-math:    var(--primitive-sky-600);
+    --ne-header-text:    var(--primitive-indigo-500);
+    --ne-header-logic:   var(--primitive-violet-600);
+    --ne-header-utility: var(--primitive-amber-600);
+    --ne-header-convert: var(--primitive-blue-600);
+    --ne-header-json:    var(--primitive-orange-600);
+    --ne-header-list:    var(--primitive-orange-700);
+    --ne-header-csv:     var(--primitive-orange-800);
+    --ne-header-chart:   var(--primitive-sky-700);
+    --ne-header-date:    var(--primitive-amber-700);
+    --ne-header-file:    var(--primitive-stone-600);
+    --ne-header-document: var(--primitive-rose-800);
+    --ne-header-web:     var(--primitive-blue-700);
+    --ne-header-git:     var(--primitive-red-700);
+    --ne-header-media:   var(--primitive-pink-700);
+    /* Blender's Geometry header, a deep green. */
+    --ne-header-geometry: var(--primitive-emerald-800);
+    /* Blender's shader nodes: Shader green, Texture orange, and its converters' blue for the
+       rest of MaterialX's (docs/nodes/materials.md). */
+    --ne-header-shader:  var(--primitive-green-700);
+    --ne-header-texture: var(--primitive-orange-700);
+    --ne-header-material: var(--primitive-indigo-700);
+    /* Blender's Colour nodes' header, a dark yellow. */
+    --ne-header-colour:  var(--primitive-yellow-700);
+    --ne-header-ai:      var(--primitive-teal-600);
+    --ne-header-workflows: var(--primitive-purple-600);
+    --ne-header-sharing: var(--primitive-purple-600);
+    --ne-header-assets:  var(--primitive-fuchsia-700);
+    --ne-header-system:  var(--primitive-slate-600);
+    --ne-header-agents:  var(--primitive-emerald-700);
+    --ne-header-chats:   var(--primitive-cyan-700);
+
+    /* Zones' regions, by their Input's node type (docs/graph/zones/inspecting-and-editing.md#in-the-node-editor), as
+       Blender's theme colours each kind of zone. */
+    --ne-zone-default:               var(--primitive-slate-500);
+    --ne-zone-logic-repeat_input:    var(--primitive-amber-600);
+    --ne-zone-logic-for_each_input:  var(--primitive-teal-500);
+    --ne-zone-logic-state_input:     var(--primitive-rose-500);
+}
+
+/* ── Svelte Flow theming ──────────────────────────────────────────────────── */
+
+.svelte-flow {
+    --xy-background-color:                var(--colour-bg-base);
+    --xy-background-pattern-color:        var(--colour-border-default);
+    --xy-edge-stroke-width:               2;
+    --xy-connectionline-stroke-width:     2;
+    --xy-connectionline-stroke:           var(--colour-text-secondary);
+    --xy-selection-background-color:      color-mix(in srgb, var(--colour-primary) 10%, transparent);
+    --xy-selection-border:                1px dashed var(--colour-primary);
+    /* The view buttons' and minimap's look is the canvas's too (view-chrome.css). */
+    --xy-controls-button-background-color:       var(--view-button-bg);
+    --xy-controls-button-background-color-hover: var(--view-button-bg-hover);
+    --xy-controls-button-color:           var(--view-button-colour);
+    --xy-controls-button-border-color:    var(--view-button-border);
+    --xy-controls-box-shadow:             var(--shadow-md);
+    --xy-minimap-background-color:        var(--minimap-bg);
+    --xy-minimap-mask-background-color:   var(--minimap-mask);
+    --xy-minimap-mask-stroke-color:       var(--minimap-view-stroke);
+    --xy-minimap-mask-stroke-width:       var(--minimap-view-stroke-width);
+    --xy-minimap-node-background-color:   var(--minimap-node);
+    --xy-attribution-background-color:    transparent;
+    font-family: var(--font-family-body);
+    color:       var(--colour-text-primary);
+}
+
+/* Our nodes draw their own frame. */
+.svelte-flow .svelte-flow__node-jig {
+    padding:       0;
+    border:        none;
+    background:    transparent;
+    border-radius: var(--ne-node-radius);
+}
+
+/* ── Widgets ──────────────────────────────────────────────────────────────── */
+
+/* Socket widgets are design-system components in compact form, sized to a node row. */
+.svelte-flow, .sb {
+    --control-compact-height:    calc(var(--ne-row-height) - 0.25rem);
+    --control-compact-font-size: var(--ne-font-size);
+}
+
+/* Base typography sizes bare span/label/select elements. Inside the editor they follow
+   the surrounding UI instead. This layer comes after base, so zero specificity is enough. */
+:where(.svelte-flow) :where(span, label, select, input, textarea, strong) {
+    font-size:   inherit;
+    line-height: inherit;
+}
+
+.svelte-flow .svelte-flow__attribution {
+    font-size: var(--font-size-2xs);
+    opacity:   var(--opacity-50, 0.5);
+}
+
+.svelte-flow .svelte-flow__attribution a { color: var(--colour-text-tertiary); }
+
+/* In a zoomed canvas window the editor draws one to one (app/canvas/zoom.svelte.ts), so its view
+   buttons and attribution are zoomed with the window, as the rest of its chrome is. The minimap
+   is left, as it measures the pointer. */
+.svelte-flow .svelte-flow__controls,
+.svelte-flow .svelte-flow__attribution { zoom: var(--canvas-zoom, 1); }
+
+.svelte-flow .svelte-flow__minimap-svg { display: block; }
+
+/* ── Sidebar (N panel) ─────────────────────────────────────────────────────── */
+
+.sb-section { display: flex; flex-direction: column; gap: var(--space-xs); }
+
+.sb-section-head {
+    display:         flex;
+    align-items:     center;
+    justify-content: space-between;
+    padding-bottom:  var(--space-2xs);
+    border-bottom:   var(--border-width-sm) solid var(--colour-border-default);
+    color:           var(--colour-text-secondary);
+    font-weight:     var(--font-weight-semibold);
+}
+
+.sb-entry {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-2xs);
+    padding-bottom: var(--space-xs);
+    border-bottom:  var(--border-width-sm) dashed var(--colour-border-default);
+}
+
+.sb-row { display: flex; align-items: center; gap: var(--space-2xs); }
+.sb-row--indent { padding-inline-start: calc(var(--ne-socket-size) + var(--space-2xs)); }
+
+.sb-dot {
+    flex-shrink:   0;
+    width:         var(--ne-socket-size);
+    height:        var(--ne-socket-size);
+    border-radius: var(--radius-circle);
+    background:    var(--sb-dot);
+}
+
+.sb-grow { flex: 1; min-width: 0; }
+
+.sb-muted { color: var(--colour-text-tertiary); }

@@ -1,0 +1,19 @@
+/* Neutral: greys without a tint. The role `neutral` is drawn from a palette, as the other roles
+   are (semantic/neutral.css), so this palette's shades are named apart from the role's; its
+   white (0) and black (1000) are the role's own, whatever palette it's drawn from. */
+
+:root {
+    --primitive-neutral-0:               #FFFFFF;
+    --primitive-neutral-palette-50:      #FAFAFA;
+    --primitive-neutral-palette-100:     #F5F5F5;
+    --primitive-neutral-palette-200:     #E5E5E5;
+    --primitive-neutral-palette-300:     #D4D4D4;
+    --primitive-neutral-palette-400:     #A1A1A1;
+    --primitive-neutral-palette-500:     #737373;
+    --primitive-neutral-palette-600:     #525252;
+    --primitive-neutral-palette-700:     #404040;
+    --primitive-neutral-palette-800:     #262626;
+    --primitive-neutral-palette-900:     #171717;
+    --primitive-neutral-palette-950:     #0A0A0A;
+    --primitive-neutral-1000:            #000000;
+}

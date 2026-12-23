@@ -1,0 +1,15 @@
+/* Purple */
+
+:root {
+    --primitive-purple-50:   #FAF5FF;
+    --primitive-purple-100:  #F3E8FF;
+    --primitive-purple-200:  #E9D4FF;
+    --primitive-purple-300:  #DAB2FF;
+    --primitive-purple-400:  #C27AFF;
+    --primitive-purple-500:  #AD46FF;
+    --primitive-purple-600:  #9810FA;
+    --primitive-purple-700:  #8200DB;
+    --primitive-purple-800:  #6E11B0;
+    --primitive-purple-900:  #59168B;
+    --primitive-purple-950:  #3C0366;
+}

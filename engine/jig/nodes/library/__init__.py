@@ -1,0 +1,46 @@
+"""Library nodes: workflows, prompts, assets and catalogues, sharing, and chats, through the
+same operations as the editors that show them (docs/architecture/operations/README.md)."""
+
+from . import (
+    asset_libraries,
+    assets,
+    building,
+    catalogues,
+    chat_folders,
+    chat_search,
+    chat_sends,
+    chat_widgets,
+    chats,
+    defaults,
+    finding,
+    images,
+    imports,
+    projects,
+    prompts,
+    sharing,
+    signers,
+    workflows,
+    workspaces,
+)
+
+MODULES = (
+    workflows,
+    building,
+    prompts,
+    assets,
+    workspaces,
+    catalogues,
+    asset_libraries,
+    images,
+    sharing,
+    defaults,
+    signers,
+    imports,
+    chats,
+    chat_sends,
+    chat_widgets,
+    chat_search,
+    chat_folders,
+    projects,
+    finding,
+)

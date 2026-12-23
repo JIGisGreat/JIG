@@ -1,0 +1,36 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-chat",
+  "name": "Chat",
+  "icon": "lucide:messages-square",
+  "order": 5,
+  "root": {
+    "kind": "split",
+    "id": "s1",
+    "dir": "row",
+    "ratio": 0.22,
+    "a": {
+      "kind": "area",
+      "id": "a1",
+      "type": "chats",
+      "spaces": {}
+    },
+    "b": {
+      "kind": "area",
+      "id": "a2",
+      "type": "chat",
+      "spaces": {
+        "chat": {
+          "chat": null,
+          "sidebar": true,
+          "pinned": false,
+          "expanded": [],
+          "draft": "",
+          "agent": null,
+          "list": false
+        }
+      }
+    }
+  }
+}

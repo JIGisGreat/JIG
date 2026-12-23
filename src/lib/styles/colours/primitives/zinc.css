@@ -1,0 +1,15 @@
+/* Zinc */
+
+:root {
+    --primitive-zinc-50:     #FAFAFA;
+    --primitive-zinc-100:    #F4F4F5;
+    --primitive-zinc-200:    #E4E4E7;
+    --primitive-zinc-300:    #D4D4D8;
+    --primitive-zinc-400:    #9F9FA9;
+    --primitive-zinc-500:    #71717B;
+    --primitive-zinc-600:    #52525C;
+    --primitive-zinc-700:    #3F3F47;
+    --primitive-zinc-800:    #27272A;
+    --primitive-zinc-900:    #18181B;
+    --primitive-zinc-950:    #09090B;
+}

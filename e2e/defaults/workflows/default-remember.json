@@ -1,0 +1,173 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-remember",
+  "name": "Remember",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Remember",
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1d4",
+        "description": "Save something worth remembering in later chats: a fact about the user, a preference, a decision. It's stored in the memory table of the database with its embedding, so Recall can find it by meaning.",
+        "tags": [
+          "memory",
+          "agents"
+        ]
+      },
+      "icon": "lucide:brain",
+      "interface": {
+        "inputs": [
+          {
+            "id": "text",
+            "name": "Text",
+            "type": "string",
+            "default": "",
+            "description": "What to remember, in a sentence or two that make sense on their own"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "saved",
+            "name": "Saved",
+            "type": "json",
+            "default": null,
+            "description": "The memory as stored"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -620,
+            0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "embed",
+          "type": "ai.embed",
+          "position": [
+            -340,
+            80
+          ],
+          "values": {
+            "model": ""
+          },
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "obj",
+          "type": "data.make_object",
+          "position": [
+            -60,
+            0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "f_text",
+                "name": "text",
+                "type": "string"
+              },
+              {
+                "id": "f_embedding",
+                "name": "embedding",
+                "type": "json"
+              }
+            ]
+          }
+        },
+        {
+          "id": "save",
+          "type": "database.execute",
+          "position": [
+            200,
+            0
+          ],
+          "values": {
+            "query": "CREATE memory SET text = $text, embedding = $embedding, at = time::now() RETURN text, at"
+          },
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            520,
+            0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "text"
+          ],
+          "to": [
+            "embed",
+            "text"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "in",
+            "text"
+          ],
+          "to": [
+            "obj",
+            "f_text"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "embed",
+            "vector"
+          ],
+          "to": [
+            "obj",
+            "f_embedding"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "obj",
+            "value"
+          ],
+          "to": [
+            "save",
+            "variables"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "save",
+            "result"
+          ],
+          "to": [
+            "out",
+            "saved"
+          ]
+        }
+      ]
+    }
+  }
+}

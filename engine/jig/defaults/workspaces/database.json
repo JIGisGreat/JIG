@@ -1,0 +1,70 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-database",
+  "name": "Database",
+  "icon": "lucide:database",
+  "order": 8,
+  "description": "The Database editor, for the tables in JIG's database and their records, with Info.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "database-s1",
+    "dir": "column",
+    "ratio": 0.744,
+    "a": {
+      "kind": "area",
+      "id": "database-a1",
+      "type": "database",
+      "spaces": {
+        "database": {
+          "database": "system",
+          "table": "chat",
+          "mode": "records",
+          "selected": null,
+          "tables": true,
+          "sidebar": false,
+          "order": "",
+          "desc": false,
+          "page": 1,
+          "search": "",
+          "conditions": [],
+          "query": "",
+          "readonly": true,
+          "recent": [],
+          "widths": {
+            "user:memory": {
+              "at": 257,
+              "embedding": 336,
+              "id": 248
+            }
+          },
+          "hidden": {}
+        }
+      }
+    },
+    "b": {
+      "kind": "area",
+      "id": "database-a2",
+      "type": "info",
+      "spaces": {
+        "info": {
+          "filter": "all",
+          "query": ""
+        }
+      },
+      "settings": {
+        "info": {
+          "header_bottom": false
+        }
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

@@ -1,0 +1,138 @@
+/* JIG's window (docs/editors/window/README.md): top bar, areas with their headers, status bar.
+   Blender-dense chrome. The window sets these on its root; Preferences opened on its own
+   (outside the window) sets them too. */
+
+.win,
+.win-chrome {
+    --window-header-height:      1.75rem;
+    --window-header-bg:          var(--colour-bg-surface);
+    --window-gap:                3px;
+    --window-gap-bg:             color-mix(in srgb, var(--colour-bg-base), var(--colour-text-primary) 10%);
+    --window-area-radius:        var(--radius-sm);
+    --control-compact-height:    1.375rem;
+    --control-compact-font-size: var(--font-size-xs);
+}
+
+/* Base typography sizes bare span/label/kbd/code elements. In the window's chrome they
+   follow the surrounding UI instead, as inside the node editor. This layer comes after
+   base, so zero specificity is enough. */
+:where(.win, .win-chrome) :where(span, label, select, input, textarea, strong) {
+    font-size:   inherit;
+    line-height: inherit;
+}
+
+:where(.win, .win-chrome) :where(kbd) {
+    font-family:    inherit;
+    font-size:      inherit;
+    padding:        0;
+    background:     none;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+/* Something waiting for the user's answer, such as an agent's question
+   (docs/editors/window/status-bar.md#system-notifications): a slow pulse in the warning colour, steady for those
+   who ask for less motion. */
+/* A bar over the window's top while something needs saying (the locked secrets, a connection that
+   isn't encrypted: `app/account/`): a warning-tinted row of text and buttons. */
+.win-bar {
+    display:       flex;
+    align-items:   center;
+    flex-wrap:     wrap;
+    gap:           var(--space-sm);
+    padding:       var(--space-xs) var(--space-md);
+    border-bottom: var(--border-width-sm) solid var(--colour-border-default);
+    background:    color-mix(in srgb, var(--colour-feedback-warning) 12%, var(--colour-bg-surface));
+    font-family:   var(--font-family-body);
+    font-size:     var(--font-size-xs);
+    color:         var(--colour-text-primary);
+}
+
+@keyframes win-asking {
+    50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--colour-feedback-warning) 45%, transparent); }
+}
+
+/* The window's page never scrolls (Window.svelte): a dialog locking it changes nothing. */
+body.win-page { overflow: hidden; }
+
+.win-asking { animation: win-asking 1.6s ease-in-out infinite; }
+
+:root[data-motion='reduce'] .win-asking {
+    animation:  none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--colour-feedback-warning) 60%, transparent);
+}
+
+/* A box drag's box in a list (`app/select-many.ts`). */
+.select-box {
+    position:       absolute;
+    z-index:        var(--z-raised);
+    border:         var(--border-width-sm) solid var(--colour-primary);
+    border-radius:  var(--radius-sm);
+    background:     color-mix(in srgb, var(--colour-primary) 12%, transparent);
+    pointer-events: none;
+}
+
+/* A card on a board, with a header to move it by: a dashboard's placement
+   (docs/editors/dashboard/README.md) and a canvas's window (docs/editors/window/canvases.md). */
+.board-card {
+    border:          var(--border-width-sm) solid var(--colour-border-default);
+    border-radius:   var(--radius-md);
+    background:      color-mix(in srgb, var(--colour-bg-surface) 88%, transparent);
+    backdrop-filter: blur(var(--blur-light));
+}
+
+.board-card-head {
+    display:             flex;
+    align-items:         center;
+    gap:                 var(--space-2xs);
+    min-height:          var(--control-compact-height, 1.5rem);
+    padding-block:       var(--space-3xs);
+    padding-inline:      var(--space-sm) var(--space-2xs);
+    border-block-end:    var(--border-width-sm) solid var(--colour-border-default);
+    font-size:           var(--font-size-xs);
+}
+
+.board-card-title {
+    flex:          1;
+    min-width:     0;
+    overflow:      hidden;
+    text-overflow: ellipsis;
+    white-space:   nowrap;
+    font-weight:   var(--font-weight-semibold);
+}
+
+/* A phone's window (docs/editors/window/phone.md): controls big enough to tap, and the
+   tab bar's height, which the toolbar and sidebar stop above. Set on <html> while it's drawn,
+   so portaled menus and pickers follow too. */
+:root[data-phone] {
+    --phone-tab-bar-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+:root[data-phone] .win,
+:root[data-phone] .win-chrome {
+    --window-header-height:      2.75rem;
+    --control-compact-height:    2.25rem;
+    --control-compact-font-size: var(--font-size-sm);
+    --control-compact-padding:   var(--space-sm);
+    font-size:                   var(--font-size-sm);
+}
+
+/* A header's name field (`DataBlockSelector`) narrower, so a phone's header fits its buttons. */
+:root[data-phone] .win { --dbs-name-width: clamp(6rem, 28cqi, 16rem); }
+
+/* Text typed on a phone is at least 16px, or iOS's Safari zooms the page into the field (px:
+   that's its rule, whatever the Resolution Scale). */
+:root[data-phone] :is(input, textarea, [contenteditable='true']) { font-size: max(16px, 1em) !important; }
+
+/* While the on-screen keyboard is up (`app/phone/keyboard.ts`) there's no tab bar, so the toolbar
+   and sidebar reach the keyboard. */
+:root[data-phone][data-keyboard] { --phone-tab-bar-height: 0px; }
+
+/* A toolbar or sidebar slid in pans only up and down, all through it, a scroller inside too: its
+   swipe takes the sideways movement, scrolling what scrolls that way itself (`app/phone/swipe.ts`).
+   Without specificity, so what takes every touch (a curve, a scrub bar) still does. */
+:where([data-swipe], [data-swipe] *) { touch-action: pan-y; }
+
+/* A toolbar or sidebar sliding in from the edge it's on (physical: the screen's side). */
+@keyframes phone-slide-from-left  { from { translate: -100% 0; } }
+@keyframes phone-slide-from-right { from { translate: 100% 0; } }

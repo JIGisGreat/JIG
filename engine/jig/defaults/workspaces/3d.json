@@ -1,0 +1,46 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-3d",
+  "name": "3D",
+  "icon": "lucide:box",
+  "order": 16,
+  "description": "The 3D Viewer beside a Node Editor, for geometry and materials, with Info under it.",
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "view3d-s1",
+    "dir": "row",
+    "ratio": 0.6,
+    "a": {
+      "kind": "area",
+      "id": "view3d-a1",
+      "type": "view3d",
+      "spaces": {}
+    },
+    "b": {
+      "kind": "split",
+      "id": "view3d-s2",
+      "dir": "column",
+      "ratio": 0.7,
+      "a": {
+        "kind": "area",
+        "id": "view3d-a2",
+        "type": "node",
+        "spaces": {}
+      },
+      "b": {
+        "kind": "area",
+        "id": "view3d-a3",
+        "type": "info",
+        "spaces": {}
+      }
+    }
+  }
+}

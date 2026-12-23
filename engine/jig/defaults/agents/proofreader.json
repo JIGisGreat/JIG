@@ -1,0 +1,33 @@
+{
+  "format": "jig.agent",
+  "version": 3,
+  "id": "proofreader",
+  "name": "Proofreader",
+  "description": "Corrects spelling/grammar for Canadian English and offers minor rephrasing for clarity while providing a detailed report of every edit made.",
+  "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1c3",
+  "behaviour": "lib:default-behaviour:root",
+  "values": {
+    "agent_model": "",
+    "agent_thinking": true,
+    "memory": false
+  },
+  "prompt": "prompt:proofreader-prompt",
+  "prompt_variables": {},
+  "tool_approval": "default",
+  "icon": null,
+  "greeting": "Words help, many clean up, few mistake.",
+  "pinned": false,
+  "avatar": null,
+  "background": null,
+  "background_dim": 50,
+  "background_blur": 0,
+  "properties": [],
+  "asset": {
+    "catalogue": null,
+    "description": "",
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-images",
+  "name": "Images",
+  "icon": "lucide:image",
+  "order": 14,
+  "description": "The Image Viewer over a Node Editor, for making and editing pictures, with a File Browser beside them.",
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "images-s1",
+    "dir": "row",
+    "ratio": 0.24,
+    "a": {
+      "kind": "area",
+      "id": "images-a1",
+      "type": "files",
+      "spaces": {}
+    },
+    "b": {
+      "kind": "split",
+      "id": "images-s2",
+      "dir": "column",
+      "ratio": 0.6,
+      "a": {
+        "kind": "area",
+        "id": "images-a2",
+        "type": "image",
+        "spaces": {}
+      },
+      "b": {
+        "kind": "area",
+        "id": "images-a3",
+        "type": "node",
+        "spaces": {}
+      }
+    }
+  }
+}

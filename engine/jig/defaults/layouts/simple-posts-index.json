@@ -1,0 +1,191 @@
+{
+  "format": "jig.layout",
+  "version": 8,
+  "id": "simple-posts-index",
+  "type": "web_template",
+  "name": "Simple Posts Index",
+  "description": "The page listing the site's posts, the latest first, each its title and date, inside the site template.",
+  "catalogue": "5e1d7c2a-6b0f-4c3e-9a1d-51735175e001",
+  "icon": null,
+  "parameters": [
+    {
+      "id": "type",
+      "name": "Type",
+      "type": "string",
+      "default": "Posts",
+      "description": "The post type's name"
+    },
+    {
+      "id": "posts",
+      "name": "Posts",
+      "type": "list",
+      "default": [
+        {
+          "Title": "A Post's Title",
+          "Link": "",
+          "Date": "2026-01-01"
+        },
+        {
+          "Title": "Another Post",
+          "Link": "",
+          "Date": "2025-12-24"
+        }
+      ],
+      "description": "Its posts, the latest first",
+      "fields": [
+        {
+          "name": "Title",
+          "kind": "text"
+        },
+        {
+          "name": "Link",
+          "kind": "link"
+        },
+        {
+          "name": "Date",
+          "kind": "text"
+        },
+        {
+          "name": "Summary",
+          "kind": "text"
+        }
+      ]
+    }
+  ],
+  "sources": [],
+  "components": [
+    {
+      "id": "index",
+      "type": "column",
+      "parent": null,
+      "props": {
+        "gap": {
+          "kind": "static",
+          "value": "md"
+        }
+      },
+      "on": {},
+      "slot": "Content"
+    },
+    {
+      "id": "type",
+      "type": "text",
+      "parent": "index",
+      "props": {
+        "text": {
+          "kind": "param",
+          "param": "type"
+        },
+        "size": {
+          "kind": "static",
+          "value": "3xl"
+        },
+        "weight": {
+          "kind": "static",
+          "value": "bold"
+        },
+        "font": {
+          "kind": "static",
+          "value": "display"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "posts",
+      "type": "repeat",
+      "parent": "index",
+      "props": {
+        "items": {
+          "kind": "param",
+          "param": "posts"
+        },
+        "gap": {
+          "kind": "static",
+          "value": "none"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "entry",
+      "type": "row",
+      "parent": "posts",
+      "props": {
+        "justify": {
+          "kind": "static",
+          "value": "between"
+        },
+        "align": {
+          "kind": "static",
+          "value": "center"
+        },
+        "gap": {
+          "kind": "static",
+          "value": "md"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "title",
+      "type": "button",
+      "parent": "entry",
+      "props": {
+        "label": {
+          "kind": "item",
+          "field": "title"
+        },
+        "link": {
+          "kind": "item",
+          "field": "link"
+        },
+        "icon": {
+          "kind": "static",
+          "value": ""
+        },
+        "variant": {
+          "kind": "static",
+          "value": "ghost"
+        },
+        "size": {
+          "kind": "static",
+          "value": "md"
+        },
+        "width": {
+          "kind": "static",
+          "value": "hug"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "parent": "entry",
+      "props": {
+        "text": {
+          "kind": "item",
+          "field": "date"
+        },
+        "size": {
+          "kind": "static",
+          "value": "xs"
+        },
+        "tone": {
+          "kind": "static",
+          "value": "tertiary"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "line",
+      "type": "divider",
+      "parent": "posts",
+      "props": {},
+      "on": {}
+    }
+  ],
+  "template": "layout:simple-site-template"
+}

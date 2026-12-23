@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "catalogues": [
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1a1",
+      "path": "AI"
+    },
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1b2",
+      "path": "AI/Text"
+    },
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1c3",
+      "path": "AI/Agents"
+    },
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1f6",
+      "path": "AI/Images"
+    },
+    {
+      "id": "bda3795a-a4b5-414d-82cd-36a7701adf45",
+      "path": "AI/Context"
+    },
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1d4",
+      "path": "AI/Agent Tools"
+    },
+    {
+      "id": "c0d3f1a2-0000-4000-8000-00000000a1e5",
+      "path": "Maintenance"
+    },
+    {
+      "id": "2bf6b4d4-bf25-44b8-b577-79f93b084107",
+      "path": "Utilities"
+    },
+    {
+      "id": "a29cc443-176a-476e-be4b-588cc0a3b7ab",
+      "path": "3D"
+    },
+    {
+      "id": "b85634d7-6b0f-4dbf-871e-a848a4683646",
+      "path": "3D/Blender"
+    },
+    {
+      "id": "c0230008-b206-4532-a0c3-42198d5c09fd",
+      "path": "Media"
+    },
+    {
+      "id": "5e1d7c2a-6b0f-4c3e-9a1d-51735175e001",
+      "path": "Sites"
+    },
+    {
+      "id": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+      "path": "Workspaces"
+    }
+  ]
+}

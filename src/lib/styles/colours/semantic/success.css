@@ -1,0 +1,15 @@
+/* Success */
+
+:root {
+    --primitive-success-50:  var(--primitive-emerald-50);
+    --primitive-success-100: var(--primitive-emerald-100);
+    --primitive-success-200: var(--primitive-emerald-200);
+    --primitive-success-300: var(--primitive-emerald-300);
+    --primitive-success-400: var(--primitive-emerald-400);
+    --primitive-success-500: var(--primitive-emerald-500);
+    --primitive-success-600: var(--primitive-emerald-600);
+    --primitive-success-700: var(--primitive-emerald-700);
+    --primitive-success-800: var(--primitive-emerald-800);
+    --primitive-success-900: var(--primitive-emerald-900);
+    --primitive-success-950: var(--primitive-emerald-950);
+}

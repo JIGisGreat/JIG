@@ -1,0 +1,29 @@
+{
+  "documents": {
+    "workflows": [
+      "default-feedback",
+      "default-user-feedback",
+      "default-set-feedback-preferences",
+      "default-clone-jig-repo",
+      "default-set-git-variables"
+    ],
+    "prompts": [
+      "feedback-clean-up"
+    ],
+    "layouts": [
+      "feedback-setup",
+      "user-feedback"
+    ]
+  },
+  "tasks": {
+    "inbox": [
+      "f3674e555aa2"
+    ]
+  },
+  "catalogues": [
+    {
+      "id": "39d1fc1c-d916-4db2-88ce-50b0a2cc54b0",
+      "path": "Testing"
+    }
+  ]
+}

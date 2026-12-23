@@ -1,0 +1,28 @@
+/* background */
+
+.background-gradient:hover {
+    background: linear-gradient(135deg,
+            color-mix(in srgb, var(--colour-primary) calc(var(--opacity-5) * 100%), transparent) 0%,
+            color-mix(in srgb, var(--primitive-neutral-0) calc(var(--opacity-100) * 0%), transparent) 40%,
+            color-mix(in srgb, var(--primitive-neutral-0) calc(var(--opacity-100) * 0%), transparent) 60%,
+            color-mix(in srgb, var(--colour-primary) calc(var(--opacity-5) * 100%), transparent) 100%);
+}
+
+.background-blur {
+    backdrop-filter: blur(var(--blur-light));
+}
+/* A page's or a component's background picture blurred (docs/editors/layout-editor/components.md#pictures):
+   what it's the background of is given `--picture-blur` inline (editors/layout/layout-style.ts),
+   and a layer of its own under what's inside blurs the picture behind it, to its corners, its
+   edges kept sharp. Plain CSS, so a published page needs nothing else. */
+[style*='--picture-blur:'] { isolation: isolate; }
+:where([style*='--picture-blur:']) { position: relative; }
+[style*='--picture-blur:']::before {
+    content:          '';
+    position:         absolute;
+    inset:            0;
+    z-index:          -1;
+    border-radius:    inherit;
+    pointer-events:   none;
+    backdrop-filter:  blur(var(--picture-blur));
+}

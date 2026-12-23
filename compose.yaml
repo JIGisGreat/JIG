@@ -1,0 +1,118 @@
+# docker compose up -d, then open http://localhost:8730 and set up the account with the code from
+# docker compose logs jig (docs/architecture/sign-in/account.md#setup).
+services:
+  jig:
+    build:
+      context: .
+      # The build's name, which JIG shows and the image is labelled with:
+      # JIG_BUILD=$(git describe --tags --always --dirty) docker compose build
+      args:
+        JIG_BUILD: ${JIG_BUILD:-}
+    image: jig
+    # Run as your user, so files JIG writes in mounted folders are yours.
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      # On this machine only. Everyone signs in, but put a reverse proxy with HTTPS in front to
+      # reach it from others (docs/architecture/deployment/access.md#access).
+      - "127.0.0.1:8730:8730"
+      # Public pages, with JIG_PUBLIC_PORT below: sites served to people outside JIG on a port of
+      # their own, for a reverse proxy to pass on (docs/library/sites/public-server.md).
+      # - "127.0.0.1:8740:8740"
+    volumes:
+      # Settings, workflows and caches (config/, data/, cache/). Back this folder up.
+      - ./jig-data:/jig
+      # Default folder for relative paths in file nodes.
+      - ./files:/files
+      # Add any other folders workflows should reach, e.g.:
+      # - ${HOME}/Documents:/documents
+      # Containers: Docker's socket, so JIG lists and manages this machine's containers. Anyone
+      # who can use the socket is root on this machine, and so is JIG with it: mount it only if
+      # you mean that, with JIG_CONTAINERS below and the docker group under group_add
+      # (docs/editors/containers/access.md#access). Then recreate the container so it takes the mount:
+      # docker compose up -d --force-recreate (a restart, and sometimes up -d, keeps the old one).
+      # - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      # Your time zone, an IANA name such as America/Toronto, for the Current Time node and
+      # schedules. Without it the container's clock reads UTC. Set TZ here, or in a .env file
+      # beside this one (TZ=America/Toronto).
+      TZ: ${TZ:-Etc/UTC}
+      # JIG runs models itself (Preferences › AI). If you also use Ollama, uncomment this for
+      # Ollama on this machine, or give its address if it runs elsewhere: a first start then
+      # adds an Ollama connection.
+      # OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      # Names JIG is reached by besides localhost, such as a reverse proxy's domain, and the
+      # proxy's own address, so sign-in sees each browser's address rather than the proxy's
+      # (the address the log's "Signed in, from …" names). Name only the proxy: anything JIG
+      # trusts could tell it any address.
+      # A proxy on this machine reaches the container from Docker's gateway: name that address
+      # alone (172.18.0.1, say; `docker network inspect <the project's network>` shows it as
+      # Gateway), so nothing else on Docker's networks is believed. If it changes between starts,
+      # Docker's own networks, 172.16.0.0/12, are the fallback. Left out, every browser counts as
+      # that one address, and a few wrong sign-ins from anyone block everyone (Preferences ›
+      # Account says so).
+      # JIG_ALLOWED_HOSTS: jig.example.com
+      # JIG_TRUSTED_PROXIES: 172.18.0.1
+      # Public pages: the public server's port, with it published above. A proxy in front of it
+      # needs JIG_TRUSTED_PROXIES above too, so forms' limits fall on each visitor.
+      # JIG_PUBLIC_PORT: "8740"
+      # JIG_PUBLIC_HOST, if set, is the address the public server listens on, never the site's
+      # name (that is the site's Address, in its Settings). It's the image's 0.0.0.0 unless set.
+      # Unlock the secrets at start from the recovery key in a file, so automations that need
+      # them run before anyone signs in. Anyone who can read the file can read the secrets, so
+      # keep it out of jig-data and its backups (docs/architecture/sign-in/secrets.md#secrets):
+      # JIG_KEY_FILE: /run/secrets/jig_key
+      # Sign-in off, only behind a proxy that asks for a password itself, or to get back in:
+      # JIG_AUTHENTICATION: "0"
+      # The Terminal (a shell inside the container) is off because JIG listens on 0.0.0.0
+      # in here. With the port published on 127.0.0.1 only, as above, it's safe to turn on:
+      # JIG_TERMINAL: "1"
+      # Containers are off for the same reason. With the socket mounted above, turn them on:
+      # JIG_CONTAINERS: "1"
+      # JIG keeps its own database in jig-data/data/database. To use the SurrealDB server
+      # below instead, uncomment these and the service (docs/architecture/database/README.md):
+      # JIG_DATABASE_URL: ws://surrealdb:8000
+      # JIG_DATABASE_USER: root
+      # JIG_DATABASE_PASSWORD: ${SURREAL_PASSWORD:-change-me}
+      # Ollama runs on this machine: the Agents editor estimates what fits in the GPU's memory.
+      # Reading it needs the GPU passed through (below, with the NVIDIA Container Toolkit).
+      # JIG_OLLAMA_LOCAL: "1"
+    # An NVIDIA GPU, with the NVIDIA Container Toolkit: compute for JIG's runtime to run models on
+    # it (Preferences › System › Runtimes), utility to read its memory (above), video for Save Media to
+    # encode on it (NVENC).
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [compute, utility, video]
+    # An AMD or Intel GPU for Save Media to encode on (VA-API), opened as the host's render group
+    # (its number: getent group render).
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # group_add:
+    #   - "105"
+    # The socket above is the docker group's: add its number too (getent group docker).
+    #   - "974"
+    # The key file above, from a file on this machine readable by your user only (chmod 600).
+    # secrets:
+    #   - jig_key
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # An optional SurrealDB server for JIG's database (see above), which must be SurrealDB 3. JIG
+  # doesn't copy data between its own database and a server: use Export and Import Database in the
+  # Database editor.
+  # surrealdb:
+  #   image: surrealdb/surrealdb:v3.3.5
+  #   user: "${UID:-1000}:${GID:-1000}"
+  #   command: start --user root --pass ${SURREAL_PASSWORD:-change-me} surrealkv:///data/database
+  #   volumes:
+  #     - ./surreal-data:/data
+  #   restart: unless-stopped
+
+# The key file's secret (above).
+# secrets:
+#   jig_key:
+#     file: ./jig-key.txt

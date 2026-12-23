@@ -1,0 +1,22 @@
+# Preferences › Connections › SSH Keys
+
+> Status: Implemented (`SshKeysSection.svelte`, `KnownHostsSection.svelte`, `HostNicknamesSection.svelte`, `TrustedSignersSection.svelte`).
+
+SSH keys have a tab in Preferences › Connections, beside Accounts and MCP. This page covers what it shows and does for the keys, the known hosts, the host nicknames and the trusted signers.
+
+The tab (`SshKeysSection.svelte`, `KnownHostsSection.svelte`, `HostNicknamesSection.svelte`, `TrustedSignersSection.svelte`) is laid out as Preferences' pages are ([preferences/layout.md](../../editors/preferences/layout.md#layout)), over the operations ([Operations and nodes](keys.md#operations-and-nodes)).
+
+- **SSH keys:**
+  - First, JIG's agent as a status line: lending how many keys; not running (it starts once there's a key to lend); why it can't lend (`agent.why_said`, translated); or locked until someone signs in, with a link to Account › Secrets. Under it, a note that a Terminal opened before sign-in gets the keys when it's opened again.
+  - Then each key as a line: locked, lent or not lent, with *Replaced* (its tooltip saying when its replacement was made) or *Due* (since when) beside its name. Its type, fingerprint (shortened, with the whole in its tooltip), *Made 3 days ago*, and its hosts or *Any host*.
+  - Each line's buttons: Copy Public Key, Install on Host, Rotate, Edit and Delete. Edit opens under the line, with the name, comment, hosts and Rotate After (0 for never). Delete asks first, saying servers that trust the key stop accepting it.
+- **Rotate** asks first. It says the new key takes this one's name, hosts and Rotate After (and that an ECDSA key's replacement is Ed25519), and that this one stays, Replaced and lent, until it's deleted: install the new one wherever it's trusted, then remove this one there. It's off on a replaced key.
+- **Install on Host** opens a form under the line: Host, Port and User, and Sign In With, a dropdown of the other keys and *Any key JIG lends*. The key a rotated one replaced is chosen at first. **Install** and **Remove from Host** run [Install and Remove Public Key](keys.md#installing-on-a-host), and a toast says what they did.
+- **New Key… and Import Key…** in the panel's header open a card: a name, comment, type (Ed25519, or RSA 4096) and hosts. For an import, it's instead the key's text or a file picked with the file dialog, its passphrase (a wrong one is reported under the field), and the same fields. A key kept shows its public line, ready to copy, with where to add it. Both are off while the secrets are locked.
+- **Known hosts:** a table, with a row for each key: the host, its port when it isn't 22, the type, the fingerprint and when it was added. Each key can be removed alone, and a host with several is removed whole from its first row.
+  - **Add Host…** takes a host and port and Scans. Each key offered is shown with its type, fingerprint and *New*, *Trusted* or *Changed*. A new one is ticked to trust, and Add keeps those.
+  - A changed key is a warning: the host may have been set up again, or someone may be in the way. Check with the host's owner, and remove the kept key first. The engine refuses one with the code `host_key_changed` (409), which Add and Paste Lines show as that warning.
+  - **Paste Lines…** takes known_hosts lines and imports them.
+- **Host nicknames:** a table under the known hosts, with a row for each: the nickname, what it stands for (`user@host`, with *Not a known host* once its host has been removed), and when it was added. Each is removed alone. **New Host Nickname…** opens a card: a known host chosen from a dropdown, the nickname and the user (empty for ssh's own), and Add. With no known hosts, it says to add one first.
+- **Trusted signers:** a table under the host nicknames, laid out as theirs, of the keys whose packages JIG trusts, each removed alone. **Add Signer…** takes a key's public line, the fingerprint its owner gave, and a name ([library/sharing/signing.md](../../library/sharing/signing.md#trusted-signers)). Trusting has no node ([operations/how-it-works.md](../operations/how-it-works.md#the-exceptions)).
+- **Kept current.** The lists are read again on the engine's `ssh_keys`, `known_hosts`, `host_nicknames` and `trusted_signers` announcements (the nicknames on `known_hosts` too, for *Not a known host*). Only what changed is changed, so a hundred keys and a few hundred hosts aren't drawn again for one.

@@ -1,0 +1,476 @@
+{
+  "absval": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "absolute"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color4": null,
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "absolute"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "absolute"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "absolute"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}}
+  }},
+  "acos": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "arccosine"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "vector2": null,
+    "vector3": null,
+    "vector4": null
+  }},
+  "add": {"default": "float", "types": {
+    "float": {"inputs": [["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "add"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}},
+    "integer": {"inputs": [["in1", "integer", "in1_integer", 0], ["in2", "integer", "in2_integer", 0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "math.integer_math", "values": {"operation": "add"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}},
+    "color3": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "add", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color3FA": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "add", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color4": null,
+    "color4FA": null,
+    "vector2": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "add"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector2FA": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "add"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "add"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3FA": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "add"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "add"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4FA": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "add"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}}
+  }},
+  "and": {"default": "ND_logical_and", "types": {
+    "ND_logical_and": {"inputs": [["in1", "boolean", "in1", false], ["in2", "boolean", "in2", false]], "outputs": [["out", "boolean", "out"]], "twin": {"type": "logic.boolean_math", "values": {"operation": "and"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}}
+  }},
+  "asin": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "arcsine"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "vector2": null,
+    "vector3": null,
+    "vector4": null
+  }},
+  "atan2": {"default": "float", "types": {
+    "float": {"inputs": [["iny", "float", "iny_float", 0.0], ["inx", "float", "inx_float", 1.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "arctan2"}, "inputs": {"iny": "a", "inx": "b"}, "outputs": {"out": "result"}}},
+    "vector2": null,
+    "vector3": null,
+    "vector4": null
+  }},
+  "ceil": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "ceil"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "integer": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "math.math", "values": {"operation": "ceil"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color4": null,
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "ceil"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "ceil"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "ceil"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}}
+  }},
+  "clamp": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0], ["low", "float", "low_float", 0.0], ["high", "float", "high_float", 1.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.clamp", "inputs": {"in": "value", "low": "min", "high": "max"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color3FA": null,
+    "color4": null,
+    "color4FA": null,
+    "vector2": null,
+    "vector2FA": null,
+    "vector3": null,
+    "vector3FA": null,
+    "vector4": null,
+    "vector4FA": null
+  }},
+  "combine2": {"default": "color4CF", "types": {
+    "color4CF": null,
+    "vector2": {"inputs": [["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.combine_xyz", "properties": {"dimensions": "vector2"}, "inputs": {"in1": "x", "in2": "y", "in3": "z", "in4": "w"}, "outputs": {"out": "vector"}}},
+    "vector4VF": null,
+    "vector4VV": null
+  }},
+  "combine3": {"default": "color3", "types": {
+    "color3": {"inputs": [["in1", "float", "in1", 0.0], ["in2", "float", "in2", 0.0], ["in3", "float", "in3", 0.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.combine_colour", "values": {"mode": "rgb"}, "inputs": {"in1": "red", "in2": "green", "in3": "blue", "in4": "alpha"}, "outputs": {"out": "colour"}}},
+    "vector3": {"inputs": [["in1", "float", "in1", 0.0], ["in2", "float", "in2", 0.0], ["in3", "float", "in3", 0.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.combine_xyz", "properties": {"dimensions": "vector3"}, "inputs": {"in1": "x", "in2": "y", "in3": "z", "in4": "w"}, "outputs": {"out": "vector"}}}
+  }},
+  "combine4": {"default": "color4", "types": {
+    "color4": {"inputs": [["in1", "float", "in1", 0.0], ["in2", "float", "in2", 0.0], ["in3", "float", "in3", 0.0], ["in4", "float", "in4", 0.0]], "outputs": [["out", "color4", "out_color4"]], "twin": {"type": "math.combine_colour", "values": {"mode": "rgb"}, "inputs": {"in1": "red", "in2": "green", "in3": "blue", "in4": "alpha"}, "outputs": {"out": "colour"}}},
+    "vector4": {"inputs": [["in1", "float", "in1", 0.0], ["in2", "float", "in2", 0.0], ["in3", "float", "in3", 0.0], ["in4", "float", "in4", 0.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.combine_xyz", "properties": {"dimensions": "vector4"}, "inputs": {"in1": "x", "in2": "y", "in3": "z", "in4": "w"}, "outputs": {"out": "vector"}}}
+  }},
+  "convert": {"default": "boolean_float", "types": {
+    "boolean_float": null,
+    "integer_float": null,
+    "boolean_integer": null,
+    "integer_boolean": null,
+    "float_color3": null,
+    "boolean_color3": null,
+    "integer_color3": null,
+    "color4_color3": null,
+    "vector2_color3": null,
+    "vector3_color3": null,
+    "vector4_color3": null,
+    "float_color4": null,
+    "boolean_color4": null,
+    "integer_color4": null,
+    "color3_color4": null,
+    "vector2_color4": null,
+    "vector3_color4": null,
+    "vector4_color4": null,
+    "float_vector2": null,
+    "boolean_vector2": null,
+    "integer_vector2": null,
+    "color3_vector2": null,
+    "color4_vector2": null,
+    "vector3_vector2": null,
+    "vector4_vector2": null,
+    "float_vector3": null,
+    "boolean_vector3": null,
+    "integer_vector3": null,
+    "color3_vector3": null,
+    "color4_vector3": null,
+    "vector2_vector3": null,
+    "vector4_vector3": null,
+    "float_vector4": null,
+    "boolean_vector4": null,
+    "integer_vector4": null,
+    "color3_vector4": null,
+    "color4_vector4": null,
+    "vector2_vector4": null,
+    "vector3_vector4": null,
+    "float_surfaceshader": null,
+    "integer_surfaceshader": null,
+    "boolean_surfaceshader": null,
+    "color3_surfaceshader": null,
+    "color4_surfaceshader": null,
+    "vector2_surfaceshader": null,
+    "vector3_surfaceshader": null,
+    "vector4_surfaceshader": null
+  }},
+  "cos": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "cosine"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "cosine"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "cosine"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "cosine"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}}
+  }},
+  "crossproduct": {"default": "vector3", "types": {
+    "vector3": {"inputs": [["in1", "vector3", "in1", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "cross_product"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}}
+  }},
+  "difference": {"default": "color3", "types": {
+    "float": null,
+    "color3": {"inputs": [["fg", "color3", "fg_color3", "#000000ff"], ["bg", "color3", "bg_color3", "#000000ff"], ["mix", "float", "mix", 1.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "difference", "clamp_factor": false}, "inputs": {"bg": "a_colour", "fg": "b_colour", "mix": "factor"}, "outputs": {"out": "result_colour"}}},
+    "color4": null
+  }},
+  "distance": {"default": "vector2", "types": {
+    "vector2": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "float", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "distance"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "value"}}},
+    "vector3": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "float", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "distance"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "value"}}},
+    "vector4": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "float", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "distance"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "value"}}}
+  }},
+  "divide": {"default": "float", "types": {
+    "float": {"inputs": [["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "divide"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}},
+    "color3": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#ffffffff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "divide", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color3FA": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "divide", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color4": null,
+    "color4FA": null,
+    "vector2": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [1.0, 1.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "divide"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector2FA": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "divide"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [1.0, 1.0, 1.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "divide"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3FA": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "divide"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [1.0, 1.0, 1.0, 1.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "divide"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4FA": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "divide"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}}
+  }},
+  "dotproduct": {"default": "vector2", "types": {
+    "vector2": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "float", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "dot_product"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "value"}}},
+    "vector3": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "float", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "dot_product"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "value"}}},
+    "vector4": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "float", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "dot_product"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "value"}}}
+  }},
+  "exp": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "exponent"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "vector2": null,
+    "vector3": null,
+    "vector4": null
+  }},
+  "floor": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "floor"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "integer": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "math.math", "values": {"operation": "floor"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color4": null,
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "floor"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "floor"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "floor"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}}
+  }},
+  "fract": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "fraction"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color4": null,
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "fraction"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "fraction"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "fraction"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}}
+  }},
+  "ifequal": {"default": "float", "types": {
+    "float": {"inputs": [["value1", "float", "value1_float", 0.0], ["value2", "float", "value2_float", 0.0], ["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "logic.switch", "properties": {"data_type": "float"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "floatI": {"inputs": [["value1", "integer", "value1_integer", 0], ["value2", "integer", "value2_integer", 0], ["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "logic.switch", "properties": {"data_type": "float"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "floatB": {"inputs": [["value1", "boolean", "value1_boolean", false], ["value2", "boolean", "value2_boolean", false], ["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "logic.switch", "properties": {"data_type": "float"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "integer": {"inputs": [["value1", "float", "value1_float", 0.0], ["value2", "float", "value2_float", 0.0], ["in1", "integer", "in1_integer", 0], ["in2", "integer", "in2_integer", 0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "logic.switch", "properties": {"data_type": "int"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "integerI": {"inputs": [["value1", "integer", "value1_integer", 0], ["value2", "integer", "value2_integer", 0], ["in1", "integer", "in1_integer", 0], ["in2", "integer", "in2_integer", 0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "logic.switch", "properties": {"data_type": "int"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "integerB": {"inputs": [["value1", "boolean", "value1_boolean", false], ["value2", "boolean", "value2_boolean", false], ["in1", "integer", "in1_integer", 0], ["in2", "integer", "in2_integer", 0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "logic.switch", "properties": {"data_type": "int"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "boolean": {"inputs": [["value1", "float", "value1_float", 0.0], ["value2", "float", "value2_float", 0.0]], "outputs": [["out", "boolean", "out_boolean"]], "twin": {"type": "logic.compare", "outputs": {"out": "result"}, "compare": "equal"}},
+    "booleanI": {"inputs": [["value1", "integer", "value1_integer", 0], ["value2", "integer", "value2_integer", 0]], "outputs": [["out", "boolean", "out_boolean"]], "twin": {"type": "logic.compare", "outputs": {"out": "result"}, "compare": "equal"}},
+    "booleanB": {"inputs": [["value1", "boolean", "value1_boolean", false], ["value2", "boolean", "value2_boolean", false]], "outputs": [["out", "boolean", "out_boolean"]], "twin": {"type": "logic.compare", "outputs": {"out": "result"}, "compare": "equal"}},
+    "color3": {"inputs": [["value1", "float", "value1_float", 0.0], ["value2", "float", "value2_float", 0.0], ["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "color3I": {"inputs": [["value1", "integer", "value1_integer", 0], ["value2", "integer", "value2_integer", 0], ["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "color3B": {"inputs": [["value1", "boolean", "value1_boolean", false], ["value2", "boolean", "value2_boolean", false], ["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "color4": {"inputs": [["value1", "float", "value1_float", 0.0], ["value2", "float", "value2_float", 0.0], ["in1", "color4", "in1_color4", "#00000000"], ["in2", "color4", "in2_color4", "#00000000"]], "outputs": [["out", "color4", "out_color4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "color4I": {"inputs": [["value1", "integer", "value1_integer", 0], ["value2", "integer", "value2_integer", 0], ["in1", "color4", "in1_color4", "#00000000"], ["in2", "color4", "in2_color4", "#00000000"]], "outputs": [["out", "color4", "out_color4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "color4B": {"inputs": [["value1", "boolean", "value1_boolean", false], ["value2", "boolean", "value2_boolean", false], ["in1", "color4", "in1_color4", "#00000000"], ["in2", "color4", "in2_color4", "#00000000"]], "outputs": [["out", "color4", "out_color4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "vector2": {"inputs": [["value1", "float", "value1_float", 0.0], ["value2", "float", "value2_float", 0.0], ["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector2"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "vector2I": {"inputs": [["value1", "integer", "value1_integer", 0], ["value2", "integer", "value2_integer", 0], ["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector2"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "vector2B": {"inputs": [["value1", "boolean", "value1_boolean", false], ["value2", "boolean", "value2_boolean", false], ["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector2"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "vector3": {"inputs": [["value1", "float", "value1_float", 0.0], ["value2", "float", "value2_float", 0.0], ["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector3"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "vector3I": {"inputs": [["value1", "integer", "value1_integer", 0], ["value2", "integer", "value2_integer", 0], ["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector3"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "vector3B": {"inputs": [["value1", "boolean", "value1_boolean", false], ["value2", "boolean", "value2_boolean", false], ["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector3"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "vector4": {"inputs": [["value1", "float", "value1_float", 0.0], ["value2", "float", "value2_float", 0.0], ["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector4"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "vector4I": {"inputs": [["value1", "integer", "value1_integer", 0], ["value2", "integer", "value2_integer", 0], ["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector4"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}},
+    "vector4B": {"inputs": [["value1", "boolean", "value1_boolean", false], ["value2", "boolean", "value2_boolean", false], ["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector4"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "equal"}}
+  }},
+  "ifgreater": {"default": "float", "types": {
+    "float": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "logic.switch", "properties": {"data_type": "float"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "floatI": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "logic.switch", "properties": {"data_type": "float"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "integer": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "integer", "in1_integer", 0], ["in2", "integer", "in2_integer", 0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "logic.switch", "properties": {"data_type": "int"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "integerI": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "integer", "in1_integer", 0], ["in2", "integer", "in2_integer", 0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "logic.switch", "properties": {"data_type": "int"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "boolean": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0]], "outputs": [["out", "boolean", "out_boolean"]], "twin": {"type": "logic.compare", "outputs": {"out": "result"}, "compare": "greater"}},
+    "booleanI": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0]], "outputs": [["out", "boolean", "out_boolean"]], "twin": {"type": "logic.compare", "outputs": {"out": "result"}, "compare": "greater"}},
+    "color3": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "color3I": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "color4": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "color4", "in1_color4", "#00000000"], ["in2", "color4", "in2_color4", "#00000000"]], "outputs": [["out", "color4", "out_color4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "color4I": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "color4", "in1_color4", "#00000000"], ["in2", "color4", "in2_color4", "#00000000"]], "outputs": [["out", "color4", "out_color4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "vector2": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector2"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "vector2I": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector2"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "vector3": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector3"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "vector3I": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector3"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "vector4": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector4"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}},
+    "vector4I": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector4"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater"}}
+  }},
+  "ifgreatereq": {"default": "float", "types": {
+    "float": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "logic.switch", "properties": {"data_type": "float"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "floatI": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "logic.switch", "properties": {"data_type": "float"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "integer": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "integer", "in1_integer", 0], ["in2", "integer", "in2_integer", 0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "logic.switch", "properties": {"data_type": "int"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "integerI": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "integer", "in1_integer", 0], ["in2", "integer", "in2_integer", 0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "logic.switch", "properties": {"data_type": "int"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "boolean": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0]], "outputs": [["out", "boolean", "out_boolean"]], "twin": {"type": "logic.compare", "outputs": {"out": "result"}, "compare": "greater_equal"}},
+    "booleanI": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0]], "outputs": [["out", "boolean", "out_boolean"]], "twin": {"type": "logic.compare", "outputs": {"out": "result"}, "compare": "greater_equal"}},
+    "color3": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "color3I": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "color4": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "color4", "in1_color4", "#00000000"], ["in2", "color4", "in2_color4", "#00000000"]], "outputs": [["out", "color4", "out_color4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "color4I": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "color4", "in1_color4", "#00000000"], ["in2", "color4", "in2_color4", "#00000000"]], "outputs": [["out", "color4", "out_color4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "colour"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "vector2": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector2"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "vector2I": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector2"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "vector3": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector3"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "vector3I": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector3"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "vector4": {"inputs": [["value1", "float", "value1_float", 1.0], ["value2", "float", "value2_float", 0.0], ["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector4"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}},
+    "vector4I": {"inputs": [["value1", "integer", "value1_integer", 1], ["value2", "integer", "value2_integer", 0], ["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "logic.switch", "properties": {"data_type": "vector4"}, "inputs": {"in1": "true", "in2": "false"}, "outputs": {"out": "output"}, "compare": "greater_equal"}}
+  }},
+  "invert": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0], ["amount", "float", "amount_float", 1.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "subtract"}, "inputs": {"amount": "a", "in": "b"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color3FA": null,
+    "color4": null,
+    "color4FA": null,
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]], ["amount", "vector2", "amount_vector2", [1.0, 1.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "subtract"}, "inputs": {"amount": "a", "in": "b"}, "outputs": {"out": "vector"}}},
+    "vector2FA": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]], ["amount", "float", "amount_float", 1.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "subtract"}, "inputs": {"amount": "a", "in": "b"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]], ["amount", "vector3", "amount_vector3", [1.0, 1.0, 1.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "subtract"}, "inputs": {"amount": "a", "in": "b"}, "outputs": {"out": "vector"}}},
+    "vector3FA": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]], ["amount", "float", "amount_float", 1.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "subtract"}, "inputs": {"amount": "a", "in": "b"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]], ["amount", "vector4", "amount_vector4", [1.0, 1.0, 1.0, 1.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "subtract"}, "inputs": {"amount": "a", "in": "b"}, "outputs": {"out": "vector"}}},
+    "vector4FA": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]], ["amount", "float", "amount_float", 1.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "subtract"}, "inputs": {"amount": "a", "in": "b"}, "outputs": {"out": "vector"}}}
+  }},
+  "ln": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 1.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "logarithm", "b": 2.718281828459045}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "vector2": null,
+    "vector3": null,
+    "vector4": null
+  }},
+  "magnitude": {"default": "vector2", "types": {
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]]], "outputs": [["out", "float", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "length"}, "inputs": {"in": "a"}, "outputs": {"out": "value"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "float", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "length"}, "inputs": {"in": "a"}, "outputs": {"out": "value"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "float", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "length"}, "inputs": {"in": "a"}, "outputs": {"out": "value"}}}
+  }},
+  "max": {"default": "float", "types": {
+    "float": {"inputs": [["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "maximum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}},
+    "color3": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "lighten", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color3FA": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "lighten", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color4": null,
+    "color4FA": null,
+    "vector2": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "maximum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector2FA": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "maximum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "maximum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3FA": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "maximum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "maximum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4FA": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "maximum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}}
+  }},
+  "min": {"default": "float", "types": {
+    "float": {"inputs": [["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "minimum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}},
+    "color3": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "darken", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color3FA": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "darken", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color4": null,
+    "color4FA": null,
+    "vector2": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "minimum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector2FA": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "minimum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "minimum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3FA": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "minimum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "minimum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4FA": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "minimum"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}}
+  }},
+  "minus": {"default": "color3", "types": {
+    "float": null,
+    "color3": {"inputs": [["fg", "color3", "fg_color3", "#000000ff"], ["bg", "color3", "bg_color3", "#000000ff"], ["mix", "float", "mix", 1.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "subtract", "clamp_factor": false}, "inputs": {"bg": "a_colour", "fg": "b_colour", "mix": "factor"}, "outputs": {"out": "result_colour"}}},
+    "color4": null
+  }},
+  "mix": {"default": "color3", "types": {
+    "float": {"inputs": [["fg", "float", "fg_float", 0.0], ["bg", "float", "bg_float", 0.0], ["mix", "float", "mix_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.mix", "properties": {"data_type": "float"}, "values": {"blend_type": "mix", "clamp_factor": false}, "inputs": {"bg": "a_float", "fg": "b_float", "mix": "factor"}, "outputs": {"out": "result_float"}}},
+    "color3": {"inputs": [["fg", "color3", "fg_color3", "#000000ff"], ["bg", "color3", "bg_color3", "#000000ff"], ["mix", "float", "mix_float", 0.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "mix", "clamp_factor": false}, "inputs": {"bg": "a_colour", "fg": "b_colour", "mix": "factor"}, "outputs": {"out": "result_colour"}}},
+    "color3_color3": null,
+    "color4": null,
+    "color4_color4": null,
+    "vector2": null,
+    "vector2_vector2": null,
+    "vector3": {"inputs": [["fg", "vector3", "fg_vector3", [0.0, 0.0, 0.0]], ["bg", "vector3", "bg_vector3", [0.0, 0.0, 0.0]], ["mix", "float", "mix_float", 0.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.mix", "properties": {"data_type": "vector"}, "values": {"blend_type": "mix", "clamp_factor": false}, "inputs": {"bg": "a_vector", "fg": "b_vector", "mix": "factor"}, "outputs": {"out": "result_vector"}}},
+    "vector3_vector3": {"inputs": [["fg", "vector3", "fg_vector3", [0.0, 0.0, 0.0]], ["bg", "vector3", "bg_vector3", [0.0, 0.0, 0.0]], ["mix", "vector3", "mix_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.mix", "properties": {"data_type": "vector_non_uniform"}, "values": {"blend_type": "mix", "clamp_factor": false}, "inputs": {"bg": "a_vector", "fg": "b_vector", "mix": "factor_vector"}, "outputs": {"out": "result_vector"}}},
+    "vector4": null,
+    "vector4_vector4": null,
+    "surfaceshader": {"inputs": [["fg", "surfaceshader", "fg_surfaceshader", {}], ["bg", "surfaceshader", "bg_surfaceshader", {}], ["mix", "float", "mix_float", 0.0]], "outputs": [["out", "surfaceshader", "out_surfaceshader"]]}
+  }},
+  "modulo": {"default": "float", "types": {
+    "float": {"inputs": [["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "floored_modulo"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color3FA": null,
+    "color4": null,
+    "color4FA": null,
+    "vector2": null,
+    "vector2FA": null,
+    "vector3": null,
+    "vector3FA": null,
+    "vector4": null,
+    "vector4FA": null
+  }},
+  "multiply": {"default": "float", "types": {
+    "float": {"inputs": [["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "multiply"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}},
+    "color3": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#ffffffff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "multiply", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color3FA": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "multiply", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color4": null,
+    "color4FA": null,
+    "vector2": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [1.0, 1.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "multiply"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector2FA": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "multiply"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [1.0, 1.0, 1.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "multiply"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3FA": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "multiply"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [1.0, 1.0, 1.0, 1.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "multiply"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4FA": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "multiply"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}}
+  }},
+  "normalize": {"default": "vector2", "types": {
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "normalize"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "normalize"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "normalize"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}}
+  }},
+  "not": {"default": "ND_logical_not", "types": {
+    "ND_logical_not": {"inputs": [["in", "boolean", "in", false]], "outputs": [["out", "boolean", "out"]], "twin": {"type": "logic.boolean_math", "values": {"operation": "not"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}}
+  }},
+  "or": {"default": "ND_logical_or", "types": {
+    "ND_logical_or": {"inputs": [["in1", "boolean", "in1", false], ["in2", "boolean", "in2", false]], "outputs": [["out", "boolean", "out"]], "twin": {"type": "logic.boolean_math", "values": {"operation": "or"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}}
+  }},
+  "plus": {"default": "color3", "types": {
+    "float": null,
+    "color3": {"inputs": [["fg", "color3", "fg_color3", "#000000ff"], ["bg", "color3", "bg_color3", "#000000ff"], ["mix", "float", "mix", 1.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "add", "clamp_factor": false}, "inputs": {"bg": "a_colour", "fg": "b_colour", "mix": "factor"}, "outputs": {"out": "result_colour"}}},
+    "color4": null
+  }},
+  "power": {"default": "float", "types": {
+    "float": {"inputs": [["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "power"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color3FA": null,
+    "color4": null,
+    "color4FA": null,
+    "vector2": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [1.0, 1.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "power"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector2FA": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "power"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [1.0, 1.0, 1.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "power"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3FA": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "power"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [1.0, 1.0, 1.0, 1.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "power"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4FA": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 1.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "power"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}}
+  }},
+  "reflect": {"default": "vector3", "types": {
+    "vector3": {"inputs": [["in", "vector3", "in", [1.0, 0.0, 0.0]], ["normal", "vector3", "normal", null, true]], "outputs": [["out", "vector3", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "reflect"}, "inputs": {"in": "a", "normal": "b"}, "outputs": {"out": "vector"}}}
+  }},
+  "refract": {"default": "vector3", "types": {
+    "vector3": {"inputs": [["in", "vector3", "in", [1.0, 0.0, 0.0]], ["normal", "vector3", "normal", null, true], ["ior", "float", "ior", 1.0]], "outputs": [["out", "vector3", "out"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "refract"}, "inputs": {"in": "a", "normal": "b", "ior": "ior"}, "outputs": {"out": "vector"}}}
+  }},
+  "remap": {"default": "color3", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0], ["inlow", "float", "inlow_float", 0.0], ["inhigh", "float", "inhigh_float", 1.0], ["outlow", "float", "outlow_float", 0.0], ["outhigh", "float", "outhigh_float", 1.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.map_range", "properties": {"data_type": "float"}, "values": {"interpolation": "linear", "clamp": false}, "inputs": {"in": "value", "inlow": "from_min", "inhigh": "from_max", "outlow": "to_min", "outhigh": "to_max"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color3FA": null,
+    "color4": null,
+    "color4FA": null,
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]], ["inlow", "vector2", "inlow_vector2", [0.0, 0.0]], ["inhigh", "vector2", "inhigh_vector2", [1.0, 1.0]], ["outlow", "vector2", "outlow_vector2", [0.0, 0.0]], ["outhigh", "vector2", "outhigh_vector2", [1.0, 1.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector2"}, "values": {"interpolation": "linear", "clamp": false}, "inputs": {"in": "value", "inlow": "from_min", "inhigh": "from_max", "outlow": "to_min", "outhigh": "to_max"}, "outputs": {"out": "result"}}},
+    "vector2FA": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]], ["inlow", "float", "inlow_float", 0.0], ["inhigh", "float", "inhigh_float", 1.0], ["outlow", "float", "outlow_float", 0.0], ["outhigh", "float", "outhigh_float", 1.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector2"}, "values": {"interpolation": "linear", "clamp": false}, "inputs": {"in": "value", "inlow": "from_min", "inhigh": "from_max", "outlow": "to_min", "outhigh": "to_max"}, "outputs": {"out": "result"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]], ["inlow", "vector3", "inlow_vector3", [0.0, 0.0, 0.0]], ["inhigh", "vector3", "inhigh_vector3", [1.0, 1.0, 1.0]], ["outlow", "vector3", "outlow_vector3", [0.0, 0.0, 0.0]], ["outhigh", "vector3", "outhigh_vector3", [1.0, 1.0, 1.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector3"}, "values": {"interpolation": "linear", "clamp": false}, "inputs": {"in": "value", "inlow": "from_min", "inhigh": "from_max", "outlow": "to_min", "outhigh": "to_max"}, "outputs": {"out": "result"}}},
+    "vector3FA": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]], ["inlow", "float", "inlow_float", 0.0], ["inhigh", "float", "inhigh_float", 1.0], ["outlow", "float", "outlow_float", 0.0], ["outhigh", "float", "outhigh_float", 1.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector3"}, "values": {"interpolation": "linear", "clamp": false}, "inputs": {"in": "value", "inlow": "from_min", "inhigh": "from_max", "outlow": "to_min", "outhigh": "to_max"}, "outputs": {"out": "result"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]], ["inlow", "vector4", "inlow_vector4", [0.0, 0.0, 0.0, 0.0]], ["inhigh", "vector4", "inhigh_vector4", [1.0, 1.0, 1.0, 1.0]], ["outlow", "vector4", "outlow_vector4", [0.0, 0.0, 0.0, 0.0]], ["outhigh", "vector4", "outhigh_vector4", [1.0, 1.0, 1.0, 1.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector4"}, "values": {"interpolation": "linear", "clamp": false}, "inputs": {"in": "value", "inlow": "from_min", "inhigh": "from_max", "outlow": "to_min", "outhigh": "to_max"}, "outputs": {"out": "result"}}},
+    "vector4FA": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]], ["inlow", "float", "inlow_float", 0.0], ["inhigh", "float", "inhigh_float", 1.0], ["outlow", "float", "outlow_float", 0.0], ["outhigh", "float", "outhigh_float", 1.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector4"}, "values": {"interpolation": "linear", "clamp": false}, "inputs": {"in": "value", "inlow": "from_min", "inhigh": "from_max", "outlow": "to_min", "outhigh": "to_max"}, "outputs": {"out": "result"}}}
+  }},
+  "round": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "round"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "integer": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "math.math", "values": {"operation": "round"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color4": null,
+    "vector2": null,
+    "vector3": null,
+    "vector4": null
+  }},
+  "screen": {"default": "color3", "types": {
+    "float": null,
+    "color3": {"inputs": [["fg", "color3", "fg_color3", "#000000ff"], ["bg", "color3", "bg_color3", "#000000ff"], ["mix", "float", "mix", 1.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "screen", "clamp_factor": false}, "inputs": {"bg": "a_colour", "fg": "b_colour", "mix": "factor"}, "outputs": {"out": "result_colour"}}},
+    "color4": null
+  }},
+  "separate2": {"default": "vector2", "types": {
+    "vector2": {"inputs": [["in", "vector2", "in", [0.0, 0.0]]], "outputs": [["outx", "float", "outx"], ["outy", "float", "outy"]], "twin": {"type": "math.separate_xyz", "properties": {"dimensions": "vector2"}, "inputs": {"in": "vector"}, "outputs": {"outx": "x", "outy": "y", "outz": "z", "outw": "w"}}}
+  }},
+  "separate3": {"default": "color3", "types": {
+    "color3": {"inputs": [["in", "color3", "in_color3", "#000000ff"]], "outputs": [["outr", "float", "outr"], ["outg", "float", "outg"], ["outb", "float", "outb"]], "twin": {"type": "math.separate_colour", "values": {"mode": "rgb"}, "inputs": {"in": "colour"}, "outputs": {"outr": "red", "outg": "green", "outb": "blue", "outa": "alpha"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["outx", "float", "outx"], ["outy", "float", "outy"], ["outz", "float", "outz"]], "twin": {"type": "math.separate_xyz", "properties": {"dimensions": "vector3"}, "inputs": {"in": "vector"}, "outputs": {"outx": "x", "outy": "y", "outz": "z", "outw": "w"}}}
+  }},
+  "separate4": {"default": "color4", "types": {
+    "color4": {"inputs": [["in", "color4", "in_color4", "#00000000"]], "outputs": [["outr", "float", "outr"], ["outg", "float", "outg"], ["outb", "float", "outb"], ["outa", "float", "outa"]], "twin": {"type": "math.separate_colour", "values": {"mode": "rgb"}, "inputs": {"in": "colour"}, "outputs": {"outr": "red", "outg": "green", "outb": "blue", "outa": "alpha"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["outx", "float", "outx"], ["outy", "float", "outy"], ["outz", "float", "outz"], ["outw", "float", "outw"]], "twin": {"type": "math.separate_xyz", "properties": {"dimensions": "vector4"}, "inputs": {"in": "vector"}, "outputs": {"outx": "x", "outy": "y", "outz": "z", "outw": "w"}}}
+  }},
+  "sign": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "sign"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color4": null,
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "sign"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "sign"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "sign"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}}
+  }},
+  "sin": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "sine"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "sine"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "sine"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "sine"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}}
+  }},
+  "smoothstep": {"default": "color3", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0], ["low", "float", "low_float", 0.0], ["high", "float", "high_float", 1.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.map_range", "properties": {"data_type": "float"}, "values": {"interpolation": "smoothstep", "clamp": false, "to_min": 0.0, "to_max": 1.0}, "inputs": {"in": "value", "low": "from_min", "high": "from_max"}, "outputs": {"out": "result"}}},
+    "color3": null,
+    "color3FA": null,
+    "color4": null,
+    "color4FA": null,
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]], ["low", "vector2", "low_vector2", [0.0, 0.0]], ["high", "vector2", "high_vector2", [1.0, 1.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector2"}, "values": {"interpolation": "smoothstep", "clamp": false, "to_min": 0.0, "to_max": 1.0}, "inputs": {"in": "value", "low": "from_min", "high": "from_max"}, "outputs": {"out": "result"}}},
+    "vector2FA": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]], ["low", "float", "low_float", 0.0], ["high", "float", "high_float", 1.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector2"}, "values": {"interpolation": "smoothstep", "clamp": false, "to_min": 0.0, "to_max": 1.0}, "inputs": {"in": "value", "low": "from_min", "high": "from_max"}, "outputs": {"out": "result"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]], ["low", "vector3", "low_vector3", [0.0, 0.0, 0.0]], ["high", "vector3", "high_vector3", [1.0, 1.0, 1.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector3"}, "values": {"interpolation": "smoothstep", "clamp": false, "to_min": 0.0, "to_max": 1.0}, "inputs": {"in": "value", "low": "from_min", "high": "from_max"}, "outputs": {"out": "result"}}},
+    "vector3FA": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]], ["low", "float", "low_float", 0.0], ["high", "float", "high_float", 1.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector3"}, "values": {"interpolation": "smoothstep", "clamp": false, "to_min": 0.0, "to_max": 1.0}, "inputs": {"in": "value", "low": "from_min", "high": "from_max"}, "outputs": {"out": "result"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]], ["low", "vector4", "low_vector4", [0.0, 0.0, 0.0, 0.0]], ["high", "vector4", "high_vector4", [1.0, 1.0, 1.0, 1.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector4"}, "values": {"interpolation": "smoothstep", "clamp": false, "to_min": 0.0, "to_max": 1.0}, "inputs": {"in": "value", "low": "from_min", "high": "from_max"}, "outputs": {"out": "result"}}},
+    "vector4FA": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]], ["low", "float", "low_float", 0.0], ["high", "float", "high_float", 1.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.map_range", "properties": {"data_type": "vector4"}, "values": {"interpolation": "smoothstep", "clamp": false, "to_min": 0.0, "to_max": 1.0}, "inputs": {"in": "value", "low": "from_min", "high": "from_max"}, "outputs": {"out": "result"}}}
+  }},
+  "sqrt": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "sqrt"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "vector2": null,
+    "vector3": null,
+    "vector4": null
+  }},
+  "subtract": {"default": "float", "types": {
+    "float": {"inputs": [["in1", "float", "in1_float", 0.0], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "subtract"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}},
+    "integer": {"inputs": [["in1", "integer", "in1_integer", 0], ["in2", "integer", "in2_integer", 0]], "outputs": [["out", "integer", "out_integer"]], "twin": {"type": "math.integer_math", "values": {"operation": "subtract"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}},
+    "color3": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "color3", "in2_color3", "#000000ff"]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "subtract", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color3FA": {"inputs": [["in1", "color3", "in1_color3", "#000000ff"], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "color3", "out_color3"]], "twin": {"type": "math.mix", "properties": {"data_type": "colour"}, "values": {"blend_type": "subtract", "clamp_factor": false, "factor": 1.0}, "inputs": {"in1": "a_colour", "in2": "b_colour"}, "outputs": {"out": "result_colour"}}},
+    "color4": null,
+    "color4FA": null,
+    "vector2": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "vector2", "in2_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "subtract"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector2FA": {"inputs": [["in1", "vector2", "in1_vector2", [0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "subtract"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "vector3", "in2_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "subtract"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector3FA": {"inputs": [["in1", "vector3", "in1_vector3", [0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "subtract"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "vector4", "in2_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "subtract"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}},
+    "vector4FA": {"inputs": [["in1", "vector4", "in1_vector4", [0.0, 0.0, 0.0, 0.0]], ["in2", "float", "in2_float", 0.0]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "subtract"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "vector"}}}
+  }},
+  "tan": {"default": "float", "types": {
+    "float": {"inputs": [["in", "float", "in_float", 0.0]], "outputs": [["out", "float", "out_float"]], "twin": {"type": "math.math", "values": {"operation": "tangent"}, "inputs": {"in": "a"}, "outputs": {"out": "result"}}},
+    "vector2": {"inputs": [["in", "vector2", "in_vector2", [0.0, 0.0]]], "outputs": [["out", "vector2", "out_vector2"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector2"}, "values": {"operation": "tangent"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector3": {"inputs": [["in", "vector3", "in_vector3", [0.0, 0.0, 0.0]]], "outputs": [["out", "vector3", "out_vector3"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector3"}, "values": {"operation": "tangent"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}},
+    "vector4": {"inputs": [["in", "vector4", "in_vector4", [0.0, 0.0, 0.0, 0.0]]], "outputs": [["out", "vector4", "out_vector4"]], "twin": {"type": "math.vector_math", "properties": {"dimensions": "vector4"}, "values": {"operation": "tangent"}, "inputs": {"in": "a"}, "outputs": {"out": "vector"}}}
+  }},
+  "xor": {"default": "ND_logical_xor", "types": {
+    "ND_logical_xor": {"inputs": [["in1", "boolean", "in1", false], ["in2", "boolean", "in2", false]], "outputs": [["out", "boolean", "out"]], "twin": {"type": "logic.boolean_math", "values": {"operation": "xor"}, "inputs": {"in1": "a", "in2": "b"}, "outputs": {"out": "result"}}}
+  }}
+}

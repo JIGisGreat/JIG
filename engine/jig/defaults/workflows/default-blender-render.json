@@ -1,0 +1,504 @@
+{
+  "format": "jig.workflow",
+  "version": 12,
+  "id": "default-blender-render",
+  "name": "Render with Blender",
+  "root": "root",
+  "locked": false,
+  "catalogue": null,
+  "groups": {
+    "root": {
+      "name": "Render with Blender",
+      "interface": {
+        "inputs": [
+          {
+            "id": "file",
+            "name": "File",
+            "type": "string",
+            "default": "scene.blend",
+            "description": "A .blend file, in the files folder unless the path is absolute"
+          },
+          {
+            "id": "output",
+            "name": "Output",
+            "type": "string",
+            "default": "renders/frame_####",
+            "description": "Where the frames go, in the files folder unless absolute: # is the frame's number, and the scene's format gives the extension"
+          },
+          {
+            "id": "start",
+            "name": "Start",
+            "type": "int",
+            "default": 1,
+            "description": "The first frame"
+          },
+          {
+            "id": "end",
+            "name": "End",
+            "type": "int",
+            "default": 1,
+            "description": "The last frame; Start's when it's before it"
+          },
+          {
+            "id": "device",
+            "name": "Device",
+            "type": "enum",
+            "default": "gpu",
+            "description": "What Cycles renders on: GPU, as Blender's preferences name it or the first found, else the CPU; CPU; or Scene, as the file and the preferences say"
+          },
+          {
+            "id": "blender",
+            "name": "Blender",
+            "type": "string",
+            "default": "blender",
+            "description": "The Blender program: blender when it's on the PATH, or its path, such as /opt/blender/blender"
+          },
+          {
+            "id": "timeout",
+            "name": "Timeout",
+            "type": "float",
+            "default": 0.0,
+            "description": "Seconds before Blender is stopped, which fails the run; 0 waits as long as it takes"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "files",
+            "name": "Files",
+            "type": "json",
+            "default": null,
+            "description": "Each frame's image, by path"
+          },
+          {
+            "id": "log",
+            "name": "Log",
+            "type": "string",
+            "default": null,
+            "description": "What Blender wrote"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -900.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "options",
+          "type": "data.parse_list",
+          "position": [
+            -560.0,
+            -320.0
+          ],
+          "values": {
+            "format": "lines",
+            "text": "--background\n--python-exit-code\n1\n--python-expr"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Blender's Options",
+            "width": 220
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "job",
+          "type": "input.string",
+          "position": [
+            -560.0,
+            -120.0
+          ],
+          "values": {
+            "string": "# Render with Blender: the .blend's frames from Start to End, written where Output says (# is\n# the frame's number), each file's path printed after \"Rendered: \". Cycles renders on Device: GPU\n# picks the one Blender's preferences name, or the first it finds, as Preferences › System has\n# them; CPU, the processor; Scene, as the file and the preferences say.\nimport os\nimport sys\n\nimport bpy\n\nGPUS = (\"OPTIX\", \"CUDA\", \"HIP\", \"ONEAPI\", \"METAL\")\n\n\ndef gpu(cycles):\n    \"\"\"The GPUs Cycles renders on, turned on as Preferences › System would have them: those the\n    preferences chose, else every one of the first kind found. None when there are none.\"\"\"\n    chosen = cycles.compute_device_type\n    for kind in ([chosen] if chosen in GPUS else []) + [k for k in GPUS if k != chosen]:\n        try:\n            cycles.compute_device_type = kind\n        except TypeError:\n            continue\n        found = [d for d in cycles.get_devices_for_type(kind) if d.type == kind]\n        if found:\n            if not any(d.use for d in found):\n                for d in found:\n                    d.use = True\n            return kind, [d.name for d in found if d.use]\n    return None\n\n\nargs = sys.argv[sys.argv.index(\"--\") + 1 :]\nblend = args.pop(0)\nif blend:\n    if not os.path.isfile(blend):\n        sys.exit(f\"{blend} isn't there\")\n    bpy.ops.wm.open_mainfile(filepath=blend)\noutput, start, end, device = args\nscene = bpy.context.scene\nscene.render.filepath = os.path.abspath(output)\nscene.frame_start, scene.frame_end = int(start), max(int(start), int(end))\nif scene.render.engine == \"CYCLES\":\n    # Nothing changed here is saved as the preferences.\n    bpy.context.preferences.use_preferences_save = False\n    cycles = bpy.context.preferences.addons[\"cycles\"].preferences\n    found = gpu(cycles) if device.upper() == \"GPU\" else None\n    if device.upper() != \"SCENE\":\n        scene.cycles.device = \"GPU\" if found else \"CPU\"\n    if scene.cycles.device == \"GPU\" and found:\n        print(\"Device:\", found[0], \"on\", \", \".join(found[1]))\n    else:\n        print(\"Device: CPU\" + (\", as no GPU was found\" if device.upper() == \"GPU\" else \"\"))\ntry:\n    bpy.ops.render.render(animation=True)\nexcept RuntimeError as e:\n    sys.exit(str(e))\nhere = os.getcwd() + os.sep\nfor frame in range(scene.frame_start, scene.frame_end + 1):\n    path = scene.render.frame_path(frame=frame)\n    print(\"Rendered:\", os.path.relpath(path) if path.startswith(here) else path)\n"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Job",
+            "width": 300
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "dashes",
+          "type": "input.string",
+          "position": [
+            -560.0,
+            80.0
+          ],
+          "values": {
+            "string": "--"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Then Its Own"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "device",
+          "type": "logic.menu_switch",
+          "position": [
+            -480.0,
+            300.0
+          ],
+          "values": {
+            "menu": "gpu",
+            "gpu": "GPU",
+            "cpu": "CPU",
+            "scene": "SCENE"
+          },
+          "properties": {
+            "data_type": "string"
+          },
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "gpu",
+                "name": "GPU",
+                "type": "string"
+              },
+              {
+                "id": "cpu",
+                "name": "CPU",
+                "type": "string"
+              },
+              {
+                "id": "scene",
+                "name": "Scene",
+                "type": "string"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "args",
+          "type": "data.make_list",
+          "position": [
+            -220.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "all",
+          "type": "data.join_lists",
+          "position": [
+            20.0,
+            -160.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "run",
+          "type": "system.run_command",
+          "position": [
+            260.0,
+            -120.0
+          ],
+          "values": {
+            "fail_on_error": true
+          },
+          "properties": {},
+          "ui": {
+            "label": "Run Blender",
+            "width": 260
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "rendered",
+          "type": "text.match_regex",
+          "position": [
+            620.0,
+            -120.0
+          ],
+          "values": {
+            "pattern": "(?<=^Rendered: ).+",
+            "multiline": true
+          },
+          "properties": {},
+          "ui": {
+            "label": "What It Wrote",
+            "width": 260
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            1000.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l0",
+          "from": [
+            "options",
+            "list"
+          ],
+          "to": [
+            "all",
+            "lists"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l1",
+          "from": [
+            "args",
+            "list"
+          ],
+          "to": [
+            "all",
+            "lists"
+          ],
+          "order": 1
+        },
+        {
+          "id": "l2",
+          "from": [
+            "job",
+            "string"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 0
+        },
+        {
+          "id": "l3",
+          "from": [
+            "dashes",
+            "string"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 1
+        },
+        {
+          "id": "l4",
+          "from": [
+            "all",
+            "list"
+          ],
+          "to": [
+            "run",
+            "arguments"
+          ],
+          "order": null
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "blender"
+          ],
+          "to": [
+            "run",
+            "command"
+          ],
+          "order": null
+        },
+        {
+          "id": "l6",
+          "from": [
+            "in",
+            "timeout"
+          ],
+          "to": [
+            "run",
+            "timeout"
+          ],
+          "order": null
+        },
+        {
+          "id": "l10",
+          "from": [
+            "in",
+            "file"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 2
+        },
+        {
+          "id": "l11",
+          "from": [
+            "in",
+            "output"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 3
+        },
+        {
+          "id": "l12",
+          "from": [
+            "in",
+            "start"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 4
+        },
+        {
+          "id": "l13",
+          "from": [
+            "in",
+            "end"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 5
+        },
+        {
+          "id": "l14",
+          "from": [
+            "device",
+            "output"
+          ],
+          "to": [
+            "args",
+            "values"
+          ],
+          "order": 6
+        },
+        {
+          "id": "l30",
+          "from": [
+            "run",
+            "stdout"
+          ],
+          "to": [
+            "rendered",
+            "string"
+          ],
+          "order": null
+        },
+        {
+          "id": "l31",
+          "from": [
+            "rendered",
+            "matches"
+          ],
+          "to": [
+            "out",
+            "files"
+          ],
+          "order": null
+        },
+        {
+          "id": "l32",
+          "from": [
+            "run",
+            "stdout"
+          ],
+          "to": [
+            "out",
+            "log"
+          ],
+          "order": null
+        },
+        {
+          "id": "l14_menu",
+          "from": [
+            "in",
+            "device"
+          ],
+          "to": [
+            "device",
+            "menu"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "b85634d7-6b0f-4dbf-871e-a848a4683646",
+        "description": "Renders a .blend file's frames, Start to End, with the scene's own camera, engine and format, by Blender run in the background through Run Command, and gives each image's path. Blender is the program, blender if it's on the PATH; open it to change the job.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "3d",
+          "blender",
+          "render"
+        ]
+      },
+      "icon": "lucide:clapperboard",
+      "icon_colour": null,
+      "link": null
+    }
+  }
+}

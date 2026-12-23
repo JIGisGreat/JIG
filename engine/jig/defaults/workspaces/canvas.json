@@ -1,0 +1,61 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-canvas",
+  "name": "Canvas",
+  "icon": "lucide:frame",
+  "order": 17,
+  "description": "A canvas: a plane to lay out windows of editors, notes and pictures freely, here a Chat and a Node Editor.",
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "canvas": {
+    "windows": [
+      {
+        "id": "canvas-w1",
+        "x": 40,
+        "y": 40,
+        "w": 520,
+        "h": 640,
+        "root": {
+          "kind": "area",
+          "id": "canvas-a1",
+          "type": "chat",
+          "spaces": {}
+        }
+      },
+      {
+        "id": "canvas-w2",
+        "x": 600,
+        "y": 40,
+        "w": 900,
+        "h": 640,
+        "root": {
+          "kind": "area",
+          "id": "canvas-a2",
+          "type": "node",
+          "spaces": {}
+        }
+      }
+    ],
+    "notes": [
+      {
+        "id": "canvas-n1",
+        "x": 40,
+        "y": 720,
+        "w": 520,
+        "h": 150,
+        "text": "A canvas holds windows, notes and pictures on a plane. Right-click empty space, or press Shift+A, to add more; drag a window's top bar to move it."
+      }
+    ],
+    "view": {
+      "x": 0,
+      "y": 0,
+      "zoom": 1
+    }
+  }
+}

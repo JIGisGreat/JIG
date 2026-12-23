@@ -1,0 +1,41 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-chat",
+  "name": "Chat",
+  "icon": "lucide:messages-square",
+  "order": 0,
+  "description": "A Chat editor, for talking with JIG's agents.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "area",
+    "id": "chat-a1",
+    "type": "chat",
+    "spaces": {
+      "chat": {
+        "chat": null,
+        "sidebar": true,
+        "pinned": false,
+        "expanded": [],
+        "draft": "",
+        "agent": "agent:assistant",
+        "turn": null,
+        "list": true
+      }
+    },
+    "settings": {
+      "chat": {
+        "open": false,
+        "sidebar_width": 381,
+        "toolbar_width": 255
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

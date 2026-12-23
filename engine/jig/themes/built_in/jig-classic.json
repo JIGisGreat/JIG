@@ -1,0 +1,9 @@
+{
+	"format": "jig.theme",
+	"version": 2,
+	"id": "jig-classic",
+	"name": "JIG Classic",
+	"description": "JIG's original look, its default before 0.5: true greys, an indigo primary colour and a rose accent.",
+	"palettes": { "primary": "indigo", "accent": "rose", "neutral": "neutral" },
+	"light": { "text-on-primary": "neutral-0", "text-link": "primary-600", "text-link-hover": "primary-700" }
+}

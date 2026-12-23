@@ -1,0 +1,15 @@
+/* Sky */
+
+:root {
+    --primitive-sky-50:  #F0F9FF;
+    --primitive-sky-100:	#DFF2FE;
+    --primitive-sky-200:	#B8E6FE;
+    --primitive-sky-300:	#74D4FF;
+    --primitive-sky-400:	#00BCFF;
+    --primitive-sky-500:	#00A6F4;
+    --primitive-sky-600:	#0084D1;
+    --primitive-sky-700:	#0069A8;
+    --primitive-sky-800:	#00598A;
+    --primitive-sky-900:	#024A70;
+    --primitive-sky-950:	#052F4A;
+}

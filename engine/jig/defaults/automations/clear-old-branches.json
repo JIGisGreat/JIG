@@ -1,0 +1,37 @@
+{
+  "id": "clear-old-branches",
+  "name": "Clear Old Branches",
+  "description": "Deletes chats' old versions once they've gone unshown for longer than Keep Old Branches, at start-up and each night at 1:00.",
+  "enabled": true,
+  "run": {
+    "workflow": "lib:default-clear-old-branches:root"
+  },
+  "inputs": {},
+  "triggers": [
+    {
+      "id": "startup",
+      "kind": "startup"
+    },
+    {
+      "id": "nightly",
+      "kind": "schedule",
+      "repeat": "days",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "times": [
+        "01:00"
+      ],
+      "timezone": "",
+      "missed": "skip"
+    }
+  ],
+  "overlap": "skip",
+  "notify": "failures"
+}

@@ -1,0 +1,69 @@
+# Contacts
+
+> Status: **Implemented** in the engine (v0.2): address books, local or an [account](accounts.md)'s over CardDAV (RFC 6352), synced both ways, and a Microsoft account's through Microsoft Graph; contacts kept as vCard has them (RFC 6350), 3.0 and 4.0; `.vcf` import and export; Birthdays in the Calendar editor; backups; the contact nodes; and the Contacts editor, [editors/contacts.md](../editors/contacts.md).
+
+Contacts are for the user, for agents asked to write to someone, and for mail, which names who a message is from and matches senders.
+
+## Address books
+
+Address books are kept as [calendars](calendar.md#calendars) are. Each is a file, `data/contacts/<id>.json`, key `addressbook:<id>`, with a name, colour and icon. Its contacts are records in `system`'s `contact` table, since there can be thousands and they're found by search.
+
+- An address book is **local**, kept only in JIG, or an **account's**.
+- Address books can be in projects, and backups carry them ([library/sharing/importing.md](../library/sharing/importing.md#what-only-a-backup-carries)).
+- A contact with no address book named goes in the first local one. When there's none, one is made, *Contacts*.
+
+**An account's address books** are found on its CardDAV server, or for a Microsoft account through Microsoft Graph (the default contacts as *Contacts*, then each contact folder, [accounts.md](accounts.md#microsoft-graph)). They're looked for once an hour, and when the account changes or passes Test Account, and added, as its calendars are.
+
+- Deleting one only leaves it out of JIG (`left_out` with `what` `contacts`). It's kept on the server and not added again. Create Address Book brings it back.
+- One whose account is removed goes with it.
+- One the server lets only be read can't be changed in JIG.
+
+**Syncing** is the calendars' ([calendar.md](calendar.md#syncing)), by the same loop: every fifteen minutes (its Refresh), with Sync Address Book, and a change made in JIG sent at once.
+
+- JIG's changes go first, each PUT or DELETE with the ETag it was read at.
+- Then the server's come in: those since the sync token, else by every contact's ETag compared, fetched with `addressbook-multiget`.
+- When both changed, the server's copy is kept, and JIG's change is said in Info and the contact's history.
+- A contact changed in JIG is *Not Synced* (`not_synced`) until it's sent.
+- New contacts go to `<uid>.vcf`, written in the vCard version the address book's server sent its own in.
+
+## Contacts
+
+- **What one has:**
+  - a name shown (vCard's FN), and given and family names;
+  - email addresses, phone numbers and postal addresses, each with a label;
+  - an organization and job title;
+  - a birthday and an anniversary (`YYYY-MM-DD`, or `--MM-DD` without the year), a day the calendar has: 29 February only in a leap year or without one. One that isn't is refused, and one read from a vCard isn't shown;
+  - websites and notes;
+  - a photo: a `data:` or web address. A picture's path or image reference is made at most 512 pixels a side and carried as one, and so is a `data:` photo given over 2 MB. A photo over 2 MB read from a vCard isn't shown, and stays in the vCard as it came: JIG's own are tens of kilobytes and servers' a few hundred, so the cap keeps contacts quick to read, list and show. The vCard itself is kept as it came, and it's carried along when the contact moves to an address book of the other vCard version (`fields.PHOTO_MAX`);
+  - **groups** (vCard's CATEGORIES, so a group is kept by the contacts in it). A group's name has no commas, since CATEGORIES is a list separated by them; given as text, groups are separated by commas.
+
+  A contact without a name shows its given and family names, else its organization, else its first email address or phone number. A change to the parts changes the name shown when the name was them joined.
+- **Labels:** email addresses and postal addresses are home, work or other. Phone numbers are mobile, home, work, fax, pager or other. Any other label is the user's own, written as Apple's `X-ABLabel`, which Google and Apple read.
+- **What JIG doesn't use is kept** and sent back unchanged, as an event's is. A contact's vCard is kept as it came. A change rewrites only the properties of the fields that changed, in place of the old ones, and stamps REV. So a contact nothing changed goes back byte for byte.
+- **vCard 3.0 and 4.0** are both read, Apple's ways too (`X-ABDATE` anniversaries, `X-APPLE-OMIT-YEAR`), and vCard 2.1's quoted-printable. `contacts/vcard.py` unfolds the lines, `vobject` reads each, and the values are read in `contacts/vcard.py`. That's because vobject's own vCard reading cuts a value at an unescaped comma (`FN:Doe, Jane`) and loses a 4.0 `data:` photo, and its unfolding copies the line so far at each fold, which took a 3 MB photo 14 seconds. A big vCard is read in a thread, so it doesn't hold up the engine.
+- **Its id** is its UID where that has no spaces and isn't taken, else one of its own. Each contact keeps a history of who changed what, as an event does.
+- **Birthdays** show in the Calendar editor as a calendar of their own under Other, shown or hidden there. They show in the agenda as `birthday` items, with the contact's age when its year is known. They're worked out from the contacts rather than stored. A birthday on 29 February falls on the 28th in other years.
+
+## Operations and nodes
+
+The logic is the engine's (`engine/jig/contacts/`, `operations/address_books.py`, `contacts.py`, `contact_groups.py` and `carddav.py`). Over it are the nodes in Communication › Contacts ([architecture/operations/README.md](../architecture/operations/README.md)) and the API:
+
+- `/api/address-books`;
+- `/api/contacts` (`/export` for some);
+- `/api/contact-groups` (`/rename`, `/delete`);
+- `/api/contact-photos/{id}`: a contact's photo as a picture (PNG, JPEG, GIF, WebP, AVIF or BMP, never SVG), sent as files' bytes are, so nothing in it runs ([deployment/access.md](../architecture/deployment/access.md#access)).
+
+The nodes:
+
+- **List Address Books** (each with how many contacts and its groups), **Create Address Book**, **Update Address Book**, **Delete Address Book** and **Sync Address Book**. Deleting an account's address book only leaves it out of JIG, after its changes are sent, or with Discard Unsent without them, as Delete Calendar's does ([calendar.md](calendar.md#syncing)).
+- **Find Contacts** matches text against names, email addresses, phone numbers (their digits too) and organizations, closest first: the name itself, then a name starting with it, then a word that does. It also filters by a group and by address books. With the text empty, it gives every contact by name, accents and case aside, so Élise is among the E's; matches as close as each other are ordered by name too. Photos are left out of what it gives, each contact marked `has_photo` when it has one. They come with **Get Contact**, or from `/api/contact-photos/{id}`, which the Contacts editor's rows and cards show.
+- **Group Contacts** adds contacts to a group, takes them out of one, or both; its `previous` puts each one's groups back. **Rename Group**: renamed into a group of that name already, they join it. **Delete Group**: the contacts stay. Each works over the address books given, or all.
+- **Create Contact**; **Update Contact** (fields, or `address_book` to move it), which returns `previous`, whose `vcf` puts the contact back, as Update Event's does; and **Delete Contact**, which returns the `vcf`, which Create Contact takes with the id to put it back.
+- **Import Contacts** and **Export Contacts**, as `.vcf` files. An import matches contacts by UID, so importing again updates rather than doubles. For undo, it says what it `made` and each changed contact's `previous` vCard. An export writes an address book, or only the contacts given, wherever they are.
+
+At scale, with 2,000 contacts: a first sync takes 0.7 s, listing them all 0.3 s, a search 0.04 s, 50 changes on the server 0.06 s, and importing them as a file 0.75 s.
+
+## Open questions
+
+- **Merging duplicates**, as Google Contacts' Merge and Fix.
+- **A contact's chats and tasks** shown with them. Their mail and events already are, in the Contact editor's Activity ([editors/contact.md](../editors/contact.md#layout)).

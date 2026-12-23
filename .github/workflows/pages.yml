@@ -1,0 +1,54 @@
+# The docs site and the package index, published to GitHub Pages
+# (docs/architecture/deployment/releases.md#the-docs-site): the docs and the install guides as
+# pages (scripts/release/docs.mjs), and the index of the wheels attached to the releases
+# (scripts/release/index.mjs). Run on each push to main, and by `npm run release:package --
+# <tag> --publish` once it has attached a wheel.
+name: Docs site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One at a time, the newest winning; a deployment under way is let finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Only marked is used; no install scripts, so nothing else is fetched.
+      - run: npm ci --ignore-scripts
+      - run: node scripts/release/docs.mjs
+      - name: The package index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/${{ github.repository }}/releases" > "$RUNNER_TEMP/releases.json"
+          node scripts/release/index.mjs "$RUNNER_TEMP/releases.json" docs-site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,184 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-recall",
+  "name": "Recall",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Recall",
+      "interface": {
+        "inputs": [
+          {
+            "id": "query",
+            "name": "Query",
+            "type": "string",
+            "default": "",
+            "description": "What to look for"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "memories",
+            "name": "Memories",
+            "type": "json",
+            "default": null,
+            "description": "The closest memories, closest first, then up to five their edges reach, newest first"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -480.0,
+            48.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "embed",
+          "type": "ai.embed",
+          "position": [
+            -264.0,
+            48.0
+          ],
+          "values": {
+            "model": ""
+          },
+          "properties": {},
+          "ui": {
+            "preview": true
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "obj",
+          "type": "data.make_object",
+          "position": [
+            -48.0,
+            48.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "f_v",
+                "name": "v",
+                "type": "json"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "find",
+          "type": "database.query",
+          "position": [
+            168.0,
+            48.0
+          ],
+          "values": {
+            "query": "IF (INFO FOR DB).tables.memory {\n    -- The closest five, with what each is about.\n    LET $near = SELECT id, text, at, vector::similarity::cosine(embedding, $v) AS score, (->about->?).map(|$r| IF record::table($r) = 'topic' { $r.name } ELSE { <string> $r }) AS about FROM memory ORDER BY score DESC LIMIT 5;\n    -- Then up to five more their edges reach: the memories they follow from or that follow them, and those about the same things, newest first.\n    LET $linked = IF (INFO FOR DB).tables.about {\n        array::complement(array::distinct(array::flatten([\n            array::flatten(SELECT VALUE ->follows->memory FROM $near.id),\n            array::flatten(SELECT VALUE <-follows<-memory FROM $near.id),\n            -- Those about the same things: the newest 20 for each of the closest, so a broad topic isn't read whole.\n            array::flatten(SELECT VALUE (SELECT id, at FROM array::distinct($parent.id->about->?<-about<-memory) ORDER BY at DESC LIMIT 20).id FROM $near)\n        ])), $near.id)\n    } ELSE { [] };\n    array::concat($near, (SELECT id, text, at, (->about->?).map(|$r| IF record::table($r) = 'topic' { $r.name } ELSE { <string> $r }) AS about FROM $linked ORDER BY at DESC LIMIT 5))\n} ELSE { [] }"
+          },
+          "properties": {},
+          "ui": {
+            "width": 300
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            480.0,
+            48.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l2",
+          "from": [
+            "embed",
+            "vector"
+          ],
+          "to": [
+            "obj",
+            "f_v"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "obj",
+            "value"
+          ],
+          "to": [
+            "find",
+            "variables"
+          ]
+        },
+        {
+          "id": "l_1iv96qkj",
+          "from": [
+            "in",
+            "query"
+          ],
+          "to": [
+            "embed",
+            "text"
+          ]
+        },
+        {
+          "id": "l_c80m17lf",
+          "from": [
+            "find",
+            "result"
+          ],
+          "to": [
+            "out",
+            "memories"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1d4",
+        "description": "Find what you remembered about something, in your own memories only; the user's records in their database (notes, people, who wrote what) are found with the Database skill: the five memories closest in meaning to the query, each with its id, when it was saved, how close it is (1 is the same) and what it's about; then up to five more linked to them, the memories they follow from or that follow them and those about the same things, without a score.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "memory",
+          "agents"
+        ]
+      },
+      "icon": "lucide:search",
+      "link": null
+    }
+  }
+}

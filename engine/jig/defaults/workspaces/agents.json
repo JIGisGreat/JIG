@@ -1,0 +1,95 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-agents",
+  "name": "Agents",
+  "icon": "lucide:bot",
+  "order": 5,
+  "description": "The Agents, Prompts and Skills editors side by side, for making agents and what they use.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "agents-s1",
+    "dir": "row",
+    "ratio": 0.508,
+    "a": {
+      "kind": "area",
+      "id": "agents-a1",
+      "type": "agents",
+      "spaces": {
+        "agents": {
+          "query": "",
+          "selected": "agent:assistant",
+          "list": true,
+          "sidebar": false,
+          "open": [],
+          "folder": null,
+          "all_folders": false
+        }
+      },
+      "settings": {
+        "agents": {
+          "toolbar_width": 268,
+          "sidebar_width": 268
+        }
+      }
+    },
+    "b": {
+      "kind": "split",
+      "id": "agents-s2",
+      "dir": "column",
+      "ratio": 0.53,
+      "a": {
+        "kind": "area",
+        "id": "agents-a2",
+        "type": "prompts",
+        "spaces": {
+          "prompts": {
+            "query": "",
+            "selected": "prompt:core",
+            "list": true,
+            "sidebar": false,
+            "open": [],
+            "folder": null,
+            "all_folders": false
+          }
+        },
+        "settings": {
+          "prompts": {
+            "toolbar_width": 200,
+            "sidebar_width": 248
+          }
+        }
+      },
+      "b": {
+        "kind": "area",
+        "id": "agents-a3",
+        "type": "skills",
+        "spaces": {
+          "skills": {
+            "query": "",
+            "selected": "skill:prompt-architect",
+            "list": true,
+            "sidebar": false,
+            "open": [],
+            "folder": null,
+            "all_folders": false
+          }
+        },
+        "settings": {
+          "skills": {
+            "toolbar_width": 202,
+            "open": false
+          }
+        }
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

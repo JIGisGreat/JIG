@@ -1,0 +1,12 @@
+@layer roles, themes;
+
+@import './neutral.css'  layer(roles);
+@import './primary.css'  layer(roles);
+@import './accent.css'   layer(roles);
+@import './success.css'  layer(roles);
+@import './info.css'     layer(roles);
+@import './warning.css'  layer(roles);
+@import './error.css'    layer(roles);
+
+@import './light.css'    layer(themes);
+@import './dark.css'     layer(themes);

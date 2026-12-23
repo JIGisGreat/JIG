@@ -1,0 +1,157 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-recall",
+  "name": "Recall",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Recall",
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1d4",
+        "description": "Find what was remembered about something: the five memories closest in meaning to the query, each with when it was saved and how close it is (1 is the same).",
+        "tags": [
+          "memory",
+          "agents"
+        ]
+      },
+      "icon": "lucide:search",
+      "interface": {
+        "inputs": [
+          {
+            "id": "query",
+            "name": "Query",
+            "type": "string",
+            "default": "",
+            "description": "What to look for"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "memories",
+            "name": "Memories",
+            "type": "json",
+            "default": null,
+            "description": "The closest memories, closest first"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -620,
+            0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "embed",
+          "type": "ai.embed",
+          "position": [
+            -340,
+            80
+          ],
+          "values": {
+            "model": ""
+          },
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "obj",
+          "type": "data.make_object",
+          "position": [
+            -60,
+            40
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "f_v",
+                "name": "v",
+                "type": "json"
+              }
+            ]
+          }
+        },
+        {
+          "id": "find",
+          "type": "database.query",
+          "position": [
+            200,
+            0
+          ],
+          "values": {
+            "query": "IF (INFO FOR DB).tables.memory {\n    SELECT text, at, vector::similarity::cosine(embedding, $v) AS score FROM memory\n    ORDER BY score DESC LIMIT 5\n} ELSE { [] }"
+          },
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            520,
+            0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "query"
+          ],
+          "to": [
+            "embed",
+            "text"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "embed",
+            "vector"
+          ],
+          "to": [
+            "obj",
+            "f_v"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "obj",
+            "value"
+          ],
+          "to": [
+            "find",
+            "variables"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "find",
+            "result"
+          ],
+          "to": [
+            "out",
+            "memories"
+          ]
+        }
+      ]
+    }
+  }
+}

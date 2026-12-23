@@ -1,0 +1,93 @@
+node_modules
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+/.svelte-kit
+/build
+/docs-site
+# The package's wheels (npm run release:package), and what its build puts in the engine
+/dist-package
+/engine/jig/editor
+/engine/jig/manual
+/engine/jig/BUILD
+/engine/LICENSE
+/engine/NOTICE
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Browser suite (e2e/)
+/test-results
+/playwright-report
+
+# Python engine
+.venv
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Docker volumes (compose.yaml)
+/jig-data
+/files
+
+# Empty placeholders Claude Code's sandbox leaves where it mounts /dev/null
+# over files that could run code or change settings
+/.bash_profile
+/.bashrc
+/.profile
+/.zprofile
+/.zshrc
+/.gitconfig
+/.gitmodules
+/.ripgreprc
+/.idea
+/.mcp.json
+/.claude/agents
+/.claude/commands
+/.claude/hooks
+/.claude/launch.json
+/.claude/loop.md
+/.claude/output-styles
+/.claude/routines
+/.claude/scheduled_tasks.json
+/.claude/settings.json
+/.claude/settings.local.json
+/.claude/skills
+/.claude/workflows
+
+# Obsidian
+
+.obsidian
+# The developer's backups, brought in for the defaults (H37)
+/*.jig.json
+
+# User Feedback
+
+JIG-UserFeedback
+
+# The plan, notes and vision: a private repository of their own, pulled in here (CLAUDE.md)
+/plan
+
+# Scratch engines started with `npm run scratch-engine -- --dir .scratch`
+/.scratch
+
+# JIG's own database server, shared by tests and scratch engines (engine/tests/conftest.py), and
+# the last SurrealDB 2.x, for the tests of moving data it wrote
+/.surrealdb
+/.surrealdb.lock
+/.surrealdb-2
+/.surrealdb-2.lock

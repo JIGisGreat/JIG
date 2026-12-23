@@ -1,0 +1,26 @@
+{
+  "id": "clear-temporary-chats",
+  "name": "Clear Temporary Chats",
+  "description": "Deletes temporary chats nobody has used for a day, at start-up and every hour.",
+  "enabled": true,
+  "run": {
+    "workflow": "lib:default-clear-temporary-chats:root"
+  },
+  "inputs": {},
+  "triggers": [
+    {
+      "id": "startup",
+      "kind": "startup"
+    },
+    {
+      "id": "hourly",
+      "kind": "schedule",
+      "repeat": "interval",
+      "every": 1,
+      "unit": "hours",
+      "start": "2026-01-01T00:00"
+    }
+  ],
+  "overlap": "skip",
+  "notify": "failures"
+}

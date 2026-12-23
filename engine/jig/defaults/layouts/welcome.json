@@ -1,0 +1,36 @@
+{
+  "format": "jig.layout",
+  "version": 2,
+  "id": "welcome",
+  "type": "widget",
+  "name": "Welcome",
+  "description": "Home's first note: what JIG is, where its docs are, and how to make Home your own. Remove it once you have.",
+  "catalogue": null,
+  "icon": "lucide:hand",
+  "w": 4,
+  "h": 3,
+  "parameters": [],
+  "sources": [],
+  "components": [
+    {
+      "id": "text",
+      "type": "markdown",
+      "parent": null,
+      "props": {
+        "text": {
+          "kind": "static",
+          "value": "### Welcome to JIG\n\nJIG is a workbench for you and your agents. Build workflows in the Node Editor, then run them by hand, on a schedule, from a dashboard like this one, or give them to an agent as tools.\n\n#### Getting started\n\n- **Help › Docs** opens JIG's docs. Start with *Getting started*: three short walk-throughs, a chat with an agent that works on files, a workflow on a dashboard, and something run every night.\n- **Help › Docs for This Editor** opens the page of the editor under the pointer.\n- **Chat**, beside this note, talks with the Assistant once a chat model is chosen.\n- **Tasks** holds a few first things to try.\n\n#### Workspaces\n\nThe tabs along the top are workspaces, each a screen of editors laid out as you like. **+** at their end adds another: its Workspace tab has more that come with JIG, such as Calendar, Mail, Images and 3D.\n\n#### Make Home yours\n\nHome is a dashboard, yours to change on a computer:\n\n1. Point at Home and press **E** for Edit mode.\n2. Select this note and press **X** to remove it. **Ctrl+Z** brings it back.\n3. The toolbar on the left lists what can go on Home: drag one onto the grid.\n4. Drag a widget's top bar to move it, and its corner to resize it. Press **E** again when you're done.\n\nOn a phone, Home is view-only, and the tabs at the bottom switch between Home, Chat, Tasks, Automations and Preferences."
+        }
+      },
+      "on": {}
+    }
+  ],
+  "asset": {
+    "catalogue": null,
+    "description": "",
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  }
+}

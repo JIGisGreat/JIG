@@ -1,0 +1,25 @@
+/* opacity */
+
+:root {
+    .active-opacity-0   {--active-opacity: var(--opacity-0);}
+    .active-opacity-5   {--active-opacity: var(--opacity-5);}
+    .active-opacity-10  {--active-opacity: var(--opacity-10);}
+    .active-opacity-15  {--active-opacity: var(--opacity-15);}
+    .active-opacity-20  {--active-opacity: var(--opacity-20);}
+    .active-opacity-25  {--active-opacity: var(--opacity-25);}
+    .active-opacity-30  {--active-opacity: var(--opacity-30);}
+    .active-opacity-35  {--active-opacity: var(--opacity-35);}
+    .active-opacity-40  {--active-opacity: var(--opacity-40);}
+    .active-opacity-45  {--active-opacity: var(--opacity-45);}
+    .active-opacity-50  {--active-opacity: var(--opacity-50);}
+    .active-opacity-55  {--active-opacity: var(--opacity-55);}
+    .active-opacity-60  {--active-opacity: var(--opacity-60);}
+    .active-opacity-65  {--active-opacity: var(--opacity-65);}
+    .active-opacity-70  {--active-opacity: var(--opacity-70);}
+    .active-opacity-75  {--active-opacity: var(--opacity-75);}
+    .active-opacity-80  {--active-opacity: var(--opacity-80);}
+    .active-opacity-85  {--active-opacity: var(--opacity-85);}
+    .active-opacity-90  {--active-opacity: var(--opacity-90);}
+    .active-opacity-95  {--active-opacity: var(--opacity-95);}
+    .active-opacity-100 {--active-opacity: var(--opacity-100);}
+}

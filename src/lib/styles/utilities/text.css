@@ -1,0 +1,25 @@
+/* text */
+
+.text-left {
+    text-align: start;
+}
+
+.text-right {
+    text-align: end;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-justify {
+    text-align: justify;
+}
+
+.text-attention {
+    text-shadow: 0 0 var(--size-4xl) var(--colour-state-focus-ring);
+}
+
+.text-glow {
+    text-shadow: 0 0 var(--size-4xl) var(--colour-state-focus-ring);
+}

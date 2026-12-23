@@ -1,0 +1,54 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-resources",
+  "name": "Resources",
+  "icon": "lucide:library",
+  "order": 3,
+  "description": "The Resource Manager, for everything made in JIG and its catalogues.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "area",
+    "id": "resources-a1",
+    "type": "assets",
+    "spaces": {
+      "assets": {
+        "query": "",
+        "tree": true,
+        "sidebar": true,
+        "expanded": [],
+        "selected": null,
+        "kind": "all",
+        "trees": [
+          "all"
+        ],
+        "column_widths": {
+          "type": 147,
+          "catalogue": 59
+        }
+      }
+    },
+    "settings": {
+      "assets": {
+        "open": false,
+        "background": {
+          "dim": 57,
+          "blur": 16
+        },
+        "sidebar_width": 314,
+        "view": {
+          "display": "grid",
+          "thumbnails": "128",
+          "sort": "type"
+        }
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

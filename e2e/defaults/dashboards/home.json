@@ -1,0 +1,45 @@
+{
+  "format": "jig.dashboard",
+  "version": 1,
+  "id": "home",
+  "name": "Home",
+  "description": "Where JIG opens: a note on making it yours, a chat and your tasks.",
+  "catalogue": null,
+  "icon": "lucide:house",
+  "columns": 12,
+  "row_height": 64,
+  "placements": [
+    {
+      "id": "welcome",
+      "source": "layout:welcome",
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 6
+    },
+    {
+      "id": "chat",
+      "source": "area",
+      "x": 0,
+      "y": 6,
+      "w": 4,
+      "h": 8,
+      "area": { "type": "chat", "spaces": { "chat": { "list": false } }, "settings": {} }
+    },
+    {
+      "id": "tasks",
+      "source": "area",
+      "x": 4,
+      "y": 0,
+      "w": 8,
+      "h": 14,
+      "area": {
+        "type": "tasks",
+        "spaces": { "tasks": { "lists": false, "sidebar": false } },
+        "settings": { "tasks": { "view": { "display": "board" } } }
+      }
+    }
+  ],
+  "background": { "picture": null, "dim": 0, "blur": 0, "effect": null },
+  "asset": null
+}

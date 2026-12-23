@@ -1,0 +1,15 @@
+/* Blue */
+
+:root {
+    --primitive-blue-50:     #EFF6FF;
+    --primitive-blue-100:    #DBEAFE;
+    --primitive-blue-200:    #BEDBFF;
+    --primitive-blue-300:    #8EC5FF;
+    --primitive-blue-400:    #51A2FF;
+    --primitive-blue-500:    #2B7FFF;
+    --primitive-blue-600:    #155DFC;
+    --primitive-blue-700:    #1447E6;
+    --primitive-blue-800:    #193CB8;
+    --primitive-blue-900:    #1C398E;
+    --primitive-blue-950:    #162456;
+}

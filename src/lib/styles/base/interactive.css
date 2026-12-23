@@ -1,0 +1,48 @@
+/* ── Details & Summary ─────────────────────────────────────────────────── */
+
+details {
+    border: var(--border-width-sm) solid var(--colour-border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+summary {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--colour-text-primary);
+    padding: var(--space-sm) var(--space-md);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    user-select: none;
+}
+
+summary::-webkit-details-marker { display: none; }
+
+summary::before {
+    content: '>';
+    font-size: var(--font-size-md);
+    color: var(--colour-text-secondary);
+    transition: transform var(--duration-fast) var(--ease-out);
+    flex-shrink: 0;
+}
+
+details[open] > summary::before { transform: rotate(90deg); }
+
+/* Pointing left while closed under a language written right to left, turned down as it opens. */
+summary:dir(rtl)::before { content: '<'; }
+details[open] > summary:dir(rtl)::before { transform: rotate(-90deg); }
+
+summary:hover { background-color: var(--colour-state-hover); }
+
+details[open] > summary {
+    border-bottom: var(--border-width-sm) solid var(--colour-border-default);
+}
+
+details p {
+    padding: var(--space-sm) var(--space-md);
+    margin: 0;
+}

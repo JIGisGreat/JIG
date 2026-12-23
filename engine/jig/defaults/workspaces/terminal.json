@@ -1,0 +1,64 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-terminal",
+  "name": "Terminal",
+  "icon": "lucide:terminal",
+  "order": 10,
+  "description": "A Terminal on the machine JIG runs on, with Info.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "terminal-s1",
+    "dir": "column",
+    "ratio": 0.756,
+    "a": {
+      "kind": "area",
+      "id": "terminal-a1",
+      "type": "terminal",
+      "spaces": {
+        "terminal": {
+          "session": null
+        }
+      },
+      "settings": {
+        "terminal": {
+          "sidebar": false,
+          "background": {
+            "dim": 61,
+            "blur": 19,
+            "effects": {
+              "grid": {
+                "colour": "accent",
+                "opacity": 20
+              },
+              "rain": {
+                "opacity": 20,
+                "size": "lg",
+                "amount": "dense"
+              }
+            }
+          }
+        }
+      }
+    },
+    "b": {
+      "kind": "area",
+      "id": "terminal-a2",
+      "type": "info",
+      "spaces": {
+        "info": {
+          "filter": "all",
+          "query": ""
+        }
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

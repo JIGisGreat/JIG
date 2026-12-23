@@ -1,0 +1,15 @@
+/* Stone */
+
+:root {
+    --primitive-stone-50:    #FAFAF9;
+    --primitive-stone-100:   #F5F5F4;
+    --primitive-stone-200:   #E7E5E4;
+    --primitive-stone-300:   #D6D3D1;
+    --primitive-stone-400:   #A6A09B;
+    --primitive-stone-500:   #79716B;
+    --primitive-stone-600:   #57534D;
+    --primitive-stone-700:   #44403B;
+    --primitive-stone-800:   #292524;
+    --primitive-stone-900:   #1C1917;
+    --primitive-stone-950:   #0C0A09;
+}

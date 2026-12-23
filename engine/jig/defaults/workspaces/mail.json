@@ -1,0 +1,22 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-mail",
+  "name": "Mail",
+  "icon": "lucide:mail",
+  "order": 13,
+  "description": "The Mail editor, for your accounts' mail: folders, messages and the one being read.",
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "area",
+    "id": "mail-a1",
+    "type": "mail",
+    "spaces": {}
+  }
+}

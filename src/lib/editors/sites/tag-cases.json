@@ -1,0 +1,20 @@
+[
+	{ "a": "Cats", "b": "cats", "same": true },
+	{ "a": "Cats", "b": "Dogs", "same": false },
+	{ "a": "Café", "b": "cafe", "same": true },
+	{ "a": "Straße", "b": "Strasse", "same": true },
+	{ "a": "Søren", "b": "Soren", "same": true },
+	{ "a": "Æther", "b": "aether", "same": true },
+	{ "a": "Hello, World!", "b": "hello world", "same": true },
+	{ "a": "🐱", "b": "🐱", "same": true },
+	{ "a": "🐱", "b": "🐶", "same": false },
+	{ "a": "🐱", "b": "Post", "same": false },
+	{ "a": "🐱", "b": "post", "same": false },
+	{ "a": "!!!", "b": "???", "same": false },
+	{ "a": "!!!", "b": "  !!!  ", "same": true },
+	{ "a": "🎉 Party", "b": "party", "same": true },
+	{ "a": "日本", "b": "中国", "same": false },
+	{ "a": "日本", "b": "日本", "same": true },
+	{ "a": "Россия", "b": "россия", "same": true },
+	{ "a": "Россия", "b": "Украина", "same": false }
+]

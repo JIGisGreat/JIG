@@ -1,0 +1,9 @@
+/* blur */
+
+:root {
+    --blur-light:	0.1rem;
+    --blur-normal:	0.25rem;
+    --blur-strong:  0.5rem;
+    --blur-heavy:	1.0rem;
+    --blur-full:	100rem;
+}

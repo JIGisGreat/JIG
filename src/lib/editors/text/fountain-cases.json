@@ -1,0 +1,547 @@
+{
+	"about": "Fountain read the same by the engine (documents/fountain.py, engine/tests/test_fountain.py) and the editor (fountain.ts, fountain.test.ts): each line's kind, and a line's emphasis as runs of text and their styles (b, i, u); and scenes numbered, from the numbers written on their headings (\"\" for none).",
+	"lines": [
+		{
+			"name": "A scene heading needs a blank line before it",
+			"text": [
+				"INT. HOUSE - DAY",
+				"",
+				"Action.",
+				"EXT. YARD - NIGHT",
+				"",
+				"int. lower case - day",
+				"",
+				"I/E. CAR - MOVING",
+				"",
+				"EST. CITY",
+				"",
+				"INT./EXT. DOOR",
+				"",
+				"Intense music plays."
+			],
+			"kinds": [
+				"scene_heading",
+				"blank",
+				"action",
+				"action",
+				"blank",
+				"scene_heading",
+				"blank",
+				"scene_heading",
+				"blank",
+				"scene_heading",
+				"blank",
+				"scene_heading",
+				"blank",
+				"action"
+			]
+		},
+		{
+			"name": "Forced scene headings and numbers",
+			"text": [
+				".SNIPER SCOPE POV",
+				"",
+				"...and so it goes.",
+				"",
+				"INT. HOUSE - DAY #1#",
+				"",
+				".FLASHBACK #12A-1#"
+			],
+			"kinds": [
+				"scene_heading",
+				"blank",
+				"action",
+				"blank",
+				"scene_heading",
+				"blank",
+				"scene_heading"
+			]
+		},
+		{
+			"name": "A character comes after a blank line and before dialogue",
+			"text": [
+				"STEEL",
+				"The man's a myth!",
+				"",
+				"HANS (on the radio)",
+				"(laughing)",
+				"What was it?",
+				"",
+				"BRICK",
+				"",
+				"Lone capitals are action."
+			],
+			"kinds": [
+				"character",
+				"dialogue",
+				"blank",
+				"character",
+				"parenthetical",
+				"dialogue",
+				"blank",
+				"action",
+				"blank",
+				"action"
+			]
+		},
+		{
+			"name": "A synopsis can follow a scene heading at once",
+			"text": [
+				"INT. HOUSE - DAY",
+				"= We meet Bob.",
+				"",
+				"Bob waves."
+			],
+			"kinds": [
+				"scene_heading",
+				"synopsis",
+				"blank",
+				"action"
+			]
+		},
+		{
+			"name": "Capitals after action aren't a character",
+			"text": [
+				"He shouts.",
+				"LOUDLY",
+				"and runs."
+			],
+			"kinds": [
+				"action",
+				"action",
+				"action"
+			]
+		},
+		{
+			"name": "Forced characters and action",
+			"text": [
+				"@McCLANE",
+				"Yippee ki-yay!",
+				"",
+				"!SCANNING THE AISLES...",
+				"Where is that pit boss?",
+				"",
+				"!EXT. NOT A HEADING"
+			],
+			"kinds": [
+				"character",
+				"dialogue",
+				"blank",
+				"action",
+				"action",
+				"blank",
+				"action"
+			]
+		},
+		{
+			"name": "Two spaces keep dialogue going",
+			"text": [
+				"DEALER",
+				"Ten.",
+				"  ",
+				"Four.",
+				"",
+				"After."
+			],
+			"kinds": [
+				"character",
+				"dialogue",
+				"dialogue",
+				"dialogue",
+				"blank",
+				"action"
+			]
+		},
+		{
+			"name": "Dual dialogue",
+			"text": [
+				"BRICK",
+				"Screw retirement.",
+				"",
+				"STEEL ^",
+				"Screw retirement."
+			],
+			"kinds": [
+				"character",
+				"dialogue",
+				"blank",
+				"character",
+				"dialogue"
+			]
+		},
+		{
+			"name": "Transitions",
+			"text": [
+				"Action.",
+				"",
+				"CUT TO:",
+				"",
+				"INT. ROOM - DAY",
+				"",
+				"> Burn to white.",
+				"",
+				"NOT A TRANSITION TO:  ",
+				"",
+				"Done."
+			],
+			"kinds": [
+				"action",
+				"blank",
+				"transition",
+				"blank",
+				"scene_heading",
+				"blank",
+				"transition",
+				"blank",
+				"action",
+				"blank",
+				"action"
+			]
+		},
+		{
+			"name": "Centred text and page breaks",
+			"text": [
+				">THE END<",
+				"",
+				"> INTERMISSION <",
+				"",
+				"===",
+				"",
+				"====="
+			],
+			"kinds": [
+				"centred",
+				"blank",
+				"centred",
+				"blank",
+				"page_break",
+				"blank",
+				"page_break"
+			]
+		},
+		{
+			"name": "Lyrics are always forced",
+			"text": [
+				"~Willy Wonka! Willy Wonka!",
+				"~The amazing chocolatier!",
+				"",
+				"SINGER",
+				"~La la la"
+			],
+			"kinds": [
+				"lyrics",
+				"lyrics",
+				"blank",
+				"character",
+				"lyrics"
+			]
+		},
+		{
+			"name": "Sections and synopses",
+			"text": [
+				"# ACT I",
+				"",
+				"= Set up the characters.",
+				"",
+				"## Sequence",
+				"",
+				"### Scene"
+			],
+			"kinds": [
+				"section",
+				"blank",
+				"synopsis",
+				"blank",
+				"section",
+				"blank",
+				"section"
+			]
+		},
+		{
+			"name": "Notes, on their own lines and inline",
+			"text": [
+				"[[A note on its own.]]",
+				"",
+				"Action [[with a note]] in it.",
+				"",
+				"[[A note",
+				"over lines",
+				"  ",
+				"still going.]]",
+				"",
+				"After."
+			],
+			"kinds": [
+				"note",
+				"blank",
+				"action",
+				"blank",
+				"note",
+				"note",
+				"note",
+				"note",
+				"blank",
+				"action"
+			]
+		},
+		{
+			"name": "An empty line ends a note",
+			"text": [
+				"[[Not a",
+				"",
+				"note.]]"
+			],
+			"kinds": [
+				"action",
+				"blank",
+				"action"
+			]
+		},
+		{
+			"name": "The boneyard",
+			"text": [
+				"/*",
+				"INT. GONE - DAY",
+				"",
+				"All of this.",
+				"*/",
+				"",
+				"Action /* hidden */ kept."
+			],
+			"kinds": [
+				"boneyard",
+				"boneyard",
+				"boneyard",
+				"boneyard",
+				"boneyard",
+				"blank",
+				"action"
+			]
+		},
+		{
+			"name": "A note between a character and dialogue",
+			"text": [
+				"BOB",
+				"[[louder]]",
+				"Hi."
+			],
+			"kinds": [
+				"character",
+				"note",
+				"dialogue"
+			]
+		},
+		{
+			"name": "The title page",
+			"text": [
+				"Title:",
+				"    _**BRICK & STEEL**_",
+				"Credit: Written by",
+				"Author: Stu Maschwitz",
+				"Draft date: 1/20/2012",
+				"",
+				"EXT. PATIO - DAY"
+			],
+			"kinds": [
+				"title_page",
+				"title_page",
+				"title_page",
+				"title_page",
+				"title_page",
+				"blank",
+				"scene_heading"
+			]
+		},
+		{
+			"name": "No title page when a script opens on a transition",
+			"text": [
+				"FADE IN:",
+				"",
+				"EXT. PATIO - DAY"
+			],
+			"kinds": [
+				"action",
+				"blank",
+				"scene_heading"
+			]
+		},
+		{
+			"name": "Action keeps its leading spaces and line breaks",
+			"text": [
+				"\tTabbed in.",
+				"    Spaced in.",
+				"Not."
+			],
+			"kinds": [
+				"action",
+				"action",
+				"action"
+			]
+		}
+	],
+	"emphasis": [
+		{
+			"name": "Italic, bold, both and underline",
+			"text": "*it* **b** ***bi*** _u_",
+			"spans": [
+				[
+					"it",
+					"i"
+				],
+				[
+					" ",
+					""
+				],
+				[
+					"b",
+					"b"
+				],
+				[
+					" ",
+					""
+				],
+				[
+					"bi",
+					"bi"
+				],
+				[
+					" ",
+					""
+				],
+				[
+					"u",
+					"u"
+				]
+			]
+		},
+		{
+			"name": "Nested",
+			"text": "**bold *both* bold**",
+			"spans": [
+				[
+					"bold ",
+					"b"
+				],
+				[
+					"both",
+					"bi"
+				],
+				[
+					" bold",
+					"b"
+				]
+			]
+		},
+		{
+			"name": "Underlined bold",
+			"text": "_**BRICK & STEEL**_",
+			"spans": [
+				[
+					"BRICK & STEEL",
+					"bu"
+				]
+			]
+		},
+		{
+			"name": "Spaces inside the marks aren't emphasis",
+			"text": "He dialed 5 * 6 * 7.",
+			"spans": [
+				[
+					"He dialed 5 * 6 * 7.",
+					""
+				]
+			]
+		},
+		{
+			"name": "Escaped marks",
+			"text": "Steel enters the code on the keypad: **\\*9765\\***",
+			"spans": [
+				[
+					"Steel enters the code on the keypad: ",
+					""
+				],
+				[
+					"*9765*",
+					"b"
+				]
+			]
+		},
+		{
+			"name": "An unclosed mark is text",
+			"text": "*Unclosed and **bold**",
+			"spans": [
+				[
+					"*Unclosed and ",
+					""
+				],
+				[
+					"bold",
+					"b"
+				]
+			]
+		},
+		{
+			"name": "Underscores in a word",
+			"text": "snake_case and _under_",
+			"spans": [
+				[
+					"snake_case and ",
+					""
+				],
+				[
+					"under",
+					"u"
+				]
+			]
+		}
+	],
+	"numbers": [
+		{
+			"name": "Counted from one",
+			"written": [
+				"",
+				"",
+				""
+			],
+			"numbers": [
+				"1",
+				"2",
+				"3"
+			]
+		},
+		{
+			"name": "A number written is kept and counted on from",
+			"written": [
+				"",
+				"5",
+				"",
+				"1A",
+				"",
+				"",
+				"B2"
+			],
+			"numbers": [
+				"1",
+				"5",
+				"6",
+				"1A",
+				"2",
+				"3",
+				"B2"
+			]
+		},
+		{
+			"name": "One without digits leaves the count as it was",
+			"written": [
+				"",
+				"X",
+				""
+			],
+			"numbers": [
+				"1",
+				"X",
+				"2"
+			]
+		}
+	]
+}

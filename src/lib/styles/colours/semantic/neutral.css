@@ -1,0 +1,16 @@
+/* Neutral: the greys of text, backgrounds and borders. Its white and black are the Neutral
+   palette's own (primitives/neutral.css), whatever palette its shades are drawn from. */
+
+:root {
+    --primitive-neutral-50:  var(--primitive-mist-50);
+    --primitive-neutral-100: var(--primitive-mist-100);
+    --primitive-neutral-200: var(--primitive-mist-200);
+    --primitive-neutral-300: var(--primitive-mist-300);
+    --primitive-neutral-400: var(--primitive-mist-400);
+    --primitive-neutral-500: var(--primitive-mist-500);
+    --primitive-neutral-600: var(--primitive-mist-600);
+    --primitive-neutral-700: var(--primitive-mist-700);
+    --primitive-neutral-800: var(--primitive-mist-800);
+    --primitive-neutral-900: var(--primitive-mist-900);
+    --primitive-neutral-950: var(--primitive-mist-950);
+}

@@ -1,0 +1,1 @@
+{"type":"Topology","centre":[-63.085,18.045],"transform":{"scale":[0.0005,0.0005],"translate":[-63.118886,18.01911]},"objects":{"regions":{"type":"GeometryCollection","geometries":[{"type":"Polygon","arcs":[[0,1]],"properties":{"name":"Sint Maarten","code":"NL-SX"}}]}},"arcs":[[[0,65],[24,21],[42,-7],[137,-50]],[[203,29],[-26,-29],[-135,34],[-29,14],[-13,17]]]}

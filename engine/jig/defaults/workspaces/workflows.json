@@ -1,0 +1,134 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-workflows",
+  "name": "Workflows",
+  "icon": "lucide:workflow",
+  "order": 4,
+  "description": "A Node Editor for building and running workflows, with the Resource Manager and Info.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "workflows-s1",
+    "dir": "column",
+    "ratio": 0.712,
+    "a": {
+      "kind": "split",
+      "id": "workflows-s2",
+      "dir": "row",
+      "ratio": 0.207,
+      "a": {
+        "kind": "area",
+        "id": "workflows-a1",
+        "type": "assets",
+        "spaces": {
+          "assets": {
+            "query": "",
+            "tree": false,
+            "sidebar": false,
+            "expanded": [],
+            "selected": null,
+            "kind": "all",
+            "columns_hidden": [
+              "type",
+              "modified"
+            ],
+            "unused": false,
+            "kinds_hidden": [
+              "agent",
+              "skill",
+              "prompt",
+              "dashboard",
+              "layout"
+            ],
+            "column_widths": {
+              "type": 119,
+              "catalogue": 77,
+              "users": 40,
+              "modified": 62
+            }
+          }
+        },
+        "settings": {
+          "assets": {
+            "view": {
+              "display": "list",
+              "sort": "type",
+              "reverse": false
+            },
+            "header_hidden": true,
+            "toolbar_width": 231,
+            "sidebar_width": 235
+          }
+        }
+      },
+      "b": {
+        "kind": "area",
+        "id": "workflows-a2",
+        "type": "node",
+        "spaces": {
+          "node": {
+            "toolbar": false,
+            "sidebar": false,
+            "tab": "group",
+            "workflow": null,
+            "paths": {},
+            "views": {}
+          }
+        },
+        "settings": {
+          "node": {
+            "open": false,
+            "background": {
+              "dim": 50,
+              "blur": 10,
+              "effects": {
+                "grid": {
+                  "opacity": 69
+                },
+                "rain": {
+                  "colour": "#499c87",
+                  "opacity": 66,
+                  "size": "lg",
+                  "amount": "dense",
+                  "splatter": true
+                }
+              }
+            },
+            "view": {
+              "grid": false,
+              "snap": true
+            },
+            "regions": {
+              "overlap": true
+            },
+            "sidebar_width": 338
+          }
+        }
+      }
+    },
+    "b": {
+      "kind": "area",
+      "id": "workflows-a3",
+      "type": "info",
+      "spaces": {
+        "info": {
+          "filter": "all",
+          "query": ""
+        }
+      },
+      "settings": {
+        "info": {
+          "header_bottom": false
+        }
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

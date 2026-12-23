@@ -1,0 +1,186 @@
+"""A spreadsheet as the Spreadsheet editor shows it (docs/editors/spreadsheet.md#how-it-works): a
+sheet read once, its values by calamine and its formulas, columns' widths, rows' heights and
+styles from its file (`sheet_layout`), and kept while the file's time and size hold, so scrolling
+reads a window of what's kept rather than the file. A change to the file, JIG's or another
+program's, changes its time, so the next window reads it again."""
+
+from __future__ import annotations
+
+import threading
+from collections import OrderedDict
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import python_calamine as calamine
+
+from . import sheet_layout, spreadsheets
+from .number_formats import format_value, is_general
+
+# The most of a window one request reads, and the workbooks kept.
+MOST_ROWS = 500
+MOST_COLUMNS = 200
+_KEPT = 4
+
+
+@dataclass
+class _Sheet:
+    cells: list[list[Any]]
+    columns: int
+    layout: sheet_layout.Layout
+
+
+@dataclass
+class _Book:
+    stamp: tuple[int, int]
+    meta: list[Any]
+    metadata: dict[str, str]
+    sheets: dict[int, _Sheet] = field(default_factory=dict)
+
+
+_books: OrderedDict[Path, _Book] = OrderedDict()
+# One reading at a time: the editor asks for several windows of a sheet at once when it opens,
+# and each after the first finds it kept.
+_reading = threading.Lock()
+
+
+def _stamp(path: Path) -> tuple[int, int]:
+    found = path.stat()
+    return found.st_mtime_ns, found.st_size
+
+
+def _book(path: Path) -> _Book:
+    stamp = _stamp(path)
+    kept = _books.get(path)
+    if kept and kept.stamp == stamp:
+        _books.move_to_end(path)
+        return kept
+    book = spreadsheets.open_book(path)
+    try:
+        meta = list(book.sheets_metadata)
+    finally:
+        book.close()
+    made = _Book(stamp, meta, spreadsheets.metadata(path))
+    _books[path] = made
+    while len(_books) > _KEPT:
+        _books.popitem(last=False)
+    return made
+
+
+def _read(path: Path, index: int) -> _Sheet:
+    book = spreadsheets.open_book(path)
+    try:
+        grid = spreadsheets.open_sheet(book, index).to_python(skip_empty_area=False)
+    finally:
+        book.close()
+    spreadsheets.with_errors(grid, spreadsheets.error_cells(path, index), (0, 0))
+    value = spreadsheets.value
+    cells = [[value(c) for c in row] for row in grid]
+    while cells and all(c is None for c in cells[-1]):
+        cells.pop()
+    layout = sheet_layout.read(path, index)
+    # Short rows end at their last value, which keeps a sparse sheet small to send.
+    for row in cells:
+        while row and row[-1] is None:
+            row.pop()
+    columns = max(
+        max((len(r) for r in cells), default=0),
+        max((c + 1 for r in layout.formulas.values() for c in r), default=0),
+    )
+    rows = max(len(cells), max(layout.formulas, default=-1) + 1)
+    cells.extend([] for _ in range(rows - len(cells)))
+    return _Sheet(cells, columns, layout)
+
+
+def _kept(path: Path, sheet: str) -> tuple[_Book, int, _Sheet]:
+    with _reading:
+        book = _book(path)
+        index = spreadsheets.sheet_index(book.meta, sheet)
+        if book.meta[index].typ != calamine.SheetTypeEnum.WorkSheet:
+            raise spreadsheets.SpreadsheetError(
+                "{sheet} is a chart, which JIG doesn't show yet", sheet=book.meta[index].name
+            )
+        found = book.sheets.get(index)
+        if found is None:
+            found = book.sheets[index] = _read(path, index)
+        return book, index, found
+
+
+def window(
+    path: Path, sheet: str = "", top: int = 0, left: int = 0, rows: int = 100, columns: int = 30
+) -> dict[str, Any]:
+    """A window of a sheet (a name or number from 1, empty the first shown), `rows` from row `top`
+    and `columns` from column `left`, both from 0: `cells`, rows of values as Read Spreadsheet
+    gives them, short rows ending at their last value; `formulas`, `[row, column, text]` for
+    those in the window; their styles (docs/editors/spreadsheet.md#styles), `looks`, `[row,
+    column, style]`, each style's look in `styles`, and `shown`, `[row, column, text, colour]` for
+    a cell its number format shows otherwise; and the sheet's size, `widths` (`[first, last,
+    px]`, every other column `width` px), `heights` likewise for rows, the workbook's `sheets`
+    and its `metadata`."""
+    book, index, found = _kept(path, sheet)
+    top, left = max(top, 0), max(left, 0)
+    rows, columns = min(max(rows, 0), MOST_ROWS), min(max(columns, 0), MOST_COLUMNS)
+    cells = [row[left : left + columns] for row in found.cells[top : top + rows]]
+    layout = found.layout
+    formulas = [
+        [r, c, text]
+        for r in range(top, min(top + rows, len(found.cells)))
+        for c, text in sorted(layout.formulas.get(r, {}).items())
+        if left <= c < left + columns
+    ]
+    looks, shown = _styles(found, top, left, rows, columns)
+    return {
+        "sheet": book.meta[index].name,
+        "index": index,
+        "sheets": [
+            {
+                "name": m.name,
+                "hidden": m.visible != calamine.SheetVisibleEnum.Visible,
+                "chart": m.typ != calamine.SheetTypeEnum.WorkSheet,
+            }
+            for m in book.meta
+        ],
+        "rows": len(found.cells),
+        "columns": found.columns,
+        "top": top,
+        "left": left,
+        "cells": cells,
+        "formulas": formulas,
+        "looks": looks,
+        "styles": {str(i): layout.palette[i] for i in sorted({s for _, _, s in looks})},
+        "shown": shown,
+        "widths": [list(w) for w in layout.widths],
+        "width": layout.width,
+        "heights": [list(h) for h in layout.heights],
+        "height": layout.height,
+        "format": path.suffix.lower().lstrip("."),
+        "metadata": book.metadata,
+    }
+
+
+def _styles(
+    found: _Sheet, top: int, left: int, rows: int, columns: int
+) -> tuple[list[list[int]], list[list[Any]]]:
+    """A window's cells' styles, those not plain, and the text of those their number format, or
+    their file (an ODS's), shows otherwise than their value."""
+    layout = found.layout
+    looks: list[list[int]] = []
+    shown: list[list[Any]] = []
+    plain = not layout.looks and not layout.row_looks and not layout.column_looks
+    for r in range(top, top + rows):
+        row = found.cells[r] if r < len(found.cells) else []
+        written = layout.shown.get(r)
+        for c in range(left, left + columns):
+            style = 0 if plain else sheet_layout.look_at(layout, r, c)
+            if style and style < len(layout.palette) and layout.palette[style]:
+                looks.append([r, c, style])
+            if written and c in written:
+                shown.append([r, c, written[c]])
+                continue
+            value = row[c] if c < len(row) else None
+            code = (
+                layout.formats[style] if value is not None and style < len(layout.formats) else None
+            )
+            if not is_general(code) and (got := format_value(code, value)):
+                shown.append([r, c, got[0], got[1]] if got[1] else [r, c, got[0]])
+    return looks, shown

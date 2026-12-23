@@ -1,0 +1,7 @@
+/* Courier Prime, a screenplay's font, its licence in static/fonts/courier-prime/OFL.txt:
+   Fountain's Live Preview, and Reading's pages. */
+
+@font-face { font-family: "Courier Prime"; src: url("/fonts/courier-prime/CourierPrime-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("/fonts/courier-prime/CourierPrime-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("/fonts/courier-prime/CourierPrime-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("/fonts/courier-prime/CourierPrime-BoldItalic.ttf") format("truetype"); font-weight: 700; font-style: italic; font-display: swap; }

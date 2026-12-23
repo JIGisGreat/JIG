@@ -1,0 +1,421 @@
+{
+  "format": "jig.workflow",
+  "version": 15,
+  "id": "default-render-sequence",
+  "name": "Render Sequence",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Render Sequence",
+      "interface": {
+        "inputs": [
+          {
+            "id": "sequence",
+            "name": "Sequence",
+            "type": "string",
+            "default": "sequence.otio",
+            "description": "A sequence's .otio file, in the files folder unless the path is absolute"
+          },
+          {
+            "id": "folder",
+            "name": "Folder",
+            "type": "string",
+            "default": "",
+            "description": "Where the video goes, in the files folder unless absolute; empty for the files folder"
+          },
+          {
+            "id": "file",
+            "name": "File",
+            "type": "string",
+            "default": "render",
+            "description": "The video's name. Its extension is Container's, which replaces a media file's"
+          },
+          {
+            "id": "container",
+            "name": "Container",
+            "type": "enum",
+            "default": "mp4",
+            "description": "The kind of file, which gives File its extension"
+          },
+          {
+            "id": "if_exists",
+            "name": "If Exists",
+            "type": "enum",
+            "default": "number",
+            "description": "When the file is there already: Number gives the new one a number, so nothing is overwritten"
+          },
+          {
+            "id": "video_codec",
+            "name": "Video Codec",
+            "type": "enum",
+            "default": "auto",
+            "description": "auto: the file's usual one; none leaves video out"
+          },
+          {
+            "id": "audio_codec",
+            "name": "Audio Codec",
+            "type": "enum",
+            "default": "auto",
+            "description": "auto: the file's usual one; none leaves sound out"
+          },
+          {
+            "id": "quality",
+            "name": "Quality",
+            "type": "int",
+            "default": 55,
+            "description": "How good the video looks against how big the file is: 0 smallest, 100 best"
+          },
+          {
+            "id": "speed",
+            "name": "Encoding Speed",
+            "type": "enum",
+            "default": "good",
+            "description": "Slower makes a smaller file at the same Quality"
+          },
+          {
+            "id": "hardware",
+            "name": "Hardware",
+            "type": "enum",
+            "default": "auto",
+            "description": "What encodes the video. auto: a GPU when one works here for the codec, else the CPU"
+          },
+          {
+            "id": "extra",
+            "name": "Extra Arguments",
+            "type": "string",
+            "default": "",
+            "description": "More FFmpeg output options, as on its command line (-r 30, -b:a 320k); empty for none"
+          },
+          {
+            "id": "timeout",
+            "name": "Timeout",
+            "type": "float",
+            "default": 0.0,
+            "description": "Seconds before FFmpeg is stopped, which fails the run; 0 waits as long as it takes"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "media",
+            "name": "Media",
+            "type": "media",
+            "default": null,
+            "description": "The video saved"
+          },
+          {
+            "id": "path",
+            "name": "Path",
+            "type": "string",
+            "default": null,
+            "description": "Its path"
+          },
+          {
+            "id": "folder",
+            "name": "Folder",
+            "type": "string",
+            "default": null,
+            "description": "Its folder"
+          },
+          {
+            "id": "file_name",
+            "name": "File Name",
+            "type": "string",
+            "default": null,
+            "description": "Its name"
+          },
+          {
+            "id": "encoder",
+            "name": "Encoder",
+            "type": "string",
+            "default": null,
+            "description": "FFmpeg's video encoder, such as libx264 or h264_nvenc"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -600.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "load",
+          "type": "media.load_sequence",
+          "position": [
+            -250.0,
+            -160.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "save",
+          "type": "media.save",
+          "position": [
+            50.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {
+            "width": 240
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            400.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "sequence"
+          ],
+          "to": [
+            "load",
+            "sequence"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "load",
+            "media"
+          ],
+          "to": [
+            "save",
+            "media"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "in",
+            "folder"
+          ],
+          "to": [
+            "save",
+            "folder"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "in",
+            "file"
+          ],
+          "to": [
+            "save",
+            "file"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "container"
+          ],
+          "to": [
+            "save",
+            "container"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "in",
+            "if_exists"
+          ],
+          "to": [
+            "save",
+            "if_exists"
+          ]
+        },
+        {
+          "id": "l7",
+          "from": [
+            "in",
+            "video_codec"
+          ],
+          "to": [
+            "save",
+            "video_codec"
+          ]
+        },
+        {
+          "id": "l8",
+          "from": [
+            "in",
+            "audio_codec"
+          ],
+          "to": [
+            "save",
+            "audio_codec"
+          ]
+        },
+        {
+          "id": "l9",
+          "from": [
+            "in",
+            "quality"
+          ],
+          "to": [
+            "save",
+            "quality"
+          ]
+        },
+        {
+          "id": "l10",
+          "from": [
+            "in",
+            "speed"
+          ],
+          "to": [
+            "save",
+            "speed"
+          ]
+        },
+        {
+          "id": "l11",
+          "from": [
+            "in",
+            "hardware"
+          ],
+          "to": [
+            "save",
+            "hardware"
+          ]
+        },
+        {
+          "id": "l12",
+          "from": [
+            "in",
+            "extra"
+          ],
+          "to": [
+            "save",
+            "extra"
+          ]
+        },
+        {
+          "id": "l13",
+          "from": [
+            "in",
+            "timeout"
+          ],
+          "to": [
+            "save",
+            "timeout"
+          ]
+        },
+        {
+          "id": "l14",
+          "from": [
+            "save",
+            "media"
+          ],
+          "to": [
+            "out",
+            "media"
+          ]
+        },
+        {
+          "id": "l15",
+          "from": [
+            "save",
+            "path"
+          ],
+          "to": [
+            "out",
+            "path"
+          ]
+        },
+        {
+          "id": "l16",
+          "from": [
+            "save",
+            "folder"
+          ],
+          "to": [
+            "out",
+            "folder"
+          ]
+        },
+        {
+          "id": "l17",
+          "from": [
+            "save",
+            "file_name"
+          ],
+          "to": [
+            "out",
+            "file_name"
+          ]
+        },
+        {
+          "id": "l18",
+          "from": [
+            "save",
+            "encoder"
+          ],
+          "to": [
+            "out",
+            "encoder"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "c0230008-b206-4532-a0c3-42198d5c09fd",
+        "description": "Renders a sequence to a video file: Load Sequence, its strips over its own range at its size and frame rate, then Save Media with its settings. The Video Sequencer's Sequence › Render Video runs this one.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "video",
+          "sequence",
+          "render",
+          "export"
+        ]
+      },
+      "icon": "lucide:clapperboard",
+      "icon_colour": null,
+      "link": null
+    }
+  }
+}

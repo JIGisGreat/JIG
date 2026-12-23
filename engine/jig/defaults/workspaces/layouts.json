@@ -1,0 +1,55 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-layouts",
+  "name": "Layouts",
+  "icon": "lucide:puzzle",
+  "order": 6,
+  "description": "The Layout Editor, for making widgets, pages and other layouts, with Info.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "split",
+    "id": "layouts-s1",
+    "dir": "column",
+    "ratio": 0.821,
+    "a": {
+      "kind": "area",
+      "id": "layouts-a1",
+      "type": "layout",
+      "spaces": {
+        "layout": {
+          "layout": null,
+          "selected": null,
+          "edit": true,
+          "toolbar": true,
+          "sidebar": true,
+          "tab": "component"
+        }
+      },
+      "settings": {
+        "layout": {
+          "sidebar_width": 293,
+          "open": false
+        }
+      }
+    },
+    "b": {
+      "kind": "area",
+      "id": "layouts-a2",
+      "type": "info",
+      "spaces": {
+        "info": {
+          "filter": "all",
+          "query": ""
+        }
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

@@ -1,0 +1,520 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-name-chat",
+  "name": "Name Chat",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Name Chat",
+      "interface": {
+        "inputs": [
+          {
+            "id": "chat",
+            "name": "Chat",
+            "type": "string",
+            "default": "",
+            "description": "The chat to name, as Agent Input's Chat gives it: with none (a task's or an automation's turn), nothing is named"
+          },
+          {
+            "id": "message",
+            "name": "Message",
+            "type": "string",
+            "default": "",
+            "description": "What the user said, as Agent Input's Message gives it"
+          },
+          {
+            "id": "reply",
+            "name": "Reply",
+            "type": "string",
+            "default": "",
+            "description": "The agent's answer: the chat is named once it's written"
+          },
+          {
+            "id": "history",
+            "name": "History",
+            "type": "messages",
+            "default": [],
+            "description": "The conversation before this turn, as Agent Input's History gives it: the chat is named only when it's empty"
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "model",
+            "default": null,
+            "description": "The model that names it; empty for the default"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "chat",
+            "name": "Chat",
+            "type": "string",
+            "default": null,
+            "description": "The chat, named after its first reply"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -840.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {
+            "hide_unused": true
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            840.0,
+            -24.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "turns",
+          "type": "data.list_length",
+          "position": [
+            -552.0,
+            -264.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {
+            "label": "Earlier Messages"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "first",
+          "type": "logic.compare",
+          "position": [
+            -312.0,
+            -264.0
+          ],
+          "values": {
+            "operation": "equal",
+            "b": 0
+          },
+          "properties": {},
+          "ui": {
+            "label": "First Turn"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "reply_start",
+          "type": "text.slice",
+          "position": [
+            -552.0,
+            96.0
+          ],
+          "values": {
+            "position": 0,
+            "length": 1000
+          },
+          "properties": {},
+          "ui": {
+            "label": "Reply's Start"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "prompt",
+          "type": "text.format",
+          "position": [
+            -312.0,
+            0.0
+          ],
+          "values": {
+            "format": "Name this conversation in three to six words, from how it began.\n\nThe user said:\n{message}\n\nThe reply began:\n{reply}\n\nAnswer with the title alone: no quotes, and no full stop."
+          },
+          "properties": {},
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "it_message",
+                "name": "message",
+                "type": "string"
+              },
+              {
+                "id": "it_reply",
+                "name": "reply",
+                "type": "string"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "title",
+          "type": "ai.chat",
+          "position": [
+            -48.0,
+            24.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {
+            "label": "Title",
+            "width": 220
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "clean",
+          "type": "text.trim",
+          "position": [
+            216.0,
+            48.0
+          ],
+          "values": {
+            "characters": " \n\"'.*#“”"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "update",
+          "type": "chats.update",
+          "position": [
+            432.0,
+            72.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "in_chat",
+          "type": "core.group_input",
+          "position": [
+            216.0,
+            -120.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {
+            "hide_unused": true
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "has_chat",
+          "type": "logic.compare",
+          "position": [
+            -312.0,
+            -408.0
+          ],
+          "values": {
+            "operation": "not_equal"
+          },
+          "properties": {
+            "data_type": "string"
+          },
+          "ui": {
+            "label": "In a Chat"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "name_it",
+          "type": "logic.boolean_math",
+          "position": [
+            -72.0,
+            -336.0
+          ],
+          "values": {
+            "operation": "and"
+          },
+          "properties": {},
+          "ui": {
+            "label": "Name It"
+          },
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        },
+        {
+          "id": "switch",
+          "type": "logic.switch",
+          "position": [
+            624.0,
+            -24.0
+          ],
+          "values": {},
+          "properties": {
+            "data_type": "string"
+          },
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null,
+          "pair": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "history"
+          ],
+          "to": [
+            "turns",
+            "list"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "turns",
+            "length"
+          ],
+          "to": [
+            "first",
+            "a"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "name_it",
+            "result"
+          ],
+          "to": [
+            "switch",
+            "switch"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "in",
+            "reply"
+          ],
+          "to": [
+            "reply_start",
+            "string"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "message"
+          ],
+          "to": [
+            "prompt",
+            "it_message"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "reply_start",
+            "string"
+          ],
+          "to": [
+            "prompt",
+            "it_reply"
+          ]
+        },
+        {
+          "id": "l7",
+          "from": [
+            "prompt",
+            "string"
+          ],
+          "to": [
+            "title",
+            "prompt"
+          ]
+        },
+        {
+          "id": "l8",
+          "from": [
+            "in",
+            "model"
+          ],
+          "to": [
+            "title",
+            "model"
+          ]
+        },
+        {
+          "id": "l9",
+          "from": [
+            "title",
+            "response"
+          ],
+          "to": [
+            "clean",
+            "string"
+          ]
+        },
+        {
+          "id": "l10",
+          "from": [
+            "clean",
+            "string"
+          ],
+          "to": [
+            "update",
+            "title"
+          ]
+        },
+        {
+          "id": "l11",
+          "from": [
+            "in",
+            "chat"
+          ],
+          "to": [
+            "update",
+            "chat"
+          ]
+        },
+        {
+          "id": "l12",
+          "from": [
+            "update",
+            "chat"
+          ],
+          "to": [
+            "switch",
+            "true"
+          ]
+        },
+        {
+          "id": "l13",
+          "from": [
+            "in_chat",
+            "chat"
+          ],
+          "to": [
+            "switch",
+            "false"
+          ]
+        },
+        {
+          "id": "l14",
+          "from": [
+            "switch",
+            "output"
+          ],
+          "to": [
+            "out",
+            "chat"
+          ]
+        },
+        {
+          "id": "l15",
+          "from": [
+            "in",
+            "chat"
+          ],
+          "to": [
+            "has_chat",
+            "a_string"
+          ]
+        },
+        {
+          "id": "l16",
+          "from": [
+            "first",
+            "result"
+          ],
+          "to": [
+            "name_it",
+            "a"
+          ]
+        },
+        {
+          "id": "l17",
+          "from": [
+            "has_chat",
+            "result"
+          ],
+          "to": [
+            "name_it",
+            "b"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1c3",
+        "description": "Names a chat after its first reply: the agent's model is asked for a title of a few words from the message and the start of the reply, and Update Chat sets it. Until then, and in later turns, the first message is the title.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "agents",
+          "chats"
+        ]
+      },
+      "link": null,
+      "icon": "lucide:pencil-line"
+    }
+  }
+}

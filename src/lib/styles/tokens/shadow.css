@@ -1,0 +1,12 @@
+/* Shadow: small blurs in a faint colour (`--colour-bg-shadow`), so raised things lift off the
+   page without a halo. */
+
+:root {
+    --shadow-xs:          0 1px 1px var(--colour-bg-shadow);
+    --shadow-sm:          0 1px 2px var(--colour-bg-shadow);
+    --shadow-md:          0 2px 4px var(--colour-bg-shadow);
+    --shadow-lg:          0 4px 8px var(--colour-bg-shadow);
+    --shadow-xl:          0 8px 16px var(--colour-bg-shadow);
+    --shadow-2xl:         0 16px 32px var(--colour-bg-shadow);
+    --shadow-inner:       inset 0 1px 2px var(--colour-bg-shadow);
+}

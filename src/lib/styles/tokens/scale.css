@@ -1,0 +1,10 @@
+/* Scale */
+
+:root { 
+    --scale-minor-second:    1.067;
+    --scale-major-second:    1.125;
+    --scale-major-third:     1.25;
+    --scale-perfect-fourth:  1.333;
+    --scale-perfect-fifth:   1.5;
+    --scale-golden-ratio:    1.618;
+}

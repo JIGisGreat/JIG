@@ -1,0 +1,48 @@
+{
+  "format": "jig.workspace",
+  "version": 1,
+  "id": "ws-tasks",
+  "name": "Tasks",
+  "icon": "lucide:list-checks",
+  "order": 1,
+  "description": "The Tasks editor, for keeping track of what's to do.",
+  "asset": {
+    "author": "JIG",
+    "licence": "CC0-1.0",
+    "copyright": "",
+    "tags": []
+  },
+  "root": {
+    "kind": "area",
+    "id": "tasks-a1",
+    "type": "tasks",
+    "spaces": {
+      "tasks": {
+        "list": "inbox",
+        "selected": null,
+        "lists": true,
+        "sidebar": false,
+        "filter": {
+          "status": "open",
+          "assignee": "anyone",
+          "due": "any",
+          "tag": "",
+          "query": ""
+        },
+        "folded": [],
+        "closed": []
+      }
+    },
+    "settings": {
+      "tasks": {
+        "view": {
+          "display": "board"
+        },
+        "sidebar_width": 301,
+        "open": false
+      }
+    }
+  },
+  "catalogue": "7a1e0c55-2b6d-4f0e-9c4a-5e0b5e0b5e0b",
+  "startup": true
+}

@@ -1,0 +1,98 @@
+/* p  (paragraphs) */
+
+p,
+span {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-md);
+    color: var(--colour-text-primary);
+    line-height: var(--font-leading-normal);
+}
+
+/* a (links) */
+
+a {
+    color: var(--colour-text-link);
+    font-family: var(--font-family-body);
+}
+
+a:hover {
+    color: var(--colour-text-link-hover);
+}
+
+a:visited {
+    color: var(--colour-text-link-visited);
+}
+
+/* emphasis */
+
+b,
+strong {
+    font-weight: var(--font-weight-bold);
+}
+
+/* subtle emphasis */
+
+i,
+em {
+    font-style: italic;
+}
+
+/* underlned */
+
+u {
+    text-decoration: underline;
+}
+
+s {
+    text-decoration: line-through;
+    color: var(--colour-text-secondary);
+}
+
+/* highlight */
+
+mark {
+    background-color: var(--colour-state-highlight);
+    color: var(--colour-text-primary);
+    border-radius: var(--radius-xs);
+    padding: var(--space-2xs) var(--space-2xs);
+}
+
+/* deletion */
+
+del {
+    text-decoration: line-through;
+    color: var(--colour-text-secondary);
+}
+
+/* insertion */
+
+ins {
+    text-decoration: underline;
+    color: var(--colour-feedback-success);
+}
+
+/* abbreviation */
+
+abbr[title] {
+    text-decoration: underline dotted;
+    cursor: help;
+}
+
+/* small */
+
+small {
+    font-size: var(--font-size-xs);
+}
+
+/* superscript & subscript */
+
+sub,
+sup {
+    font-size: var(--font-size-2xs);
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+}
+
+sub { bottom: -0.25em; }
+sup { top: -0.5em; }

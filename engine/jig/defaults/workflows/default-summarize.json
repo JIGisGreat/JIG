@@ -1,0 +1,224 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-summarize",
+  "name": "Summarize Text",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Summarize Text",
+      "interface": {
+        "inputs": [
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "model",
+            "default": null,
+            "description": "The chat model that writes the summary; empty uses the default chat model"
+          },
+          {
+            "id": "text",
+            "name": "Text",
+            "type": "string",
+            "default": "",
+            "description": "The text to summarize"
+          },
+          {
+            "id": "si_5sdz3eet",
+            "name": "Max Tokens",
+            "type": "int",
+            "default": 10000,
+            "description": "The most tokens the summary may take"
+          },
+          {
+            "id": "si_rq4njyt1",
+            "name": "Context Length",
+            "type": "int",
+            "default": 20000,
+            "description": "How many tokens of context the model reads at most; text past that is cut off"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "summary",
+            "name": "Summary",
+            "type": "string",
+            "default": null,
+            "description": "A few sentences"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -336.0,
+            216.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "chat",
+          "type": "ai.chat",
+          "position": [
+            48.0,
+            72.0
+          ],
+          "values": {
+            "temperature": 0.3,
+            "prompt": "",
+            "model": "",
+            "thinking": true,
+            "max_tokens": 0,
+            "context_length": 0
+          },
+          "properties": {},
+          "ui": {
+            "preview": false
+          },
+          "items": {
+            "options": [
+              {
+                "id": "temperature",
+                "name": "Temperature",
+                "type": "float"
+              },
+              {
+                "id": "max_tokens",
+                "name": "Max Tokens",
+                "type": "int"
+              },
+              {
+                "id": "context_length",
+                "name": "Context Length",
+                "type": "int"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            312.0,
+            72.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "n_svslooxl",
+          "type": "prompts.get",
+          "position": [
+            -336.0,
+            24.0
+          ],
+          "values": {
+            "prompt": "prompt:summarize"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l4",
+          "from": [
+            "chat",
+            "response"
+          ],
+          "to": [
+            "out",
+            "summary"
+          ]
+        },
+        {
+          "id": "l_zyyh14dp",
+          "from": [
+            "n_svslooxl",
+            "template"
+          ],
+          "to": [
+            "chat",
+            "system"
+          ]
+        },
+        {
+          "id": "l_809vy4rs",
+          "from": [
+            "in",
+            "model"
+          ],
+          "to": [
+            "chat",
+            "model"
+          ]
+        },
+        {
+          "id": "l_p706kz05",
+          "from": [
+            "in",
+            "text"
+          ],
+          "to": [
+            "chat",
+            "prompt"
+          ]
+        },
+        {
+          "id": "l_dau2i8o2",
+          "from": [
+            "in",
+            "si_5sdz3eet"
+          ],
+          "to": [
+            "chat",
+            "max_tokens"
+          ]
+        },
+        {
+          "id": "l_ffoq6gt6",
+          "from": [
+            "in",
+            "si_rq4njyt1"
+          ],
+          "to": [
+            "chat",
+            "context_length"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1b2",
+        "description": "Summarizes text with a chat model, the default one unless another is chosen. Use it as a group in other workflows, or give it to an agent as a tool.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "ai",
+          "text"
+        ]
+      },
+      "link": null
+    }
+  }
+}

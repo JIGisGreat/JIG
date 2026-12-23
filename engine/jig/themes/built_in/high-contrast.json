@@ -1,0 +1,28 @@
+{
+	"format": "jig.theme",
+	"version": 2,
+	"id": "high-contrast",
+	"name": "High Contrast",
+	"description": "Darker text, stronger borders and a brighter focus ring on both sides, for reading at a glance.",
+	"light": {
+		"text-secondary": "neutral-800",
+		"text-tertiary": "neutral-700",
+		"text-link": "primary-800",
+		"text-link-hover": "primary-900",
+		"border-default": "neutral-400",
+		"border-hover": "neutral-500",
+		"border-strong": "neutral-600",
+		"border-focus": "primary-700",
+		"state-focus-ring": "primary-500/50"
+	},
+	"dark": {
+		"text-secondary": "neutral-200",
+		"text-tertiary": "neutral-300",
+		"text-link": "primary-300",
+		"border-default": "neutral-600",
+		"border-hover": "neutral-500",
+		"border-strong": "neutral-400",
+		"border-focus": "primary-300",
+		"state-focus-ring": "primary-500/60"
+	}
+}

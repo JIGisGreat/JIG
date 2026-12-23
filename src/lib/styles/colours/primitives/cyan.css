@@ -1,0 +1,15 @@
+/* Cyan */
+
+:root {
+    --primitive-cyan-50:     #ECFEFF;
+    --primitive-cyan-100:    #CEFAFE;
+    --primitive-cyan-200:    #A2F4FD;
+    --primitive-cyan-300:    #53EAFD;
+    --primitive-cyan-400:    #00D3F3;
+    --primitive-cyan-500:    #00B8DB;
+    --primitive-cyan-600:    #0092B8;
+    --primitive-cyan-700:    #007595;
+    --primitive-cyan-800:    #005F78;
+    --primitive-cyan-900:    #104E64;
+    --primitive-cyan-950:    #053345;
+}

@@ -1,0 +1,15 @@
+/* Slate */
+
+:root {
+    --primitive-slate-50:    #F8FAFC;
+    --primitive-slate-100:   #F1F5F9;
+    --primitive-slate-200:   #E2E8F0;
+    --primitive-slate-300:   #CAD5E2;
+    --primitive-slate-400:   #90A1B9;
+    --primitive-slate-500:   #62748E;
+    --primitive-slate-600:   #45556C;
+    --primitive-slate-700:   #314158;
+    --primitive-slate-800:   #1D293D;
+    --primitive-slate-900:   #0F172B;
+    --primitive-slate-950:   #020618;
+}

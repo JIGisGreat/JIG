@@ -1,0 +1,141 @@
+# npm run perf at v0.2.0, 10 November 2026: the numbers the next release is checked against.
+seeded Big Graph: 481 nodes, 401 links; Framed Graph: 561 nodes; Zoned Graph: 80 zones, 641 nodes
+seeded 500 chats: 20 pinned, 100 in 10 folders
+seeded Long chat: 500 messages
+seeded 500 tasks
+seeded table big: 5,000 rows
+seeded 300 prompts, 300 skills
+seeded 300 workflows, each linking the one before
+seeded 900 files in 30 folders
+seeded 500 image resources
+seeded 20,000 messages, 3,000 events and a daily series over three years
+CPU at full speed
+graph
+  open Big Graph (481 nodes)                   settle  2196 ms   long tasks  1952 ms   script  1398  style   370  layout    90
+  pan (middle-drag) 60 steps                   frames  180   p50 17 ms   p95 33 ms   max 33 ms
+  zoom (wheel) 20 steps                        frames  174   p50 17 ms   p95 17 ms   max 33 ms
+  select all (A)                               settle    48 ms   long tasks     0 ms   script     9  style     4  layout     1
+  hide unused sockets on all (Ctrl+H)          settle    48 ms   long tasks     0 ms   script    22  style     1  layout     1
+  show them again (Ctrl+H)                     settle    65 ms   long tasks     0 ms   script    32  style     5  layout     2
+  move all (G) 30 steps                        frames   90   p50 17 ms   p95 17 ms   max 17 ms
+  confirm the move (click)                     settle    48 ms   long tasks     0 ms   script    12  style    14  layout     0
+  drag 481 nodes 30 steps                      frames  119   p50 17 ms   p95 50 ms   max 767 ms
+  let go of 481 nodes                          settle    80 ms   long tasks    65 ms   script    55  style    12  layout     1
+  click empty canvas (deselect)                settle    31 ms   long tasks     0 ms   script     6  style     2  layout     1
+  click one node                               settle    31 ms   long tasks     0 ms   script     0  style     0  layout     0
+  drag one node 30 steps                       frames   89   p50 17 ms   p95 17 ms   max 17 ms
+  let go of one node                           settle    31 ms   long tasks     0 ms   script     1  style     0  layout     0
+  widen one node (right edge) 30 steps         frames   89   p50 17 ms   p95 17 ms   max 17 ms
+  minimap on                                   settle   176 ms   long tasks     0 ms   script    43  style     7  layout     1
+  pan with the minimap 60 steps                frames  179   p50 17 ms   p95 17 ms   max 33 ms
+  drag one node with the minimap 30 steps      frames  180   p50 17 ms   p95 17 ms   max 17 ms
+  minimap off                                  settle   125 ms   long tasks     0 ms   script     7  style     2  layout     0
+  sidebar on (N)                               settle    45 ms   long tasks     0 ms   script    10  style     3  layout     1
+  click one node with the sidebar              settle    20 ms   long tasks     0 ms   script     0  style     0  layout     0
+  drag one node with the sidebar 30 steps      frames   89   p50 17 ms   p95 17 ms   max 17 ms
+  sidebar off (N)                              settle    38 ms   long tasks     0 ms   script    15  style     5  layout     1
+  workspace showing it: Home → Layout          settle  1057 ms   long tasks   998 ms   script   730  style   193  layout    44
+  back to Text Basics                          settle   488 ms   long tasks   233 ms   script   164  style    58  layout    15
+  link let go in empty space: the search       settle   158 ms   long tasks    54 ms   script    56  style     2  layout     1
+open
+  open Big Graph                               settle  1275 ms   long tasks  1040 ms   script   749  style   219  layout    41
+  open Big Graph                               settle  1266 ms   long tasks  1022 ms   script   745  style   205  layout    39
+  open Big Graph                               settle  1198 ms   long tasks   972 ms   script   698  style   204  layout    40
+  open Big Graph                               settle  1272 ms   long tasks  1031 ms   script   752  style   206  layout    40
+  open Big Graph                               settle  1197 ms   long tasks   975 ms   script   699  style   207  layout    40
+  open Big Graph                               settle  1269 ms   long tasks  1032 ms   script   757  style   206  layout    39
+  open Big Graph                               settle  1199 ms   long tasks   965 ms   script   688  style   206  layout    41
+  open Big Graph (481 nodes)                   median  1266 ms   min 1197   max 1275
+chat
+  switch area to Chat                          settle   204 ms   long tasks     0 ms   script    30  style     7  layout     3
+  open Long chat (500 messages)                settle   198 ms   long tasks     0 ms   script    70  style    20  layout    10
+  scroll 60 steps, boxes solid                 frames  180   p50 17 ms   p95 17 ms   max 17 ms
+  boxes see-through                            settle    81 ms   long tasks     0 ms   script     2  style     3  layout     2
+  scroll 60 steps, boxes see-through           frames  180   p50 17 ms   p95 17 ms   max 33 ms
+  switch area back to Node Editor              settle   291 ms   long tasks   159 ms   script   104  style    48  layout    13
+chats
+  switch area to Chat, its list showing 500 chats settle   292 ms   long tasks     0 ms   script    68  style    20  layout     9
+  Chat list on (T), 500 chats                  median    30 ms   min 27   max 31
+  switch area to Chats (500 chats)             settle   149 ms   long tasks     0 ms   script    37  style     9  layout     3
+  switch area back to Node Editor              settle   280 ms   long tasks   151 ms   script   118  style    49  layout    13
+tasks
+  switch area to Tasks (500 tasks)             settle   210 ms   long tasks     0 ms   script    45  style    10  layout     4
+  switch area back to Node Editor              settle   265 ms   long tasks   154 ms   script   103  style    45  layout    11
+table
+  switch area to Database                      settle   198 ms   long tasks     0 ms   script    43  style    13  layout     7
+  open table big (5,000 rows)                  settle    52 ms   long tasks     0 ms   script     0  style     0  layout     0
+  switch area back to Node Editor              settle   282 ms   long tasks   159 ms   script   108  style    44  layout    11
+organize
+  Add menu (Shift+A), 300 prompts              settle    42 ms   long tasks     0 ms   script     8  style     1  layout     0
+  Library › Prompts (300)                      settle   148 ms   long tasks     0 ms   script    30  style    12  layout     3
+  search the Add menu ("prompt 1")             settle   121 ms   long tasks     0 ms   script    42  style    17  layout    11
+  open Framed Graph (481 nodes, 80 frames)     settle  2064 ms   long tasks  1820 ms   script  1308  style   362  layout    67
+  View › Go to Frame (80 frames)               settle   254 ms   long tasks     0 ms   script    13  style     6  layout     3
+  go to a frame                                settle   257 ms   long tasks    96 ms   script    97  style     1  layout     0
+  sidebar on (N)                               settle    30 ms   long tasks     0 ms   script     5  style     1  layout     1
+  sidebar View tab (80 frames)                 settle    81 ms   long tasks     0 ms   script    10  style     5  layout     1
+  go to a frame from the sidebar               settle   113 ms   long tasks     0 ms   script    16  style     5  layout     1
+  drag one framed node 30 steps                frames   89   p50 17 ms   p95 17 ms   max 17 ms
+  sidebar off (N)                              settle    32 ms   long tasks     0 ms   script     8  style     2  layout     1
+  fold every preview (Shift+H)                 settle    25 ms   long tasks     0 ms   script     4  style     0  layout     0
+  open them again (Shift+H)                    settle    31 ms   long tasks     0 ms   script     6  style     1  layout     0
+  open Zoned Graph (641 nodes, 80 zones)       settle  2734 ms   long tasks  2474 ms   script  1820  style   451  layout    80
+  drag one node in a zone 30 steps             frames   90   p50 17 ms   p95 17 ms   max 17 ms
+  back to Text Basics                          settle   480 ms   long tasks   238 ms   script   168  style    56  layout    15
+  toolbar on (T), 300 prompts                  median   156 ms   min 151   max 160
+toolbar
+  toolbar on (T)                               median   157 ms   min 139   max 159
+workspace
+  workspace Home → Layout                      median   200 ms   min 193   max 206
+library
+  new prompt (300 prompts)                     median     8 ms   min 4   max 17
+  new skill (300 skills)                       median     7 ms   min 6   max 9
+  list assets                                  median    19 ms   min 19   max 27
+resources
+  list resources (300 workflows, prompts, skills) median    71 ms   min 70   max 152
+columns
+  switch area to Resource Manager              settle   897 ms   long tasks   391 ms   script   497  style    72  layout    46
+  show as a list (900 resources)               settle  1176 ms   long tasks   919 ms   script   711  style   133  layout    72
+  fit a column (double-click its edge)         settle   207 ms   long tasks   108 ms   script    28  style     1  layout    67
+  Fit Column Widths                            settle   215 ms   long tasks    92 ms   script    31  style     1  layout    48
+  drag a column’s edge                         frames   60   p50 17 ms   p95 83 ms   max 117 ms
+  let go of the edge                           settle    53 ms   long tasks     0 ms   script    17  style     0  layout     0
+  hide a kind (Prompts, 300)                   settle   136 ms   long tasks    54 ms   script    28  style     1  layout    16
+  show it again                                settle   298 ms   long tasks   210 ms   script   138  style    30  layout    29
+  switch area back to Node Editor              settle   363 ms   long tasks   197 ms   script   143  style    48  layout    12
+tree
+  switch area to File Browser                  settle   202 ms   long tasks     0 ms   script    32  style     6  layout     2
+  go into big/                                 settle    67 ms   long tasks     0 ms   script    21  style     3  layout     2
+  show as a tree                               settle    57 ms   long tasks     0 ms   script     9  style     2  layout     1
+  open a folder (30 files)                     settle    66 ms   long tasks     0 ms   script    19  style     4  layout     2
+  open the other 29 (900 files shown)          settle  3405 ms   long tasks     0 ms   script  1101  style   102  layout   311
+  select a file                                settle   282 ms   long tasks     0 ms   script     4  style     1  layout     2
+  search the tree (30 matches)                 settle    56 ms   long tasks     0 ms   script    21  style     1  layout     2
+  clear the search                             settle   550 ms   long tasks   490 ms   script   388  style    67  layout    36
+  refresh (31 folders listed)                  settle    95 ms   long tasks     0 ms   script     1  style     1  layout     0
+  switch area back to Node Editor              settle   514 ms   long tasks   344 ms   script   290  style    48  layout    13
+thumbnails
+  switch area to Resource Manager              settle  2099 ms   long tasks  1687 ms   script  1561  style   139  layout   134
+  thumbnails at 16 px (900 resources)          settle   211 ms   long tasks    73 ms   script    73  style    59  layout    18
+  thumbnails at 256 px (900 resources)         settle   260 ms   long tasks    80 ms   script    79  style    74  layout    36
+  thumbnails at 64 px (900 resources)          settle   172 ms   long tasks     0 ms   script    32  style    59  layout    28
+  switch area back to Node Editor              settle   332 ms   long tasks   178 ms   script   127  style    44  layout    11
+images
+  switch area to Resource Manager              settle   895 ms   long tasks   438 ms   script   556  style    70  layout    39
+  image tiles at 256 px (500 images)           settle   144 ms   long tasks     0 ms   script    32  style    57  layout    25
+  image tiles at 64 px (500 images)            settle   149 ms   long tasks     0 ms   script    30  style    58  layout    25
+  image tiles at 16 px (500 images)            settle   214 ms   long tasks    78 ms   script    78  style    60  layout    17
+  image tiles at 64 px (500 images)            settle   199 ms   long tasks    71 ms   script    71  style    67  layout    26
+  scroll to the last tile                      settle    31 ms   long tasks     0 ms   script     0  style     0  layout     0
+  select a tile                                settle   168 ms   long tasks     0 ms   script    22  style     3  layout     1
+  arrow key to the next tile                   settle    64 ms   long tasks     0 ms   script    16  style     1  layout     0
+  switch area to Tasks                         settle   235 ms   long tasks     0 ms   script    50  style     9  layout     3
+  the picture dialog's Resources (500 images)  settle   200 ms   long tasks    81 ms   script    58  style    19  layout     6
+  arrow key to the next image                  settle   268 ms   long tasks     0 ms   script    14  style     1  layout     0
+  search the images                            settle    89 ms   long tasks     0 ms   script     6  style     1  layout     1
+  clear the search                             settle   127 ms   long tasks    60 ms   script    40  style    13  layout     5
+  switch area back to Node Editor              settle   407 ms   long tasks   169 ms   script   118  style    47  layout    12
+activity
+  her latest mail (20,000 messages) (4 kB)     median   351 ms   min 336   max 368
+  her coming events (a year) (65 kB)           median    76 ms   min 75   max 77
+  her past events (two years) (129 kB)         median   140 ms   min 137   max 183

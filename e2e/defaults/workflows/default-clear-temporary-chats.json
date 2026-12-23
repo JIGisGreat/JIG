@@ -1,0 +1,99 @@
+{
+  "format": "jig.workflow",
+  "version": 4,
+  "id": "default-clear-temporary-chats",
+  "name": "Clear Temporary Chats",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Clear Temporary Chats",
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1e5",
+        "description": "Delete temporary chats left unused for longer than Age, as when a tab closed without leaving them. The Clear Temporary Chats automation runs it at start-up and every hour.",
+        "tags": [
+          "chats"
+        ]
+      },
+      "icon": "lucide:eraser",
+      "interface": {
+        "inputs": [
+          {
+            "id": "age",
+            "name": "Age",
+            "type": "float",
+            "default": 24.0,
+            "description": "Hours a temporary chat is kept unused"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "deleted",
+            "name": "Deleted",
+            "type": "int",
+            "default": null,
+            "description": "How many went"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -360,
+            0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "clear",
+          "type": "chats.clear_temporary",
+          "position": [
+            -60,
+            0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            240,
+            0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {}
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "age"
+          ],
+          "to": [
+            "clear",
+            "age"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "clear",
+            "deleted"
+          ],
+          "to": [
+            "out",
+            "deleted"
+          ]
+        }
+      ]
+    }
+  }
+}

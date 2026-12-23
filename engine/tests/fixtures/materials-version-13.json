@@ -1,0 +1,46 @@
+{
+  "version": 13,
+  "root": "root",
+  "groups": {"root": {
+    "id": "root", "name": "Root",
+    "nodes": [
+      {"id": "v", "type": "input.value", "values": {"value": 1}},
+      {"id": "add", "type": "material.add", "properties": {"data_type": "float"}, "values": {"in2_float": 0.25}},
+      {"id": "big", "type": "material.ifgreater", "properties": {"data_type": "color3"}, "values": {"value2_float": 0.5, "in1_color3": "#ff0000ff"}, "position": [400, 0], "parent": "frame"},
+      {"id": "conv", "type": "material.convert", "properties": {"data_type": "float_color3"}},
+      {"id": "wide", "type": "material.add", "properties": {"data_type": "color4"}},
+      {"id": "shade", "type": "material.mix", "properties": {"data_type": "surfaceshader"}, "values": {"mix_float": 0.3}},
+      {"id": "tint", "type": "material.multiply", "properties": {"data_type": "color3FA"}, "values": {"in2_float": 0.5}},
+      {"id": "move", "type": "material.add", "properties": {"data_type": "vector3"}, "values": {"in1_vector3": [1, 2, 3]}},
+      {"id": "scale", "type": "material.multiply", "properties": {"data_type": "vector3FA"}, "values": {"in2_float": 2}},
+      {"id": "log", "type": "material.ln", "properties": {"data_type": "float"}},
+      {"id": "flip", "type": "material.invert", "properties": {"data_type": "float"}},
+      {"id": "fit", "type": "material.remap", "properties": {"data_type": "vector3"}},
+      {"id": "ease", "type": "material.smoothstep", "properties": {"data_type": "float"}, "values": {"high_float": 0.8}},
+      {"id": "same", "type": "material.ifequal", "properties": {"data_type": "boolean"}, "values": {"value2_float": 0.5}},
+      {"id": "both", "type": "material.and"},
+      {"id": "join", "type": "material.combine3", "properties": {"data_type": "vector3"}},
+      {"id": "split", "type": "material.separate3", "properties": {"data_type": "color3"}},
+      {"id": "blend", "type": "material.mix"},
+      {"id": "each", "type": "material.mix", "properties": {"data_type": "vector3_vector3"}},
+      {"id": "held", "type": "material.clamp", "properties": {"data_type": "vector3"}},
+      {"id": "cross", "type": "material.crossproduct", "properties": {"data_type": "vector2"}},
+      {"id": "noise", "type": "material.noise3d"},
+      {"id": "pbr", "type": "material.open_pbr_surface"}
+    ],
+    "links": [
+      {"id": "l1", "from": ["v", "value"], "to": ["add", "in1_float"]},
+      {"id": "l2", "from": ["add", "out_float"], "to": ["conv", "in_float"]},
+      {"id": "l3", "from": ["conv", "out_color3"], "to": ["pbr", "base_color"]},
+      {"id": "l4", "from": ["add", "out_float"], "to": ["big", "value1_float"]},
+      {"id": "l5", "from": ["big", "out_color3"], "to": ["pbr", "specular_color"]},
+      {"id": "l6", "from": ["v", "value"], "to": ["same", "value1_float"]},
+      {"id": "l7", "from": ["same", "out_boolean"], "to": ["both", "in1"]},
+      {"id": "l8", "from": ["split", "outr"], "to": ["join", "in1"]},
+      {"id": "l9", "from": ["join", "out_vector3"], "to": ["fit", "in_vector3"]},
+      {"id": "l10", "from": ["noise", "out_float"], "to": ["blend", "mix_float"]},
+      {"id": "l11", "from": ["blend", "out_color3"], "to": ["tint", "in1_color3"]}
+    ],
+    "interface": {"inputs": [{"id": "c", "name": "C", "type": "mx_colour3"}], "outputs": [{"id": "p", "name": "P", "type": "mx_vector3"}]}
+  }}
+}

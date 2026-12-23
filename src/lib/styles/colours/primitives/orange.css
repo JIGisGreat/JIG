@@ -1,0 +1,15 @@
+/* Orange */
+
+:root {
+    --primitive-orange-50:   #FFF7ED;
+    --primitive-orange-100:  #FFEDD4;
+    --primitive-orange-200:  #FFD6A8;
+    --primitive-orange-300:  #FFB86A;
+    --primitive-orange-400:  #FF8904;
+    --primitive-orange-500:  #FF6900;
+    --primitive-orange-600:  #F54900;
+    --primitive-orange-700:  #CA3500;
+    --primitive-orange-800:  #9F2D00;
+    --primitive-orange-900:  #7E2A0C;
+    --primitive-orange-950:  #441306;
+}

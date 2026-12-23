@@ -1,0 +1,15 @@
+/* sizing */
+
+:root {
+    .active-size-4xs    { --active-size: var(--size-4xs);}
+    .active-size-3xs    { --active-size: var(--size-3xs);}
+    .active-size-2xs    { --active-size: var(--size-2xs);}
+    .active-size-xs     { --active-size: var(--size-xs);}
+    .active-size-sm     { --active-size: var(--size-sm);}
+    .active-size-md     { --active-size: var(--size-md);}
+    .active-size-lg     { --active-size: var(--size-lg);}
+    .active-size-xl     { --active-size: var(--size-xl);}
+    .active-size-2xl    { --active-size: var(--size-2xl);}
+    .active-size-3xl    { --active-size: var(--size-3xl);}
+    .active-size-4xl    { --active-size: var(--size-4xl);}
+}

@@ -1,0 +1,16 @@
+[
+	{ "value": "Two", "equals": "Two", "is": true },
+	{ "value": "Two", "equals": "two", "is": false },
+	{ "value": "", "equals": "", "is": true },
+	{ "value": null, "equals": "", "is": true },
+	{ "value": true, "equals": "true", "is": true },
+	{ "value": false, "equals": "true", "is": false },
+	{ "value": 2, "equals": "2", "is": true },
+	{ "value": 2.0, "equals": "2", "is": true },
+	{ "value": 2.5, "equals": "2.5", "is": true },
+	{ "value": ["One", "Three"], "equals": "Three", "is": true },
+	{ "value": ["One", "Three"], "equals": "Two", "is": false },
+	{ "value": [], "equals": "", "is": false },
+	{ "value": { "a": 1 }, "equals": "{\"a\":1}", "is": true },
+	{ "value": { "a": 1.0, "b": [2.0, { "c": 3.5 }] }, "equals": "{\"a\":1,\"b\":[2,{\"c\":3.5}]}", "is": true }
+]

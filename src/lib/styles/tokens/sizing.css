@@ -1,0 +1,17 @@
+/* Sizing */
+
+:root {
+    --size-base:      1rem;
+    --size-factor:    var(--scale-major-third);
+    --size-4xs:       calc(var(--size-3xs) / var(--size-factor));
+    --size-3xs:       calc(var(--size-2xs) / var(--size-factor));
+    --size-2xs:       calc(var(--size-xs) / var(--size-factor));
+    --size-xs:        calc(var(--size-sm) / var(--size-factor));
+    --size-sm:        calc(var(--size-md) / var(--size-factor));
+    --size-md:        var(--size-base);
+    --size-lg:        calc(var(--size-md) * var(--size-factor));
+    --size-xl:        calc(var(--size-lg) * var(--size-factor));
+    --size-2xl:       calc(var(--size-xl) * var(--size-factor));
+    --size-3xl:       calc(var(--size-2xl) * var(--size-factor));
+    --size-4xl:       calc(var(--size-3xl) * var(--size-factor));
+}

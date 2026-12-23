@@ -1,0 +1,44 @@
+/* Compact controls: the dense, borderless look form components take with `compact`, for
+   node editors, side panels and toolbars (Blender-style). Override these on a container to
+   restyle every compact control inside it. Their ground, fill, label and corners are the
+   Compact Controls kind's (docs/library/themes.md#controls), a compact control's radius times
+   its own kind's roundness too. */
+
+:root {
+    --control-compact-height:    1.25rem;
+    --control-compact-font-size: var(--font-size-xs);
+    --control-compact-padding:   var(--space-xs);
+    --control-compact-radius:    calc(var(--radius-sm) * var(--compact-roundness));
+    --control-compact-bg:        var(--colour-compact-inner);
+    --control-compact-bg-hover:  color-mix(in srgb, var(--control-compact-bg), var(--colour-text-primary) 8%);
+    --control-compact-fill:      var(--colour-compact-item);
+    --control-compact-label:     var(--colour-compact-text);
+}
+
+/* Each kind of control's roundness (docs/library/themes.md#controls): its components' radius,
+   whatever their size, times this, as Blender's Roundness; a round one's (a switch, a slider's
+   track) half its height. */
+
+:root {
+    --button-roundness:         1;
+    --button-primary-roundness: 1;
+    --button-tool-roundness:    1;
+    --field-roundness:          1;
+    --number-roundness:         1;
+    --pulldown-roundness:       1;
+    --checkbox-roundness:       1;
+    --radio-roundness:          1;
+    --segmented-roundness:      1;
+    --switch-roundness:         1;
+    --slider-roundness:         1;
+    --progress-roundness:       1;
+    --box-roundness:            1;
+    --menu-roundness:           1;
+    --menu-item-roundness:      1;
+    --pie-roundness:            1;
+    --tooltip-roundness:        1;
+    --list-item-roundness:      1;
+    --tab-roundness:            1;
+    --tag-roundness:            1;
+    --compact-roundness:        1;
+}

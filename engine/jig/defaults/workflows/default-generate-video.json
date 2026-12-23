@@ -1,0 +1,1352 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-generate-video",
+  "name": "Generate Video",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Generate Video",
+      "interface": {
+        "inputs": [
+          {
+            "id": "mode",
+            "name": "Mode",
+            "type": "enum",
+            "default": "text",
+            "description": "From Text with Wan 2.1, From Image, starting from Image, with Wan 2.2 TI2V, or From Frames, following Control Frames, with Wan 2.1 VACE"
+          },
+          {
+            "id": "image",
+            "name": "Image",
+            "type": "image",
+            "default": null,
+            "description": "The picture the video starts from, From Image; From Frames, a picture it takes its look from"
+          },
+          {
+            "id": "control_frames",
+            "name": "Control Frames",
+            "type": "json",
+            "default": [],
+            "description": "From Frames: pictures in order, a frame each, for the video to follow (edges, depth or poses, such as a preprocessor's in a For Each)"
+          },
+          {
+            "id": "prompt",
+            "name": "Prompt",
+            "type": "string",
+            "default": "",
+            "description": "What the video shows, in words"
+          },
+          {
+            "id": "negative",
+            "name": "Negative Prompt",
+            "type": "string",
+            "default": "vivid colours, overexposed, static, blurry details, subtitles, style, artwork, painting, still picture, greyish overall, worst quality, low quality, JPEG artifacts, ugly, mutilated, extra fingers, poorly drawn hands, poorly drawn face, deformed, disfigured, malformed limbs, fused fingers, motionless frame, cluttered background, three legs, many people in the background, walking backwards",
+            "description": "What it doesn't, as Wan's own default has it"
+          },
+          {
+            "id": "width",
+            "name": "Width",
+            "type": "int",
+            "default": 832,
+            "description": "In pixels, rounded to a multiple of 16; From Image, a multiple of 32"
+          },
+          {
+            "id": "height",
+            "name": "Height",
+            "type": "int",
+            "default": 480,
+            "description": "In pixels, rounded to a multiple of 16; From Image, a multiple of 32"
+          },
+          {
+            "id": "frames",
+            "name": "Frames",
+            "type": "int",
+            "default": 33,
+            "description": "How many, rounded to one more than a multiple of 4: 81 is 5 seconds"
+          },
+          {
+            "id": "seed",
+            "name": "Seed",
+            "type": "int",
+            "default": 0,
+            "description": "The same seed makes the same video; 0 for a random one"
+          },
+          {
+            "id": "steps",
+            "name": "Steps",
+            "type": "int",
+            "default": 30,
+            "description": "How many steps"
+          },
+          {
+            "id": "cfg",
+            "name": "CFG",
+            "type": "float",
+            "default": 5.0,
+            "description": "How hard the prompt guides it"
+          },
+          {
+            "id": "text_model",
+            "name": "Text Diffusion Model",
+            "type": "string",
+            "default": "wan2.1_t2v_1.3B_fp16.safetensors",
+            "description": "From Text's diffusion model, in diffusion_models/"
+          },
+          {
+            "id": "text_vae",
+            "name": "Text VAE",
+            "type": "string",
+            "default": "wan_2.1_vae.safetensors",
+            "description": "From Text's VAE, and From Frames', in vae/"
+          },
+          {
+            "id": "image_model",
+            "name": "Image Diffusion Model",
+            "type": "string",
+            "default": "wan2.2_ti2v_5B_fp16.safetensors",
+            "description": "From Image's diffusion model, in diffusion_models/"
+          },
+          {
+            "id": "image_vae",
+            "name": "Image VAE",
+            "type": "string",
+            "default": "wan2.2_vae.safetensors",
+            "description": "From Image's VAE, in vae/"
+          },
+          {
+            "id": "frames_model",
+            "name": "Frames Diffusion Model",
+            "type": "string",
+            "default": "wan2.1_vace_1.3B_fp16.safetensors",
+            "description": "From Frames' diffusion model, in diffusion_models/"
+          },
+          {
+            "id": "text_encoder",
+            "name": "Text Encoder",
+            "type": "string",
+            "default": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+            "description": "The text encoder's file, in text_encoders/, both modes'"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "video",
+            "name": "Video",
+            "type": "media",
+            "default": null,
+            "description": "The video, for Save Media: 16 frames a second From Text and From Frames, 24 From Image"
+          },
+          {
+            "id": "frames",
+            "name": "Frames",
+            "type": "image",
+            "default": null,
+            "description": "Its frames, in order"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -1200.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "pick_model",
+          "type": "logic.menu_switch",
+          "position": [
+            -900.0,
+            -300.0
+          ],
+          "values": {
+            "menu": "text",
+            "text": "",
+            "image": "",
+            "frames": ""
+          },
+          "properties": {
+            "data_type": "string"
+          },
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "text",
+                "name": "From Text",
+                "type": "string"
+              },
+              {
+                "id": "image",
+                "name": "From Image",
+                "type": "string"
+              },
+              {
+                "id": "frames",
+                "name": "From Frames",
+                "type": "string"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "pick_vae",
+          "type": "logic.menu_switch",
+          "position": [
+            -900.0,
+            300.0
+          ],
+          "values": {
+            "menu": "text",
+            "text": "",
+            "image": "",
+            "frames": ""
+          },
+          "properties": {
+            "data_type": "string"
+          },
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "text",
+                "name": "From Text",
+                "type": "string"
+              },
+              {
+                "id": "image",
+                "name": "From Image",
+                "type": "string"
+              },
+              {
+                "id": "frames",
+                "name": "From Frames",
+                "type": "string"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "dm",
+          "type": "image.load_diffusion_model",
+          "position": [
+            -600.0,
+            -250.0
+          ],
+          "values": {
+            "file": "",
+            "weight_type": "auto"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "te",
+          "type": "image.load_text_encoder",
+          "position": [
+            -600.0,
+            0.0
+          ],
+          "values": {
+            "file": ""
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "vae",
+          "type": "image.load_vae",
+          "position": [
+            -600.0,
+            250.0
+          ],
+          "values": {
+            "file": ""
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "prompt",
+          "type": "image.encode_prompt",
+          "position": [
+            -300.0,
+            -50.0
+          ],
+          "values": {
+            "text": ""
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "negative",
+          "type": "image.encode_prompt",
+          "position": [
+            -300.0,
+            150.0
+          ],
+          "values": {
+            "text": ""
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "sched",
+          "type": "image.basic_scheduler",
+          "position": [
+            -300.0,
+            -300.0
+          ],
+          "values": {
+            "scheduler": "simple",
+            "steps": 30,
+            "denoise": 1.0
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "guide",
+          "type": "image.cfg_guider",
+          "position": [
+            0.0,
+            -50.0
+          ],
+          "values": {
+            "cfg": 5.0
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "noise",
+          "type": "image.random_noise",
+          "position": [
+            0.0,
+            -300.0
+          ],
+          "values": {
+            "seed": 0
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "pick_start",
+          "type": "logic.menu_switch",
+          "position": [
+            -300.0,
+            400.0
+          ],
+          "values": {
+            "menu": "text",
+            "text": ""
+          },
+          "properties": {
+            "data_type": "image"
+          },
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "text",
+                "name": "From Text",
+                "type": "image"
+              },
+              {
+                "id": "image",
+                "name": "From Image",
+                "type": "image"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "empty",
+          "type": "image.empty_video_latent",
+          "position": [
+            0.0,
+            200.0
+          ],
+          "values": {
+            "width": 832,
+            "height": 480,
+            "frames": 33,
+            "start_image": ""
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "sample",
+          "type": "image.sample",
+          "position": [
+            300.0,
+            -50.0
+          ],
+          "values": {
+            "sampler": "euler"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "decode",
+          "type": "image.vae_decode",
+          "position": [
+            600.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "pick_rate",
+          "type": "logic.menu_switch",
+          "position": [
+            600.0,
+            250.0
+          ],
+          "values": {
+            "menu": "text",
+            "text": 16.0,
+            "image": 24.0,
+            "frames": 16.0
+          },
+          "properties": {
+            "data_type": "float"
+          },
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "text",
+                "name": "From Text",
+                "type": "float"
+              },
+              {
+                "id": "image",
+                "name": "From Image",
+                "type": "float"
+              },
+              {
+                "id": "frames",
+                "name": "From Frames",
+                "type": "float"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "video",
+          "type": "media.images_to_video",
+          "position": [
+            900.0,
+            0.0
+          ],
+          "values": {
+            "images": [],
+            "folder": "",
+            "frame_rate": 16.0
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "vace",
+          "type": "image.wan_vace_to_video",
+          "position": [
+            0.0,
+            500.0
+          ],
+          "values": {
+            "width": 832,
+            "height": 480,
+            "frames": 33,
+            "batch_size": 1,
+            "strength": 1.0,
+            "control_frames": [],
+            "control_masks": [],
+            "reference_image": ""
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "guide_frames",
+          "type": "image.cfg_guider",
+          "position": [
+            300.0,
+            450.0
+          ],
+          "values": {
+            "cfg": 5.0
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "sample_frames",
+          "type": "image.sample",
+          "position": [
+            600.0,
+            450.0
+          ],
+          "values": {
+            "sampler": "euler"
+          },
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "decode_frames",
+          "type": "image.vae_decode",
+          "position": [
+            900.0,
+            450.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "pick_frames",
+          "type": "logic.menu_switch",
+          "position": [
+            900.0,
+            -250.0
+          ],
+          "values": {
+            "menu": "text"
+          },
+          "properties": {
+            "data_type": "image"
+          },
+          "ui": {},
+          "items": {
+            "items": [
+              {
+                "id": "text",
+                "name": "From Text",
+                "type": "image"
+              },
+              {
+                "id": "image",
+                "name": "From Image",
+                "type": "image"
+              },
+              {
+                "id": "frames",
+                "name": "From Frames",
+                "type": "image"
+              }
+            ]
+          },
+          "mute": false,
+          "parent": null,
+          "group": null
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            1200.0,
+            0.0
+          ],
+          "values": {},
+          "properties": {},
+          "ui": {},
+          "items": {},
+          "mute": false,
+          "parent": null,
+          "group": null
+        }
+      ],
+      "links": [
+        {
+          "id": "l0",
+          "from": [
+            "in",
+            "prompt"
+          ],
+          "to": [
+            "prompt",
+            "text"
+          ]
+        },
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "negative"
+          ],
+          "to": [
+            "negative",
+            "text"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "in",
+            "width"
+          ],
+          "to": [
+            "empty",
+            "width"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "in",
+            "height"
+          ],
+          "to": [
+            "empty",
+            "height"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "in",
+            "frames"
+          ],
+          "to": [
+            "empty",
+            "frames"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "seed"
+          ],
+          "to": [
+            "noise",
+            "seed"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "in",
+            "steps"
+          ],
+          "to": [
+            "sched",
+            "steps"
+          ]
+        },
+        {
+          "id": "l7",
+          "from": [
+            "in",
+            "cfg"
+          ],
+          "to": [
+            "guide",
+            "cfg"
+          ]
+        },
+        {
+          "id": "l8",
+          "from": [
+            "in",
+            "text_encoder"
+          ],
+          "to": [
+            "te",
+            "file"
+          ]
+        },
+        {
+          "id": "l9",
+          "from": [
+            "te",
+            "text_encoder"
+          ],
+          "to": [
+            "prompt",
+            "text_encoder"
+          ]
+        },
+        {
+          "id": "l10",
+          "from": [
+            "te",
+            "text_encoder"
+          ],
+          "to": [
+            "negative",
+            "text_encoder"
+          ]
+        },
+        {
+          "id": "l11",
+          "from": [
+            "dm",
+            "model"
+          ],
+          "to": [
+            "sched",
+            "model"
+          ]
+        },
+        {
+          "id": "l12",
+          "from": [
+            "dm",
+            "model"
+          ],
+          "to": [
+            "guide",
+            "model"
+          ]
+        },
+        {
+          "id": "l13",
+          "from": [
+            "prompt",
+            "conditioning"
+          ],
+          "to": [
+            "guide",
+            "positive"
+          ]
+        },
+        {
+          "id": "l14",
+          "from": [
+            "negative",
+            "conditioning"
+          ],
+          "to": [
+            "guide",
+            "negative"
+          ]
+        },
+        {
+          "id": "l15",
+          "from": [
+            "noise",
+            "noise"
+          ],
+          "to": [
+            "sample",
+            "noise"
+          ]
+        },
+        {
+          "id": "l16",
+          "from": [
+            "guide",
+            "guider"
+          ],
+          "to": [
+            "sample",
+            "guider"
+          ]
+        },
+        {
+          "id": "l17",
+          "from": [
+            "sched",
+            "sigmas"
+          ],
+          "to": [
+            "sample",
+            "sigmas"
+          ]
+        },
+        {
+          "id": "l18",
+          "from": [
+            "empty",
+            "latent"
+          ],
+          "to": [
+            "sample",
+            "latent"
+          ]
+        },
+        {
+          "id": "l19",
+          "from": [
+            "sample",
+            "output"
+          ],
+          "to": [
+            "decode",
+            "latent"
+          ]
+        },
+        {
+          "id": "l20",
+          "from": [
+            "vae",
+            "vae"
+          ],
+          "to": [
+            "decode",
+            "vae"
+          ]
+        },
+        {
+          "id": "l22",
+          "from": [
+            "video",
+            "media"
+          ],
+          "to": [
+            "out",
+            "video"
+          ]
+        },
+        {
+          "id": "l24",
+          "from": [
+            "in",
+            "mode"
+          ],
+          "to": [
+            "pick_model",
+            "menu"
+          ]
+        },
+        {
+          "id": "l25",
+          "from": [
+            "in",
+            "mode"
+          ],
+          "to": [
+            "pick_vae",
+            "menu"
+          ]
+        },
+        {
+          "id": "l26",
+          "from": [
+            "in",
+            "mode"
+          ],
+          "to": [
+            "pick_start",
+            "menu"
+          ]
+        },
+        {
+          "id": "l27",
+          "from": [
+            "in",
+            "mode"
+          ],
+          "to": [
+            "pick_rate",
+            "menu"
+          ]
+        },
+        {
+          "id": "l28",
+          "from": [
+            "in",
+            "text_model"
+          ],
+          "to": [
+            "pick_model",
+            "text"
+          ]
+        },
+        {
+          "id": "l29",
+          "from": [
+            "in",
+            "image_model"
+          ],
+          "to": [
+            "pick_model",
+            "image"
+          ]
+        },
+        {
+          "id": "l30",
+          "from": [
+            "pick_model",
+            "output"
+          ],
+          "to": [
+            "dm",
+            "file"
+          ]
+        },
+        {
+          "id": "l31",
+          "from": [
+            "in",
+            "text_vae"
+          ],
+          "to": [
+            "pick_vae",
+            "text"
+          ]
+        },
+        {
+          "id": "l32",
+          "from": [
+            "in",
+            "image_vae"
+          ],
+          "to": [
+            "pick_vae",
+            "image"
+          ]
+        },
+        {
+          "id": "l33",
+          "from": [
+            "pick_vae",
+            "output"
+          ],
+          "to": [
+            "vae",
+            "file"
+          ]
+        },
+        {
+          "id": "l34",
+          "from": [
+            "in",
+            "image"
+          ],
+          "to": [
+            "pick_start",
+            "image"
+          ]
+        },
+        {
+          "id": "l35",
+          "from": [
+            "pick_start",
+            "output"
+          ],
+          "to": [
+            "empty",
+            "start_image"
+          ]
+        },
+        {
+          "id": "l36",
+          "from": [
+            "vae",
+            "vae"
+          ],
+          "to": [
+            "empty",
+            "vae"
+          ]
+        },
+        {
+          "id": "l37",
+          "from": [
+            "pick_rate",
+            "output"
+          ],
+          "to": [
+            "video",
+            "frame_rate"
+          ]
+        },
+        {
+          "id": "l38",
+          "from": [
+            "in",
+            "frames_model"
+          ],
+          "to": [
+            "pick_model",
+            "frames"
+          ]
+        },
+        {
+          "id": "l39",
+          "from": [
+            "in",
+            "text_vae"
+          ],
+          "to": [
+            "pick_vae",
+            "frames"
+          ]
+        },
+        {
+          "id": "l40",
+          "from": [
+            "in",
+            "width"
+          ],
+          "to": [
+            "vace",
+            "width"
+          ]
+        },
+        {
+          "id": "l41",
+          "from": [
+            "in",
+            "height"
+          ],
+          "to": [
+            "vace",
+            "height"
+          ]
+        },
+        {
+          "id": "l42",
+          "from": [
+            "in",
+            "frames"
+          ],
+          "to": [
+            "vace",
+            "frames"
+          ]
+        },
+        {
+          "id": "l43",
+          "from": [
+            "in",
+            "control_frames"
+          ],
+          "to": [
+            "vace",
+            "control_frames"
+          ]
+        },
+        {
+          "id": "l44",
+          "from": [
+            "in",
+            "image"
+          ],
+          "to": [
+            "vace",
+            "reference_image"
+          ]
+        },
+        {
+          "id": "l45",
+          "from": [
+            "prompt",
+            "conditioning"
+          ],
+          "to": [
+            "vace",
+            "positive"
+          ]
+        },
+        {
+          "id": "l46",
+          "from": [
+            "negative",
+            "conditioning"
+          ],
+          "to": [
+            "vace",
+            "negative"
+          ]
+        },
+        {
+          "id": "l47",
+          "from": [
+            "vae",
+            "vae"
+          ],
+          "to": [
+            "vace",
+            "vae"
+          ]
+        },
+        {
+          "id": "l48",
+          "from": [
+            "dm",
+            "model"
+          ],
+          "to": [
+            "guide_frames",
+            "model"
+          ]
+        },
+        {
+          "id": "l49",
+          "from": [
+            "in",
+            "cfg"
+          ],
+          "to": [
+            "guide_frames",
+            "cfg"
+          ]
+        },
+        {
+          "id": "l50",
+          "from": [
+            "vace",
+            "positive"
+          ],
+          "to": [
+            "guide_frames",
+            "positive"
+          ]
+        },
+        {
+          "id": "l51",
+          "from": [
+            "vace",
+            "negative"
+          ],
+          "to": [
+            "guide_frames",
+            "negative"
+          ]
+        },
+        {
+          "id": "l52",
+          "from": [
+            "noise",
+            "noise"
+          ],
+          "to": [
+            "sample_frames",
+            "noise"
+          ]
+        },
+        {
+          "id": "l53",
+          "from": [
+            "guide_frames",
+            "guider"
+          ],
+          "to": [
+            "sample_frames",
+            "guider"
+          ]
+        },
+        {
+          "id": "l54",
+          "from": [
+            "sched",
+            "sigmas"
+          ],
+          "to": [
+            "sample_frames",
+            "sigmas"
+          ]
+        },
+        {
+          "id": "l55",
+          "from": [
+            "vace",
+            "latent"
+          ],
+          "to": [
+            "sample_frames",
+            "latent"
+          ]
+        },
+        {
+          "id": "l56",
+          "from": [
+            "sample_frames",
+            "output"
+          ],
+          "to": [
+            "decode_frames",
+            "latent"
+          ]
+        },
+        {
+          "id": "l57",
+          "from": [
+            "vae",
+            "vae"
+          ],
+          "to": [
+            "decode_frames",
+            "vae"
+          ]
+        },
+        {
+          "id": "l58",
+          "from": [
+            "in",
+            "mode"
+          ],
+          "to": [
+            "pick_frames",
+            "menu"
+          ]
+        },
+        {
+          "id": "l59",
+          "from": [
+            "decode",
+            "images"
+          ],
+          "to": [
+            "pick_frames",
+            "text"
+          ]
+        },
+        {
+          "id": "l60",
+          "from": [
+            "decode",
+            "images"
+          ],
+          "to": [
+            "pick_frames",
+            "image"
+          ]
+        },
+        {
+          "id": "l61",
+          "from": [
+            "decode_frames",
+            "images"
+          ],
+          "to": [
+            "pick_frames",
+            "frames"
+          ]
+        },
+        {
+          "id": "l62",
+          "from": [
+            "pick_frames",
+            "output"
+          ],
+          "to": [
+            "video",
+            "images"
+          ]
+        },
+        {
+          "id": "l63",
+          "from": [
+            "pick_frames",
+            "output"
+          ],
+          "to": [
+            "out",
+            "frames"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1f6",
+        "description": "Makes a video from a prompt, From Text with Wan 2.1 or From Image with Wan 2.2 TI2V starting from a picture, run by JIG on PyTorch: the image nodes, Empty Video Latent and Images to Video joined as ComfyUI's Wan templates have them, Menu Switch picking each mode's files. Open it to change any step.",
+        "author": "JIG",
+        "licence": "CC0-1.0",
+        "copyright": "",
+        "tags": [
+          "ai",
+          "video"
+        ]
+      },
+      "link": null
+    }
+  }
+}

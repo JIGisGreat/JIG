@@ -1,0 +1,211 @@
+{
+  "format": "jig.workflow",
+  "version": 4,
+  "id": "default-summarize-file",
+  "name": "Summarize a File",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Summarize a File",
+      "interface": {
+        "inputs": [
+          {
+            "id": "path",
+            "name": "File",
+            "type": "string",
+            "default": "notes.txt",
+            "description": "A text file, in the files folder unless the path is absolute"
+          },
+          {
+            "id": "save_to",
+            "name": "Save To",
+            "type": "string",
+            "default": "notes-summary.txt",
+            "description": "Where to write the summary"
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "string",
+            "default": "",
+            "description": "An installed Ollama model, such as llama3.2"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "summary",
+            "name": "Summary",
+            "type": "string",
+            "default": null,
+            "description": ""
+          },
+          {
+            "id": "saved",
+            "name": "Saved To",
+            "type": "string",
+            "default": null,
+            "description": ""
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -650,
+            0
+          ]
+        },
+        {
+          "id": "read",
+          "type": "file.load",
+          "position": [
+            -350,
+            -80
+          ]
+        },
+        {
+          "id": "sum",
+          "type": "core.group",
+          "position": [
+            -50,
+            -40
+          ],
+          "group": "lib:default-summarize:root"
+        },
+        {
+          "id": "save",
+          "type": "file.save_text",
+          "position": [
+            250,
+            80
+          ]
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            550,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "path"
+          ],
+          "to": [
+            "read",
+            "file"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "read",
+            "contents"
+          ],
+          "to": [
+            "sum",
+            "text"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "in",
+            "model"
+          ],
+          "to": [
+            "sum",
+            "model"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "sum",
+            "summary"
+          ],
+          "to": [
+            "save",
+            "text"
+          ]
+        },
+        {
+          "id": "l5",
+          "from": [
+            "in",
+            "save_to"
+          ],
+          "to": [
+            "save",
+            "file"
+          ]
+        },
+        {
+          "id": "l6",
+          "from": [
+            "sum",
+            "summary"
+          ],
+          "to": [
+            "out",
+            "summary"
+          ]
+        },
+        {
+          "id": "l7",
+          "from": [
+            "save",
+            "path"
+          ],
+          "to": [
+            "out",
+            "saved"
+          ]
+        }
+      ]
+    },
+    "lib:default-summarize:root": {
+      "name": "Summarize Text",
+      "interface": {
+        "inputs": [
+          {
+            "id": "text",
+            "name": "Text",
+            "type": "string",
+            "default": "",
+            "description": "The text to summarize"
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "string",
+            "default": "",
+            "description": "An installed Ollama model, such as llama3.2"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "summary",
+            "name": "Summary",
+            "type": "string",
+            "default": null,
+            "description": "A few sentences"
+          }
+        ]
+      },
+      "nodes": [],
+      "links": [],
+      "link": {
+        "workflow": "default-summarize",
+        "group": "root"
+      }
+    }
+  }
+}

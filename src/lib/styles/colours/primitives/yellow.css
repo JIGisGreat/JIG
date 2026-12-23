@@ -1,0 +1,15 @@
+/* Yellow */
+
+:root {
+    --primitive-yellow-50:   #FEFCE8;
+    --primitive-yellow-100:  #FEF9C2;
+    --primitive-yellow-200:  #FFF085;
+    --primitive-yellow-300:  #FFDF20;
+    --primitive-yellow-400:  #FDC700;
+    --primitive-yellow-500:  #F0B100;
+    --primitive-yellow-600:  #D08700;
+    --primitive-yellow-700:  #A65F00;
+    --primitive-yellow-800:  #894B00;
+    --primitive-yellow-900:  #733E0A;
+    --primitive-yellow-950:  #432004;
+}

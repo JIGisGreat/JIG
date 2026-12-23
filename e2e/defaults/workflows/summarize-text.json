@@ -1,0 +1,154 @@
+{
+  "format": "jig.workflow",
+  "version": 10,
+  "id": "default-summarize",
+  "name": "Summarize Text",
+  "root": "root",
+  "groups": {
+    "root": {
+      "name": "Summarize Text",
+      "interface": {
+        "inputs": [
+          {
+            "id": "text",
+            "name": "Text",
+            "type": "string",
+            "default": "",
+            "description": "The text to summarize"
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "string",
+            "default": "",
+            "description": "An installed Ollama model, such as llama3.2"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "summary",
+            "name": "Summary",
+            "type": "string",
+            "default": null,
+            "description": "A few sentences"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "in",
+          "type": "core.group_input",
+          "position": [
+            -600,
+            0
+          ]
+        },
+        {
+          "id": "prompt",
+          "type": "text.format",
+          "position": [
+            -300,
+            -60
+          ],
+          "values": {
+            "format": "Summarize this text in a few sentences. Reply with the summary only.\n\n{Text}"
+          },
+          "items": {
+            "items": [
+              {
+                "id": "text",
+                "name": "Text",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "chat",
+          "type": "ai.chat",
+          "position": [
+            0,
+            -40
+          ],
+          "values": {
+            "temperature": 0.3
+          },
+          "items": {
+            "options": [
+              {
+                "id": "temperature",
+                "name": "Temperature",
+                "type": "float"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out",
+          "type": "core.group_output",
+          "position": [
+            350,
+            0
+          ]
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": [
+            "in",
+            "text"
+          ],
+          "to": [
+            "prompt",
+            "text"
+          ]
+        },
+        {
+          "id": "l2",
+          "from": [
+            "prompt",
+            "string"
+          ],
+          "to": [
+            "chat",
+            "prompt"
+          ]
+        },
+        {
+          "id": "l3",
+          "from": [
+            "in",
+            "model"
+          ],
+          "to": [
+            "chat",
+            "model"
+          ]
+        },
+        {
+          "id": "l4",
+          "from": [
+            "chat",
+            "response"
+          ],
+          "to": [
+            "out",
+            "summary"
+          ]
+        }
+      ],
+      "asset": {
+        "catalogue": "c0d3f1a2-0000-4000-8000-00000000a1b2",
+        "description": "Summarizes text with an Ollama model. Use it as a group, or later as a tool for agents.",
+        "author": "JIG",
+        "licence": "MIT",
+        "copyright": "",
+        "tags": [
+          "ai",
+          "text"
+        ]
+      }
+    }
+  }
+}

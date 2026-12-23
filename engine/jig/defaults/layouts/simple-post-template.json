@@ -1,0 +1,124 @@
+{
+  "format": "jig.layout",
+  "version": 8,
+  "id": "simple-post-template",
+  "type": "web_template",
+  "name": "Simple Post Template",
+  "description": "Each post is drawn in it, inside the site template: its title, date and tags, and its Markdown in the Content slot.",
+  "catalogue": "5e1d7c2a-6b0f-4c3e-9a1d-51735175e001",
+  "icon": null,
+  "parameters": [
+    {
+      "id": "title",
+      "name": "Title",
+      "type": "string",
+      "default": "A Post's Title",
+      "description": "The post's title"
+    },
+    {
+      "id": "date",
+      "name": "Date",
+      "type": "string",
+      "default": "2026-01-01",
+      "description": "The day it was published"
+    },
+    {
+      "id": "tags",
+      "name": "Tags",
+      "type": "list",
+      "default": [
+        "news"
+      ],
+      "description": "Its tags"
+    }
+  ],
+  "sources": [],
+  "components": [
+    {
+      "id": "post",
+      "type": "column",
+      "parent": null,
+      "props": {
+        "gap": {
+          "kind": "static",
+          "value": "sm"
+        }
+      },
+      "on": {},
+      "slot": "Content"
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "parent": "post",
+      "props": {
+        "text": {
+          "kind": "param",
+          "param": "title"
+        },
+        "size": {
+          "kind": "static",
+          "value": "3xl"
+        },
+        "weight": {
+          "kind": "static",
+          "value": "bold"
+        },
+        "font": {
+          "kind": "static",
+          "value": "display"
+        },
+        "line_height": {
+          "kind": "static",
+          "value": "tight"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "parent": "post",
+      "props": {
+        "text": {
+          "kind": "param",
+          "param": "date"
+        },
+        "size": {
+          "kind": "static",
+          "value": "xs"
+        },
+        "tone": {
+          "kind": "static",
+          "value": "tertiary"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "tags",
+      "type": "taggroup",
+      "parent": "post",
+      "props": {
+        "items": {
+          "kind": "param",
+          "param": "tags"
+        }
+      },
+      "on": {}
+    },
+    {
+      "id": "content",
+      "type": "slot",
+      "parent": "post",
+      "props": {
+        "name": {
+          "kind": "static",
+          "value": "Content"
+        }
+      },
+      "on": {}
+    }
+  ],
+  "template": "layout:simple-site-template"
+}
