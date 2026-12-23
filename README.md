@@ -6,9 +6,9 @@ Its graph model is inspired by Blender's node system: every input a socket, eval
 
 A jig is a tool built once to make a repeated job quick and exact, as a workflow is. (It also stands for *JIG is Great*.)
 
-<!-- Screenshots: put them in .github/readme/ (kept out of the image by .dockerignore) and show them here, such as
-<p align="center"><img src=".github/readme/workflow.png" alt="A workflow in JIG's node editor" width="900"></p>
--->
+<!-- Screenshots are in .github/readme/, kept out of the image by .dockerignore. -->
+<p align="center"><img src=".github/readme/jig_node-editor_dynamic-context.webp" alt="JIG's node editor showing Dynamic Context, an agent's behaviour: Agent Input feeding Compact History, Chat Context, Agent Memory and the Agent node, its reply going to Agent Output and Name Chat" width="900"></p>
+<p align="center"><img src=".github/readme/jig_layout-editor_demo-page.webp" alt="JIG's Layout Editor with a site's home page open: its components listed on the left, the page drawn in its template in the middle, and the selected Progress Ring's properties on the right" width="900"></p>
 
 The docs are at [docs.jigisgreat.ca](https://docs.jigisgreat.ca), the image is [`jigisgreat/jig`](https://hub.docker.com/r/jigisgreat/jig) on Docker Hub, and each release is on [GitHub](https://github.com/JIGisGreat/JIG/releases).
 
