@@ -61,6 +61,8 @@ const wheel = join(OUT, `jig-${number}-py3-none-any.whl`);
 function run(program, rest, cwd = ROOT) {
 	console.log(`${program} ${rest.join(' ')}`);
 	const done = spawnSync(program, rest, { cwd, stdio: 'inherit' });
+	// Not there at all, or not started, says nothing above.
+	if (done.error) throw new Error(`${program} couldn't be started (${done.error.code ?? done.error.message}): is it installed?`);
 	if (done.status !== 0) throw new Error(`${program} failed: see above.`);
 }
 
