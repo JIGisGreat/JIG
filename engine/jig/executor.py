@@ -9,6 +9,7 @@ should stay cheap; long CPU work belongs in an async node that offloads it (for 
 `asyncio.to_thread`).
 
 `schedule.py` keeps the books: what's demanded, ready and waiting, and what can no longer run.
+`node_arguments.py` makes what each node's call takes from the values before it.
 
 With a result cache, a node whose values match an earlier run reuses that run's outputs and
 streamed text instead of running (docs/graph/execution/caching-and-live-runs.md#caching). A live run
@@ -23,21 +24,17 @@ import inspect
 import time
 from collections.abc import Callable
 from collections.abc import Set as AbstractSet
-from dataclasses import replace
 from typing import Any
 
-from . import fields
 from .cache import CacheMode, ResultCache
 from .calls import Held, NodeError, asked, items_returned, lazy_inputs
-from .compiler import FlatNode, Plan, Probe, Source
+from .compiler import FlatNode, Plan, Probe
 from .context import NodeContext, RunEnv
 from .event_values import jsonable, node_started
-from .messages import quoted
-from .passed import asking, typed_only
+from .node_arguments import Arguments
 from .paths import resolve_paths
 from .schedule import Schedule
 from .settings import Settings
-from .types import coerce, convert, spreads
 from .zone_runner import run_zone
 
 Emit = Callable[[dict[str, Any]], None]
@@ -45,7 +42,7 @@ Emit = Callable[[dict[str, Any]], None]
 Record = Callable[[dict[str, Any]], None]
 
 
-class Executor:
+class Executor(Arguments):
     def __init__(
         self,
         plan: Plan,
@@ -73,7 +70,7 @@ class Executor:
         # The workflow's id, so its entries can be cleared by workflow or node.
         self.workflow = workflow
         self.env = env or RunEnv(files=resolve_paths().files, settings=Settings.from_env())
-        self.values: dict[str, dict[str, Any]] = {}
+        self.values = {}
         # producer path -> previews observing it
         self.watchers: dict[str, list[str]] = {}
         for path, src in plan.previews.items():
@@ -91,81 +88,6 @@ class Executor:
         # Whether a zone up to a node (Run to Here) stops at its inspected pass here: the run's
         # plan, and the inspected passes of the zones around it (zone_runner.py).
         self.upto = True
-
-    def value(self, src: Source) -> Any:
-        if src.kind == "ref":
-            v = self.values[src.node][src.output]
-        elif src.kind == "root_input":
-            v = self.inputs.get(src.socket)
-            if v is None:  # not given: the socket's default, as for a group instance's input
-                v = src.value
-        else:
-            v = src.value
-        # A field between JIG's sockets is converted as a calculation (docs/graph/fields.md#the-
-        # value); a shader value into MaterialX's sockets as `types.py` has it.
-        field = fields.is_field(v)
-        for a, b in zip(src.chain, src.chain[1:], strict=False):
-            calculated = field and a in fields.TYPES and b in fields.TYPES
-            v = fields.converted(v, a, b) if calculated else convert(v, a, b)
-        if field:
-            return v
-        if src.chain and src.chain[-1] == "tools" and src.chain[0] != "tools":
-            v = asking(v)
-        return coerce(v, src.chain[-1]) if src.chain else v
-
-    def joined(self, src: Source) -> list[Any]:
-        """A multi-input slot's values: a list straight into a socket of text gives its items
-        (`spreads`, docs/graph/nodes/special-sockets.md#multi-input-sockets)."""
-        *before, to = src.chain or ("any",)
-        spread = bool(before) and spreads(before[-1], to)
-        items = self.value(replace(src, chain=tuple(before))) if spread else None
-        if not isinstance(items, list):
-            return [self.value(src)]
-        return [coerce(convert(v, "json", to), to) for v in items]
-
-    def arguments(self, node: FlatNode, unpulled: AbstractSet[str] = frozenset()) -> dict[str, Any]:
-        """What `run` (or `needs`) is called with; a lazy input not pulled is None."""
-        skip = {*unpulled, *(k for keys in node.multi.values() for k in keys)}
-        values = {k: None if k in skip else self.value(s) for k, s in node.inputs.items()}
-        kwargs = {
-            **node.properties,
-            **{
-                i.id: [
-                    v
-                    for k in node.multi[i.id]
-                    for v in ([None] if k in unpulled else self.joined(node.inputs[k]))
-                ]
-                if i.multi
-                else values[i.id]
-                for i in node.spec.inputs
-            },
-            # Item lists arrive as name -> value, in item order (docs/graph/nodes/item-lists.md).
-            **{lid: {name: values[sid] for sid, name in its} for lid, its in node.items.items()},
-            # Output lists as name -> type id, which `run` returns values for by name
-            # (docs/graph/nodes/item-lists.md#output-items).
-            **{lid: {name: t for _, name, t in its} for lid, its in node.output_items.items()},
-        }
-        typed_only(node, kwargs)
-        for inp in node.spec.inputs:  # menus fed through links or workflow inputs
-            if inp.id in unpulled:  # None until it's pulled, and checked then
-                continue
-            options = {o["value"] for o in inp.options or []}
-            if lst := next((x for x in node.spec.items if x.menu == inp.id), None):
-                # A menu of the node's items is saved as an item's id, or given its name by a
-                # model or by hand; the run gets the name (docs/graph/nodes/item-lists.md).
-                its = node.items.get(lst.id, [])
-                names = {**{name: name for _, name in its}, **dict(its)}
-                options = set(names)
-                if isinstance(v := kwargs.get(inp.id), str) and v in names:
-                    kwargs[inp.id] = names[v]
-            if options and kwargs.get(inp.id) not in options:
-                raise NodeError(
-                    node.path,
-                    "{name}: {value} is not one of its options",
-                    name=inp.name,
-                    value=quoted(kwargs.get(inp.id)),
-                )
-        return kwargs
 
     def pull(self, node: FlatNode, pulled: AbstractSet[str] = frozenset()) -> set[str]:
         """The keys of `node.inputs` its `needs()` asks for, of its lazy ones, given the values of
