@@ -114,7 +114,14 @@ function base() {
 		.filter((b) => /^v\d+(\.\d+)*[a-z]?$/.test(b));
 	if (head === 'main') return null;
 	if (versions.includes(head) || !versions.length) return 'main';
-	const behind = (v) => +git('rev-list', '--count', `${git('merge-base', 'HEAD', `refs/heads/${v}`).trim()}..HEAD`);
+	// A version from the history before the public one shares no commit with this branch.
+	const behind = (v) => {
+		try {
+			return +git('rev-list', '--count', `${git('merge-base', 'HEAD', `refs/heads/${v}`).trim()}..HEAD`);
+		} catch {
+			return Infinity;
+		}
+	};
 	return versions.sort((a, b) => behind(a) - behind(b))[0];
 }
 
