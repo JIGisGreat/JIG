@@ -64,6 +64,8 @@ dependencies = [
 # (docs/architecture/deployment/releases.md#source-code).
 [project.urls]
 Source = "https://github.com/JIGisGreat/JIG"
+Documentation = "https://docs.jigisgreat.ca"
+Issues = "https://github.com/JIGisGreat/JIG/issues"
 
 [project.scripts]
 jig = "jig.__main__:main"

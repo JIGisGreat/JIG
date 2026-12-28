@@ -1,0 +1,53 @@
+name: Something's wrong
+description: A bug, a rough edge, or something slower or more confusing than it should be.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you were trying to do, and where it got in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: The steps, from a fresh start if you can. A small workflow or package that shows it helps most; drag it in here.
+      placeholder: |
+        1. Open …
+        2. Add …
+        3. Run …
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From About JIG, under the JIG menu. The build line too, if there is one.
+      placeholder: 0.8.0
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How JIG runs
+      options:
+        - Docker
+        - Python package
+        - From source
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and browser
+      placeholder: Fedora 44, Firefox 152, NVIDIA RTX 4070
+  - type: textarea
+    id: log
+    attributes:
+      label: What the Info editor or the log said
+      description: Any error, copied as text. Leave out anything private, such as addresses, names and keys.
+      render: text

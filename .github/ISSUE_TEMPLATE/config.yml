@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/JIGisGreat/JIG/security/advisories/new
+    about: Privately, so it isn't public before it's fixed.
+  - name: Read the docs
+    url: https://docs.jigisgreat.ca
+    about: Setting up JIG, and how each part of it works.
