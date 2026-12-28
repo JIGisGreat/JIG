@@ -50,6 +50,12 @@ export interface Note {
 
 export const notes = (): Note[] => [
 	{
+		id: 'v0.9.0',
+		items: [
+			{ domain: 'nodes', icon: 'lucide:text-cursor-input', title: t('Join Strings joins a list'), text: t('A list linked into Join Strings, such as Split String’s, gives each of its items in its place among the other links, so they’re joined with the Delimiter. Before, the list was joined as one piece of JSON text.') }
+		]
+	},
+	{
 		id: 'v0.8.0',
 		date: '2026-12-23',
 		summary: t('The launch: sites made clear, safeguards against misuse and attack, every part tried by a red team and fixed, and JIG in French.'),

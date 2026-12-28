@@ -15,6 +15,7 @@ from .conversions import (
     can_convert,
     convert,
     internal_link_priority,
+    spreads,
 )
 from .socket_types import (
     ANY,
@@ -80,6 +81,7 @@ __all__ = [
     "can_convert",
     "convert",
     "internal_link_priority",
+    "spreads",
     "SocketType",
     "FLOAT",
     "INT",

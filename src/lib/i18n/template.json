@@ -1091,6 +1091,11 @@
 			"src/lib/editors/tasks/TaskEditor.svelte"
 		]
 	},
+	"A list linked into Join Strings, such as Split String’s, gives each of its items in its place among the other links, so they’re joined with the Delimiter. Before, the list was joined as one piece of JSON text.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A list of days as YYYY-MM-DD, or items with a Date field, each marked with a dot": {
 		"used": [
 			"src/lib/editors/layout/controls.ts"
@@ -18004,6 +18009,11 @@
 	"Job Title": {
 		"used": [
 			"src/lib/editors/contacts/ContactForm.svelte"
+		]
+	},
+	"Join Strings joins a list": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"Join in New Frame": {
@@ -73008,7 +73018,7 @@
 			"node:agents.join_tools"
 		]
 	},
-	"node\u0004Join any number of strings, in their links' order, with the delimiter between them.": {
+	"node\u0004Join any number of strings, in their links' order, with the delimiter between them. A\nlist linked in gives its items in its place.": {
 		"used": [
 			"node:text.join"
 		]
@@ -87897,7 +87907,7 @@
 			"node:text.trim"
 		]
 	},
-	"node\u0004The strings to join, in their links' order": {
+	"node\u0004The strings to join, in their links' order. A list gives each of its items": {
 		"used": [
 			"node:text.join"
 		]

@@ -23,6 +23,7 @@ import inspect
 import time
 from collections.abc import Callable
 from collections.abc import Set as AbstractSet
+from dataclasses import replace
 from typing import Any
 
 from . import fields
@@ -36,7 +37,7 @@ from .passed import asking, typed_only
 from .paths import resolve_paths
 from .schedule import Schedule
 from .settings import Settings
-from .types import coerce, convert
+from .types import coerce, convert, spreads
 from .zone_runner import run_zone
 
 Emit = Callable[[dict[str, Any]], None]
@@ -112,13 +113,30 @@ class Executor:
             v = asking(v)
         return coerce(v, src.chain[-1]) if src.chain else v
 
+    def joined(self, src: Source) -> list[Any]:
+        """A multi-input slot's values: a list straight into a socket of text gives its items
+        (`spreads`, docs/graph/nodes/special-sockets.md#multi-input-sockets)."""
+        *before, to = src.chain or ("any",)
+        spread = bool(before) and spreads(before[-1], to)
+        items = self.value(replace(src, chain=tuple(before))) if spread else None
+        if not isinstance(items, list):
+            return [self.value(src)]
+        return [coerce(convert(v, "json", to), to) for v in items]
+
     def arguments(self, node: FlatNode, unpulled: AbstractSet[str] = frozenset()) -> dict[str, Any]:
         """What `run` (or `needs`) is called with; a lazy input not pulled is None."""
-        values = {k: None if k in unpulled else self.value(s) for k, s in node.inputs.items()}
+        skip = {*unpulled, *(k for keys in node.multi.values() for k in keys)}
+        values = {k: None if k in skip else self.value(s) for k, s in node.inputs.items()}
         kwargs = {
             **node.properties,
             **{
-                i.id: [values[k] for k in node.multi[i.id]] if i.multi else values[i.id]
+                i.id: [
+                    v
+                    for k in node.multi[i.id]
+                    for v in ([None] if k in unpulled else self.joined(node.inputs[k]))
+                ]
+                if i.multi
+                else values[i.id]
                 for i in node.spec.inputs
             },
             # Item lists arrive as name -> value, in item order (docs/graph/nodes/item-lists.md).
