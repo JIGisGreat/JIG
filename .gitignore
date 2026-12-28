@@ -75,10 +75,6 @@ __pycache__/
 # The developer's backups, brought in for the defaults (H37)
 /*.jig.json
 
-# User Feedback
-
-JIG-UserFeedback
-
 # The plan, notes and vision: a private repository of their own, pulled in here (CLAUDE.md)
 /plan
 
