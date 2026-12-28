@@ -65,8 +65,9 @@ Each version after v0.1 has a theme and is planned in a phase of its own. The ne
 | v0.5 ✅ | **Media** | The Image Viewer and editing; video (player, sequencer, timeline); audio and voice input; 3D authoring (a viewer, light geometry nodes, MaterialX and OpenPBR materials); MCP servers both ways; and models of every kind, and from Git LFS. |
 | v0.6 ✅ | **The system** | SSH keys, containers, node packs from outside and signed, sounds, phones and a full-screen view, canvases and workspaces as assets, and pies. |
 | v0.7 ✅ | **Impact** | What the developer's review of the app finds that's cheap, seen and worth having at launch; and Node in the image, for `npx`'s MCP servers. |
-| v0.8 | **Launch** | JIG public on 23 December 2026: docs and credits, defaults, videos, a red team, the licence, GitHub and Docker Hub, and a website. |
-| v0.9 | **After launch** | Linux programs and a web viewer in an area, torrents, several instances, and sites in several languages; held for bug reports if they come. |
+| v0.8 ✅ | **Launch** | JIG public on 23 December 2026: docs and credits, defaults, videos, a red team, the licence, GitHub and Docker Hub, and a website. |
+| v0.9 | **After launch** | People's reports first; then what the launch found (a Play Media node, optional inputs for tools, forms' results kept, automations in packages), speed with big graphs and long lists, a trash for files, the spreadsheet's sort and filter, sites in several languages, and several JIGs linked, so one runs what needs another's hardware. |
+| v0.10 | **Further** | Linux programs and a web viewer in an area, torrents, a package's own Python environment, video editing made robust, and then each domain gone over in depth. |
 
 ### Coverage
 
