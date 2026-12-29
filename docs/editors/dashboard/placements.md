@@ -28,7 +28,7 @@ Results are kept for the session, so every area showing a dashboard shows the sa
 - **Where:** the engine keeps them beside the dashboard's pictures, in `data/dashboards/<id>/results.json`, by placement id, and gives them with the dashboard (Get Dashboard, each form's `kept`: its `outputs` and when, `at`). Each run of the form that succeeds replaces them, whether run by hand, when shown or on a timer; one that fails lets go of them, as the session shows none; one stopped leaves them.
 - **What they keep:** what they name in the cache (an image, Media, geometry) is kept while they keep it, as the result cache's entries are ([graph/images/image-values.md](../../graph/images/image-values.md#kept-while-used)).
 - **Let go** when the switch goes off, the form is removed, its dashboard is deleted (an undo of the delete brings it back without them) or an import replaces the dashboard. Turning the switch on again starts with none until the form runs.
-- **This install's alone:** they're view state, so an export or a backup of the dashboard doesn't carry them, and Delete Everything clears them. Turning the switch on or off is a change to the dashboard, an undo step.
+- **This install's alone:** they're view state, so an export or a backup of the dashboard doesn't carry them, an import never writes them, whatever the file holds, and Delete Everything clears them. Turning the switch on or off is a change to the dashboard, an undo step.
 
 A form's run goes through `Operations.run_placement` (`POST /api/dashboards/{id}/placements/{placement}/run`), with the values being typed laid over the saved ones. Its source in the queue and the log is the dashboard and the form.
 

@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .. import agents, sharing
+from .. import agents, dashboard_results, sharing
 from ..version import VERSION
 from .base import Invalid, NotFound, OperationsBase
 
@@ -134,6 +134,9 @@ class PackageOps(OperationsBase):
             own = f"{kind}/{was}/"
             for p in found:
                 name = p[len(own) :]
+                # A dashboard's kept results are this install's: never taken from a package.
+                if kind == "dashboards" and name == dashboard_results.FILE:
+                    continue
                 if p.startswith(own) and name == Path(name).name:
                     folder = store.files(pid)
                     folder.mkdir(parents=True, exist_ok=True)

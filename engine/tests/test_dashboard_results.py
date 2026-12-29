@@ -1,12 +1,16 @@
 """Workflow forms' last results kept past the session, with Keep Results on
 (docs/editors/dashboard/placements.md#results, `jig/dashboard_results.py`)."""
 
+import base64
+import json
 from types import SimpleNamespace
 
 from helpers import state, unzipped, uploaded
 from test_agents import client, save, wait_run
 from test_assets import ADD_TEN, doc
 from test_dashboards import make_dashboard
+
+from jig.sharing.kinds import JSON_VERSION
 
 IMAGE = "image:0123456789abcdef"
 
@@ -132,3 +136,18 @@ def test_an_export_leaves_them_out_and_an_import_over_the_dashboard_drops_them(t
         assert res.status_code == 200, res.text
         assert c.get(f"/api/dashboards/{d['id']}").json()["name"] == "Home"
         assert placed(c, d)["f"]["keep_results"] is True and "kept" not in placed(c, d)["f"]
+
+
+def test_a_package_never_brings_kept_results(tmp_path):
+    with client(tmp_path / "sender") as c:
+        d = make_dashboard(c, placements=[form()])
+        pkg = unzipped(c.post("/api/export", json={"items": [d["key"]]}))
+    planted = json.dumps({"f": {"outputs": {"y": "planted"}, "at": 0}}).encode()
+    data = {"format": "jig.package", "version": JSON_VERSION, "kind": "share"}
+    data["contents"] = pkg["contents"]
+    data["files"] = {f"dashboards/{d['id']}/results.json": base64.b64encode(planted).decode()}
+    with client(tmp_path / "receiver") as c:
+        res = c.post("/api/import", json={"data": data, "allow_untrusted": True})
+        assert res.status_code == 200, res.text
+        assert "kept" not in placed(c, d)["f"]
+        assert not results_file(tmp_path / "receiver", d).exists()
