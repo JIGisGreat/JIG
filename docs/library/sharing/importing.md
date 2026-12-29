@@ -39,8 +39,8 @@ This page covers bringing a file into JIG: where an import starts, what the Impo
 - **Catalogues** are matched by id, then by path. One that's missing is added with its id. What was filed in one that matched by path is moved to the one that's here.
 - **Workspaces** become [saved workspaces](../assets.md#kinds), offered by the window's **+**. File › Import also adds them to the window. A name that's taken gets `.001`. Each gets an id of its own (`ws_…`), never a window tab's, which Show's `workspace:` names. Appending one from an asset library does the same. JIG's own shipped workspaces are the exception: they keep their ids (`ws-chat`), which the start-up tabs made from them share, so Show's `workspace:ws-chat` names the tab.
 - **A newer format** than this version of JIG understands is refused with a message. An older one is migrated as it's read. A file with strange paths, too many entries, too much to unpack or too little room for it is refused ([Packages](packages.md)).
-- **Automations arrive off and *Never Ask* approvals are reset** unless the user keeps them ([below](#trust-at-import)).
-- **Everything is read before anything is written**, so a document that can't be read stops the import, saying why, and what its catalogues add and its files' names are checked first too. So is every file a zip carries, against the hash its manifest gives: one that doesn't match stops the import before anything is written. One that fails afterwards, a file that can't be written for want of room, say, leaves what was written listed in the Imports list, to Remove. A workflow whose groups aren't tables, a catalogue with no name or an id JIG doesn't give, and a file name with a control character or a part past 255 bytes are refused as unreadable.
+- **Automations arrive off and *Never Ask* approvals are reset** unless the user keeps them ([below](#trust-at-import)), from a shared package as from a backup.
+- **Everything is read before anything is written**, so a document that can't be read stops the import, saying why (an automation's is said in the dialog before, under *What can act*), and what its catalogues add and its files' names are checked first too. So is every file a zip carries, against the hash its manifest gives: one that doesn't match stops the import before anything is written. One that fails afterwards, a file that can't be written for want of room, say, leaves what was written listed in the Imports list, to Remove. A workflow whose groups aren't tables, a catalogue with no name or an id JIG doesn't give, and a file name with a control character or a part past 255 bytes are refused as unreadable.
 - **Imported things are ordinary saved documents**, at once in their editors and the Resource Manager. File › Import shows the workflow in the node editor used last when that's all the file held, and otherwise says what was imported.
 
 ### What only a backup carries
@@ -77,23 +77,23 @@ The tables it fills, for clashes and Replace, are the ones it names, not the man
 
 ## Trust at import
 
-Importing someone's work is trusting them with the user's computer. A workflow can run a command or write anywhere the user can. An automation runs one with nobody watching. A tool set to *Never Ask* lets a model call it unasked. The engine handles all of this, and the Import dialog shows it (`ImportTrust.svelte`), review Q25.
+Importing someone's work is trusting them with the user's computer: a workflow can run a command or write anywhere, an automation with nobody watching, and *Never Ask* lets a model call a tool unasked. The engine handles this, and `ImportTrust.svelte` shows it (review Q25).
 
 - **What can act is listed** in the Import dialog, by thing, before anything is added:
   - each workflow's side-effect nodes by name and how many (*Save Text ×2, Run Command*, [graph/nodes/writing-nodes.md](../../graph/nodes/writing-nodes.md#shape)), including its linked workflows', in the file or here;
   - each Run Command's command, and each Python Script's code or file ([nodes/python-script.md](../../nodes/python-script.md)), when typed on the node (one from links says so);
   - each skill's scripts (its files under `scripts/`);
-  - each automation's trigger and the workflow it runs;
+  - each automation's trigger and the workflow it runs, whether it takes any of the user's calendars, accounts or sites, and what of theirs it reads (*Arrives off: it reads your mail*);
   - a backup's database, by the tables it adds records to;
   - every *Never Ask*, at any depth: Tool Approvals, nodes' Approvals and tool entries ([ai/tools/approving.md](../../ai/tools/approving.md)).
 
-  With none, it says nothing in it can act. It lists what JIG marks; it isn't a scan, and a workflow without side effects can still send what it reads to a web address.
+  With none, it says so. It lists what JIG marks; it isn't a scan, and a workflow without side effects can still send what it reads to a web address.
 - **What runs when shown is listed** too: each dashboard placement and widget data source that runs its workflow, or its node ([editors/layout-editor/layout-document.md](../../editors/layout-editor/layout-document.md#a-node-as-a-data-source)), when shown or on a timer ([editors/dashboard/placements.md](../../editors/dashboard/placements.md#workflow-forms)), with the workflow or node it runs (the user's own included) and how often.
-  - **A dashboard that places a widget here** lists that widget's, as *your widget, left as it is*. It's the user's, and runs as they set it wherever it's shown. So the package's wires after it would start its workflows unasked: unless kept, they're removed. What they'd send stays, as it runs nothing.
+  - **A dashboard that places a widget here** lists that widget's, as *your widget, left as it is*. It's the user's, and runs as they set it wherever it's shown. Unless kept, the package's wires after it, which would start its workflows unasked, are removed; what they'd send stays.
   - **A dashboard's wires that run something after those** are listed too, each naming the placement whose event leads to it. So a form run when shown whose Finished runs another shows both ([editors/dashboard/apps.md](../../editors/dashboard/apps.md#sharing-an-app)).
-  - **A workspace's node editors with Live on**, and those in a dashboard's or widget's areas, are listed with the workflow each would run, since Live runs it as soon as it's shown ([graph/execution/caching-and-live-runs.md](../../graph/execution/caching-and-live-runs.md#live-runs)), and an imported workspace joins the window and is shown at once. An area showing another editor counts too, as its node editor keeps Live for when it's shown again.
+  - **A workspace's node editors with Live on**, and those in a dashboard's or widget's areas, are listed with the workflow each would run, since Live runs it as soon as it's shown ([graph/execution/caching-and-live-runs.md](../../graph/execution/caching-and-live-runs.md#live-runs)), and an imported workspace joins the window and is shown at once. So does an area showing another editor, whose node editor keeps Live.
 - **What's changed as it arrives:**
-  - automations come in off;
+  - automations come in off; one whose trigger reads the user's mail, calendars, forms or files even when kept, a backup's too, by its triggers, never the file's kind ([why](exporting.md#automations-in-a-shared-package)). Its project is left out unless it's here or the file brings it;
   - the package's placements and data sources that run when shown run only when asked;
   - its dashboards' wires that run something after a widget here are removed;
   - its workspaces' node editors arrive with Live off, and so do the window's layout's, when a backup's is put back;
@@ -104,9 +104,9 @@ Importing someone's work is trusting them with the user's computer. A workflow c
   - Everything here that names what's written, or takes it in by a catalogue entry, directly or through workflows, agents and skills, is found (`sharing/onto.py`).
   - An enabled automation is turned off, a *Never Ask* reset, and a dashboard's placement or a widget's data source that runs it when shown or on a timer is made to run only when asked.
   - An agent whose behaviour runs it is listed and left, as it runs with every message; so is a locked workflow.
-  - The dialog lists what the conflict rule chosen reaches (Keep Both reaches only what takes in its copies), and the import's result lists it as `here`.
-- **Keeping them:** under the list, **Keep automations and runs when shown** and **Keep approvals**, unticked, shown when there's something for them. Ticked, those arrive as they were. They're the API's `keep_automations` (placements and data sources too, the package's and here, and Live) and `keep_approvals`. The Import File node has neither and never keeps, so a workflow can't import something and turn it on.
-- **Backups too.** A backup might be someone else's. Restoring one's own, the user ticks both.
+  - The dialog lists what the conflict rule chosen reaches (Keep Both, only what takes in its copies); the result, as `here`.
+- **Keeping them:** under the list, **Keep automations and runs when shown** and **Keep approvals**, unticked, shown only when there's something they'd keep. Ticked, those arrive as they were. They're the API's `keep_automations` (placements and data sources too, the package's and here, and Live) and `keep_approvals`. The Import File node has neither and never keeps, so a workflow can't import something and turn it on.
+- **Backups too**, as a file says itself that it's one. Restoring one's own, the user ticks both.
 - **Afterwards** File › Import says what was turned off and reset, and where to turn each back on (the Automations editor, the agent's Tools). The import's result lists them (`turned_off`, `reset`, `manual`; a workspace's node editors whose Live was turned off are in `manual` as `workspace`, and the window's layout's as `window`).
 
 ## The Imports list

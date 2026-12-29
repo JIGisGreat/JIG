@@ -14,6 +14,7 @@ import { failure, message } from './errors.ts';
 import { report } from './engine.svelte.ts';
 import { loadedDefaults } from '#lib/graph/models.svelte.ts';
 import { joined, loudness, quietest, RATE, Resampler, wav } from './dictation-audio.ts';
+import { stopMedia } from './playing-media.svelte.ts';
 import { stopReading } from './reading.svelte.ts';
 import { stopVoiceNote } from './voice-note.svelte.ts';
 
@@ -96,8 +97,10 @@ export class Dictation {
 		if (!shared && !microphoneAllowed()) {
 			return report('error', rpt('The microphone needs a secure page: open JIG at localhost or over HTTPS to dictate.'));
 		}
-		// A reply being read aloud would be heard, and a voice note would hear the words.
+		// A reply being read aloud or Media playing would be heard, and a voice note would hear
+		// the words.
 		if (!shared) stopReading();
+		if (!shared) stopMedia();
 		if (!shared) stopVoiceNote();
 		this.phase = 'starting';
 		this.sending = false;

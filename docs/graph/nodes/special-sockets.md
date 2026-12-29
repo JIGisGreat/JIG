@@ -25,6 +25,8 @@ class JoinStrings(Node):
 - **The same output can be linked more than once,** at different places in the order.
 - **Muted**, a node passes its multi-input socket's first link through, as Blender does.
 - **Each link is its own slot.** The compiler keeps them apart (`strings#0`, `strings#1`, … in the plan), so conversions, reroutes, groups and muting work per link as they do for any input.
+- **A list into a socket of text is its items.** A List or JSON list linked straight into a multi-input socket of text, such as Join Strings' Strings from Split String or Make List, gives one value for each of its items, in its place among the links, so strings `a`, then a list of `b` and `c`, then `d` join as `a`, `b`, `c`, `d`. Each item is made text as JSON is: text as it is, a null as empty text, anything else, a list inside the list too, as its JSON text. A list that crossed a group's text socket on the way is already one string there, and a muted node's first link passes through as one value. Sockets of other types take a list as one value: Make List nests it and Join Lists joins it (`spreads` in `engine/jig/conversions.py`).
+- **Join Strings joins exactly what it's given.** An empty string stays in the list, so it has a delimiter on each side. To leave empty ones out, filter them before the join.
 - **Nodes that join use it:** Join Strings, Join Tools, Join Skills, Make List, Join Lists, Merge Objects and Concatenate, and later Join Messages. Join Strings had two fixed inputs. Version 2 replaced them, and saved workflows are migrated ([../model.md](../model.md#versions-and-migration)).
 
 ## On-demand outputs

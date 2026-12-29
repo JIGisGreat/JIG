@@ -50,6 +50,8 @@ export interface Exported {
 	fingerprint: string;
 	/** The secrets typed on its nodes, left out (docs/library/sharing/exporting.md#secrets). */
 	left_out?: string[];
+	/** What each automation in it left behind, as this install's. */
+	left_behind?: { name: string; what: string[] }[];
 	/** Python Scripts' files it couldn't carry (docs/library/sharing/packages.md#scripts-carried). */
 	not_carried?: string[];
 }

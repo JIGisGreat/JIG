@@ -1091,6 +1091,11 @@
 			"src/lib/editors/tasks/TaskEditor.svelte"
 		]
 	},
+	"A list linked into Join Strings, such as Split String’s, gives each of its items in its place among the other links, so they’re joined with the Delimiter. Before, the list was joined as one piece of JSON text.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A list of days as YYYY-MM-DD, or items with a Date field, each marked with a dot": {
 		"used": [
 			"src/lib/editors/layout/controls.ts"
@@ -1150,6 +1155,11 @@
 	"A model published only in safetensors becomes one of JIG’s, converted by llama.cpp’s own converter and quantized as you choose (Q4_K_M first). Add Model offers Download and Convert on such a repository, from the hub or Git, and deletes what it downloaded once it’s converted; the Convert Model node converts a folder in your files. A vision model gets its projector too, so it sees, and a LoRA adapter is made one for a model’s Adapters. Converting needs both runtimes, llama.cpp and PyTorch. A model whose tokenizer names code of its own is converted without it where transformers can; otherwise Add Model asks before running it.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"A model using the workflow as a tool may leave it out, and it keeps its default": {
+		"used": [
+			"src/lib/graph/InterfaceSettings.svelte"
 		]
 	},
 	"A model value names it as jig, such as jig:qwen3-8b.": {
@@ -1759,7 +1769,12 @@
 			"src/lib/app/ImportDialog.svelte"
 		]
 	},
-	"A shared package is for someone else: the assets you choose, each with its description, author and licence, and what they use. Importing it shows those details first.": {
+	"A shared package can bring the automations that run its workflows: choose them in Share Assets, or choose Share… on one in the Automations editor. They need no details of their own, and the workflow or agent each runs goes with it. Calendars, mail accounts and sites the triggers name, a folder outside the files folder and a project are left out, as they’re yours. One whose trigger reads the receiver’s mail, calendars, forms or files always arrives off, for them to check first; the rest arrive off unless the receiver keeps them.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"A shared package is for someone else: the assets you choose, each with its description, author and licence, any automations that run them, and what they use. Importing it shows those details first.": {
 		"used": [
 			"src/lib/app/ShareDialog.svelte"
 		]
@@ -2277,6 +2292,11 @@
 			"src/lib/graph/editor/nodes.svelte.ts"
 		]
 	},
+	"A workflow form on a dashboard can keep its last results with Keep results in its Widget settings, so they’re still there after a reload or a restart.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A workflow plays a sound": {
 		"used": [
 			"src/lib/app/sounds/words.ts"
@@ -2296,6 +2316,11 @@
 	"A workflow’s graph, built from nodes": {
 		"used": [
 			"src/lib/app/editors.ts"
+		]
+	},
+	"A workflow’s input can be marked Optional in Sidebar › Workflow, so an agent using the workflow as a tool may leave it out, and it keeps its default. Generate Image’s three model files and Generate Video’s Image are, so an agent gives them only a prompt. An agent’s call that leaves out an input not marked so is refused, so in your own workflows used as tools, tick Optional on each input an agent may leave out.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"A workflow’s interface as one tree": {
@@ -4771,6 +4796,31 @@
 	"Arrange the Wiring view": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Arrives off: it reads your calendars. Turn it on in the Automations editor once you’ve checked it.": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Arrives off: it reads your files. Turn it on in the Automations editor once you’ve checked it.": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Arrives off: it reads your mail. Turn it on in the Automations editor once you’ve checked it.": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Arrives off: it reads your sites’ forms. Turn it on in the Automations editor once you’ve checked it.": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Arrives off: its triggers read your data. Turn it on in the Automations editor once you’ve checked it.": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
 		]
 	},
 	"Arrows": {
@@ -9396,6 +9446,11 @@
 			"src/lib/editors/text/texts.svelte.ts"
 		]
 	},
+	"Couldn't play “{name}”: {error}": {
+		"used": [
+			"src/lib/app/playing-media.svelte.ts"
+		]
+	},
 	"Couldn't reach the engine.": {
 		"used": [
 			"src/lib/editors/preferences/DefaultsPage.svelte",
@@ -13572,9 +13627,19 @@
 			"src/lib/editors/chat/chat-menu.ts"
 		]
 	},
+	"Export it as a shared package, with the workflow or agent it runs": {
+		"used": [
+			"src/lib/editors/automations/automation-menus.ts"
+		]
+	},
 	"Export it as a shared package, with what it uses": {
 		"used": [
 			"src/lib/editors/assets/resource-menus.ts"
+		]
+	},
+	"Export them as a shared package, with what they run": {
+		"used": [
+			"src/lib/editors/automations/automation-menus.ts"
 		]
 	},
 	"Export {n} Contact": {
@@ -14718,6 +14783,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Forms keep their results": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Forms on pages": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -14972,6 +15042,11 @@
 			"src/lib/app/NotificationsPanel.svelte"
 		]
 	},
+	"From {time}": {
+		"used": [
+			"src/lib/editors/dashboard/WorkflowForm.svelte"
+		]
+	},
 	"From “{name}” and its collections; nothing is deleted": {
 		"used": [
 			"src/lib/app/collections.svelte.ts"
@@ -15140,6 +15215,12 @@
 	"Getting the voice ready…": {
 		"used": [
 			"src/lib/app/StatusBar.svelte"
+		]
+	},
+	"Getting “{name}” ready… {percent}%": {
+		"used": [
+			"src/lib/app/StatusBar.svelte",
+			"src/lib/app/phone/PhoneWindow.svelte"
 		]
 	},
 	"Git to one of these hosts uses only this key; none is any host, and ! leaves one out.": {
@@ -16986,6 +17067,11 @@
 			"src/lib/editors/timeline/TimelineEditor.svelte"
 		]
 	},
+	"It can’t be read, so this file can’t be imported: {why}": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
 	"It can’t be shown": {
 		"used": [
 			"src/lib/editors/view3d/View3DEditor.svelte"
@@ -17345,6 +17431,11 @@
 			"src/lib/app/AboutDialog.svelte"
 		]
 	},
+	"Its default isn’t empty, so a model may leave it out already": {
+		"used": [
+			"src/lib/graph/InterfaceSettings.svelte"
+		]
+	},
 	"Its description is in every call of the agents that have it. Loading it adds ≈ {tokens} tokens of instructions.": {
 		"used": [
 			"src/lib/editors/agents/SkillSidebar.svelte"
@@ -17420,6 +17511,11 @@
 	"Its instances show the group icon": {
 		"used": [
 			"src/lib/graph/NodePanel.svelte"
+		]
+	},
+	"Its last results are saved, so they’re still there after a reload or a restart; off, they last the session. Turning it off drops what it kept": {
+		"used": [
+			"src/lib/editors/dashboard/PlacementPanel.svelte"
 		]
 	},
 	"Its layout has changes the Layout Editor hasn’t saved: publishing saves them first": {
@@ -18006,6 +18102,11 @@
 			"src/lib/editors/contacts/ContactForm.svelte"
 		]
 	},
+	"Join Strings joins a list": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Join in New Frame": {
 		"used": [
 			"src/lib/app/canvas/frames.svelte.ts",
@@ -18138,6 +18239,11 @@
 			"src/lib/editors/chat/AgentTarget.svelte"
 		]
 	},
+	"Keep Results": {
+		"used": [
+			"src/lib/editors/dashboard/PlacementPanel.svelte"
+		]
+	},
 	"Keep This Chat Here": {
 		"used": [
 			"src/lib/editors/chat/ChatHeader.svelte"
@@ -18203,6 +18309,11 @@
 	"Keep its things and drop the record": {
 		"used": [
 			"src/lib/editors/preferences/ImportsPage.svelte"
+		]
+	},
+	"Keep results": {
+		"used": [
+			"src/lib/editors/dashboard/PlacementPanel.svelte"
 		]
 	},
 	"Keep saving to the copy": {
@@ -18701,6 +18812,11 @@
 	"Left Perspective": {
 		"used": [
 			"src/lib/editors/view3d/view-label.ts"
+		]
+	},
+	"Left out of automations": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
 		]
 	},
 	"Left out {n} thing from the web, drawn as an empty frame: {list}": {
@@ -25486,6 +25602,16 @@
 			"src/lib/editors/view3d/view3d-menus.ts"
 		]
 	},
+	"Optional": {
+		"used": [
+			"src/lib/graph/InterfaceSettings.svelte"
+		]
+	},
+	"Optional inputs for tools": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Options": {
 		"used": [
 			"src/lib/editors/layout/choice-controls.ts",
@@ -26630,6 +26756,11 @@
 			"src/lib/editors/video/Transport.svelte"
 		]
 	},
+	"Play Media": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Play Sound": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -26681,6 +26812,12 @@
 	"Playing media": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Playing “{name}”": {
+		"used": [
+			"src/lib/app/StatusBar.svelte",
+			"src/lib/app/phone/PhoneWindow.svelte"
 		]
 	},
 	"Podman {version}": {
@@ -32454,6 +32591,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Share automations": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Share “{name}”": {
 		"used": [
 			"src/lib/app/ShareDialog.svelte"
@@ -32467,7 +32609,8 @@
 	"Share…": {
 		"used": [
 			"src/lib/editors/assets/resource-menus.ts",
-			"src/lib/editors/assets/several.ts"
+			"src/lib/editors/assets/several.ts",
+			"src/lib/editors/automations/automation-menus.ts"
 		]
 	},
 	"Sharing": {
@@ -34513,6 +34656,11 @@
 			"src/lib/app/top-menus.svelte.ts"
 		]
 	},
+	"Stop Keeping Results": {
+		"used": [
+			"src/lib/editors/dashboard/PlacementPanel.svelte"
+		]
+	},
 	"Stop Presenting": {
 		"used": [
 			"src/lib/editors/layout/Present.svelte",
@@ -34580,6 +34728,12 @@
 	"Stop offering its assets; the folder stays as it is": {
 		"used": [
 			"src/lib/editors/preferences/AssetLibrariesSection.svelte"
+		]
+	},
+	"Stop playing": {
+		"used": [
+			"src/lib/app/StatusBar.svelte",
+			"src/lib/app/phone/PhoneWindow.svelte"
 		]
 	},
 	"Stop presenting (Esc)": {
@@ -35178,6 +35332,21 @@
 			"src/lib/editors/sites/sites-menus.ts"
 		]
 	},
+	"Takes events in any of your calendars: choose them in the Automations editor": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Takes forms on any of your sites: choose them in the Automations editor": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Takes mail in any of your accounts: choose them in the Automations editor": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
 	"Taking it back on a wall": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -35774,6 +35943,11 @@
 			"src/lib/editors/layout/media.ts"
 		]
 	},
+	"The Play Media node plays Media’s sound in the window the run came from, or in the window you used most recently when an automation runs it, so a workflow can read its Speak Text aloud with nobody opening it. The status bar shows what’s playing, and clicking it stops it; the next one takes its place. It plays under the master volume, and a video plays its sound only. Mute silences it, but Do Not Disturb doesn’t, since a workflow plays it on purpose.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"The Play Sound node plays any of the window’s 78 sounds, with the pack you’ve chosen, in the window the run came from. Notify has a Sound input too: Default, None, or any of the 78 in place of a notification’s. Mute, Do Not Disturb and your sound switches still decide.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -36046,6 +36220,11 @@
 			"src/lib/app/reading.svelte.ts"
 		]
 	},
+	"The browser couldn't play “{name}”.": {
+		"used": [
+			"src/lib/app/playing-media.svelte.ts"
+		]
+	},
 	"The browser couldn’t open {name}.": {
 		"used": [
 			"src/lib/editors/sequencer/sequence-media.svelte.ts"
@@ -36080,6 +36259,11 @@
 	"The browser only lets this page read the clipboard over HTTPS or on localhost. Use Ctrl+Shift+V.": {
 		"used": [
 			"src/lib/editors/terminal/TerminalView.svelte"
+		]
+	},
+	"The browser wouldn't play “{name}” before the page was clicked.": {
+		"used": [
+			"src/lib/app/playing-media.svelte.ts"
 		]
 	},
 	"The browser's language, or English (Canada) where there's no translation for it": {
@@ -37633,6 +37817,11 @@
 	"These areas can't be joined": {
 		"used": [
 			"src/lib/app/AreaDragOverlay.svelte"
+		]
+	},
+	"These name things of this install's, so they aren't in the file.": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
 		]
 	},
 	"They don't match: this isn't the file that fingerprint was made from.": {
@@ -49100,7 +49289,7 @@
 	},
 	"engine\u0004it can't run: {error}": {
 		"used": [
-			"engine/jig/operations/boards.py"
+			"engine/jig/operations/board_runs.py"
 		]
 	},
 	"engine\u0004it can't run: {issue}": {
@@ -52172,6 +52361,11 @@
 			"engine/jig/operations/proxies.py"
 		]
 	},
+	"engine\u0004{name} has no sound to play": {
+		"used": [
+			"engine/jig/operations/proxies.py"
+		]
+	},
 	"engine\u0004{name} has no sound to transcribe": {
 		"used": [
 			"engine/jig/operations/speech.py"
@@ -53035,7 +53229,7 @@
 	"engine\u0004{name}: {value} is not one of its options": {
 		"used": [
 			"engine/jig/compiler/walk.py",
-			"engine/jig/executor.py"
+			"engine/jig/node_arguments.py"
 		]
 	},
 	"engine\u0004{nickname} can't be a nickname: letters, digits, dots, _ and -, not starting with -": {
@@ -54096,7 +54290,7 @@
 	"engine\u0004“{name}” can't run: {errors}": {
 		"used": [
 			"engine/jig/operations/agent_sends.py",
-			"engine/jig/operations/boards.py",
+			"engine/jig/operations/board_runs.py",
 			"engine/jig/operations/layouts.py",
 			"engine/jig/operations/running.py",
 			"engine/jig/operations/turns.py"
@@ -54223,6 +54417,7 @@
 	},
 	"engine\u0004“{name}” has no placement {placement}": {
 		"used": [
+			"engine/jig/operations/board_runs.py",
 			"engine/jig/operations/boards.py"
 		]
 	},
@@ -54233,7 +54428,7 @@
 	},
 	"engine\u0004“{name}” has nothing to run": {
 		"used": [
-			"engine/jig/operations/boards.py"
+			"engine/jig/operations/board_runs.py"
 		]
 	},
 	"engine\u0004“{name}” has sent to {sent} recipients from runs in the last hour, and this would pass its limit of {most}: try again later, or raise it in Preferences › Account › Limits": {
@@ -54310,7 +54505,7 @@
 	},
 	"engine\u0004“{name}” isn't a widget": {
 		"used": [
-			"engine/jig/operations/boards.py",
+			"engine/jig/operations/board_runs.py",
 			"engine/jig/operations/chat_widgets.py",
 			"engine/jig/operations/layouts.py"
 		]
@@ -54826,6 +55021,31 @@
 		"used": [
 			"src/lib/components/DataBlockBrowser.svelte",
 			"src/lib/editors/files/PlacesPanel.svelte"
+		]
+	},
+	"its calendars": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
+	"its folder": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
+	"its mail accounts": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
+	"its project": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
+	"its sites": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
 		]
 	},
 	"key\u0004+": {
@@ -60713,7 +60933,7 @@
 			"menu"
 		]
 	},
-	"node\u0004Asset keys, one per line or as JSON": {
+	"node\u0004Asset keys and automation:<id>, one per line or as JSON": {
 		"used": [
 			"node:sharing.share"
 		]
@@ -61999,7 +62219,7 @@
 			"node:communication.update_contact"
 		]
 	},
-	"node\u0004Change a dashboard: the fields picked as sockets, and Changes, what to set (name,\ndescription, catalogue, icon, columns, row_height, gap, placements (the whole list),\nkeep_author (true: a viewer's changes last their session), parameters (the whole list, each\n{id, name, type, default, description}), background (merged: picture, dim, blur, and layers,\nits effects bottom to top, each {id, effect, and its settings})). A placement's `header`:\nfalse hides its header outside Edit mode. A placement's wires:\n`bindings`, its inputs by id, each {kind: placement, placement, output} (another placement's\nid and output) or {kind: param, param} (one of the dashboard's parameters); `actions`, each\n{event, placement, do} (run, refresh, or an area widget's action) or {event, placement,\ninput, value}. logic: its wiring's logic nodes, the whole list, each {id, type\n(logic.compare, logic.boolean_math or logic.switch), properties (Switch's data_type;\nCompare's, float for a and b or string for a_string and b_string, equal or not_equal), values\n(its inputs' own), bindings (as a placement's; a placement binding may name a logic node)}.\nOutputs its key.": {
+	"node\u0004Change a dashboard: the fields picked as sockets, and Changes, what to set (name,\ndescription, catalogue, icon, columns, row_height, gap, placements (the whole list),\nkeep_author (true: a viewer's changes last their session), parameters (the whole list, each\n{id, name, type, default, description}), background (merged: picture, dim, blur, and layers,\nits effects bottom to top, each {id, effect, and its settings})). A placement's `header`:\nfalse hides its header outside Edit mode; a workflow form's `keep_results`: true keeps its\nlast run's results past the session (Get Dashboard gives them as its `kept`). A placement's\nwires:\n`bindings`, its inputs by id, each {kind: placement, placement, output} (another placement's\nid and output) or {kind: param, param} (one of the dashboard's parameters); `actions`, each\n{event, placement, do} (run, refresh, or an area widget's action) or {event, placement,\ninput, value}. logic: its wiring's logic nodes, the whole list, each {id, type\n(logic.compare, logic.boolean_math or logic.switch), properties (Switch's data_type;\nCompare's, float for a and b or string for a_string and b_string, equal or not_equal), values\n(its inputs' own), bindings (as a placement's; a placement binding may name a logic node)}.\nOutputs its key.": {
 		"used": [
 			"node:dashboards.update"
 		]
@@ -67098,7 +67318,7 @@
 			"node:workflows.export"
 		]
 	},
-	"node\u0004Export assets as a shared package, for someone else: each must have a description, an\nauthor and a licence, and what they use goes with them. Assets are given by key, one per\nline or as a JSON list. The secrets typed on their nodes are left out. Outputs the path\nwritten, the file's fingerprint, to publish beside it, the secrets left out and the Python\nScripts whose files it couldn't carry.": {
+	"node\u0004Export assets as a shared package, for someone else: each must have a description, an\nauthor and a licence, and what they use goes with them. Assets are given by key, one per\nline or as a JSON list, and automations as automation:<id>, which bring what they run. The\nsecrets typed on their nodes are left out. Outputs the path written, the file's fingerprint,\nto publish beside it, the secrets left out, the Python Scripts whose files it couldn't\ncarry, and what the automations left behind.": {
 		"used": [
 			"node:sharing.share"
 		]
@@ -69534,6 +69754,7 @@
 	},
 	"node\u0004Heard": {
 		"used": [
+			"node:system.play_media",
 			"node:system.play_sound"
 		]
 	},
@@ -73008,7 +73229,7 @@
 			"node:agents.join_tools"
 		]
 	},
-	"node\u0004Join any number of strings, in their links' order, with the delimiter between them.": {
+	"node\u0004Join any number of strings, in their links' order, with the delimiter between them. A\nlist linked in gives its items in its place.": {
 		"used": [
 			"node:text.join"
 		]
@@ -73481,6 +73702,11 @@
 	"node\u0004Left": {
 		"used": [
 			"node:material.splitlr"
+		]
+	},
+	"node\u0004Left Behind": {
+		"used": [
+			"node:sharing.share"
 		]
 	},
 	"node\u0004Left Out": {
@@ -75092,6 +75318,7 @@
 			"node:media.transcribe_audio",
 			"node:media.transform",
 			"node:media.trim",
+			"node:system.play_media",
 			"type:media"
 		]
 	},
@@ -78010,9 +78237,19 @@
 			"node:system.play_sound"
 		]
 	},
+	"node\u0004Play Media": {
+		"used": [
+			"node:system.play_media"
+		]
+	},
 	"node\u0004Play Media faster or slower by Factor: 2 is twice as fast and half as long, 0.5 half as\nfast. Video and sound together, the sound keeping its pitch; the frame rate stays, so frames\nare dropped or shown twice. A trim after it counts in the new time.": {
 		"used": [
 			"node:media.speed"
+		]
+	},
+	"node\u0004Play Media's sound in the window the run was started from, or the one used most recently from an automation's run: what Speak Text says, a song, a video's sound (seeing a video is the Media Player's). It plays in the background under the master volume, the status bar saying what's playing with a button that stops it, and in place of what Play Media played before. Mute holds it back, the window saying so; Do Not Disturb doesn't, as it's played on purpose. Media that needs encoding first, a recipe with steps, is made ready before it plays. Passes the Media through, so it can be linked on toward the Group Output (which is what makes it run), and whether a window took it with Mute off.": {
+		"used": [
+			"node:system.play_media"
 		]
 	},
 	"node\u0004Play Sound": {
@@ -83227,6 +83464,7 @@
 			"node:system.machine_state",
 			"node:system.notify",
 			"node:system.pause_container",
+			"node:system.play_media",
 			"node:system.play_sound",
 			"node:system.prune_container_images",
 			"node:system.prune_container_volumes",
@@ -84028,6 +84266,11 @@
 			"node:media.transcribe_audio",
 			"node:media.transform",
 			"node:media.trim"
+		]
+	},
+	"node\u0004The Media to play, as the step before gave it (Speak Text's, Load Media's…): its media:<id> reference, or its source and steps, or a file's path. Relative paths start in {files}": {
+		"used": [
+			"node:system.play_media"
 		]
 	},
 	"node\u0004The Noise a picture starts from, by its seed: the same seed, settings and prompt make the\nsame picture. 0 picks one at random, and the picture is still cached, as a reply is.": {
@@ -87897,7 +88140,7 @@
 			"node:text.trim"
 		]
 	},
-	"node\u0004The strings to join, in their links' order": {
+	"node\u0004The strings to join, in their links' order. A list gives each of its items": {
 		"used": [
 			"node:text.join"
 		]
@@ -91446,6 +91689,11 @@
 			"node:system.notify"
 		]
 	},
+	"node\u0004What each automation left behind, as this install's: its name, and accounts, calendars, sites, folder or project": {
+		"used": [
+			"node:sharing.share"
+		]
+	},
 	"node\u0004What each element is given: a field, or one value for every element": {
 		"used": [
 			"node:geometry.store_named_attribute"
@@ -92287,8 +92535,9 @@
 			"node:file.info"
 		]
 	},
-	"node\u0004Whether a window was open to play it": {
+	"node\u0004Whether a window took it, with Mute off": {
 		"used": [
+			"node:system.play_media",
 			"node:system.play_sound"
 		]
 	},
@@ -96556,6 +96805,11 @@
 			"src/lib/editors/preferences/SshInstallForm.svelte"
 		]
 	},
+	"“{name}” wasn’t played: sound is muted": {
+		"used": [
+			"src/lib/app/playing-media.svelte.ts"
+		]
+	},
 	"“{name}”'s {detail} isn't saved yet: save where it's open, then share it": {
 		"used": [
 			"src/lib/app/ShareDialog.svelte"
@@ -96564,6 +96818,11 @@
 	"“{name}”, drawn in it": {
 		"used": [
 			"src/lib/editors/sites/site-uses.ts"
+		]
+	},
+	"“{name}”: {things}": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
 		]
 	},
 	"“{name}”’s address, {address}, is inside this one’s: this site’s pages under it aren’t read, as that site is read there.": {

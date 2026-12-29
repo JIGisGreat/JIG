@@ -24,6 +24,7 @@
     import '#lib/editors/calendar/reminders.svelte.ts';
     import './tray/tray.svelte.ts';
     import './sounds/events.ts';
+    import './playing-media.svelte.ts';
     import './sounds/interactions.svelte.ts';
     import './show.ts';
     import { activeWorkspace, cycleWorkspace, findArea, layout, saveLayoutSoon, saveOnLeaving, toggleMaximized, workspaceAreas } from './layout.svelte.ts';

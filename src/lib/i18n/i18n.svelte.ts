@@ -4,7 +4,7 @@
    copy for setup and sign-in, drawn before the layout loads. */
 
 import { ALL, AUTOMATIC, ENGLISH, Loader, PSEUDO, PSEUDO_RTL, automatic, directionOf, isPseudo, savedTranslation, type Affect, type Direction, type TranslationPrefs } from './language.ts';
-import { fill, lookUp, pseudo, split, type Catalogue, type Key, type Part, type Values } from './translate.ts';
+import { fill, lookUp, pseudo, split, unwrapped, type Catalogue, type Key, type Part, type Values } from './translate.ts';
 
 export { AUTOMATIC, ENGLISH, PSEUDO, PSEUDO_RTL, type Affect, type Direction, type TranslationPrefs } from './language.ts';
 const PSEUDO_OFFERED = import.meta.env.DEV;
@@ -140,12 +140,12 @@ const ENGINE = 'engine';
     engine gave a context of its own (a descriptor's `context` or `label_context`). A message's
     key may be a plural pair. Nothing, or text the engine didn't send, is shown as it is. Its
     braces are its own: `{{` stays `{{`, and only a value given is filled in. */
-function engineCaller(affect: keyof Affect, context = NODE) {
+function engineCaller(affect: keyof Affect, context = NODE, shape: (text: string) => string = (text) => text) {
 	function node(english: Key, values?: Values, own?: string | null): string;
 	function node(english: Key | null | undefined, values?: Values, own?: string | null): string | undefined;
 	function node(english: Key | null | undefined, values?: Values, own?: string | null): string | undefined {
 		if (!english) return english ?? undefined;
-		const shown = text(affect, english, values, own ? `${context}-${own}` : context);
+		const shown = shape(text(affect, english, values, own ? `${context}-${own}` : context));
 		return values ? fill(shown, values, locale(), false) : shown;
 	}
 	return node;
@@ -165,8 +165,8 @@ export const t = Object.assign(caller('interface'), {
 
 /** A tooltip or a description (Blender's `TIP_`). */
 export const tip = Object.assign(caller('tooltips'), {
-	/** A description the engine sent, a node's or a socket's. */
-	node: engineCaller('tooltips'),
+	/** A description the engine sent, a node's or a socket's, its docstring's lines joined. */
+	node: engineCaller('tooltips', NODE, unwrapped),
 	/** A description the engine says of itself: a model setting's, an account kind's. */
 	engine: engineCaller('tooltips', ENGINE)
 });

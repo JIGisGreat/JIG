@@ -9,7 +9,7 @@ The status bar is the window's footer. It shows the project, the shortcuts for t
 - **On the left:** the window's [project](../../library/projects.md#being-in-a-project) (*No Project* outside one), which the folded project selector doesn't say, then shortcut hints for the editor under the pointer: as many as fit whole, the rest left out rather than cut through. They follow what's under a still pointer too: after a key or a click (a workspace switched, Edit mode turned on), the area under where the pointer last was is the one they're for, as are the shortcuts.
 - **In the middle:** the run in progress ([graph/execution/run-queue.md](../../graph/execution/run-queue.md)) or the last run's outcome (a chat's turn named by its chat, "The reply in “Garden plan”", not by its agent's behaviour), or for a few seconds a short note the window made without a toast: what an undo did, what Ctrl+C copied in the node editor, why a link let go on a socket was refused, or why a run couldn't start (`app/status-note.svelte.ts`). Such a note shows over a run's progress too, until it goes. Before it is a bell with the number of messages not seen yet, or a pulsing "1 waiting" while an agent waits for an answer. Clicking it opens [System Notifications](#system-notifications).
 - **On the right:**
-  - [dictation](#dictation) and a reply [read aloud](../chat/composer.md#reading-aloud), while they're on, each stopped by a click;
+  - [dictation](#dictation), a reply [read aloud](../chat/composer.md#reading-aloud) and [Media a workflow plays](#playing-media), while they're on, each stopped by a click;
   - the **Voice Notes** button, which records a [voice note](../file-browser/previews.md#voice-notes) into Voice Notes, with its pop-up over it; while it records, it shows the time, and a click stops and saves it;
   - then the engine connection and version.
 
@@ -72,6 +72,12 @@ Desktop notifications are off until turned on in Preferences › Interface › N
 
 They're shown only while JIG isn't the window in front and Do Not Disturb isn't on (a question is shown anyway). Clicking one brings JIG forward and shows where it happened.
 
+## Playing media
+
+What a workflow's Play Media plays ([operations/window.md](../../architecture/operations/window.md#play-media)) shows on the right while it plays: *Playing “brief.wav”*, or *Getting “brief.wav” ready… 40%* while its proxy is made. A click stops it. One plays at a time: the next takes its place. It plays under the master volume, so the tray's speaker turns it down; Mute stops it starting, with a toast saying so, and silences it while it plays. It goes when it ends. A reply read aloud plays apart from it. Starting [dictation](#dictation) or a voice note stops it, as the microphone would hear it. On a phone, which has no status bar, the same line is a bar above the tab bar ([phone.md](phone.md#how-its-laid-out)).
+
+The code is `app/playing-media.svelte.ts`, the window's one player of Media, an `<audio>` element, which plays a video's file as its sound alone.
+
 ## Dictation
 
 Dictation writes what you say into a text field. It runs through Whisper on JIG's image runtime ([ai/models/sound-and-3d.md](../../ai/models/sound-and-3d.md#transcribing)), by the **Speech** model of Preferences › AI › Default Models, a Whisper file in `speech_models/`.
@@ -86,7 +92,7 @@ Dictation writes what you say into a text field. It runs through Whisper on JIG'
 - **When you stop,** the whole recording is heard once more, its language told afresh, and its words replace the pieces', settled, with the caret after them.
   - They're one step of the field's own undo (the browser's in a text field, CodeMirror's in a text), so Ctrl+Z there takes them out. The pieces never were steps.
   - If hearing it again fails, the pieces' words stay.
-- **Stopping on its own.** A recording stops itself at 15 minutes. If its field closes, or its text there is changed, it stops where it is. Starting dictation stops a reply being [read aloud](../chat/composer.md#reading-aloud).
+- **Stopping on its own.** A recording stops itself at 15 minutes. If its field closes, or its text there is changed, it stops where it is. Starting dictation stops a reply being [read aloud](../chat/composer.md#reading-aloud) and [Media a workflow plays](#playing-media).
 - **What it needs:**
   - a secure page, `localhost` or HTTPS, as browsers give the microphone to no other. Elsewhere it says so rather than recording;
   - a speech model chosen, or it says where to choose one, before recording;

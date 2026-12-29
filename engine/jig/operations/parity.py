@@ -1237,6 +1237,7 @@ PARITY: tuple[Capability, ...] = (
     Capability("Show something in the window", ("POST /api/show",), ("system.show",)),
     Capability("Notify the user", ("POST /api/notifications",), ("system.notify",)),
     Capability("Play a sound in the window", ("POST /api/sounds/play",), ("system.play_sound",)),
+    Capability("Play Media in the window", ("POST /api/media/play",), ("system.play_media",)),
     Capability(
         "Run the data source of a widget in a chat",
         (

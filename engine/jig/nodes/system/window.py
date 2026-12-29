@@ -1,11 +1,13 @@
 """What a workflow shows in the window (docs/architecture/operations/window.md#show), tells the user
-(#notify) and plays (#play-sound), through the same operations as `POST /api/show`,
-`POST /api/notifications` and `POST /api/sounds/play`."""
+(#notify) and plays (#play-sound, #play-media), through the same operations as `POST /api/show`,
+`POST /api/notifications`, `POST /api/sounds/play` and `POST /api/media/play`."""
 
+from ... import media as media_values
 from ...node import Input, Node, Output, node
+from ...operations.errors import Invalid
 from ...operations.notifying import NO_SOUND, SOUNDS, sound_name
 from ...operations.showing import EDITORS
-from ..common import icon_field
+from ..common import RELATIVE, icon_field
 
 _SOUNDS = [(s, sound_name(s)) for s in SOUNDS]
 
@@ -131,8 +133,46 @@ class PlaySound(Node):
 
     sound = Input("enum", options=_SOUNDS, default="notification", description="The sound")
     played = Output(str, id="sound", name="Sound")
-    heard = Output(bool, description="Whether a window was open to play it")
+    heard = Output(bool, description="Whether a window took it, with Mute off")
 
     async def run(self, sound: str) -> dict:
         # On the event loop, where the events' listeners are.
         return self.ctx.ops.play_sound(sound, self.ctx.cause)
+
+
+@node(
+    "system.play_media",
+    label="Play Media",
+    category="System",
+    cache=False,
+    live=False,
+    icon="lucide:circle-play",
+    search=("play", "audio", "sound", "speech", "read aloud", "music", "listen"),
+    # One line, not the docstring: tooltips break where a docstring is wrapped.
+    description=(
+        "Play Media's sound in the window the run was started from, or the one used most recently "
+        "from an automation's run: what Speak Text says, a song, a video's sound (seeing a video "
+        "is the Media Player's). It plays in the background under the master volume, the status "
+        "bar saying what's playing with a button that stops it, and in place of what Play Media "
+        "played before. Mute holds it back, the window saying so; Do Not Disturb doesn't, as it's "
+        "played on purpose. Media that needs encoding first, a recipe with steps, is made ready "
+        "before it plays. Passes the Media through, so it can be linked on toward the Group "
+        "Output (which is what makes it run), and whether a window took it with Mute off."
+    ),
+)
+class PlayMedia(Node):
+    media = Input(
+        "media",
+        name="Media",
+        description="The Media to play, as the step before gave it (Speak Text's, Load Media's…): "
+        f"its media:<id> reference, or its source and steps, or a file's path. {RELATIVE}",
+    )
+    played = Output("media", id="media", name="Media")
+    heard = Output(bool, description="Whether a window took it, with Mute off")
+
+    async def run(self, media: object) -> dict:
+        try:
+            recipe = media_values.recipe(media, self.ctx.path(""))
+        except media_values.Invalid as e:
+            raise Invalid(str(e)) from e
+        return await self.ctx.ops.play_media(recipe, self.ctx.cause)

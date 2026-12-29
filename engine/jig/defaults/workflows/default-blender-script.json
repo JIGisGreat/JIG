@@ -16,7 +16,8 @@
             "name": "File",
             "type": "string",
             "default": "",
-            "description": "A .blend file, in the files folder unless the path is absolute; empty for Blender's start-up scene"
+            "description": "A .blend file, in the files folder unless the path is absolute; empty for Blender's start-up scene",
+            "optional": true
           },
           {
             "id": "script",

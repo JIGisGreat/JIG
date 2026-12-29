@@ -48,9 +48,14 @@ class FormatString(Node):
 
 @node("text.join", label="Join Strings", category="Text", version=2)
 class JoinStrings(Node):
-    """Join any number of strings, in their links' order, with the delimiter between them."""
+    """Join any number of strings, in their links' order, with the delimiter between them. A
+    list linked in gives its items in its place."""
 
-    strings = Input(str, multi=True, description="The strings to join, in their links' order")
+    strings = Input(
+        str,
+        multi=True,
+        description="The strings to join, in their links' order. A list gives each of its items",
+    )
     delimiter = Input(
         str, description="What goes between each string and the next. Empty joins them as they are"
     )

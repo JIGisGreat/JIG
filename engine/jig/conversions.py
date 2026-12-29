@@ -133,6 +133,19 @@ CONVERSIONS: dict[tuple[str, str], Converter] = {
 }
 
 
+# A list linked into a multi-input socket of these types is taken as its items, each a slot of
+# its own, rather than as one value: a List of text into Join Strings' Strings joins its strings
+# (docs/graph/nodes/special-sockets.md#multi-input-sockets). Each item is converted as JSON.
+SPREAD_FROM = frozenset({"list", "json", "any"})
+SPREAD_INTO = frozenset({"string"})
+
+
+def spreads(src: str, dst: str) -> bool:
+    """Whether a list arriving over a link from `src` into a multi-input socket of `dst` is
+    taken as its items."""
+    return src in SPREAD_FROM and dst in SPREAD_INTO
+
+
 def can_convert(src: str, dst: str) -> bool:
     return src == dst or src == "any" or dst == "any" or (src, dst) in CONVERSIONS
 

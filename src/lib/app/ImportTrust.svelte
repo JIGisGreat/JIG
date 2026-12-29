@@ -11,6 +11,7 @@
     import { t } from '#lib/i18n/i18n.svelte.ts';
     import { listOf } from '#lib/utils/list.ts';
     import { EDITORS } from './editors.ts';
+    import { engineText } from './errors.ts';
     import { kindOf } from './kinds.ts';
     import type { EditorType } from './layout.svelte.ts';
     import { seconds } from './when.ts';
@@ -30,7 +31,7 @@
 
     // An automation that arrives off already needs no tick.
     const automations = $derived(
-        acts.some((a) => (a.kind === 'automations' && a.enabled) || a.live?.length || a.shown?.some((s) => !s.yours || s.after !== undefined)) || here.some((h) => h.off || h.manual?.length)
+        acts.some((a) => (a.kind === 'automations' && a.enabled && !a.arrives_off) || a.live?.length || a.shown?.some((s) => !s.yours || s.after !== undefined)) || here.some((h) => h.off || h.manual?.length)
     );
     const approvals = $derived(acts.some((a) => a.never?.length) || here.some((h) => h.never?.length && !h.locked));
 
@@ -62,6 +63,25 @@
             : t('“{name}” runs “{runs}” after “{after}”', { name, runs: s.runs ?? '', after });
         if (keep.automations) return what;
         return s.yours ? t('{what}: its wire from your widget removed', { what }) : t('{what}: only when asked from now on', { what });
+    }
+
+    /** What an automation's triggers take any of, of the user's: choose them once it's here. */
+    const ANY = {
+        calendars: () => t('Takes events in any of your calendars: choose them in the Automations editor'),
+        accounts: () => t('Takes mail in any of your accounts: choose them in the Automations editor'),
+        sites: () => t('Takes forms on any of your sites: choose them in the Automations editor')
+    };
+
+    /** Why an automation arrives off whatever's kept: what of the user's its trigger reads. */
+    const READS = {
+        mail: () => t('Arrives off: it reads your mail. Turn it on in the Automations editor once you’ve checked it.'),
+        calendars: () => t('Arrives off: it reads your calendars. Turn it on in the Automations editor once you’ve checked it.'),
+        forms: () => t('Arrives off: it reads your sites’ forms. Turn it on in the Automations editor once you’ve checked it.'),
+        files: () => t('Arrives off: it reads your files. Turn it on in the Automations editor once you’ve checked it.')
+    };
+
+    function offWords(reads: NonNullable<Acting['reads']>): string {
+        return reads.length === 1 ? READS[reads[0]]() : t('Arrives off: its triggers read your data. Turn it on in the Automations editor once you’ve checked it.');
     }
 
     /** What an automation runs, by its name in the file when it's there. */
@@ -103,10 +123,14 @@
                             {/if}
                         {/each}
                         {#if a.scripts?.length}<div>{t('Scripts:')} <span class="it-mono">{a.scripts.join(', ')}</span></div>{/if}
-                        {#if a.trigger}
+                        {#if a.unreadable}
+                            <div class="it-unreadable">{t('It can’t be read, so this file can’t be imported: {why}', { why: engineText(a.unreadable, a.unreadable_said) })}</div>
+                        {:else if a.trigger}
                             {@const args = { trigger: summaryText(a.trigger, a.trigger_said), runs: runs(a.runs ?? '') }}
                             <div>{a.enabled ? t('{trigger}, runs “{runs}”', args) : t('{trigger}, runs “{runs}” (off)', args)}</div>
                         {/if}
+                        {#each a.takes_any ?? [] as any (any)}<div class="it-muted">{ANY[any]()}</div>{/each}
+                        {#if a.arrives_off && a.enabled}<div class="it-muted">{offWords(a.reads ?? [])}</div>{/if}
                         {#each a.shown ?? [] as s, i (i)}<div>{shownWords(s)}</div>{/each}
                         {#each a.live ?? [] as runs, i (i)}
                             <div>{keep.automations ? t('Live on: runs “{runs}” when shown', { runs }) : t('Live on: runs “{runs}” when shown: Live off from now on', { runs })}</div>
@@ -212,5 +236,6 @@
     .it-code { white-space: pre-wrap; }
 
     .it-muted { color: var(--colour-text-secondary); }
+    .it-unreadable { color: var(--colour-feedback-warning-text, var(--colour-feedback-warning)); }
 
 </style>

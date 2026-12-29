@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .. import agents, sharing
+from .. import agents, dashboard_results, sharing
 from ..version import VERSION
 from .base import Invalid, NotFound, OperationsBase
 
@@ -122,6 +122,7 @@ class PackageOps(OperationsBase):
             self.fonts.put(thing)
         elif kind == "dashboards":
             self.dashboards.put(thing)
+            self.kept_results.only(pid, [])  # what it replaced kept them, not it
         elif kind == "automations":
             self.automations.put(thing)
         elif kind == "tasks":
@@ -133,6 +134,9 @@ class PackageOps(OperationsBase):
             own = f"{kind}/{was}/"
             for p in found:
                 name = p[len(own) :]
+                # A dashboard's kept results are this install's: never taken from a package.
+                if kind == "dashboards" and name == dashboard_results.FILE:
+                    continue
                 if p.startswith(own) and name == Path(name).name:
                     folder = store.files(pid)
                     folder.mkdir(parents=True, exist_ok=True)
@@ -277,10 +281,16 @@ class PackageOps(OperationsBase):
     def share_problems(self, keys: list[str]) -> list[dict[str, Any]]:
         """What keeps each of these from being shared
         (docs/library/sharing/exporting.md#backups-and-shared-packages): it must be an asset with a
-        description, an author and a licence."""
+        description, an author and a licence, or an automation that's here."""
         names = {r["key"]: r["name"] for r in self.list_resources()}
         out = []
         for key in keys:
+            if key.startswith(sharing.AUTOMATION_PREFIX):
+                # Not an asset: it needs no details, and goes with what it runs.
+                ref = sharing.item_reference(key)
+                if ref is None or self.automations.get(ref[1]) is None:
+                    out.append({"key": key, "name": key, "missing": [], "why": "it isn't here"})
+                continue
             try:
                 meta = self.asset_meta(key)
             except (NotFound, Invalid):

@@ -254,7 +254,7 @@
         <div class="sd-asset-body">
             <div><span class="sd-name">{item.name}</span> <span class="sd-kind">{kindOf(item.kind).name}</span></div>
             {#if item.description}<div class="sd-desc">{item.description}</div>{/if}
-            <div class="sd-muted">{item.author ? t('By {author}', { author: item.author }) : t('No author given')}{item.licence ? ` · ${item.licence}` : ''}</div>
+            {#if item.kind !== 'automation'}<div class="sd-muted">{item.author ? t('By {author}', { author: item.author }) : t('No author given')}{item.licence ? ` · ${item.licence}` : ''}</div>{/if}
 
         </div>
     </div>

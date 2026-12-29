@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from helpers import link, node, sock
 from test_import_export import client, doc, run
 
@@ -71,3 +72,71 @@ def test_a_muted_join_passes_its_first_link_through(tmp_path):
         version=2,
     )
     assert run(c, d)["outputs"] == {"r": "first"}
+
+
+def test_a_list_into_join_strings_joins_its_items_in_place(tmp_path):
+    c = client(tmp_path)
+    d = doc(
+        "l",
+        "List",
+        [
+            *strings("a", "b,c", "d"),
+            node("sp", "text.split", values={"delimiter": ","}),
+            node("j", "text.join", values={"delimiter": "-"}),
+        ],
+        [
+            link("s1", "string", "sp", "string"),
+            ordered(("s0", "string"), ("j", "strings"), 0, "l0"),
+            ordered(("sp", "list"), ("j", "strings"), 1, "l1"),
+            ordered(("s2", "string"), ("j", "strings"), 2, "l2"),
+            link("j", "string", "out", "r"),
+        ],
+        [sock("r", "string", "R")],
+        version=2,
+    )
+    assert run(c, d)["outputs"] == {"r": "a-b-c-d"}
+
+
+@pytest.mark.parametrize(("text", "joined"), [('[1, null, "", 2]', "1---2"), ("null", "")])
+def test_a_null_into_join_strings_is_empty_text(tmp_path, text, joined):
+    c = client(tmp_path)
+    d = doc(
+        "z",
+        "Null",
+        [
+            node("p", "data.parse_json", values={"string": text}),
+            node("j", "text.join", values={"delimiter": "-"}),
+        ],
+        [link("p", "value", "j", "strings"), link("j", "string", "out", "r")],
+        [sock("r", "string", "R")],
+        version=2,
+    )
+    assert run(c, d)["outputs"] == {"r": joined}
+
+
+def test_a_list_items_are_each_made_text(tmp_path):
+    # Make List's items need not be text: each is made text as JSON is, and a list among them
+    # is one item, its JSON text.
+    c = client(tmp_path)
+    d = doc(
+        "n",
+        "Numbers",
+        [
+            node("i", "input.integer", values={"integer": 3}),
+            *strings("x"),
+            node("ml", "data.make_list"),
+            node("inner", "data.make_list"),
+            node("j", "text.join", values={"delimiter": " "}),
+        ],
+        [
+            ordered(("i", "integer"), ("ml", "values"), 0, "m0"),
+            ordered(("s0", "string"), ("ml", "values"), 1, "m1"),
+            ordered(("s0", "string"), ("inner", "values"), 0, "n0"),
+            ordered(("inner", "list"), ("ml", "values"), 2, "m2"),
+            ordered(("ml", "list"), ("j", "strings"), 0, "j0"),
+            link("j", "string", "out", "r"),
+        ],
+        [sock("r", "string", "R")],
+        version=2,
+    )
+    assert run(c, d)["outputs"] == {"r": '3 x ["x"]'}

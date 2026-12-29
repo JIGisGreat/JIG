@@ -1,9 +1,11 @@
 <!-- The settings of the interface item selected in the Group tab's tree
      (docs/graph/groups.md#the-interface): a socket's name, type, description, panel and, for an
-     input, its default; a panel's name, description and toggle. A behaviour's fixed socket shows
-     its name and type, and only its default can change. -->
+     input, its default and, at the top level, whether a tool's model may leave it out; a panel's
+     name, description and toggle. A behaviour's fixed socket shows its name and type, and only its
+     default can change. -->
 <script lang="ts">
 
+    import Checkbox from '#lib/components/Checkbox.svelte';
     import Select from '#lib/components/Select.svelte';
     import TextField from '#lib/components/TextField.svelte';
     import { t, tip } from '#lib/i18n/i18n.svelte.ts';
@@ -106,6 +108,20 @@
                 socket={s}
                 value={sock.default ?? s.type.default}
                 onchange={(v) => editor.updateInterfaceSocket('inputs', sock.id, { default: v })}
+            />
+        {/if}
+        {#if side === 'inputs' && at_root && !fixed}
+            <!-- With a default that isn't empty, a tool's model may leave it out whatever's set. -->
+            {@const already = sock.default != null && sock.default !== ''}
+            <Checkbox
+                compact
+                label={t('Optional')}
+                tooltip={already
+                    ? tip('Its default isn’t empty, so a model may leave it out already')
+                    : tip('A model using the workflow as a tool may leave it out, and it keeps its default')}
+                disabled={already}
+                checked={already || (sock.optional ?? false)}
+                onchange={(v) => editor.updateInterfaceSocket('inputs', sock.id, { optional: v || undefined })}
             />
         {/if}
     </div>

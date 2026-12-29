@@ -16,6 +16,7 @@ import { Gathering } from '#lib/editors/sequencer/waveform.ts';
 import { dictation } from './dictating.svelte.ts';
 import { Dictation, microphoneAllowed } from './dictation.svelte.ts';
 import { RATE } from './dictation-audio.ts';
+import { stopMedia } from './playing-media.svelte.ts';
 import { stopReading } from './reading.svelte.ts';
 
 /** Where a voice note goes when it isn't recorded from a File Browser: a folder in the files
@@ -78,6 +79,7 @@ export async function toggleVoiceNote(folder = VOICE_NOTES): Promise<void> {
 	}
 	if (dictation.on) await dictation.stop();
 	stopReading();
+	stopMedia();
 	voiceNote.phase = 'starting';
 	voiceNote.folder = folder;
 	voiceNote.seconds = 0;

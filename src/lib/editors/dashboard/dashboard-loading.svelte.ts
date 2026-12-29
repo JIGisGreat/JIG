@@ -4,6 +4,7 @@
 
 import { mine as ownChange, onDataChange } from '#lib/app/engine.svelte.ts';
 import { inTurn, mine } from './dashboard-revisions.ts';
+import { keptInto } from './runs.svelte.ts';
 import { dashboardId, dashboards, type DashboardInfo } from './dashboards.svelte.ts';
 
 let listing: Promise<void> | null = null;
@@ -75,7 +76,8 @@ export function own(d: DashboardInfo): void {
 export function put(d: DashboardInfo): void {
 	dashboards.full[d.id] = d;
 	const { placements: _p, ...rest } = d;
-	const listed = { ...rest, placements: d.placements.map(({ target: _t, ...p }) => p) } as DashboardInfo;
+	const listed = { ...rest, placements: d.placements.map(({ target: _t, kept: _k, ...p }) => p) } as DashboardInfo;
+	keptInto(d);
 	dashboards.list = [...dashboards.list.filter((x) => x.id !== d.id), listed].sort((a, b) => a.name.localeCompare(b.name));
 	reshaped.forEach((f) => f(d.id));
 }

@@ -21,7 +21,8 @@
             "name": "Folder",
             "type": "string",
             "default": "",
-            "description": "Where the video goes, in the files folder unless absolute; empty for the files folder"
+            "description": "Where the video goes, in the files folder unless absolute; empty for the files folder",
+            "optional": true
           },
           {
             "id": "file",
@@ -84,7 +85,8 @@
             "name": "Extra Arguments",
             "type": "string",
             "default": "",
-            "description": "More FFmpeg output options, as on its command line (-r 30, -b:a 320k); empty for none"
+            "description": "More FFmpeg output options, as on its command line (-r 30, -b:a 320k); empty for none",
+            "optional": true
           },
           {
             "id": "timeout",

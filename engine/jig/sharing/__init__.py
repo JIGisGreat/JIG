@@ -3,7 +3,8 @@
 A **package** is a `.jig` file, a zip of a manifest and the documents it holds: workflows, prompts,
 skills, agents, layouts, dashboards (each with what it uses), the catalogues they're in, workspaces
 (without where each editor was in its content, `views.py`),
-and in a backup automations, task lists, chats, the database and the window's layout, with their
+automations (in a shared package without what names this install's things), and in a backup
+task lists, chats, the database and the window's layout, with their
 files (pictures, a skill's resources), each at its path in the data folder (`zips.py` the zip,
 `entries.py` what's in it). Even a single workflow exports as one. JSON packages and documents,
 from before, still import; `Package` is any of them, going out or opened. Importing keeps ids where
@@ -39,6 +40,7 @@ from .entries import IMAGES, PREVIEWS, entries, named, open_file, private_copy, 
 from .fingerprints import compare_fingerprint, pasted_fingerprint
 from .kinds import (
     ASSET_KINDS,
+    AUTOMATION_PREFIX,
     CONFLICTS,
     DOCUMENT_KINDS,
     ICON,
@@ -47,6 +49,7 @@ from .kinds import (
     PACKAGE_VERSION,
     PREFIXES,
     PROMPT,
+    SHARED_KINDS,
     SIGNED_PACKAGE_VERSION,
     SINGLE,
     SINGULAR,
@@ -79,8 +82,23 @@ from .packages import (
 )
 from .pictures import HERE, REFUSED, WRITTEN, save_picture
 from .prompt_files import prompt_file
-from .references import Renames, image_ids, keys_in, reference, references, tool_catalogues
+from .references import (
+    Renames,
+    image_ids,
+    item_reference,
+    keys_in,
+    reference,
+    references,
+    tool_catalogues,
+)
 from .secret_inputs import LEFT_OUT, SecretInputs, left_out, without_secrets
+from .shared_automations import (
+    arrives_off,
+    left_behind,
+    reads,
+    shared_automation,
+    takes_any,
+)
 from .signers import (
     InvalidSigner,
     OwnSigners,
@@ -116,6 +134,8 @@ from .zips import MAX_SIZE, Source
 
 __all__ = [
     "ASSET_KINDS",
+    "AUTOMATION_PREFIX",
+    "SHARED_KINDS",
     "CantSign",
     "Checked",
     "InvalidSigner",
@@ -196,6 +216,12 @@ __all__ = [
     "prompt_file",
     "reach",
     "reference",
+    "shared_automation",
+    "left_behind",
+    "arrives_off",
+    "reads",
+    "takes_any",
+    "item_reference",
     "references",
     "room_for",
     "same_file",

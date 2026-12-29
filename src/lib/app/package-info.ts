@@ -127,10 +127,20 @@ export interface Acting {
 	    (docs/library/sharing/packages.md#scripts-carried). */
 	python?: { mode: 'code' | 'file' | null; code?: string | null; file?: string | null; carried?: string[] }[];
 	trigger?: string;
+	/** Why an automation can't be read, so Import would refuse the package. */
+	unreadable?: string;
+	unreadable_said?: EngineMessage | null;
 	/** `trigger` as its messages (docs/architecture/i18n/engine.md#the-engines-messages). */
 	trigger_said?: EngineMessage | EngineList | null;
 	runs?: string;
 	enabled?: boolean;
+	/** What an automation's triggers take any of, of the user's: none was chosen, or the sender's
+	    were left out (docs/library/sharing/exporting.md#automations-in-a-shared-package). */
+	takes_any?: ('calendars' | 'accounts' | 'sites')[];
+	/** Its trigger reads the user's data, so it arrives off whatever's kept, and what it reads
+	    (docs/library/sharing/importing.md#trust-at-import). */
+	arrives_off?: boolean;
+	reads?: ('mail' | 'calendars' | 'forms' | 'files')[];
 	never?: string[];
 	tables?: string[];
 	shown?: Shown[];

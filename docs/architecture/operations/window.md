@@ -1,8 +1,8 @@
 # Operations on the window
 
-> Status: Implemented (`operations/finding.py`, `operations/showing.py`, `operations/notifying.py`).
+> Status: Implemented (`operations/finding.py`, `operations/showing.py`, `operations/notifying.py`, `operations/playing.py`).
 
-A few operations reach the user rather than their data: finding anything made, showing something in the window, telling the user something, and playing a sound. This page covers each, with its endpoint and node.
+A few operations reach the user rather than their data: finding anything made, showing something in the window, telling the user something, playing a sound, and playing Media. This page covers each, with its endpoint and node.
 
 ## Find Anything
 
@@ -73,4 +73,16 @@ A workflow, an agent or a script plays one of the window's [sounds](../../editor
 - The window plays it as its event *A workflow plays a sound*, so Mute, that event's switch, Events and Do Not Disturb decide, as for a Notify's.
 - An agent doesn't ask first, as for Notify, and the log keeps each with its cause.
 
-Endpoint: `POST /api/sounds/play` with `sound`. Node: **Play Sound**, beside Notify, with Sound (one of the 78, *notification* by default) in, and Sound (its name, passed through to link toward the Group Output) and Heard (whether a window was open) out.
+Endpoint: `POST /api/sounds/play` with `sound`. Node: **Play Sound**, beside Notify, with Sound (one of the 78, *notification* by default) in, and Sound (its name, passed through to link toward the Group Output) and Heard (whether a window took it, with Mute off) out. Heard can't know what the browser does after: a tab nobody has clicked in yet still counts.
+
+## Play Media
+
+A workflow, an agent or a script plays Media's sound in the window: what Speak Text says, a song, a video's sound (`operations/playing.py`). An automation's Morning Brief can read itself aloud, with nobody opening it.
+
+- **Where.** It's an event, `{ "type": "media", "window", "name", "playback" }`, to one window: the one the request or run came from, or, from none (an automation's run, or a tab closed since), the one used most recently, so it isn't heard twice or left playing where nobody stops it. Each tab says on its events socket when it's focused, or first clicked or typed in after losing focus (`{ "type": "used" }`), and opening counts too; the engine keeps the order, the latest last, and forgets a tab as its socket closes. Nothing is kept. Play Sound and Notify still go to every window from none.
+- **What's played** is what a Preview plays ([nodes/media/recipes.md](../../nodes/media/recipes.md#playing-media)): `playback` is `media_playback`'s answer, the file as it is, or a proxy of the sound alone, an M4A in the cache made before it plays. A video plays its sound only: seeing it is the [Media Player](../../editors/video-player.md)'s. Media with no sound is refused, saying so.
+- **How it plays.** In the background, under the master volume, with a line in the [status bar](../../editors/window/status-bar.md#playing-media) saying what's playing and stopping it when clicked. A new Play Media takes the place of the one playing. Starting dictation or a voice note stops it.
+- **Mute silences it; Do Not Disturb doesn't.** Unlike Play Sound's, which are the window's own sounds and wait under Do Not Disturb, Media a workflow plays is played on purpose, as a song started by hand would be. Mute, the master volume at nothing, holds it back, and the window says so: *“brief.wav” wasn't played: sound is muted*. The engine reads Mute from the layout as it's saved, so Heard is false then, and the log says *Didn't play “brief.wav”: sound is muted*. A tab nobody has clicked in yet can't play it (the browser's rule), and says so.
+- **An agent doesn't ask first**, as for Play Sound: it only plays what the user's files and runs already hold, and sends nothing anywhere. The log keeps each with its cause, once a run: *Played “brief.wav”*.
+
+Endpoint: `POST /api/media/play` with `media`, a recipe or a path. Node: **Play Media**, beside Play Sound, with Media in, and Media (passed through, to link toward the Group Output) and Heard (whether a window took it, with Mute off) out. Heard can't know what the browser does after: a tab nobody has clicked in yet still counts.

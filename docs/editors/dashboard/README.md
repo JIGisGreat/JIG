@@ -36,4 +36,3 @@ The first workspace tab, Home, shows a dashboard of the user's choice. A dashboa
 ## Open questions
 
 - **A nested dashboard's own session:** each place a dashboard is shown would keep its own values, results and runs, as each group instance has its own. Then a dashboard with parameters could be shown twice with different values. Today they share one ([A dashboard's parameters](apps.md#a-dashboards-parameters)).
-- **Results across a reload** (review Q28): a form's last results last only for the session by default. An option to keep them is wanted.

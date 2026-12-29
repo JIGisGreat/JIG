@@ -5,9 +5,13 @@ from __future__ import annotations
 
 from typing import Any
 
+from pydantic import ValidationError
+
 from .. import agents, prompts, sharing
+from ..automations import Automation
 from ..library import link_key
-from .base import OperationsBase
+from ..messages import reason, said_of
+from .base import OperationsBase, _first_error
 
 
 class PackageInspectOps(OperationsBase):
@@ -27,6 +31,8 @@ class PackageInspectOps(OperationsBase):
                 meta = root.get("asset") or {}
                 description = str(meta.get("description") or doc.get("description") or "")
         key = sharing.PREFIXES.get(kind, "") + pid if kind in sharing.PREFIXES else ""
+        if kind == "automations":
+            key = sharing.AUTOMATION_PREFIX + pid
         if kind == "workflows" and isinstance(doc, dict):
             key = link_key(pid, doc.get("root") or "root")
         out = {
@@ -42,6 +48,19 @@ class PackageInspectOps(OperationsBase):
             out["icon"] = doc["icon"]
         return out
 
+    def _readable(self, c: dict[str, Any], acts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """`acts`, with each automation Import would refuse the package over saying why
+        (`unreadable`): read as Import reads it, so it's known before."""
+        for a in acts:
+            if a["kind"] != "automations":
+                continue
+            try:
+                Automation.model_validate({**c["automations"][a["id"]], "id": a["id"]})
+            except (ValueError, TypeError) as e:  # a ValidationError is a ValueError
+                why = _first_error(e) if isinstance(e, ValidationError) else reason(e)
+                a |= {"unreadable": str(why), "unreadable_said": said_of(why)}
+        return acts
+
     async def inspect_package(self, source: Any, expected: str = "") -> dict[str, Any]:
         """What a JIG file holds, before anything is imported (docs/library/sharing/README.md):
         its kind, name and description, its fingerprint, each thing in it with its details (and
@@ -53,6 +72,12 @@ class PackageInspectOps(OperationsBase):
         opened = self._opened(source)
         c, found, fmt, pkg = opened.contents, opened.files, opened.format, opened.meta
         picked = {str(k) for k in pkg.get("items") or []}
+        # Automations by name: their ids, a file's order, say nothing.
+        named = sorted(
+            c["automations"].items(),
+            key=lambda x: str(self._summary("automations", *x)["name"]).casefold(),
+        )
+        c = {**c, "automations": dict(named)}
         things = []
         for kind in sharing.DOCUMENT_KINDS:
             for pid, doc in c[kind].items():
@@ -100,7 +125,14 @@ class PackageInspectOps(OperationsBase):
             "images": sum(1 for p in found if p.startswith(sharing.IMAGES) and p.endswith(".webp")),
             "conflicts": clashes,
             "unchanged": same,
-            "acts": self._acting(c, found, moved),
+            # An automation whose trigger reads the user's data arrives off, and what it reads.
+            "acts": [
+                {**a, "arrives_off": True, "reads": took}
+                if a["kind"] == "automations"
+                and (took := sharing.reads(c["automations"].get(a["id"])))
+                else a
+                for a in self._readable(c, self._acting(c, found, moved))
+            ],
             "left_out": sharing.left_out(pkg),  # to type here (#secrets)
             "not_carried": sharing.not_carried(pkg),  # #scripts-carried
             "here": self._here_running(c, clashes, same),

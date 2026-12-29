@@ -1,5 +1,5 @@
 <!-- The sidebar's Widget tab (docs/editors/dashboard/dashboards.md#layout): the selected workflow
-     form's title, whether it shows its inputs, and when it runs by itself, with Open in Node Editor
+     form's title, whether it shows its inputs and keeps its results, and when it runs by itself, with Open in Node Editor
      and Remove. Its values are typed in the form itself. For an area widget, its title and editor.
      For a widget, its title, Open in Layout Editor and its parameters' values here. Then each one's
      wiring (PlacementWires.svelte). -->
@@ -161,6 +161,10 @@
     </div>
 
     <Switch compact label={t('Show inputs')} checked={placement.inputs} onchange={(v) => change({ inputs: v }, v ? t('Show Inputs') : t('Hide Inputs'))} />
+
+    <div data-tooltip={tip('Its last results are saved, so they’re still there after a reload or a restart; off, they last the session. Turning it off drops what it kept')}>
+        <Switch compact label={t('Keep results')} checked={placement.keep_results === true} onchange={(v) => change({ keep_results: v }, v ? t('Keep Results') : t('Stop Keeping Results'))} />
+    </div>
 
     <Select
         compact

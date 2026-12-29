@@ -75,6 +75,8 @@ Built on Svelte Flow (`@xyflow/svelte`). The design is in `docs/graph/` and docs
 
 The editor's own text is wrapped as the window's is ([`src/CLAUDE.md`](../../CLAUDE.md#translation)); the engine's is drawn translated, never stored so (docs/architecture/i18n/keys.md#keys). A descriptor keeps its English: draw a node type's name with `editor.typeLabel(def)`, a socket's with the resolved socket's `label` (its `name` is what's saved, and what an interface socket made from it is called), a socket type's with `typeLabel()`, a menu's options with `shownOptions()`, and a description with `described()`, which fills in the files folder. Undo step names (`workflow/steps.ts`) are the English compared, shown translated as the step is made. Folds and sections kept open or closed by name are kept by the English (the Node tab's, the toolbar's `menuSections` `key`).
 
+A description's lines are joined as `tip.node` draws it, after translating, and a blank line stays as a paragraph's end (`unwrapped`, `i18n/translate.ts`), so a node's docstring is wrapped where its width says, with a blank line before anything that must start a line of its own.
+
 ## A new socket widget
 
 A node that needs a widget that doesn't exist gets a socket type in `engine/jig/socket_types.py` and a widget wired in `SocketWidget.svelte`, built from a design-system component in its `compact` form (adding or extending a component if none fits). Only editor-specific glue belongs in `widgets/`.

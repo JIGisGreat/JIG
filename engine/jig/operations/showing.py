@@ -72,16 +72,35 @@ class ShowOps(FindOps):
         moment as it reconnects."""
         return Counter()
 
+    @cached_property
+    def _used(self) -> dict[str, None]:
+        """The open editor tabs in the order they were last used, the latest last: opened, or
+        focused (docs/architecture/operations/window.md#play-media)."""
+        return {}
+
     def window_opened(self, client: str) -> None:
         """An editor tab's events socket opened. Not an operation on the user's data."""
         if client:
             self._windows[client] += 1
+            self.window_used(client)
+
+    def window_used(self, client: str) -> None:
+        """An open editor tab was used, as it says when it's focused: the one an automation's
+        Play Media plays in, until another is."""
+        if client and self._windows[client] > 0:
+            self._used.pop(client, None)
+            self._used[client] = None
 
     def window_closed(self, client: str) -> None:
         if client and self._windows[client] > 0:
             self._windows[client] -= 1
             if not self._windows[client]:
                 del self._windows[client]
+                self._used.pop(client, None)
+
+    def _last_used(self) -> str | None:
+        """The open editor tab used most recently, or None with none open."""
+        return next(reversed(self._used), None)
 
     @cached_property
     def _unsaved_open(self) -> dict[str, frozenset[str]]:

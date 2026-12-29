@@ -433,7 +433,7 @@ The terms and style of JIG's French (Canada) catalogue, `fr-CA.json`, made by ma
 | Noise 3D / Checkerboard / Grid / Hexagon / Tiled Circles | Bruit 3D / Damier / Grille / Hexagone / Cercles en mosaïque |
 | Find Node Types / Describe Node Type / Check Workflow | Trouver des types de nœuds / Décrire un type de nœud / Vérifier le flux de travail |
 | List Docs / List Resources / List Models / Update | Lister la documentation / Lister les ressources / Lister les modèles / Mettre à jour |
-| Get Activity / List Notifications / Notify / Play Sound / Use Tool | Obtenir l'activité / Lister les notifications / Notifier / Jouer un son / Utiliser l'outil |
+| Get Activity / List Notifications / Notify / Play Sound / Play Media / Use Tool | Obtenir l'activité / Lister les notifications / Notifier / Jouer un son / Lire un média / Utiliser l'outil |
 | Scan SSH Host / Add Known Host / Import Known Hosts / Install Public Key | Analyser un hôte SSH / Ajouter un hôte connu / Importer des hôtes connus / Installer la clé publique |
 | List / Add / Remove Host Nickname | Lister les surnoms d'hôtes / Ajouter / Retirer un surnom d'hôte |
 | Import File / Python Script / Create Site / Delete Tag / Complete Task | Importer un fichier / Script Python / Créer un site / Supprimer l'étiquette / Terminer la tâche |

@@ -93,6 +93,9 @@ export interface InterfaceSocket {
 	description?: string;
 	/** The interface's panel it's drawn in (docs/graph/groups.md#panels). */
 	panel?: string;
+	/** An input a model using the workflow as a tool needn't fill, though its default is empty
+	    (docs/ai/tools/workflows-as-tools.md). Set only when true. */
+	optional?: boolean;
 }
 
 export interface GroupInterface {

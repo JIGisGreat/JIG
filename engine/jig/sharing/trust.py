@@ -20,6 +20,7 @@ from ..passed import DEFAULT, is_entry, nevers
 from ..scripts import CODE
 from .carried_scripts import carried_in
 from .references import group_target, reference
+from .shared_automations import takes_any
 from .wired import source_key, wired, without_yours
 from .workspaces import live_editors, without_live
 
@@ -274,6 +275,9 @@ def acting(
                 item["trigger"], item["trigger_said"] = trigger(doc)
                 item["runs"] = str(target.get("workflow") or target.get("agent") or "")
                 item["enabled"] = bool(doc.get("enabled", True))
+                # A trigger that takes any of the receiver's calendars, accounts or sites.
+                if took := takes_any(doc):
+                    item["takes_any"] = took
             elif kind in ("dashboards", "layouts") and (runs := _shown(kind, doc, contents, here)):
                 item["shown"] = runs
             if kind in ("workspaces", "dashboards", "layouts") and (

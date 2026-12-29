@@ -14,7 +14,6 @@ from ..document import Asset
 from ..editor_sockets import EDITOR_SOCKETS, EditorSockets
 from ..messages import Message, Wrong
 from ..names import named
-from ..runs import BACKGROUND, INTERACTIVE
 from .base import Cause, Invalid, NotFound, OperationsBase, _first_error, describe, user
 from .meta import own_meta
 from .showing import EDITORS
@@ -50,6 +49,7 @@ class BoardOps(OperationsBase):
                     p["target"] = self.layout_target(p["source"])
                 elif p["source"] != dashboards.AREA_SOURCE:
                     p["target"] = self.target_info(p["source"])
+            self._kept_into(d, out["placements"])
         return out
 
     def list_dashboards(self) -> list[dict[str, Any]]:
@@ -65,6 +65,7 @@ class BoardOps(OperationsBase):
     ) -> dict[str, Any]:
         with revisions.held:  # its revision read before another write can land
             self.dashboards.put(d)
+            self._results_only(d)
             revision = self.dashboards.revision(d.id)
             info = self.dashboard_info(d)
         self._done(message, cause, dashboard={"key": d.key, "name": d.name})
@@ -254,6 +255,7 @@ class BoardOps(OperationsBase):
     def delete_dashboard(self, ref: str, cause: Cause | None = None) -> str:
         """Delete a dashboard. Its picture is kept until the engine restarts, for undo."""
         d = self._dashboard(ref)
+        self.kept_results.only(d.id, [])  # an undo brings it back without them
         self.dashboards.delete(d.id)
         self._done(
             f"Deleted the dashboard “{d.name}”", cause, dashboard={"key": d.key, "name": d.name}
@@ -318,69 +320,6 @@ class BoardOps(OperationsBase):
         self._changed("dashboards", key=d.key, action="updated", **news)
         area_now = p.area.model_dump(mode="json")
         return {"key": d.key, "placement": p.id, "area": area_now, "revision": revision}
-
-    def run_placement(
-        self,
-        ref: str,
-        placement: str,
-        inputs: dict[str, Any] | None = None,
-        manual: bool = True,
-        source: str | None = None,
-        secret: list[str] | None = None,
-        path: list[str] | None = None,
-    ) -> str:
-        """Run a workflow form's workflow with its values (`inputs` over the saved ones, for a
-        form not yet saved), or one of a placed widget's data sources (`source`) with the inputs
-        its bindings give. Run by hand it's an interactive run; by its update mode (on load, a
-        timer) a background one, which gives way to the user's (docs/graph/execution/README.md#
-        run-priority). `secret`: a widget's inputs given a password's value, kept out of the run's
-        records and the log. `path`: for a widget shown inside the placed one, the Widget
-        components down to it, from the placed widget's own (docs/editors/layout-editor/README.md#
-        a-widget-in-a-widget). Returns the run's id."""
-        d = self._dashboard(ref)
-        p = d.placement(placement)
-        if p is None:
-            raise NotFound(
-                "“{name}” has no placement {placement}", name=d.name, placement=repr(placement)
-            )
-        if p.source.startswith(layouts.LAYOUT_PREFIX):
-            w = self._layout(p.source)
-            if w.type != "widget":
-                raise Invalid("“{name}” isn't a widget", name=w.name)
-            where = {
-                "kind": "dashboard",
-                "id": d.id,
-                "name": d.name,
-                "placement": p.id,
-                "title": p.title or w.name,
-            }
-            w = self.nested_layout(w, path or [])
-            return self._run_source(w, source or "", inputs or {}, manual, where, secret)
-        if p.source == dashboards.AREA_SOURCE:
-            raise Invalid("“{name}” has nothing to run", name=p.title or "the area widget")
-        try:
-            wf = self.runnable(p.source)
-        except (NotFound, Invalid) as e:
-            raise Invalid("it can't run: {error}", error=e) from e
-        where = {
-            "kind": "dashboard",
-            "id": d.id,
-            "name": d.name,
-            "placement": p.id,
-            "title": p.title or wf.name,
-        }
-        values = {**p.values, **(inputs or {})}
-        run, issues = self.start_run(
-            wf,
-            values,
-            source=where,
-            klass=INTERACTIVE if manual else BACKGROUND,
-            place=user(),  # the window's project, where the dashboard is shown
-        )
-        if run is None:
-            errors = "; ".join(i["message"] for i in issues if i["severity"] == "error")
-            raise Invalid("“{name}” can't run: {errors}", name=wf.name, errors=errors)
-        return run.id
 
     def dashboard_assets(self) -> list[dict[str, Any]]:
         """Dashboards as the asset library and the Resource Manager list them."""

@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from .. import sharing
 from ..projects import Project
-from ..projects.records import new_id
+from ..projects.records import new_id, record_id
 from .base import Invalid, OperationsBase, _first_error
 
 
@@ -49,6 +49,13 @@ class ProjectBackupOps(OperationsBase):
             for pid, raw in (docs or {}).items()
             if self.projects.get(pid) is not None and not self._project_unchanged(pid, raw)
         )
+
+    def _project_known(self, key: str, docs: dict[str, Any] | None) -> bool:
+        """Whether a project an imported automation names is here, or among the records the file
+        brings (a backup's): one that's neither is the sender's, and it's left out."""
+        pid = record_id(key)
+        here = self.projects.get(pid)
+        return (here is not None and here.type == "project") or pid in (docs or {})
 
     def _restore_projects(
         self, docs: dict[str, Any], conflict: str, renames: sharing.Renames

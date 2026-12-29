@@ -7,6 +7,7 @@ import { t } from '#lib/i18n/i18n.svelte.ts';
 import { EDITORS } from './editors.ts';
 import { kindOf } from './kinds.ts';
 import { setProject } from './project.svelte.ts';
+import type { Playback } from '#lib/editors/video/playback.ts';
 
 /** One of Find Anything's results, or what Show shows. */
 export interface Found {
@@ -41,12 +42,14 @@ export interface Notice {
 	sound?: string;
 }
 
-/** What the engine asks a window to do (`show.ts`, `tray/`, `sounds/events.ts`): sent to every
-    window, `window` naming the tab it's for (none for every one: a toast's alone, a sound's). */
+/** What the engine asks a window to do (`show.ts`, `tray/`, `sounds/events.ts`,
+    `playing-media.svelte.ts`): sent to every window, `window` naming the tab it's for (none for
+    every one: a toast's alone, a sound's, Media's). */
 export type WindowEvent =
 	| { type: 'show'; window: string; target: Found }
 	| { type: 'notify'; window: string | null; notice: Notice }
-	| { type: 'sound'; window: string | null; sound: string };
+	| { type: 'sound'; window: string | null; sound: string }
+	| { type: 'media'; window: string | null; name: string; playback: Playback };
 
 export interface Kind {
 	icon: () => string;

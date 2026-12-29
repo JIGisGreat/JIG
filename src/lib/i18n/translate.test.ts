@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalogueKey, fill, lookUp, matchLanguage, pseudo, split, type Catalogue } from './translate.ts';
+import { catalogueKey, fill, lookUp, matchLanguage, pseudo, split, unwrapped, type Catalogue } from './translate.ts';
 
 const fr: Catalogue = {
 	Send: 'Envoyer',
@@ -80,4 +80,9 @@ test('the pseudo-language accents, lengthens and brackets the English, and keeps
 	assert.equal(pseudo('{n} tools'), '[{n} ţööļš ···]');
 	assert.equal(pseudo('Open {link} or {{not}}'), '[Öþéñ {link} öŕ {{ñöţ}} ·······]');
 	assert.equal(fill(pseudo('Deleted {name}'), { name: 'Notes' }, 'en-CA'), '[Ðéļéţéð Notes ·····]');
+});
+
+test("a description's wrapped lines are joined, its paragraphs kept", () => {
+	assert.equal(unwrapped('Plays the sound\nin the window.\n\nMute silences\nit.'), 'Plays the sound in the window.\n\nMute silences it.');
+	assert.equal(unwrapped('One line.'), 'One line.');
 });

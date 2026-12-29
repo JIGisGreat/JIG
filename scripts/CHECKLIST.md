@@ -32,7 +32,9 @@ Report what was found and fixed in the hand-over, in a line or two.
 
 ## Each branch: before merging
 
-The author of a change tends to stop seeing its patterns. Before a branch merges into its version, always and without asking, a reviewer with fresh context (a subagent given only this file, the guides and `git diff <version>...<branch>`, such as `v0.1...housekeeping`) runs the same questions over the whole branch, and also looks across tasks: something solved two ways in two sessions, or a pattern one task settled that an earlier one didn't follow. Findings are fixed on the branch (a commit of their own) or added to the plan, and the developer sees the list before the merge. A critical fix going to `main` is reviewed the same way, against `main`.
+The author of a change tends to stop seeing its patterns. Before a branch merges into its version, always and without asking, a reviewer with fresh context (a subagent given only this file, the guides and `git diff <version>...<branch>`, such as `v0.1...housekeeping`) runs the same questions over the whole branch, and also looks across tasks: something solved two ways in two sessions, or a pattern one task settled that an earlier one didn't follow. Findings are fixed on the branch (a commit of their own) or added to the plan, and the developer sees the list before the merge.
+
+Once they're fixed, the branch is tried: a QA and usability pass of what it changed, in the browser against scratch engines (a new user's walk and an edge-case pass), its findings picked and fixed the same way, before the full suites and the merge. A critical fix going to `main` is reviewed the same way, against `main`.
 
 A version merging into `main` has the release check in its phase's *Releasing* instead, since each part was reviewed on its way in: every suite, `npm run perf` and `npm run model-tools -- --release` against the last release's numbers and score ([release/README.md](release/README.md#a-release)).
 

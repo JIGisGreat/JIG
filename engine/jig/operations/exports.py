@@ -39,20 +39,20 @@ class ExportOps(OperationsBase):
         (or, `local`, workflows with their links copied in), and workspaces, without their
         editors' content view state or the secrets typed on nodes, which its manifest lists
         (docs/library/sharing/exporting.md#what-exports-leave-out). A shared
-        package (`kind` "share") takes assets only, each with its description, author and
-        licence, and always carries what they use. Background pictures go too unless
-        `backgrounds` is off; the workflows in the catalogues tool entries name only with
-        `tool_catalogues`. With `version`, the author's, it carries that and an id, `package_id`
-        or its name's, so a later version updates what this one brought
-        (docs/library/sharing/versions.md). Written with `export_file`, a single
-        workflow too."""
+        package (`kind` "share") takes assets, each with its description, author and licence, and
+        automations (`automation:<id>`), and always carries what they use; an automation goes
+        without what names this install's things (`sharing.shared_automation`). Background
+        pictures go too unless `backgrounds` is off; the workflows in the catalogues tool entries
+        name only with `tool_catalogues`. With `version`, the author's, it carries that and an id,
+        `package_id` or its name's, so a later version updates what this one brought
+        (docs/library/sharing/versions.md). Written with `export_file`, a single workflow too."""
         if kind not in ("", "share"):
             raise Invalid("a package to export is shared or not, not {kind}", kind=repr(kind))
         keys = [k.strip() for k in items or [] if k.strip()]
         wanted = [("workflows", w.strip()) for w in workflows or [] if w.strip()]
         for key in keys:
-            ref = sharing.reference(key)
-            if ref is None or ref[0] not in sharing.ASSET_KINDS:
+            ref = sharing.item_reference(key)
+            if ref is None or ref[0] not in sharing.SHARED_KINDS:
                 raise Invalid("{key} isn't something a package can carry", key=repr(key))
             wanted.append(ref)
         if kind == "share":
@@ -84,6 +84,14 @@ class ExportOps(OperationsBase):
         else:
             follow = include_links or kind == "share"
             c, found = self._gather(wanted, follow, catalogues=tool_catalogues)
+        # An automation names this install's calendars, accounts, sites, folders and project,
+        # which aren't the receiver's
+        # (docs/library/sharing/exporting.md#automations-in-a-shared-package).
+        behind: list[dict[str, Any]] = []
+        for pid, doc in c["automations"].items():
+            out = c["automations"][pid] = sharing.shared_automation(doc, self.paths.files)
+            if what := sharing.left_behind(doc, out):
+                behind.append({"name": out.get("name") or pid, "what": what})
         try:
             # The window's, beside the saved ones `items` names.
             c["workspaces"] |= {
@@ -106,6 +114,7 @@ class ExportOps(OperationsBase):
         except sharing.PackageError as e:
             raise Invalid(str(e)) from e
         pkg = self._package(kind, name, description, c, found, keys or None)
+        pkg.left_behind = sorted(behind, key=lambda b: str(b["name"]).casefold())
         if made:
             pkg.meta[sharing.RELEASE] = made
         if left_out:
@@ -201,12 +210,12 @@ class ExportOps(OperationsBase):
 
     def export_file(
         self, path: Any, data: sharing.Package, cause: Cause | None = None
-    ) -> dict[str, str]:
+    ) -> dict[str, Any]:
         """Write an export to a file, a zip ending in `.jig` whatever the name given ends in,
         unsigned: only the user signs one (`signing.export_signed`,
         docs/architecture/operations/how-it-works.md#the-exceptions). Returns where, its fingerprint
         (docs/library/sharing/signing.md#fingerprints), and the secrets left out of it, if any
-        (`left_out`)."""
+        (`left_out`), and what its automations left behind (`left_behind`)."""
         return self._export_file(path, data, cause, None)
 
     def _export_file(
@@ -215,7 +224,7 @@ class ExportOps(OperationsBase):
         data: sharing.Package,
         cause: Cause | None,
         signer: tuple[sharing.Signer, Any] | None,
-    ) -> dict[str, str]:
+    ) -> dict[str, Any]:
         target = sharing.named(self.path(path))
         self._keep_out(cause, target)
         made = self._made(target)
@@ -230,6 +239,7 @@ class ExportOps(OperationsBase):
             {"path": str(target), "fingerprint": fingerprint}
             | ({"left_out": left_out} if left_out else {})
             | ({"not_carried": not_carried} if not_carried else {})
+            | ({"left_behind": data.left_behind} if data.left_behind else {})
         )
 
     @staticmethod

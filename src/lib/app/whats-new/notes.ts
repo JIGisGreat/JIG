@@ -50,6 +50,16 @@ export interface Note {
 
 export const notes = (): Note[] => [
 	{
+		id: 'v0.9.0',
+		items: [
+			{ domain: 'nodes', icon: 'lucide:text-cursor-input', title: t('Join Strings joins a list'), text: t('A list linked into Join Strings, such as Split String’s, gives each of its items in its place among the other links, so they’re joined with the Delimiter. Before, the list was joined as one piece of JSON text.') },
+			{ domain: 'ai', icon: 'lucide:wrench', title: t('Optional inputs for tools'), text: t('A workflow’s input can be marked Optional in Sidebar › Workflow, so an agent using the workflow as a tool may leave it out, and it keeps its default. Generate Image’s three model files and Generate Video’s Image are, so an agent gives them only a prompt. An agent’s call that leaves out an input not marked so is refused, so in your own workflows used as tools, tick Optional on each input an agent may leave out.') },
+			{ domain: 'media', icon: 'lucide:circle-play', title: t('Play Media'), text: t('The Play Media node plays Media’s sound in the window the run came from, or in the window you used most recently when an automation runs it, so a workflow can read its Speak Text aloud with nobody opening it. The status bar shows what’s playing, and clicking it stops it; the next one takes its place. It plays under the master volume, and a video plays its sound only. Mute silences it, but Do Not Disturb doesn’t, since a workflow plays it on purpose.') },
+			{ domain: 'library', icon: 'lucide:alarm-clock', title: t('Share automations'), text: t('A shared package can bring the automations that run its workflows: choose them in Share Assets, or choose Share… on one in the Automations editor. They need no details of their own, and the workflow or agent each runs goes with it. Calendars, mail accounts and sites the triggers name, a folder outside the files folder and a project are left out, as they’re yours. One whose trigger reads the receiver’s mail, calendars, forms or files always arrives off, for them to check first; the rest arrive off unless the receiver keeps them.'), editor: 'automations' },
+			{ domain: 'dashboards', icon: 'lucide:archive', title: t('Forms keep their results'), text: t('A workflow form on a dashboard can keep its last results with Keep results in its Widget settings, so they’re still there after a reload or a restart.'), editor: 'dashboard' }
+		]
+	},
+	{
 		id: 'v0.8.0',
 		date: '2026-12-23',
 		summary: t('The launch: sites made clear, safeguards against misuse and attack, every part tried by a red team and fixed, and JIG in French.'),

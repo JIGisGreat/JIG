@@ -39,6 +39,7 @@ Images in the cache are temporary. One is kept while any of these names it, and 
 - a result cache entry;
 - a run in the queue's list of recent runs (its inputs, events or results, so a Preview of it too);
 - an area's state (the layout's, or a dashboard's area widget's: a chat's draft keeps its pictures so);
+- a dashboard's workflow form's kept results, with Keep Results on ([editors/dashboard/placements.md](../../editors/dashboard/placements.md#results));
 - a State zone's kept state ([../zones/kinds.md](../zones/kinds.md#the-state-kept)).
 
 It's swept an hour after nothing does. What a Repeat or For Each zone's pass makes that nothing names is deleted as the zone moves on ([../zones/how-zones-run.md](../zones/how-zones-run.md#what-a-pass-makes)). If the kept states can't be read, the sweep waits for the next time, rather than delete one only a state names. The sweep asks what's used just before it deletes, all together, so a run that names an old image while the folder is being read keeps it.
@@ -73,7 +74,7 @@ Media gets a reference too, at the edge where a model sees it. A Media output in
 
 A tool's Media argument takes one back, alone, in a list or inside a recipe. So a model passes a recipe on whole rather than dropping its steps or retyping them wrong, in fewer tokens. One that's gone is an error saying to run the tool that made it again. Between nodes the value is still the recipe ([nodes/media/README.md](../../nodes/media/README.md)): it's small, and the editing nodes add to it.
 
-- **Kept while used**, as images are ([above](#kept-while-used)): what the result cache, the kept runs and kept states name, swept in the same pass. References are shared code (`references.py`): the ids, the folder and the sweep.
+- **Kept while used**, as images are ([above](#kept-while-used)): what the result cache, the kept runs, forms' kept results and kept states name, swept in the same pass. References are shared code (`references.py`): the ids, the folder and the sweep.
 - **Kept by a chat.** When a turn's reply is saved, each recipe its messages name is copied into the chat's folder (`chats/<id>/media/`). A run of that chat looks there after the cache, so a reference in its history works the next day. Deleting the chat deletes them.
 
 ## Images as resources

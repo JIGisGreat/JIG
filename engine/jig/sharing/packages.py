@@ -358,6 +358,9 @@ class Package:
     name: str = ""
     # `original` is a copy of the file made to open it, removed on close.
     temporary: bool = False
+    # What each automation going out left of the sender's behind, `{name, what}`, told to them
+    # and never written into the package (`shared_automations.left_behind`).
+    left_behind: list[dict[str, Any]] = field(default_factory=list)
 
     def close(self) -> None:
         if self.zip is not None:
