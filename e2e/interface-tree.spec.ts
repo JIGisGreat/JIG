@@ -34,6 +34,15 @@ test('the interface is one tree: add, select, rename, drag, duplicate, delete (E
 	const optional = socket.getByRole('checkbox', { name: 'Optional' });
 	await socket.locator('label', { has: page.getByRole('checkbox', { name: 'Optional' }) }).click();
 	await expect(optional).toBeChecked();
+	// With a default it may be left out already: ticked, and not to be changed.
+	await socket.getByRole('combobox', { name: /^Type/ }).click();
+	await page.getByRole('option', { name: 'String', exact: true }).click();
+	await expect(optional).toBeEnabled();
+	const value = socket.getByRole('textbox', { name: 'Value' });
+	await value.fill('fast');
+	await value.press('Tab');
+	await expect(optional).toBeDisabled();
+	await expect(optional).toBeChecked();
 	// + › Output goes with the outputs, above the inputs.
 	await add('Output');
 	await expect(optional).toHaveCount(0);

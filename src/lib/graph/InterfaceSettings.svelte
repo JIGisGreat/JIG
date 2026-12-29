@@ -111,11 +111,16 @@
             />
         {/if}
         {#if side === 'inputs' && at_root && !fixed}
+            <!-- With a default that isn't empty, a tool's model may leave it out whatever's set. -->
+            {@const already = sock.default != null && sock.default !== ''}
             <Checkbox
                 compact
                 label={t('Optional')}
-                tooltip={tip('A model using the workflow as a tool may leave it out, and it keeps its default')}
-                checked={sock.optional ?? false}
+                tooltip={already
+                    ? tip('Its default isn’t empty, so a model may leave it out already')
+                    : tip('A model using the workflow as a tool may leave it out, and it keeps its default')}
+                disabled={already}
+                checked={already || (sock.optional ?? false)}
                 onchange={(v) => editor.updateInterfaceSocket('inputs', sock.id, { optional: v || undefined })}
             />
         {/if}

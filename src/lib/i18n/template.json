@@ -17426,6 +17426,11 @@
 			"src/lib/app/AboutDialog.svelte"
 		]
 	},
+	"Its default isn’t empty, so a model may leave it out already": {
+		"used": [
+			"src/lib/graph/InterfaceSettings.svelte"
+		]
+	},
 	"Its description is in every call of the agents that have it. Loading it adds ≈ {tokens} tokens of instructions.": {
 		"used": [
 			"src/lib/editors/agents/SkillSidebar.svelte"

@@ -3373,6 +3373,7 @@
 	"Its comment, or its file's name": "Son commentaire, ou le nom de son fichier",
 	"Its contacts stay, out of the group": "Ses contacts restent, hors du groupe",
 	"Its database": "Sa base de données",
+	"Its default isn’t empty, so a model may leave it out already": "Sa valeur par défaut n’est pas vide : un modèle peut donc déjà l’omettre",
 	"Its description is in every call of the agents that have it. Loading it adds ≈ {tokens} tokens of instructions.": "Sa description figure dans chaque appel des agents qui l'ont. La charger ajoute ≈ {tokens} jetons d'instructions.",
 	"Its feed: {file}": "Son flux : {file}",
 	"Its file goes from the models folder ({size}), with where it came from and your notes, and it's unloaded if it's loaded. Downloading it again takes as long as it did.": "Son fichier est retiré du dossier des modèles ({size}), avec sa provenance et vos notes, et il est déchargé s'il est chargé. Le télécharger de nouveau prend autant de temps que la première fois.",
