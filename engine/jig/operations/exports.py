@@ -39,20 +39,20 @@ class ExportOps(OperationsBase):
         (or, `local`, workflows with their links copied in), and workspaces, without their
         editors' content view state or the secrets typed on nodes, which its manifest lists
         (docs/library/sharing/exporting.md#what-exports-leave-out). A shared
-        package (`kind` "share") takes assets only, each with its description, author and
-        licence, and always carries what they use. Background pictures go too unless
-        `backgrounds` is off; the workflows in the catalogues tool entries name only with
-        `tool_catalogues`. With `version`, the author's, it carries that and an id, `package_id`
-        or its name's, so a later version updates what this one brought
-        (docs/library/sharing/versions.md). Written with `export_file`, a single
-        workflow too."""
+        package (`kind` "share") takes assets, each with its description, author and licence, and
+        automations (`automation:<id>`), and always carries what they use; an automation goes
+        without what names this install's things (`sharing.shared_automation`). Background
+        pictures go too unless `backgrounds` is off; the workflows in the catalogues tool entries
+        name only with `tool_catalogues`. With `version`, the author's, it carries that and an id,
+        `package_id` or its name's, so a later version updates what this one brought
+        (docs/library/sharing/versions.md). Written with `export_file`, a single workflow too."""
         if kind not in ("", "share"):
             raise Invalid("a package to export is shared or not, not {kind}", kind=repr(kind))
         keys = [k.strip() for k in items or [] if k.strip()]
         wanted = [("workflows", w.strip()) for w in workflows or [] if w.strip()]
         for key in keys:
-            ref = sharing.reference(key)
-            if ref is None or ref[0] not in sharing.ASSET_KINDS:
+            ref = sharing.item_reference(key)
+            if ref is None or ref[0] not in sharing.SHARED_KINDS:
                 raise Invalid("{key} isn't something a package can carry", key=repr(key))
             wanted.append(ref)
         if kind == "share":
@@ -84,6 +84,13 @@ class ExportOps(OperationsBase):
         else:
             follow = include_links or kind == "share"
             c, found = self._gather(wanted, follow, catalogues=tool_catalogues)
+        # An automation names this install's calendars, accounts, sites, folders and project,
+        # which aren't the receiver's
+        # (docs/library/sharing/exporting.md#automations-in-a-shared-package).
+        c["automations"] = {
+            pid: sharing.shared_automation(doc, self.paths.files)
+            for pid, doc in c["automations"].items()
+        }
         try:
             # The window's, beside the saved ones `items` names.
             c["workspaces"] |= {

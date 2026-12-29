@@ -278,10 +278,16 @@ class PackageOps(OperationsBase):
     def share_problems(self, keys: list[str]) -> list[dict[str, Any]]:
         """What keeps each of these from being shared
         (docs/library/sharing/exporting.md#backups-and-shared-packages): it must be an asset with a
-        description, an author and a licence."""
+        description, an author and a licence, or an automation that's here."""
         names = {r["key"]: r["name"] for r in self.list_resources()}
         out = []
         for key in keys:
+            if key.startswith(sharing.AUTOMATION_PREFIX):
+                # Not an asset: it needs no details, and goes with what it runs.
+                ref = sharing.item_reference(key)
+                if ref is None or self.automations.get(ref[1]) is None:
+                    out.append({"key": key, "name": key, "missing": [], "why": "it isn't here"})
+                continue
             try:
                 meta = self.asset_meta(key)
             except (NotFound, Invalid):

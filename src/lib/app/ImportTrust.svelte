@@ -30,7 +30,7 @@
 
     // An automation that arrives off already needs no tick.
     const automations = $derived(
-        acts.some((a) => (a.kind === 'automations' && a.enabled) || a.live?.length || a.shown?.some((s) => !s.yours || s.after !== undefined)) || here.some((h) => h.off || h.manual?.length)
+        acts.some((a) => (a.kind === 'automations' && a.enabled && !a.arrives_off) || a.live?.length || a.shown?.some((s) => !s.yours || s.after !== undefined)) || here.some((h) => h.off || h.manual?.length)
     );
     const approvals = $derived(acts.some((a) => a.never?.length) || here.some((h) => h.never?.length && !h.locked));
 
@@ -63,6 +63,13 @@
         if (keep.automations) return what;
         return s.yours ? t('{what}: its wire from your widget removed', { what }) : t('{what}: only when asked from now on', { what });
     }
+
+    /** What an automation's triggers take any of, of the user's: choose them once it's here. */
+    const ANY = {
+        calendars: () => t('Takes events in any of your calendars: choose them in the Automations editor'),
+        accounts: () => t('Takes mail in any of your accounts: choose them in the Automations editor'),
+        sites: () => t('Takes forms on any of your sites: choose them in the Automations editor')
+    };
 
     /** What an automation runs, by its name in the file when it's there. */
     function runs(key: string): string {
@@ -107,6 +114,8 @@
                             {@const args = { trigger: summaryText(a.trigger, a.trigger_said), runs: runs(a.runs ?? '') }}
                             <div>{a.enabled ? t('{trigger}, runs “{runs}”', args) : t('{trigger}, runs “{runs}” (off)', args)}</div>
                         {/if}
+                        {#each a.takes_any ?? [] as any (any)}<div class="it-muted">{ANY[any]()}</div>{/each}
+                        {#if a.arrives_off && a.enabled}<div class="it-muted">{t('Arrives off, even if you keep automations: its trigger takes any of yours, or a folder not chosen yet. Choose them in the Automations editor, then turn it on.')}</div>{/if}
                         {#each a.shown ?? [] as s, i (i)}<div>{shownWords(s)}</div>{/each}
                         {#each a.live ?? [] as runs, i (i)}
                             <div>{keep.automations ? t('Live on: runs “{runs}” when shown', { runs }) : t('Live on: runs “{runs}” when shown: Live off from now on', { runs })}</div>

@@ -55,6 +55,11 @@ ASSET_KINDS = (
     "dashboards",
     "workspaces",
 )
+# What a shared package's author chooses (`items`): assets, and automations, which aren't assets
+# but bring what they run (docs/library/sharing/exporting.md#automations-in-a-shared-package), by
+# `automation:<id>`.
+SHARED_KINDS = (*ASSET_KINDS, "automations")
+AUTOMATION_PREFIX = "automation:"
 # The prefix of each kind's keys; workflows use link keys (`lib:<workflow>:<group>`).
 PREFIXES = {
     "prompts": "prompt:",

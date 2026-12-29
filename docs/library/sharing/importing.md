@@ -39,7 +39,7 @@ This page covers bringing a file into JIG: where an import starts, what the Impo
 - **Catalogues** are matched by id, then by path. One that's missing is added with its id. What was filed in one that matched by path is moved to the one that's here.
 - **Workspaces** become [saved workspaces](../assets.md#kinds), offered by the window's **+**. File › Import also adds them to the window. A name that's taken gets `.001`. Each gets an id of its own (`ws_…`), never a window tab's, which Show's `workspace:` names. Appending one from an asset library does the same. JIG's own shipped workspaces are the exception: they keep their ids (`ws-chat`), which the start-up tabs made from them share, so Show's `workspace:ws-chat` names the tab.
 - **A newer format** than this version of JIG understands is refused with a message. An older one is migrated as it's read. A file with strange paths, too many entries, too much to unpack or too little room for it is refused ([Packages](packages.md)).
-- **Automations arrive off and *Never Ask* approvals are reset** unless the user keeps them ([below](#trust-at-import)).
+- **Automations arrive off and *Never Ask* approvals are reset** unless the user keeps them ([below](#trust-at-import)), from a shared package as from a backup.
 - **Everything is read before anything is written**, so a document that can't be read stops the import, saying why, and what its catalogues add and its files' names are checked first too. So is every file a zip carries, against the hash its manifest gives: one that doesn't match stops the import before anything is written. One that fails afterwards, a file that can't be written for want of room, say, leaves what was written listed in the Imports list, to Remove. A workflow whose groups aren't tables, a catalogue with no name or an id JIG doesn't give, and a file name with a control character or a part past 255 bytes are refused as unreadable.
 - **Imported things are ordinary saved documents**, at once in their editors and the Resource Manager. File › Import shows the workflow in the node editor used last when that's all the file held, and otherwise says what was imported.
 
@@ -83,7 +83,7 @@ Importing someone's work is trusting them with the user's computer. A workflow c
   - each workflow's side-effect nodes by name and how many (*Save Text ×2, Run Command*, [graph/nodes/writing-nodes.md](../../graph/nodes/writing-nodes.md#shape)), including its linked workflows', in the file or here;
   - each Run Command's command, and each Python Script's code or file ([nodes/python-script.md](../../nodes/python-script.md)), when typed on the node (one from links says so);
   - each skill's scripts (its files under `scripts/`);
-  - each automation's trigger and the workflow it runs;
+  - each automation's trigger and the workflow it runs, and whether it takes any of the user's calendars, accounts or sites;
   - a backup's database, by the tables it adds records to;
   - every *Never Ask*, at any depth: Tool Approvals, nodes' Approvals and tool entries ([ai/tools/approving.md](../../ai/tools/approving.md)).
 
@@ -93,7 +93,7 @@ Importing someone's work is trusting them with the user's computer. A workflow c
   - **A dashboard's wires that run something after those** are listed too, each naming the placement whose event leads to it. So a form run when shown whose Finished runs another shows both ([editors/dashboard/apps.md](../../editors/dashboard/apps.md#sharing-an-app)).
   - **A workspace's node editors with Live on**, and those in a dashboard's or widget's areas, are listed with the workflow each would run, since Live runs it as soon as it's shown ([graph/execution/caching-and-live-runs.md](../../graph/execution/caching-and-live-runs.md#live-runs)), and an imported workspace joins the window and is shown at once. An area showing another editor counts too, as its node editor keeps Live for when it's shown again.
 - **What's changed as it arrives:**
-  - automations come in off;
+  - automations come in off, and outside a backup one whose trigger takes any of the user's calendars, accounts or sites, or no folder, even when kept ([why](exporting.md#automations-in-a-shared-package));
   - the package's placements and data sources that run when shown run only when asked;
   - its dashboards' wires that run something after a widget here are removed;
   - its workspaces' node editors arrive with Live off, and so do the window's layout's, when a backup's is put back;

@@ -2,7 +2,7 @@
 
 > Status: Implemented.
 
-This page covers what JIG exports and how: the kinds of thing that can be exported, how an export follows what a thing uses, what it leaves out on purpose (a workspace's view, and secrets), a prompt exported on its own, and the two reasons to export, a backup and a shared package. The file an export writes is described in [Packages](packages.md).
+This page covers what JIG exports and how: the kinds of thing that can be exported, how an export follows what a thing uses, what it leaves out on purpose (a workspace's view, and secrets), a prompt exported on its own, and the two reasons to export, a backup and a shared package, which can bring automations. The file an export writes is described in [Packages](packages.md).
 
 ## What can be exported
 
@@ -78,7 +78,7 @@ Each editor type names its content keys in one place in the engine (`sharing/vie
 **What the walk doesn't follow.** These go as they are, and are yours to check before sharing, as a key typed anywhere else is:
 
 - **A muted node.** It passes a value through as it runs ([graph/model.md](../../graph/model.md#node-display)), but the walk stops there as at any other node. So a String linked through a muted Format String to a Token goes.
-- **A value typed in an automation's or task's input binding** ([automation/automations.md](../../automation/automations.md#inputs)), though it may set a workflow input that feeds a secret one.
+- **A value typed in an automation's or task's input binding** ([automation/automations.md](../../automation/automations.md#inputs)), in a shared package's automation too, though it may set a workflow input that feeds a secret one.
 - **A widget parameter's default** that a data source's binding passes on.
 
 **The export says what it left out**, each as *“Deploy”: Git Push › Token*:
@@ -120,8 +120,29 @@ There are two reasons to export, kept apart because they need different things (
 - **Share Assets…** (the File menu, or Share… on an asset in the Resource Manager) lists the assets and marks those missing details. A chosen one missing any has a field for each under its row that its kind keeps, filled in there and saved to the asset as its sidebar in the Resource Manager would, an undo step. A detail counts as filled only once the engine has saved it: the asset is read again after the change, so one refused, or held as an open workflow's or a draft's unsaved change, is still asked for (saving it where it's open saves the detail). It won't export until the chosen ones have them. The package gets a name and a Markdown description.
 - **Importing one** shows those details first, like a readme.
 - **What the assets use goes with them** whether or not it's an asset itself (a widget's workflow), since they don't work without it. The Import dialog lists those apart.
-- **Never shared:** automations, task lists, chats, the database and the layout.
+- **Automations can be chosen too**, though they aren't assets: they need no details, and bring what they run ([below](#automations-in-a-shared-package)).
+- **Never shared:** task lists, chats, the database and the layout.
 - **A saved workspace** shared as an asset carries the saved workflows its node editors show, as Export Workspace does. Those need no details of their own.
+
+### Automations in a shared package
+
+A package can bring the automation that runs its workflow, such as one that reads a morning brief each weekday. An automation isn't an asset, so it has no description, author or licence of its own to ask for.
+
+- **Where it's chosen:** Share Assets lists the automations after the assets; Share… in the Automations editor's Automation menu and right-click opens it with them chosen; and the Share Assets node and `/api/export` take `automation:<id>` among the keys (the manifest's `items` has it too).
+- **What it brings:** the workflow or agent it runs, and what that uses, as an asset's uses go with it. Its name, description, triggers, overlap, notify and input bindings go as they are, a value typed in a binding too ([Secrets](#secrets)). Nothing else names an automation by key, so only one chosen goes.
+- **What names this install's things is left out**, so it never points at the sender's:
+
+  | Trigger or field | What goes |
+  |---|---|
+  | Schedule, start-up | As it is; a time zone left as the system's is the receiver's system's |
+  | Calendar event | Its calendars left out; its title, time and offset go |
+  | Mail received | Its accounts left out; its folder, senders and subject go |
+  | Form submitted | Its sites left out; the form's name goes |
+  | File changed | Its folder, when it's in the files folder, as a path from it, so it names the same place in the receiver's; one outside it (absolute, `~`, or up out of it) is left out, *a folder not chosen yet*, which never fires |
+  | Its project | Left out: projects go only in backups |
+
+- **A trigger left without its calendars, accounts or sites takes any of the receiver's**, and one whose folder was left out takes none. So the automation **arrives off even when the user keeps automations** ([importing.md](importing.md#trust-at-import)), and the Import dialog says why beside its trigger, *Takes mail in any of your accounts*: the user chooses theirs in the Automations editor, then turns it on. One whose triggers named nothing of the sender's arrives as the Keep tick says.
+- **The saved automation isn't touched**, only the copy that goes. An export that isn't a backup leaves the same out wherever an automation is in it.
 
 Assets' **previews** go with whatever names them, under `library/previews/`, in every kind of package ([assets.md](../assets.md#previews)); only a preview's name is written from one.
 

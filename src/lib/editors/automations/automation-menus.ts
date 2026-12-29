@@ -1,10 +1,11 @@
 /* The Automations editor's Automation and View menus and a row's right-click: Run Now, Open Workflow,
-   Duplicate, Enable or Disable, Add to and Remove from, and Delete; with several selected, what
+   Duplicate, Enable or Disable, Share…, Add to and Remove from, and Delete; with several selected, what
    takes every one. What changes the editor's view is its own (`AutomationActions`). */
 
 import type { MenuButtonItem } from '#lib/components/MenuButton.svelte';
 import { areaMenu } from '#lib/app/area-menu.ts';
 import { collectionItems } from '#lib/app/collections.svelte.ts';
+import { askShare } from '#lib/app/exports.svelte.ts';
 import { filtersItem } from '#lib/app/interface.svelte.ts';
 import type { AreaLeaf } from '#lib/app/layout.svelte.ts';
 import { t, tip } from '#lib/i18n/i18n.svelte.ts';
@@ -29,6 +30,7 @@ export function rowItems(on: AutomationActions, a: Automation | undefined): Menu
 		{ id: 'open', label: t('Open Workflow'), icon: 'lucide:external-link', disabled: !a?.target?.workflow, onclick: () => a && on.open(a) },
 		{ id: 'duplicate', label: t('Duplicate'), icon: 'lucide:copy', separator: true, disabled: !a, onclick: () => a && on.duplicate(a) },
 		{ id: 'enable', label: a?.enabled === false ? t('Enable') : t('Disable'), icon: a?.enabled === false ? 'lucide:toggle-right' : 'lucide:toggle-left', disabled: !a, onclick: () => a && on.toggle(a) },
+		{ id: 'share', label: t('Share…'), icon: 'lucide:package', separator: true, disabled: !a, description: tip('Export it as a shared package, with the workflow or agent it runs'), onclick: () => a && askShare([`automation:${a.id}`]) },
 		...(a ? collectionItems([`automation:${a.id}`], []) : []),
 		{ id: 'delete', label: t('Delete'), icon: 'lucide:trash-2', keys: t('X', null, 'key'), separator: true, disabled: !a, onclick: () => on.remove(a) }
 	];
@@ -40,6 +42,7 @@ export function severalItems(on: AutomationActions): MenuButtonItem[] {
 	return [
 		{ id: 'enable', label: t('Enable'), icon: 'lucide:toggle-right', disabled: all.every((a) => a?.enabled), onclick: () => on.enableAll(true) },
 		{ id: 'disable', label: t('Disable'), icon: 'lucide:toggle-left', disabled: all.every((a) => !a?.enabled), onclick: () => on.enableAll(false) },
+		{ id: 'share', label: t('Share…'), icon: 'lucide:package', separator: true, description: tip('Export them as a shared package, with what they run'), onclick: () => askShare(ids.map((id) => `automation:${id}`)) },
 		...collectionItems(ids.map((id) => `automation:${id}`), []),
 		{ id: 'delete', label: t(['Delete {n} Automation', 'Delete {n} Automations'], { n: all.length }), icon: 'lucide:trash-2', keys: t('X', null, 'key'), separator: true, onclick: on.removeAll }
 	];

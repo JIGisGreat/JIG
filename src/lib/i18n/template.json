@@ -1769,7 +1769,12 @@
 			"src/lib/app/ImportDialog.svelte"
 		]
 	},
-	"A shared package is for someone else: the assets you choose, each with its description, author and licence, and what they use. Importing it shows those details first.": {
+	"A shared package can bring the automations that run its workflows: choose them in Share Assets, or choose Share… on one in the Automations editor. They need no details of their own, and the workflow or agent each runs goes with it. Calendars, mail accounts and sites the triggers name, a folder outside the files folder and a project are left out, as they’re yours; they arrive off unless the receiver keeps them, and one whose trigger lost those always arrives off, for the receiver to choose their own.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"A shared package is for someone else: the assets you choose, each with its description, author and licence, any automations that run them, and what they use. Importing it shows those details first.": {
 		"used": [
 			"src/lib/app/ShareDialog.svelte"
 		]
@@ -4791,6 +4796,11 @@
 	"Arrange the Wiring view": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Arrives off, even if you keep automations: its trigger takes any of yours, or a folder not chosen yet. Choose them in the Automations editor, then turn it on.": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
 		]
 	},
 	"Arrows": {
@@ -13597,9 +13607,19 @@
 			"src/lib/editors/chat/chat-menu.ts"
 		]
 	},
+	"Export it as a shared package, with the workflow or agent it runs": {
+		"used": [
+			"src/lib/editors/automations/automation-menus.ts"
+		]
+	},
 	"Export it as a shared package, with what it uses": {
 		"used": [
 			"src/lib/editors/assets/resource-menus.ts"
+		]
+	},
+	"Export them as a shared package, with what they run": {
+		"used": [
+			"src/lib/editors/automations/automation-menus.ts"
 		]
 	},
 	"Export {n} Contact": {
@@ -32529,6 +32549,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Share automations": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Share “{name}”": {
 		"used": [
 			"src/lib/app/ShareDialog.svelte"
@@ -32542,7 +32567,8 @@
 	"Share…": {
 		"used": [
 			"src/lib/editors/assets/resource-menus.ts",
-			"src/lib/editors/assets/several.ts"
+			"src/lib/editors/assets/several.ts",
+			"src/lib/editors/automations/automation-menus.ts"
 		]
 	},
 	"Sharing": {
@@ -35261,6 +35287,21 @@
 	"Taken off every post that has it, its tag page with it": {
 		"used": [
 			"src/lib/editors/sites/sites-menus.ts"
+		]
+	},
+	"Takes events in any of your calendars: choose them in the Automations editor": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Takes forms on any of your sites: choose them in the Automations editor": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Takes mail in any of your accounts: choose them in the Automations editor": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
 		]
 	},
 	"Taking it back on a wall": {
@@ -60819,7 +60860,7 @@
 			"menu"
 		]
 	},
-	"node\u0004Asset keys, one per line or as JSON": {
+	"node\u0004Asset keys and automation:<id>, one per line or as JSON": {
 		"used": [
 			"node:sharing.share"
 		]
@@ -67204,7 +67245,7 @@
 			"node:workflows.export"
 		]
 	},
-	"node\u0004Export assets as a shared package, for someone else: each must have a description, an\nauthor and a licence, and what they use goes with them. Assets are given by key, one per\nline or as a JSON list. The secrets typed on their nodes are left out. Outputs the path\nwritten, the file's fingerprint, to publish beside it, the secrets left out and the Python\nScripts whose files it couldn't carry.": {
+	"node\u0004Export assets as a shared package, for someone else: each must have a description, an\nauthor and a licence, and what they use goes with them. Assets are given by key, one per\nline or as a JSON list, and automations as automation:<id>, which bring what they run. The\nsecrets typed on their nodes are left out. Outputs the path written, the file's fingerprint,\nto publish beside it, the secrets left out and the Python Scripts whose files it couldn't\ncarry.": {
 		"used": [
 			"node:sharing.share"
 		]

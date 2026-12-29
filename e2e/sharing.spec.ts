@@ -1,6 +1,6 @@
 /* Export a workflow to a file and import it back (docs/library/sharing/README.md), through the File
    menu and the file dialog; signed and versioned, its signer trusted and a newer one updating it; a
-   workspace signed too. */
+   workspace signed too; an automation shared with what it runs. */
 
 import type { APIRequestContext } from '@playwright/test';
 import { expect, menu, openLayout, test } from './fixtures.ts';
@@ -212,4 +212,29 @@ test('Share Assets fills in a chosen asset’s missing details in place (Q-26b)'
 		return [t?.author, t?.licence];
 	};
 	await expect.poll(theme).toEqual(['Author of mine', 'Licence of mine']);
+});
+
+test('an automation is shared with what it runs, and its import says what it takes', async ({ page, request }) => {
+	const body = { name: 'Brief', run: { workflow: 'lib:default-text-basics:root' }, enabled: true, triggers: [{ kind: 'mail_received', accounts: ['acct-1'], subject: 'Invoice' }] };
+	const auto = await (await request.post('/api/automations', { data: body })).json();
+	await openLayout(page);
+	// Share Assets lists it after the assets, needing no details of its own.
+	await menu(page, 'File', 'Share Assets…');
+	const dialog = page.getByRole('dialog', { name: 'Share Assets' });
+	await dialog.getByText('Brief', { exact: true }).click();
+	await expect(dialog.getByRole('checkbox', { name: 'Brief', exact: true })).toBeChecked();
+	await expect(dialog.getByRole('button', { name: 'Export…' })).toBeEnabled();
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+	const res = await request.post('/api/export', { data: { kind: 'share', items: [`automation:${auto.id}`], name: 'Brief', path: 'Brief.jig' } });
+	expect(res.ok()).toBe(true);
+	expect((await request.delete(`/api/automations/${auto.id}`)).ok()).toBe(true);
+	await menu(page, 'File', 'Import…');
+	await page.getByRole('dialog', { name: 'Import' }).getByText('Brief.jig', { exact: true }).dblclick();
+	const inspect = page.getByRole('dialog', { name: 'Import “Brief.jig”' });
+	await expect(inspect).toContainText('What it shares');
+	await expect(inspect).toContainText('Takes mail in any of your accounts');
+	await expect(inspect).toContainText('Arrives off, even if you keep automations');
+	await inspect.getByRole('button', { name: 'Import', exact: true }).click();
+	await expect.poll(async () => (await (await request.get(`/api/automations/${auto.id}`)).json()).enabled ?? null).toBe(false);
 });

@@ -1,6 +1,7 @@
 <!-- Share Assets (docs/library/sharing/exporting.md#backups-and-shared-packages): the assets to put
-     in a shared package for someone else, each needing its description, author and licence, with
-     the package's name and readme. Opened by `sharing.share`, from SharingDialogs.svelte. -->
+     in a shared package for someone else, each needing its description, author and licence, and
+     automations, which aren't assets and need none (#automations-in-a-shared-package), with the
+     package's name and readme. Opened by `sharing.share`, from SharingDialogs.svelte. -->
 <script lang="ts">
 
     import { untrack } from 'svelte';
@@ -47,6 +48,8 @@
         icon?: string | null;
         /** A theme JIG has built in, which no package carries. */
         built_in?: boolean;
+        /** An automation: not an asset, so it needs no details. */
+        automation?: boolean;
     }
 
     let open = $state(false);
@@ -65,9 +68,10 @@
             share.version = '';
             share.package_id = '';
             assets = null;
-            void api<{ assets: ShareAsset[] }>('/api/assets').then(
-                // A package never carries a built-in theme (docs/library/themes.md).
-                (b) => (assets = b.assets.filter((a) => !a.built_in)),
+            void Promise.all([api<{ assets: ShareAsset[] }>('/api/assets'), api<{ automations: { id: string; name: string; description?: string }[] }>('/api/automations')]).then(
+                // A package never carries a built-in theme (docs/library/themes.md). Automations
+                // follow the assets, chosen by `automation:<id>`.
+                ([b, a]) => (assets = [...b.assets.filter((x) => !x.built_in), ...a.automations.map((x) => ({ key: `automation:${x.id}`, type: 'automation', name: x.name, description: x.description, automation: true }))]),
                 (e) => report('error', rpt("Couldn't list the assets: {error}", { error: message(e) }))
             );
         });
@@ -79,6 +83,7 @@
 
     /** The details an asset still needs. */
     function gapsOf(a: ShareAsset): Detail[] {
+        if (a.automation) return [];
         return (['description', 'author', 'licence'] as const).filter((k) => !(a[k] ?? '').trim());
     }
 
@@ -151,7 +156,7 @@
 
 <Modal bind:open title={t('Share Assets')} size="lg" onclose={close}>
     <div class="sd win-chrome">
-        <div class="sd-muted">{t('A shared package is for someone else: the assets you choose, each with its description, author and licence, and what they use. Importing it shows those details first.')}</div>
+        <div class="sd-muted">{t('A shared package is for someone else: the assets you choose, each with its description, author and licence, any automations that run them, and what they use. Importing it shows those details first.')}</div>
         <SearchInput compact fill aria_label={t('Search assets')} bind:value={share.query} />
         <div class="sd-pick">
             {#if !assets}

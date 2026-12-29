@@ -120,12 +120,16 @@ class ExportPrompt(Node):
 class ShareAssets(Node):
     """Export assets as a shared package, for someone else: each must have a description, an
     author and a licence, and what they use goes with them. Assets are given by key, one per
-    line or as a JSON list. The secrets typed on their nodes are left out. Outputs the path
-    written, the file's fingerprint, to publish beside it, the secrets left out and the Python
-    Scripts whose files it couldn't carry."""
+    line or as a JSON list, and automations as automation:<id>, which bring what they run. The
+    secrets typed on their nodes are left out. Outputs the path written, the file's fingerprint,
+    to publish beside it, the secrets left out and the Python Scripts whose files it couldn't
+    carry."""
 
     assets = Input(
-        str, multiline=True, suggest="assets", description="Asset keys, one per line or as JSON"
+        str,
+        multiline=True,
+        suggest="assets",
+        description="Asset keys and automation:<id>, one per line or as JSON",
     )
     path = Input(str, subtype="file_path", default="exports/shared.jig", description=WRITE)
     name = Input(str, default="", description="The package's name")

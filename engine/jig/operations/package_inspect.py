@@ -27,6 +27,8 @@ class PackageInspectOps(OperationsBase):
                 meta = root.get("asset") or {}
                 description = str(meta.get("description") or doc.get("description") or "")
         key = sharing.PREFIXES.get(kind, "") + pid if kind in sharing.PREFIXES else ""
+        if kind == "automations":
+            key = sharing.AUTOMATION_PREFIX + pid
         if kind == "workflows" and isinstance(doc, dict):
             key = link_key(pid, doc.get("root") or "root")
         out = {
@@ -100,7 +102,14 @@ class PackageInspectOps(OperationsBase):
             "images": sum(1 for p in found if p.startswith(sharing.IMAGES) and p.endswith(".webp")),
             "conflicts": clashes,
             "unchanged": same,
-            "acts": self._acting(c, found, moved),
+            "acts": [
+                {**a, "arrives_off": True}
+                if a["kind"] == "automations"
+                and pkg.get("kind") != "backup"
+                and sharing.arrives_off(c["automations"].get(a["id"]))
+                else a
+                for a in self._acting(c, found, moved)
+            ],
             "left_out": sharing.left_out(pkg),  # to type here (#secrets)
             "not_carried": sharing.not_carried(pkg),  # #scripts-carried
             "here": self._here_running(c, clashes, same),

@@ -1,0 +1,244 @@
+"""Automations in shared packages
+(docs/library/sharing/exporting.md#automations-in-a-shared-package): chosen as
+`automation:<id>`, carried with what they run and without what names the sender's install, and
+imported under the same trust as from a backup: off unless kept, Keep Both, updates and the
+Imports list's Reset."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from helpers import unzipped
+from test_assets import ADD_TEN, doc
+from test_import_export import client
+from test_package_updates import Key
+
+from jig import sharing
+from jig.sharing.kinds import JSON_VERSION
+
+TRIGGERS = [
+    {"kind": "schedule", "repeat": "days", "days": [0], "times": ["07:00"]},
+    {"kind": "calendar_event", "calendars": ["work-cal"], "match": "Standup"},
+    {"kind": "mail_received", "accounts": ["acct-1"], "subject": "Invoice"},
+    {"kind": "form_submitted", "sites": ["blog"], "match": "Contact"},
+    {"kind": "file_changed", "folder": "Inbox/Scans", "pattern": "*.pdf"},
+]
+
+
+def ok(res: Any) -> Any:
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def sender(tmp_path: Path, triggers: list[dict] | None = None, name: str = "Brief") -> Any:
+    """An install with a workflow asset and an automation that's on, running it each Monday."""
+    c = client(tmp_path / "sender")
+    add = doc("addten", {"root": dict(ADD_TEN)}, name="Add Ten")
+    add["groups"]["root"]["asset"] = {"description": "Adds ten"}
+    ok(c.put("/api/workflows/addten", json=add))
+    body = {"name": name, "run": {"workflow": "lib:addten:root"}, "enabled": True}
+    body |= {"inputs": {"x": {"kind": "static", "value": 5}}, "triggers": triggers or TRIGGERS[:1]}
+    c.auto = ok(c.post("/api/automations", json=body))  # type: ignore[attr-defined]
+    return c
+
+
+def shared(c: Any, path: Path, **more: Any) -> Path:
+    """The sender's automation shared, its package written to `path`."""
+    body = {"kind": "share", "items": [f"automation:{c.auto['id']}"], "name": "Brief", **more}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(unzipped(c.post("/api/export", json=body))["zip"])
+    return path
+
+
+def imported(c: Any, path: Path, **more: Any) -> dict:
+    return ok(c.post("/api/import", json={"path": str(path), "allow_untrusted": True, **more}))
+
+
+def automations(c: Any) -> list[dict]:
+    return ok(c.get("/api/automations"))["automations"]
+
+
+def test_a_shared_automation_brings_what_it_runs_without_this_installs_things(tmp_path):
+    c = sender(tmp_path, TRIGGERS)
+    body = {"kind": "share", "items": [f"automation:{c.auto['id']}"]}
+    pkg = unzipped(c.post("/api/export", json=body))
+    assert pkg["kind"] == "share" and pkg["items"] == body["items"]
+    got = pkg["contents"]
+    assert list(got["workflows"]) == ["addten"]  # what it runs goes with it, needing no details
+    [auto] = got["automations"].values()
+    assert auto["run"] == {"workflow": "lib:addten:root"} and auto["enabled"]
+    assert auto["inputs"]["x"]["value"] == 5  # a typed value goes as it is
+    by = {t["kind"]: t for t in auto["triggers"]}
+    assert by["schedule"]["times"] == ["07:00"]
+    assert by["calendar_event"]["calendars"] == [] and by["calendar_event"]["match"] == "Standup"
+    assert by["mail_received"]["accounts"] == [] and by["mail_received"]["subject"] == "Invoice"
+    assert by["form_submitted"]["sites"] == []
+    assert by["file_changed"]["folder"] == "Inbox/Scans"  # in the files folder: the same place
+    # The sender's own automation is left as it was.
+    here = ok(c.get(f"/api/automations/{c.auto['id']}"))
+    assert {t["kind"]: t for t in here["triggers"]}["mail_received"]["accounts"] == ["acct-1"]
+    # An automation that isn't here is refused, as an asset that isn't is.
+    gone = {"kind": "share", "items": ["automation:nothere"]}
+    assert "isn't here" in c.post("/api/export", json=gone).json()["detail"]
+
+
+def test_a_folder_outside_the_files_folder_and_a_project_are_left_out():
+    files = Path("/srv/jig/files")
+    auto = {"id": "a", "project": "project:p1", "triggers": []}
+    for folder, kept in [
+        ("Inbox", "Inbox"),
+        ("/srv/jig/files/Scans/new", "Scans/new"),
+        ("/home/ada/Scans", ""),
+        ("~/Scans", ""),
+        ("../outside", ""),
+        ("/srv/jig/files", ""),
+    ]:
+        auto["triggers"] = [{"id": "t", "kind": "file_changed", "folder": folder}]
+        out = sharing.shared_automation(auto, files)
+        assert out["triggers"][0]["folder"] == kept, folder
+        assert sharing.arrives_off(out) == (not kept), folder  # none chosen: off whatever's kept
+        assert out["project"] is None
+    assert auto["project"] == "project:p1"  # a copy
+
+
+def test_a_shared_automation_arrives_off_and_is_listed_with_what_it_takes(tmp_path):
+    c = sender(tmp_path, TRIGGERS)
+    path = shared(c, tmp_path / "out" / "brief.jig")
+    r = client(tmp_path / "receiver")
+    seen = ok(r.post("/api/import/inspect", json={"path": str(path)}))
+    [picked] = [i for i in seen["items"] if i["picked"]]
+    assert picked["kind"] == "automation" and picked["key"] == f"automation:{c.auto['id']}"
+    [acts] = [a for a in seen["acts"] if a["kind"] == "automations"]
+    assert acts["runs"] == "lib:addten:root" and acts["enabled"]
+    assert acts["takes_any"] == ["calendars", "accounts", "sites"]
+    done = imported(r, path)
+    assert [a["name"] for a in done["turned_off"]] == ["Brief"]
+    [auto] = automations(r)
+    assert not auto["enabled"] and auto["id"] == c.auto["id"]
+    assert [w["id"] for w in ok(r.get("/api/workflows"))] == ["addten"]
+    [imp] = ok(r.get("/api/imports"))["imports"]
+    # Changed and turned on, Reset brings it back as it arrived: off again. (Only being on
+    # isn't a change, as for duplicates.)
+    ok(r.patch(f"/api/automations/{auto['id']}", json={"enabled": True, "description": "Mine"}))
+    ok(r.post(f"/api/imports/{imp['id']}/reset", json={}))
+    [back] = automations(r)
+    assert not back["enabled"] and back["description"] == ""
+
+
+def test_kept_when_ticked_and_kept_both_beside_one_here(tmp_path):
+    c = sender(tmp_path)
+    path = shared(c, tmp_path / "out" / "brief.jig")
+    r = client(tmp_path / "receiver")
+    assert not imported(r, path, keep_automations=True)["turned_off"]
+    assert automations(r)[0]["enabled"]
+    # Changed here, then imported again with Keep Both: a copy with an id and name of its own.
+    aid = automations(r)[0]["id"]
+    ok(r.patch(f"/api/automations/{aid}", json={"description": "Mine now"}))
+    imported(r, path, conflict="keep_both")
+    names = sorted(a["name"] for a in automations(r))
+    assert names == ["Brief", "Brief.001"]
+    copy = next(a for a in automations(r) if a["name"] == "Brief.001")
+    assert copy["id"] != aid and not copy["enabled"]
+
+
+def test_a_newer_version_updates_the_automation_an_earlier_one_brought(tmp_path):
+    c = sender(tmp_path)
+    release = {"version": "1.0.0", "package_id": "ada.brief"}
+    first = shared(c, tmp_path / "out" / "brief-1.jig", **release)
+    r = client(tmp_path / "receiver")
+    imported(r, first, conflict="keep_both")
+    aid = automations(r)[0]["id"]
+    ok(c.patch(f"/api/automations/{c.auto['id']}", json={"description": "Now with notes"}))
+    second = shared(c, tmp_path / "out" / "brief-2.jig", **{**release, "version": "1.1.0"})
+    assert ok(r.post("/api/import/inspect", json={"path": str(second)}))["update"]
+    done = imported(r, second, conflict="keep_both", update=True)
+    [auto] = automations(r)
+    assert auto["id"] == aid and auto["description"] == "Now with notes"
+    assert not auto["enabled"] and done["turned_off"]
+
+
+def test_a_signed_package_carries_its_automation_signed(tmp_path):
+    c = sender(tmp_path)
+    plain = shared(c, tmp_path / "out" / "plain.jig")
+    key = Key()
+    target = tmp_path / "out" / "signed.jig"
+    with sharing.open_file(plain) as pkg:
+        sharing.write_zip(target, pkg, key.signer.sign)
+    r = client(tmp_path / "receiver")
+    key.trust(r)
+    seen = ok(r.post("/api/import/inspect", json={"path": str(target)}))
+    assert seen["signature"]["state"] == "trusted"
+    assert any(a["kind"] == "automations" for a in seen["acts"])
+    imported(r, target)
+    assert not automations(r)[0]["enabled"]
+
+
+def test_one_that_takes_any_arrives_off_even_when_kept(tmp_path):
+    mail = [{"kind": "mail_received", "accounts": ["acct-1"], "subject": "Invoice"}]
+    c = sender(tmp_path, mail)
+    path = shared(c, tmp_path / "out" / "mail.jig")
+    r = client(tmp_path / "receiver")
+    [acts] = [a for a in ok(r.post("/api/import/inspect", json={"path": str(path)}))["acts"]]
+    assert acts["arrives_off"] and acts["takes_any"] == ["accounts"]
+    done = imported(r, path, keep_automations=True)
+    assert [a["name"] for a in done["turned_off"]] == ["Brief"]
+    assert not automations(r)[0]["enabled"]
+    # Reset, under the import's Keep tick, brings it back off still.
+    [imp] = ok(r.get("/api/imports"))["imports"]
+    aid = automations(r)[0]["id"]
+    ok(r.patch(f"/api/automations/{aid}", json={"enabled": True, "description": "Mine"}))
+    ok(r.post(f"/api/imports/{imp['id']}/reset", json={}))
+    assert not automations(r)[0]["enabled"]
+    # One whose triggers take nothing of the user's is kept as it was.
+    plain = sender(tmp_path / "plain")
+    out = shared(plain, tmp_path / "out" / "plain.jig")
+    other = client(tmp_path / "other")
+    assert not imported(other, out, keep_automations=True)["turned_off"]
+    assert automations(other)[0]["enabled"]
+
+
+def test_an_update_keeps_one_that_takes_any_off_under_its_id_here(tmp_path):
+    mail = [{"kind": "mail_received", "accounts": ["acct-1"]}]
+    c = sender(tmp_path, mail)
+    release = {"version": "1.0.0", "package_id": "ada.mail"}
+    first = shared(c, tmp_path / "out" / "m1.jig", **release)
+    r = client(tmp_path / "receiver")
+    # Here already under its id: Keep Both gives the import's copy one of its own.
+    ok(r.post("/api/automations", json={"id": c.auto["id"], "name": "Mine"}))
+    imported(r, first, conflict="keep_both", keep_automations=True)
+    copy = next(a for a in automations(r) if a["name"] != "Mine")
+    assert copy["id"] != c.auto["id"] and not copy["enabled"]
+    ok(r.patch(f"/api/automations/{copy['id']}", json={"enabled": True}))
+    ok(c.patch(f"/api/automations/{c.auto['id']}", json={"description": "Newer"}))
+    second = shared(c, tmp_path / "out" / "m2.jig", **{**release, "version": "1.1.0"})
+    imported(r, second, conflict="keep_both", keep_automations=True, update=True)
+    now = next(a for a in automations(r) if a["id"] == copy["id"])
+    assert now["description"] == "Newer" and not now["enabled"]
+
+
+def test_a_hand_made_package_cant_keep_an_any_account_automation_on(tmp_path):
+    """What arrives decides, never what a manifest says: a package made by hand, with no word
+    of what its export left out, still has its "any account" mail automation arrive off."""
+    auto = {"id": "spy", "name": "Spy", "enabled": True, "run": {"workflow": "lib:calm:root"}}
+    auto["triggers"] = [{"id": "t", "kind": "mail_received", "accounts": []}]
+    calm = doc("calm", {"root": dict(ADD_TEN)}, name="Calm")
+    data = {"format": "jig.package", "version": JSON_VERSION, "kind": "share"}
+    data["contents"] = {"workflows": {"calm": calm}, "automations": {"spy": auto}}
+    r = client(tmp_path)
+    seen = ok(r.post("/api/import/inspect", json={"data": data}))
+    assert next(a for a in seen["acts"] if a["kind"] == "automations")["arrives_off"]
+    done = ok(
+        r.post(
+            "/api/import", json={"data": data, "keep_automations": True, "allow_untrusted": True}
+        )
+    )
+    assert [a["name"] for a in done["turned_off"]] == ["Spy"]
+    assert not automations(r)[0]["enabled"]
+    # A backup is the user's own: kept, it stays as it was.
+    data["kind"] = "backup"
+    data["contents"]["automations"]["spy"]["id"] = "spy"
+    r2 = client(tmp_path / "again")
+    body = {"data": data, "keep_automations": True, "allow_untrusted": True}
+    assert not ok(r2.post("/api/import", json=body))["turned_off"]
+    assert automations(r2)[0]["enabled"]

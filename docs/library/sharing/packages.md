@@ -17,8 +17,9 @@ Starter Kit.jig
   fonts/7c1d….json               fonts/7c1d…/Aileron-Bold.woff2
   widgets/welcome.json           dashboards/home.json
   workspaces/w_x1.json           catalogues.json
+  automations/….json             (in a shared package, when chosen)
   (a backup only)
-  automations/….json             tasks/inbox.json
+  tasks/inbox.json
   chats/folders.json             chats/<id>.json
   database.surql                 layout.json
   projects/<id>.json
@@ -38,6 +39,7 @@ Starter Kit.jig
   "description": "A note for **Home** and a summarizer.",   // Markdown, shown on import
   "updated": "2026-10-07T04:52:31Z",     // when what it carries last changed
   "items": ["widget:welcome", "lib:default-summarize:root"], // a shared package: what was chosen
+                                         // (assets by key, automations as "automation:<id>")
   "package": { "id": "ada.starter-kit", "version": "1.2.0" },  // its author's (see Authors' versions)
   "database": { "tables": ["notes"] },   // a backup's
   "entries": { "workflows/default-summarize.json": { "size": 5120, "sha256": "…" }, "…": {} }

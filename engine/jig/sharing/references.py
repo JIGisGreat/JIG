@@ -9,7 +9,7 @@ from collections.abc import Callable
 from typing import Any
 
 from ..library import link_key, parse_key
-from .kinds import DOCUMENT_KINDS, PREFIXES
+from .kinds import AUTOMATION_PREFIX, DOCUMENT_KINDS, PREFIXES
 
 # A key to something kept one per file: `agent:<id>` and the like.
 _KEY = re.compile(
@@ -30,6 +30,15 @@ def reference(s: str) -> tuple[str, str] | None:
         return ("workflows", p[0]) if p else None
     m = _KEY.match(s)
     return (_KIND_OF[m.group(1)], m.group(2)) if m else None
+
+
+def item_reference(s: str) -> tuple[str, str] | None:
+    """The (kind, id) a package's chosen item names: a key, or an automation's `automation:<id>`,
+    which nothing names by key, so no document's use of it is followed."""
+    if s.startswith(AUTOMATION_PREFIX):
+        pid = s[len(AUTOMATION_PREFIX) :]
+        return ("automations", pid) if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", pid) else None
+    return reference(s)
 
 
 def group_target(wf: Any, ref: str, find: Callable[[str], Any]) -> tuple[Any, str] | None:
