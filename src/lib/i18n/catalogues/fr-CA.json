@@ -2924,6 +2924,7 @@
 	"From {a} to {b}: frames {start} to {end}.": "De {a} à {b} : images {start} à {end}.",
 	"From {name}": "De {name}",
 	"From {source}": "De {source}",
+	"From {time}": "Obtenus : {time}",
 	"From “{name}” and its collections; nothing is deleted": "De « {name} » et de ses collections; rien n'est supprimé",
 	"From “{name}”; it stays in the project": "De « {name} »; il reste dans le projet",
 	"Front": "Avant",

@@ -112,6 +112,7 @@ test('keeps a form’s results past a reload with Keep results (E152)', async ({
 	await header(page).getByRole('button', { name: 'Edit', exact: true }).click();
 	await placed.getByRole('button', { name: 'Run', exact: true }).click();
 	await expect(placed.getByText('JIG JOINS STRINGS')).toBeVisible();
+	await expect(placed.getByText(/^From /)).toHaveCount(0);
 	// The window shows it again as it was, and the result the engine kept, which nothing has run.
 	const runs: string[] = [];
 	page.on('request', (r) => {
@@ -119,6 +120,7 @@ test('keeps a form’s results past a reload with Keep results (E152)', async ({
 	});
 	await page.reload();
 	await expect(page.getByRole('group', { name: 'Text Basics' }).getByText('JIG JOINS STRINGS')).toBeVisible();
+	await expect(page.getByRole('group', { name: 'Text Basics' }).getByText(/^From Today /)).toBeVisible();
 	expect(runs).toEqual([]);
 });
 

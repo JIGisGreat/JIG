@@ -8,6 +8,7 @@
      shown, or on a timer while it's shown. -->
 <script lang="ts">
     import { missingText } from '#lib/app/errors.ts';
+    import { exact, when } from '#lib/app/when.ts';
 
     import { t } from '#lib/i18n/i18n.svelte.ts';
 
@@ -156,6 +157,9 @@
                 {/each}
                 {#if !outputs.length}
                     <div class="wf-muted">{t('Done. It has no outputs to show.')}</div>
+                {/if}
+                {#if result.kept}
+                    <div class="wf-muted" data-tooltip={exact(result.at / 1000)}>{t('From {time}', { time: when(result.at / 1000) })}</div>
                 {/if}
             </div>
         {:else if !result}

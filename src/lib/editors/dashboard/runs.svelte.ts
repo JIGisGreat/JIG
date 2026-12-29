@@ -20,6 +20,8 @@ export interface FormResult {
 	error: string | null;
 	/** When it was asked for (ms), so a dashboard shown twice runs once. */
 	at: number;
+	/** What Keep Results kept, not run this session: `at` is when it was kept. */
+	kept?: boolean;
 }
 
 /** Each form's last run, by `<dashboard id>/<placement id>`. */
@@ -36,7 +38,7 @@ export function resultOf(d: DashboardInfo, p: Placement): FormResult | undefined
 export function keptInto(d: DashboardInfo): void {
 	for (const p of d.placements) {
 		const key = resultKey(d.id, p.id);
-		if (p.kept && !results[key]) results[key] = { run: null, status: 'succeeded', outputs: p.kept.outputs, error: null, at: p.kept.at * 1000 };
+		if (p.kept && !results[key]) results[key] = { run: null, status: 'succeeded', outputs: p.kept.outputs, error: null, at: p.kept.at * 1000, kept: true };
 	}
 }
 
