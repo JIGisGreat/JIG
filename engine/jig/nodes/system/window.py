@@ -148,17 +148,19 @@ class PlaySound(Node):
     live=False,
     icon="lucide:circle-play",
     search=("play", "audio", "sound", "speech", "read aloud", "music", "listen"),
+    # One line, not the docstring: tooltips break where a docstring is wrapped.
+    description=(
+        "Play Media's sound in the window the run was started from, or the one used most recently "
+        "from an automation's run: what Speak Text says, a song, a video's sound (seeing a video is "
+        "the Media Player's). It plays in the background under the master volume, the status bar "
+        "saying what's playing with a button that stops it, and in place of what Play Media played "
+        "before. Mute holds it back, the window saying so; Do Not Disturb doesn't, as it's played on "
+        "purpose. Media that needs encoding first, a recipe with steps, is made ready before it "
+        "plays. Passes the Media through, so it can be linked on toward the Group Output (which is "
+        "what makes it run), and whether a window took it with Mute off."
+    ),
 )
 class PlayMedia(Node):
-    """Play Media's sound in the window the run was started from, or the one used most recently from
-    an automation's run: what Speak Text says, a song, a video's sound (seeing a video is the Media
-    Player's). It plays in the background under the master volume, the status bar saying what's
-    playing with a button that stops it, and in place of what Play Media played before. Mute holds
-    it back, the window saying so; Do Not Disturb doesn't, as it's played on purpose. Media that
-    needs encoding first, a recipe with steps, is made ready before it plays. Passes the Media
-    through, so it can be linked on toward the Group Output (which is what makes it run), and
-    whether a window took it with Mute off."""
-
     media = Input(
         "media",
         name="Media",
