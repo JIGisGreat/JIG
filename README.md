@@ -1,18 +1,39 @@
-# JIG
+<p align="center">
+  <img src=".github/readme/jig-icon-white.png" alt="JIG" title="JIG Logo" width="256">
+  <br><br>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-AGPLv3-blue.svg" alt="Licence: AGPLv3"></a>
+  <a href="https://github.com/JIGisGreat/JIG/releases/latest"><img src="https://img.shields.io/github/v/release/JIGisGreat/JIG" alt="Latest Release"></a>
+</p>
 
-**A local workbench for you and your agents.** Build workflows in a node editor, then run them by hand, on a schedule, from a dashboard, or hand them to an agent as tools. Everything JIG can do, a workflow can do, and everything a workflow can do, an agent can use.
+## A local workbench for you and your agents.
+
+Build workflows in a node editor, then run them by hand, on a schedule, from a dashboard, or hand them to an agent as tools. Everything JIG can do, a workflow can do, and everything a workflow can do, an agent can use.
 
 Its graph model is inspired by Blender's node system: every input a socket, evaluation pulled from one Group Output, groups as definitions with instances. Self-hosted and local first. The editor is SvelteKit + Svelte Flow; node logic runs in a Python engine.
 
-A jig is a tool built once to make a repeated job quick and exact, as a workflow is. (It also stands for *JIG is Great*.)
+A jig is a tool built once to make a repeated job quick and exact, as a workflow is. It also stands for *JIG is Great*.
+
+### Quick Links
+
+- [Website](https://jigisgreat.ca/)
+- [Documentation](https://docs.jigisgreat.ca)
+- [Docker Hub Image](https://hub.docker.com/r/jigisgreat/jig)
+- [GitHub](https://github.com/JIGisGreat/JIG/releases)
+
+To install and use it, see:
+
+- [Installing JIG](install/README.md)
+- [What JIG is](docs/what-jig-is.md)
+- [Getting started](docs/getting-started/README.md)
+
+See [docs/](docs/README.md) for the design documents (the principles are in [PHILOSOPHY.md](docs/PHILOSOPHY.md)), and [CLAUDE.md](CLAUDE.md) for the development guide.
+
+### Screenshots
 
 <!-- Screenshots are in .github/readme/, kept out of the image by .dockerignore. -->
-<p align="center"><img src=".github/readme/jig_features_the-node-editor.webp" alt="JIG's node editor showing a workflow in three frames: Pull latest changes with Git Pull, Process Feedback with a Chat node and Format String, and Commit and Push with Git Diff, Git Commit and Git Push, Save Text between them" width="900"></p>
-<p align="center"><img src=".github/readme/jig_features_layouts.webp" alt="JIG's Layout Editor with a site's Features page open: its components listed as a tree on the left, the page drawn in its template in the middle, and the selected Grid's properties on the right" width="900"></p>
-
-The docs are at [docs.jigisgreat.ca](https://docs.jigisgreat.ca), the image is [`jigisgreat/jig`](https://hub.docker.com/r/jigisgreat/jig) on Docker Hub, and each release is on [GitHub](https://github.com/JIGisGreat/JIG/releases).
-
-To install and use it, see [Installing JIG](install/README.md), then [What JIG is](docs/what-jig-is.md) and [Getting started](docs/getting-started/README.md). See [docs/](docs/README.md) for the design documents (the principles are in [PHILOSOPHY.md](docs/PHILOSOPHY.md)), and [CLAUDE.md](CLAUDE.md) for the development guide.
+|The Node Editor | Layout Editor |
+| --- | --- |
+| <img src=".github/readme/jig_features_the-node-editor.webp" alt="JIG's node editor showing a workflow in three frames: Pull latest changes with Git Pull, Process Feedback with a Chat node and Format String, and Commit and Push with Git Diff, Git Commit and Git Push, Save Text between them" width="900">| <img src=".github/readme/jig_features_layouts.webp" alt="JIG's Layout Editor with a site's Features page open: its components listed as a tree on the left, the page drawn in its template in the middle, and the selected Grid's properties on the right" width="900"> |
 
 ## Requirements
 
