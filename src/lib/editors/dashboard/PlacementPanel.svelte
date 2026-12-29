@@ -162,7 +162,7 @@
 
     <Switch compact label={t('Show inputs')} checked={placement.inputs} onchange={(v) => change({ inputs: v }, v ? t('Show Inputs') : t('Hide Inputs'))} />
 
-    <div data-tooltip={tip('Its last results are saved, so they’re still there after a reload or a restart; off, they last the session')}>
+    <div data-tooltip={tip('Its last results are saved, so they’re still there after a reload or a restart; off, they last the session. Turning it off drops what it kept')}>
         <Switch compact label={t('Keep results')} checked={placement.keep_results === true} onchange={(v) => change({ keep_results: v }, v ? t('Keep Results') : t('Stop Keeping Results'))} />
     </div>
 

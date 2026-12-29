@@ -3390,7 +3390,7 @@
 	"Its folder: a plain static site any web server can serve": "Son dossier : un site statique simple que tout serveur Web peut servir",
 	"Its frame, from 0": "Son image, à partir de 0",
 	"Its instances show the group icon": "Ses instances affichent l'icône du groupe",
-	"Its last results are saved, so they’re still there after a reload or a restart; off, they last the session": "Ses derniers résultats sont enregistrés, pour qu’ils soient encore là après un rechargement ou un redémarrage; désactivé, ils durent la session",
+	"Its last results are saved, so they’re still there after a reload or a restart; off, they last the session. Turning it off drops what it kept": "Ses derniers résultats sont enregistrés, pour qu’ils soient encore là après un rechargement ou un redémarrage; désactivé, ils durent la session. Le désactiver supprime ce qu’il a gardé",
 	"Its layout has changes the Layout Editor hasn’t saved: publishing saves them first": "Sa mise en page a des modifications que l’Éditeur de mises en page n’a pas enregistrées : publier les enregistre d’abord",
 	"Its layout has changes the Layout Editor hasn’t saved: publishing saves them first.": "Sa mise en page a des modifications que l’Éditeur de mises en page n’a pas enregistrées : publier les enregistre d’abord.",
 	"Its layout is deleted, with what it’s made of. Undo puts it back.": "Sa mise en page est supprimée, avec ce qui la compose. Annuler la remet.",

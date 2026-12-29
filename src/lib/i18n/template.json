@@ -17498,7 +17498,7 @@
 			"src/lib/graph/NodePanel.svelte"
 		]
 	},
-	"Its last results are saved, so they’re still there after a reload or a restart; off, they last the session": {
+	"Its last results are saved, so they’re still there after a reload or a restart; off, they last the session. Turning it off drops what it kept": {
 		"used": [
 			"src/lib/editors/dashboard/PlacementPanel.svelte"
 		]
