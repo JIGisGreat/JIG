@@ -26,6 +26,10 @@ FILE = "results.json"
 # A run's end and a dashboard's save may change one file at once.
 _held = threading.Lock()
 
+# When the newest of each form's runs to end was queued, by (file, placement). Runs don't outlive
+# the engine, so neither need this.
+_newest: dict[tuple[Path, str], float] = {}
+
 
 class KeptResults:
     """Each dashboard's kept results, `{placement id: {"outputs", "at"}}`, a file beside its
@@ -47,6 +51,16 @@ class KeptResults:
             kept = self.read(did)
             kept[pid] = {"outputs": outputs, "at": at}
             self._write(did, kept)
+
+    def newest(self, did: str, pid: str, queued_at: float) -> bool:
+        """Whether a run of the form that has ended was queued no earlier than every one that
+        ended before it, so what it gave is the latest."""
+        with _held:
+            key = (self._path(did), pid)
+            if queued_at < _newest.get(key, 0):
+                return False
+            _newest[key] = queued_at
+            return True
 
     def only(self, did: str, pids: Iterable[str]) -> None:
         """Let go of every form's but those of `pids`; none left, the file goes."""

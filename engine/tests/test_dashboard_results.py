@@ -90,9 +90,11 @@ def test_a_failed_run_lets_go_of_them_and_a_stopped_one_leaves_them(tmp_path):
         ops = state(c).ops
         d = make_dashboard(c, placements=[form()])
         ops.kept_results.keep(d["id"], "f", {"y": 1}, 0)
-        ops._results_of(d["id"], "f", SimpleNamespace(status="cancelled", outputs=None, queued_at=1))
+        cancelled = SimpleNamespace(status="cancelled", outputs=None, queued_at=1)
+        ops._results_of(d["id"], "f", cancelled)
         assert placed(c, d)["f"]["kept"]["outputs"] == {"y": 1}
-        ops._results_of(d["id"], "f", SimpleNamespace(status="failed", outputs=None, queued_at=2))
+        failed = SimpleNamespace(status="failed", outputs=None, queued_at=2)
+        ops._results_of(d["id"], "f", failed)
         assert "kept" not in placed(c, d)["f"]
 
 

@@ -255,9 +255,6 @@ class OperationsBase:
         self.untrusted = agents.Untrusted(paths.untrusted)
         self.allowed_read: dict[tuple[str, str], int] = {}
         self.likeness_given: set[str] = set()  # pictures whose person agreed (`ask_likeness`)
-        # When the newest run of each form with Keep Results to end was queued, by (dashboard,
-        # placement): an older one ending after it changes nothing (`board_runs._results_of`).
-        self.results_as_of: dict[tuple[str, str], float] = {}
         # Work that finishes after a run (saving a chat's reply).
         self.background: set[asyncio.Task] = set()
 

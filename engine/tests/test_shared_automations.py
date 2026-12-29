@@ -97,7 +97,8 @@ def test_a_folder_outside_the_files_folder_and_a_project_are_left_out():
         auto["triggers"] = [{"id": "t", "kind": "file_changed", "folder": folder}]
         out = sharing.shared_automation(auto, files)
         assert out["triggers"][0]["folder"] == kept, folder
-        assert sharing.arrives_off(out, files) == (not kept), folder  # none chosen: off whatever's kept
+        # None chosen: off whatever's kept.
+        assert sharing.arrives_off(out, files) == (not kept), folder
         assert out["project"] is None
     assert auto["project"] == "project:p1"  # a copy
 

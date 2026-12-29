@@ -105,9 +105,8 @@ class BoardRunOps(OperationsBase):
             return
         if run.status not in ("succeeded", "failed"):
             return
-        if run.queued_at < self.results_as_of.get((did, pid), 0):
+        if not self.kept_results.newest(did, pid, run.queued_at):
             return
-        self.results_as_of[(did, pid)] = run.queued_at
         if run.status == "succeeded" and run.outputs is not None:
             outputs = {k: jsonable(v) for k, v in run.outputs.items()}  # as its event gave them
             self.kept_results.keep(did, pid, outputs, time.time())
