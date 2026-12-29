@@ -45,7 +45,8 @@ class PostListOps(OperationsBase):
         order: str = "newest",
     ) -> dict[str, Any]:
         """The published posts a Posts list with these settings shows, as it gives them: each
-        a Title, Link (from the site's home), Date, Summary, Tags, Address and Type; of a post
+        a Title, Link (from the site's home), Date, Summary, Tags, Address and Type, and its
+        record's other fields but its Body; of a post
         type by its id or name, or every type's; with a tag, or any; newest, oldest or by
         title; 5 at first, 100 at most."""
         s = self._site(site)

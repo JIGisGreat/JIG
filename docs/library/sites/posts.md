@@ -20,12 +20,13 @@ A post is a record in one of the site's tables, drawn in a web template when it'
 **Publish Post** draws a post in its web template, as Publish Page draws a Page (`publish_post`, `sites/posts.py`).
 
 - The template's parameters are given the post's fields by name, as a mail merge's are ([layout-editor.md](../../editors/layout-editor/running-and-rendering.md#filling)). So a parameter Body bound to a Markdown component shows its body.
+- A field of your own, such as `hero_image`, is filled in the Sites editor's sidebar once the template has a parameter of its name ([The sidebar](../../editors/sites/list-and-sidebar.md#the-sidebar)).
 - With no template, it's refused: "has no template for its posts: choose its Post Template in the Sites editor's Settings (Update Site's Template)".
 - Its record is marked published, with its address.
 - Published again after its address changed, the page moves, leaving a redirect as Move Page does.
 - A post can't take another page's address.
 
-**Changed since.** A record changed after it's published isn't published again until Publish Post is run. **List Posts** gives each post's status, date, address and web address, and whether it's **changed** since, by a hash of its fields kept with its page.
+**Changed since.** A record changed after it's published isn't published again until Publish Post is run. **List Posts** gives each post's status, date, address and web address, and whether it's **changed** since, by a hash of its fields kept with its page. It also gives the record's other fields by their names, one of the same name as its own left out.
 
 **Scheduling and the rest:**
 
@@ -131,7 +132,9 @@ Posts is the first type, made of the site's own fields as before, so a site from
 | **Pages** | The site's pages for a menu, each a Title, Link, Address and Current (the page it's on): its [Menu](publishing.md#links-to-the-sites-pages)'s, or every top Page by [Order](a-site.md#order) then title |
 | **Breadcrumbs** | A [subpage](a-site.md#subpages)'s way down from the site's home through its parent Pages to itself, each a Label and Link; none for a page at the top |
 
-**What a list shows is what's published.** Each post page keeps its title, summary, date and tags as Publish Post drew it, and the lists are made from those. So a record changed since isn't seen until it's published again, as its own page isn't. A page keeps what its lists were given, as a hash.
+**A post's own fields** are in its item too, under the record's names, so a Repeat's parameter **Hero Image** takes a record's `hero_image` as a post's template does. One named as an item's own (Title, Link, Date, Summary, Tags, Address or Type, case and spaces aside) is left out, the item's own winning. So are `id`, `status` and the **Body**: it's the post page's, and in every list it would have each page listing the post drawn again at every edit of its text. In a List, or a Table with no columns named, they show with the rest.
+
+**What a list shows is what's published.** Each post page keeps its title, summary, date, tags and own fields as Publish Post drew it, and the lists are made from those. So a record changed since isn't seen until it's published again, as its own page isn't. A post published before pages kept its own fields gives them once it's published again, or by Publish Again while it's unchanged. A page keeps what its lists were given, as a hash.
 
 **After a post is published, moved or unpublished**, and after a page is moved, every page whose lists would now differ is drawn again with them, its other values as it was published. The tag pages, the feed and the index follow, in the background, a site at a time (`operations/spans.py`). One that fails is logged and left as it was. Related posts go by nearness in date, so that a new post changes only its neighbours' lists, not every one sharing a tag.
 

@@ -73,7 +73,7 @@ Pages and Posts are each a list (`site-rows.ts`): a row for each page, post, ind
 
 **The Page tab** shows the row:
 
-- **A post:** its title, address, visibility, template (Default, or a web template of its own), date and time, tags and summary. Each is its record's field, sent as it settles ([Writing a post](writing-and-undo.md)).
+- **A post:** its title, address, visibility, template (Default, or a web template of its own), date and time, tags and summary. Each is its record's field, sent as it settles ([Writing a post](writing-and-undo.md)). Then a field for each other parameter of the web template it's drawn in (its own, else its tags', its type's or the site's), with its type's widget, a picture's or a date's where that's what's bound to it. It writes the record's field of the parameter's name, or a new one (**Hero Image** as `hero_image`); emptied, the field is removed and the parameter's default is drawn. What JIG fills (Title, Body, Date, Related, Latest…) has none.
 - **A page:** its address and visibility; its layout and the web template it was drawn in, each with Open in Layout Editor; and its theme, the layout's own or else the site's, which the Layout Editor and Settings change.
 - **An index page:** what it lists, with **Choose in Settings**.
 

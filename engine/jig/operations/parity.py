@@ -1313,6 +1313,12 @@ PARITY: tuple[Capability, ...] = (
         ("sites.visibility", "sites.again"),
     ),
     Capability(
+        "The fields a post's template asks for, for the Sites editor's sidebar",
+        ("GET /api/sites/{site_id}/posts/fields",),
+        why_no_node="It says which fields a form shows; a workflow reads the template's "
+        "parameters with Read Layout, and writes a post's fields with Update Record",
+    ),
+    Capability(
         "List, publish, schedule, unpublish and move a site's posts",
         (
             "GET /api/sites/{site_id}/posts",

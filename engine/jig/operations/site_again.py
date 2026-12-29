@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from .. import sites
-from ..sites import spans
+from ..sites import posts, spans
 from .base import Cause, NotFound, OperationsBase
 from .sites import _address
 
@@ -104,5 +104,9 @@ class SiteAgainOps(OperationsBase):
             if template != p.layout:
                 await self.publish_post(s.key, p.post, cause)
                 return True
+            # Its record's other fields for the lists, while it's as it was published: a post
+            # published before pages kept them has none.
+            if posts.post_hash(r) == p.hash:
+                p = p.model_copy(update={"fields": spans.own_fields(r)})
         given = lists.values(p.spans, p.address, p.post, p.tag, spans.kind_of(p))
         return await self._drawn_again(s, p, given, AGAIN, cause, lists)

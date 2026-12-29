@@ -1,26 +1,20 @@
 """A site's posts (docs/library/sites/posts.md): records in the table the site names, written
-with the record operations, each drawn in a Web Template when it's published; scheduled ones
-published at their time by `watch_posts`, and moved and unpublished as pages are."""
+with the record operations, each drawn in a Web Template when it's published, and moved and
+unpublished as pages are; scheduled ones are `post_watching.py`'s."""
 
 from __future__ import annotations
 
-import asyncio
-import contextlib
 from datetime import UTC, datetime
 from typing import Any
 
 from .. import database, layouts, sites
 from ..sites import post_types, posts, spans
 from .base import Cause, Invalid, NotFound, OperationsBase, describe, user
-from .layout_filling import _item_values
+from .layout_filling import _item_keys, _item_values, _plain
 from .sites import _address
 
-# How often scheduled posts are looked for, in seconds.
-POST_TICK = 30.0
 # The posts a listing gives at most, the database's own limit.
 MAX_POSTS = 1000
-# Who publishes a scheduled post.
-JIG: Cause = {"kind": "jig"}
 
 
 def _iso(at: datetime) -> str:
@@ -105,18 +99,43 @@ class PostOps(OperationsBase):
         w = self.layouts.get(key) if key else None
         return w.key if w is not None else key
 
+    async def post_fields(self, site: str, post: str) -> dict[str, Any]:
+        """The fields a post's template asks for beside those JIG fills: each parameter of the
+        Web Template it's drawn in, but for the record's that are edited already and those given
+        what spans pages, with the record field that gives it, or with none, the one to write."""
+        s = self._site(site)
+        r = await self._post(s, post)
+        key = self._template_key(r, s)
+        w = self.layouts.get(key) if key else None
+        if w is None:
+            return {"template": key, "fields": []}
+        record = {k: v for k, v in r.items() if not k.startswith("$")}
+        keys = _item_keys(record, w.parameters)
+        spanned = spans.wanted(w.parameters, s=s)
+        own = {_plain(n) for n in (*posts.EDITED, *posts.KEPT_APART)}
+        fields = [
+            {
+                "key": keys.get(p.id) or posts.new_field(p.name) or p.id,
+                "param": p.model_dump(mode="json"),
+            }
+            for p in w.parameters
+            if p.id not in spanned and _plain(p.id) not in own and _plain(p.name) not in own
+        ]
+        return {"template": key, "fields": fields}
+
     def _post_info(
         self, s: sites.Site, r: dict[str, Any], looks: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         """A post as List Posts gives it: its record's id, title, status, date and address,
         and where it's published, when, and whether it's changed since; whether it's
-        unlisted, the Web Template it's drawn in, whether its page is `behind` it, and its tags."""
+        unlisted, the Web Template it's drawn in, whether its page is `behind` it, and its tags;
+        and its record's other fields by their names, one of the same name as these left out."""
         page = s.post_page(r["id"])
         base = self._site_url(s)
         template = self._template_key(r, s)
         looks = {} if looks is None else looks
         behind = page is not None and self._behind(s, page, looks, template)
-        return {
+        info = {
             "id": r["id"],
             "title": r.get("title") or "",
             "status": posts.status(r),
@@ -131,11 +150,17 @@ class PostOps(OperationsBase):
             "type": (s.type_for(r["id"]) or s.types()[0]).id,
             "tags": posts.tags_of(r),
         }
+        mine = {spans.plain(k) for k in info}
+        other = {k: v for k, v in r.items() if not k.startswith("$") and spans.plain(k) not in mine}
+        return info | other
 
-    async def list_posts(self, site: str, start: int = 0, post_type: str = "") -> dict[str, Any]:
+    async def list_posts(
+        self, site: str, start: int = 0, post_type: str = "", body: bool = True
+    ) -> dict[str, Any]:
         """A site's posts of one post type (Posts, given none), the latest first: each one's id,
         title, status (draft, scheduled or published), date and address, where it's published
-        and whether it's changed since; and how many there are."""
+        and whether it's changed since, and its record's other fields (but its Body, without
+        `body`); and how many there are."""
         s = self._site(site)
         t = self._post_type(s, post_type)
         if not t.table:
@@ -146,6 +171,9 @@ class PostOps(OperationsBase):
             )
         looks: dict[str, Any] = {}
         listed = [self._post_info(s, self._record(r), looks) for r in found]
+        if not body:
+            for p in listed:
+                p.pop("body", None)
         return {"posts": listed, "total": total}
 
     def _post_type(self, s: sites.Site, ref: Any) -> post_types.PostType:
@@ -226,6 +254,7 @@ class PostOps(OperationsBase):
             spans.tag_list(r.get("tags")),
             unlisted=bool(r.get("unlisted")),
             type=kind.id,
+            fields=spans.own_fields(fields),
         )
         # Its Date is its day, as the lists give it (docs/library/sites/posts.md#what-spans-pages).
         own = _item_values({**fields, "date": entry.day}, t.parameters)
@@ -270,6 +299,7 @@ class PostOps(OperationsBase):
             slots=slots,
             image=image,
             post_type=mine,
+            fields=spans.own_fields(updated),
         )
         message = f"Published the post “{title}” at {at} in “{s.name}”"
         moved_from = current.address if current is not None and current.address != at else ""
@@ -355,42 +385,3 @@ class PostOps(OperationsBase):
                 site={"key": s.key, "name": s.name},
             )
         return self._post_info(self._site(s.id), r)
-
-    # ── Scheduled posts ─────────────────────────────────────────────────────
-
-    async def publish_due_posts(self, now: datetime | None = None) -> list[str]:
-        """Every site's scheduled posts whose time has come, published; the ids published.
-        One that fails is logged and stays scheduled, tried again next time."""
-        now = now or datetime.now(UTC)
-        done: list[str] = []
-        for s in self.sites.list():
-            found = []
-            for t in s.types():
-                if t.table:
-                    got, _ = await self.database.list(
-                        t.table, where={"status": posts.SCHEDULED}, limit=MAX_POSTS
-                    )
-                    found += got
-            for r in found:
-                r = self._record(r)
-                due = posts.when(r.get("date"))
-                if due is None or due > now:
-                    continue
-                try:
-                    await self.publish_post(s.key, r["id"], JIG)
-                    done.append(r["id"])
-                except Exception as e:
-                    self.log.error(
-                        f"Couldn't publish the scheduled post {r['id']} in “{s.name}”: {e}",
-                        source="jig",
-                    )
-        return done
-
-    async def watch_posts(self) -> None:
-        """Publish scheduled posts as their time comes, those missed while JIG was stopped
-        first, for as long as the engine runs."""
-        self.__dict__["_spread_loop"] = asyncio.get_running_loop()
-        while True:
-            with contextlib.suppress(database.DatabaseError):  # gone a moment: next time
-                await self.publish_due_posts()
-            await asyncio.sleep(POST_TICK)

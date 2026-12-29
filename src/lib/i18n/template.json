@@ -1439,6 +1439,11 @@
 			"src/lib/editors/sites/MenuField.svelte"
 		]
 	},
+	"A parameter added to a post’s web template has a field in the post’s sidebar, so you can fill it as you write. And a list of posts, and List Posts, give every field of a post’s record by its name, beside its title, link and date; a published list leaves out the Body. For posts published before, choose Publish Again.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A password, hidden as it’s typed and kept out of the run’s record and the log; Change fires on Enter or leaving it": {
 		"used": [
 			"src/lib/editors/layout/controls.ts"
@@ -1532,6 +1537,11 @@
 	"A post’s Body goes into its Content slot. Each of these is given to a parameter of its name:": {
 		"used": [
 			"src/lib/editors/layout/GivenSection.svelte"
+		]
+	},
+	"A post’s own fields": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"A profile that’s gone": {
@@ -58970,7 +58980,7 @@
 			"node:sites.page_site"
 		]
 	},
-	"node\u0004A site's posts of one post type, Posts at first, the latest first (up to 1,000 from\nStart): each one's record id, title, status (draft, scheduled or published), date, address,\nweb address, when it was published, whether its record has changed since, and its tags. A\npost is a\nrecord in the table Get Site names as its posts (another post type's, its post_types'\ntable); Create Record and Update Record write them (title, body, summary, date, tags,\naddress, and template for a Web Template of its own).": {
+	"node\u0004A site's posts of one post type, Posts at first, the latest first (up to 1,000 from\nStart): each one's record id, title, status (draft, scheduled or published), date, address,\nweb address, when it was published, whether its record has changed since, its tags, and its\nrecord's other fields by their names. A post is a record in the table Get Site names as its\nposts (another post type's, its post_types' table); Create Record and Update Record write\nthem (title, body, summary, date, tags, address, and template for a Web Template of its\nown).": {
 		"used": [
 			"node:sites.list_posts"
 		]
@@ -87519,7 +87529,7 @@
 			"node:prompts.list"
 		]
 	},
-	"node\u0004The published posts of a site that a list set to show Posts would show, as it gives them:\neach a title, link (from the site's home), date, summary, tags, address and type. Unlisted\nposts and drafts are left out.": {
+	"node\u0004The published posts of a site that a list set to show Posts would show, as it gives them:\neach a title, link (from the site's home), date, summary, tags, address and type, and its\nrecord's other fields by their names, as published, but not its body. Unlisted posts and\ndrafts are left out.": {
 		"used": [
 			"node:sites.published_posts"
 		]

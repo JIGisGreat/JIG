@@ -36,9 +36,11 @@ export class PostDraft {
 	readonly id: string;
 	record = $state.raw<DbRecord | null>(null);
 	fields = $state<PostFields>(fieldsOf({}));
+	/** Every field of the record, those typed here over it, for its template's parameters. */
+	values = $state.raw<Record<string, unknown>>({});
 	/** Couldn't be read: deleted, or the database is away. */
 	missing = $state(false);
-	#waiting: Partial<Record<keyof PostFields, unknown>> = {};
+	#waiting: Record<string, unknown> = {};
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	#stop: () => void;
 
@@ -58,6 +60,7 @@ export class PostDraft {
 		if (!r || Object.keys(this.#waiting).length) return;
 		this.record = r;
 		this.fields = fieldsOf(r);
+		this.values = r;
 	}
 
 	/** A field changed: shown at once, sent once typing settles (`now`, at once). */
@@ -69,6 +72,16 @@ export class PostDraft {
 		else this.#timer = setTimeout(() => void this.flush(), SETTLE);
 	}
 
+	/** A field of the user's own changed, one its template asks for, sent once typing settles;
+	    empty takes it off the record, so the parameter's default is what's drawn. */
+	setField(key: string, value: unknown): void {
+		const got = value === '' ? null : value;
+		this.values = { ...this.values, [key]: got };
+		this.#waiting[key] = got;
+		clearTimeout(this.#timer);
+		this.#timer = setTimeout(() => void this.flush(), SETTLE);
+	}
+
 	/** What's waiting sent now, one step. */
 	async flush(): Promise<void> {
 		clearTimeout(this.#timer);
@@ -77,7 +90,11 @@ export class PostDraft {
 		if (!this.record || !Object.keys(changes).length) return;
 		const name = 'title' in changes && Object.keys(changes).length === 1 ? t('Rename Post') : t('Change Post');
 		const got = await updateRecord(this.record, changes, name);
-		if (got) this.record = got;
+		if (got) {
+			this.record = got;
+			// What's typed since is still ahead of the record.
+			this.values = { ...got, ...this.#waiting };
+		}
 	}
 
 	/** Sent what's waiting, and stopped following. */

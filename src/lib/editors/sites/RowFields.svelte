@@ -23,6 +23,7 @@
     import type { SitesView } from './sites-view.svelte.ts';
     import ListPageFields from './ListPageFields.svelte';
     import PageFields from './PageFields.svelte';
+    import PostParameters from './PostParameters.svelte';
     import WhenField from './WhenField.svelte';
 
     interface Props {
@@ -104,6 +105,9 @@
             {#key row.key}
                 <TextArea compact label={t('Summary')} height="4rem" value={draft.fields.summary} oninput={(e) => draft.set('summary', text(e))} onkeydown={stop} />
             {/key}
+            {#if row.post?.template}
+                <PostParameters {site} {draft} template={row.post.template} />
+            {/if}
         {:else}
             <div class="rf-line">
                 <span class="rf-muted">{row.kind === 'page' ? t('Layout') : t('Drawn In')}</span>

@@ -21,6 +21,9 @@ DRAFT, SCHEDULED, PUBLISHED = "draft", "scheduled", "published"
 STATUSES = (DRAFT, SCHEDULED, PUBLISHED)
 # What a record holds that isn't what's drawn: changing them isn't a change to the post.
 KEPT_APART = ("id", "status")
+# The fields of a post's record that JIG reads and the writer and its sidebar edit: a template's
+# parameter of one of these names has no field of its own beside them (`post_fields`).
+EDITED = ("title", "body", "summary", "tags", "date", "address", "template", "unlisted")
 
 
 def status(record: dict[str, Any]) -> str:
@@ -132,6 +135,12 @@ def made_address(
         n += 1
         at = filled(f"{base}-{n}")
     return at
+
+
+def new_field(name: str) -> str:
+    """The record field a parameter is given when the post has none for it: its name as a field's
+    is written, `Hero Image` as `hero_image`."""
+    return re.sub(r"[\s-]+", "_", name.strip().lower())
 
 
 def post_hash(record: dict[str, Any]) -> str:

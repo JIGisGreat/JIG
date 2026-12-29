@@ -197,3 +197,52 @@ def test_a_posts_list_settings_are_read_as_set(tmp_path):
         plain = {"id": "c2", "type": "linklist", "parent": None, "props": {}, "on": {}}
         w = ops.layouts.get(with_list(ops, "page", "Q", plain))
         assert post_lists.settings(w.every_component()[0], w.parameters) is None
+
+
+def test_a_posts_own_fields_reach_its_lists_under_their_names(tmp_path):
+    with client(tmp_path) as c:
+        ops, key, _, _ = blog(c)
+        table = ops.sites.get(key).types()[0].table
+        record = {"title": "Cats", "date": "2026-01-01", "body": "Long", "Hero Image": "cat.png"}
+        # A field named as one an item gives itself is the item's, not the record's.
+        record |= {"Link": "https://example.com", "type": "Mine"}
+        rid = call(c, ops.create_record, table, record)["id"]
+        side = posts_list(count=5)
+        about = with_list(ops, "page", "About", side)
+        call(c, ops.publish_page, key, about, "/about/")
+        call(c, ops.publish_post, key, rid)
+        call(c, ops.spread_settled, key)
+
+        [got] = given(ops, "/about/")[about]["c1"]
+        assert got["Hero Image"] == "cat.png"
+        assert got["link"] == "../2026/cats/" and got["type"] == "posts" and "Link" not in got
+        assert "body" not in got and "status" not in got and "id" not in got
+        [shown] = ops.published_posts(key)["posts"]
+        assert shown["Hero Image"] == "cat.png"
+
+        [info] = call(c, ops.list_posts, key)["posts"]
+        assert info["Hero Image"] == "cat.png" and info["body"] == "Long"
+        assert info["type"] == "posts" and "Link" in info  # List Posts gives no link of its own
+        sid = ops.sites.get(key).id
+        [bare] = c.get(f"/api/sites/{sid}/posts", params={"body": False}).json()["posts"]
+        assert "body" not in bare and bare["Hero Image"] == "cat.png"
+
+
+def test_publish_again_gives_the_lists_the_fields_of_a_post_published_without_them(tmp_path):
+    with client(tmp_path) as c:
+        ops, key, _, _ = blog(c)
+        table = ops.sites.get(key).types()[0].table
+        rid = call(c, ops.create_record, table, {"title": "Cats", "image": "cat.png"})["id"]
+        about = with_list(ops, "page", "About", posts_list())
+        call(c, ops.publish_page, key, about, "/about/")
+        call(c, ops.publish_post, key, rid)
+        call(c, ops.spread_settled, key)
+        # As a post published before pages kept its fields.
+        s = ops.sites.get(key)
+        page = s.post_page(rid)
+        s.replace(page, fields={})
+        ops.sites.put(s)
+
+        call(c, ops.publish_again, key)
+        call(c, ops.spread_settled, key)
+        assert given(ops, "/about/")[about]["c1"][0]["image"] == "cat.png"

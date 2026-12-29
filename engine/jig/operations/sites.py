@@ -147,7 +147,7 @@ class SiteOps(OperationsBase):
         mine_of: dict[str, str] = self._page_owners() if owners is None else owners
         left: dict[str, Any] = {"format": True, "version": True}
         if not values:
-            left["pages"] = {"__all__": {"values", "slots"}}
+            left["pages"] = {"__all__": {"values", "slots", "fields"}}
         out = s.model_dump(mode="json", exclude=left)
         looks: dict[str, Any] = {}
         for p, page in zip(out["pages"], s.pages, strict=True):

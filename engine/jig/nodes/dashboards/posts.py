@@ -21,11 +21,11 @@ def _post(info: dict[str, Any]) -> dict:
 class ListPosts(Node):
     """A site's posts of one post type, Posts at first, the latest first (up to 1,000 from
     Start): each one's record id, title, status (draft, scheduled or published), date, address,
-    web address, when it was published, whether its record has changed since, and its tags. A
-    post is a
-    record in the table Get Site names as its posts (another post type's, its post_types'
-    table); Create Record and Update Record write them (title, body, summary, date, tags,
-    address, and template for a Web Template of its own)."""
+    web address, when it was published, whether its record has changed since, its tags, and its
+    record's other fields by their names. A post is a record in the table Get Site names as its
+    posts (another post type's, its post_types' table); Create Record and Update Record write
+    them (title, body, summary, date, tags, address, and template for a Web Template of its
+    own)."""
 
     site = Input(str, suggest="sites", description=SITE)
     post_type = Input(
@@ -47,8 +47,9 @@ class ListPosts(Node):
 @node("sites.published_posts", label="Published Posts", category="Sites", cache=False)
 class PublishedPosts(Node):
     """The published posts of a site that a list set to show Posts would show, as it gives them:
-    each a title, link (from the site's home), date, summary, tags, address and type. Unlisted
-    posts and drafts are left out."""
+    each a title, link (from the site's home), date, summary, tags, address and type, and its
+    record's other fields by their names, as published, but not its body. Unlisted posts and
+    drafts are left out."""
 
     site = Input(str, suggest="sites", description=SITE)
     post_type = Input(

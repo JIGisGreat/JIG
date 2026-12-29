@@ -229,3 +229,28 @@ def test_latin_letters_are_spelled_out_and_symbols_left_out():
     assert posts.slug("Launch day 🚀") == "launch-day" and posts.slug("10°C") == "10c"
     assert posts.slug("🐈") == "post" and posts.slug("Prices in €") == "prices-in"
     assert spans.tag_list("cats, cats 🐈, Cats") == ["cats"]
+
+
+def test_a_posts_template_asks_for_fields_beside_those_jig_fills(tmp_path):
+    with client(tmp_path) as c:
+        ops = state(c).ops
+        names = ["Title", "Body", "Hero Image", "Latest Projects", "All Tags", "Image", "Type"]
+        parameters = [{"id": f"p{i}", "name": n, "type": "string"} for i, n in enumerate(names)]
+        template = ops.create_layout(
+            {"type": "web_template", "name": "Post", "parameters": parameters}
+        )["key"]
+        types = [{"name": "Projects"}]
+        site = call(c, ops.create_site, {"name": "Blog", "template": template})
+        call(c, ops.update_site, site["key"], {"post_types": types})
+        record = {"title": "Cats", "image": "cat.png"}
+        rid = call(c, ops.create_record, site["posts"], record)["id"]
+
+        got = call(c, ops.post_fields, site["key"], rid)
+        assert got["template"] == template
+        fields = {f["param"]["name"]: f["key"] for f in got["fields"]}
+        assert fields == {"Hero Image": "hero_image", "Image": "image", "Type": "type"}
+        # A field the record has is matched as the post's page matches it, by id first.
+        call(c, ops.update_record, rid, {"HeroImage": "a.png", "p6": "x"})
+        r = c.get(f"/api/sites/{site['id']}/posts/fields", params={"post": rid})
+        fields = {f["param"]["name"]: f["key"] for f in r.json()["fields"]}
+        assert fields["Hero Image"] == "HeroImage" and fields["Type"] == "p6"
