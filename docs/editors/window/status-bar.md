@@ -9,7 +9,7 @@ The status bar is the window's footer. It shows the project, the shortcuts for t
 - **On the left:** the window's [project](../../library/projects.md#being-in-a-project) (*No Project* outside one), which the folded project selector doesn't say, then shortcut hints for the editor under the pointer: as many as fit whole, the rest left out rather than cut through. They follow what's under a still pointer too: after a key or a click (a workspace switched, Edit mode turned on), the area under where the pointer last was is the one they're for, as are the shortcuts.
 - **In the middle:** the run in progress ([graph/execution/run-queue.md](../../graph/execution/run-queue.md)) or the last run's outcome (a chat's turn named by its chat, "The reply in “Garden plan”", not by its agent's behaviour), or for a few seconds a short note the window made without a toast: what an undo did, what Ctrl+C copied in the node editor, why a link let go on a socket was refused, or why a run couldn't start (`app/status-note.svelte.ts`). Such a note shows over a run's progress too, until it goes. Before it is a bell with the number of messages not seen yet, or a pulsing "1 waiting" while an agent waits for an answer. Clicking it opens [System Notifications](#system-notifications).
 - **On the right:**
-  - [dictation](#dictation) and a reply [read aloud](../chat/composer.md#reading-aloud), while they're on, each stopped by a click;
+  - [dictation](#dictation), a reply [read aloud](../chat/composer.md#reading-aloud) and [Media a workflow plays](#playing-media), while they're on, each stopped by a click;
   - the **Voice Notes** button, which records a [voice note](../file-browser/previews.md#voice-notes) into Voice Notes, with its pop-up over it; while it records, it shows the time, and a click stops and saves it;
   - then the engine connection and version.
 
@@ -71,6 +71,12 @@ Desktop notifications are off until turned on in Preferences › Interface › N
 - and the tray's notifications.
 
 They're shown only while JIG isn't the window in front and Do Not Disturb isn't on (a question is shown anyway). Clicking one brings JIG forward and shows where it happened.
+
+## Playing media
+
+What a workflow's Play Media plays ([operations/window.md](../../architecture/operations/window.md#play-media)) shows on the right while it plays: *Playing “brief.wav”*, or *Getting “brief.wav” ready… 40%* while its proxy is made. A click stops it. One plays at a time: the next takes its place. It plays under the master volume, so the tray's speaker turns it down; Mute stops it starting, and silences it while it plays. It goes when it ends. A reply read aloud plays apart from it.
+
+The code is `app/playing-media.svelte.ts`, the window's one player of Media, an `<audio>` element, which plays a video's file as its sound alone.
 
 ## Dictation
 

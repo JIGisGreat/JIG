@@ -82,3 +82,5 @@ FFprobe's container and codecs say which (`media/proxies.py`). The file is sent 
 - **When it fails,** it says why, and is tried again when next shown.
 
 A proxy is the cache's, not the user's data, so it has no node or operation of its own (`POST /api/media/playback`, `GET /api/media/proxies/<id>`): Save Media is how a workflow writes Media. A proxy of 10 s of 720p (FFmpeg's test pattern) takes 0.7 s, and finding that a file plays as it is takes 0.1 s.
+
+**In the window, by a workflow.** The **Play Media** node (System › Notifications, beside Play Sound) plays Media's sound in the window the run came from, or every window from an automation's run, with no Preview open ([operations/window.md](../../architecture/operations/window.md#play-media)). It plays what a Preview would, but a recipe that needs a proxy gets one of its sound alone, an M4A, named apart from its video's: a video's picture isn't encoded only to be left unseen.

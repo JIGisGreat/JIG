@@ -1,8 +1,8 @@
 # Operations on the window
 
-> Status: Implemented (`operations/finding.py`, `operations/showing.py`, `operations/notifying.py`).
+> Status: Implemented (`operations/finding.py`, `operations/showing.py`, `operations/notifying.py`, `operations/playing.py`).
 
-A few operations reach the user rather than their data: finding anything made, showing something in the window, telling the user something, and playing a sound. This page covers each, with its endpoint and node.
+A few operations reach the user rather than their data: finding anything made, showing something in the window, telling the user something, playing a sound, and playing Media. This page covers each, with its endpoint and node.
 
 ## Find Anything
 
@@ -74,3 +74,15 @@ A workflow, an agent or a script plays one of the window's [sounds](../../editor
 - An agent doesn't ask first, as for Notify, and the log keeps each with its cause.
 
 Endpoint: `POST /api/sounds/play` with `sound`. Node: **Play Sound**, beside Notify, with Sound (one of the 78, *notification* by default) in, and Sound (its name, passed through to link toward the Group Output) and Heard (whether a window was open) out.
+
+## Play Media
+
+A workflow, an agent or a script plays Media's sound in the window: what Speak Text says, a song, a video's sound (`operations/playing.py`). An automation's Morning Brief can read itself aloud, with nobody opening it.
+
+- **Where.** As for Play Sound, it's an event, `{ "type": "media", "window", "name", "playback" }`, to the window the request or run came from, or to every window from none (an automation's run, or a tab closed since). Nothing is kept.
+- **What's played** is what a Preview plays ([nodes/media/recipes.md](../../nodes/media/recipes.md#playing-media)): `playback` is `media_playback`'s answer, the file as it is, or a proxy of the sound alone, an M4A in the cache made before it plays. A video plays its sound only: seeing it is the [Media Player](../../editors/video-player.md)'s. Media with no sound is refused, saying so.
+- **How it plays.** In the background, under the master volume, with a line in the [status bar](../../editors/window/status-bar.md#playing-media) saying what's playing and stopping it when clicked. A new Play Media takes the place of the one playing.
+- **Mute silences it; Do Not Disturb doesn't.** Unlike Play Sound's, which are the window's own sounds and wait under Do Not Disturb, Media a workflow plays is played on purpose, as a song started by hand would be. Mute, the master volume at nothing, holds it back. A tab nobody has clicked in yet can't play it (the browser's rule), and says so.
+- **An agent doesn't ask first**, as for Play Sound: it only plays what the user's files and runs already hold, and sends nothing anywhere. The log keeps each with its cause, once a run: *Played “brief.wav”*.
+
+Endpoint: `POST /api/media/play` with `media`, a recipe or a path. Node: **Play Media**, beside Play Sound, with Media in, and Media (passed through, to link toward the Group Output) and Heard (whether a window was open) out.

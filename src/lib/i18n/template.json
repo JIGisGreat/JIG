@@ -9411,6 +9411,11 @@
 			"src/lib/editors/text/texts.svelte.ts"
 		]
 	},
+	"Couldn't play “{name}”: {error}": {
+		"used": [
+			"src/lib/app/playing-media.svelte.ts"
+		]
+	},
 	"Couldn't reach the engine.": {
 		"used": [
 			"src/lib/editors/preferences/DefaultsPage.svelte",
@@ -15153,6 +15158,11 @@
 		]
 	},
 	"Getting the voice ready…": {
+		"used": [
+			"src/lib/app/StatusBar.svelte"
+		]
+	},
+	"Getting “{name}” ready… {percent}%": {
 		"used": [
 			"src/lib/app/StatusBar.svelte"
 		]
@@ -26660,6 +26670,11 @@
 			"src/lib/editors/video/Transport.svelte"
 		]
 	},
+	"Play Media": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Play Sound": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -26711,6 +26726,11 @@
 	"Playing media": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Playing “{name}”": {
+		"used": [
+			"src/lib/app/StatusBar.svelte"
 		]
 	},
 	"Podman {version}": {
@@ -34612,6 +34632,11 @@
 			"src/lib/editors/preferences/AssetLibrariesSection.svelte"
 		]
 	},
+	"Stop playing": {
+		"used": [
+			"src/lib/app/StatusBar.svelte"
+		]
+	},
 	"Stop presenting (Esc)": {
 		"used": [
 			"src/lib/editors/layout/Present.svelte"
@@ -35804,6 +35829,11 @@
 			"src/lib/editors/layout/media.ts"
 		]
 	},
+	"The Play Media node plays Media’s sound in the window the run came from, or in every window when an automation runs it, so a workflow can read its Speak Text aloud with nobody opening it. The status bar shows what’s playing, and clicking it stops it; the next one takes its place. It plays under the master volume, and a video plays its sound only. Mute silences it, but Do Not Disturb doesn’t, since a workflow plays it on purpose.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"The Play Sound node plays any of the window’s 78 sounds, with the pack you’ve chosen, in the window the run came from. Notify has a Sound input too: Default, None, or any of the 78 in place of a notification’s. Mute, Do Not Disturb and your sound switches still decide.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -36076,6 +36106,11 @@
 			"src/lib/app/reading.svelte.ts"
 		]
 	},
+	"The browser couldn't play “{name}”.": {
+		"used": [
+			"src/lib/app/playing-media.svelte.ts"
+		]
+	},
 	"The browser couldn’t open {name}.": {
 		"used": [
 			"src/lib/editors/sequencer/sequence-media.svelte.ts"
@@ -36110,6 +36145,11 @@
 	"The browser only lets this page read the clipboard over HTTPS or on localhost. Use Ctrl+Shift+V.": {
 		"used": [
 			"src/lib/editors/terminal/TerminalView.svelte"
+		]
+	},
+	"The browser wouldn't play “{name}” before the page was clicked.": {
+		"used": [
+			"src/lib/app/playing-media.svelte.ts"
 		]
 	},
 	"The browser's language, or English (Canada) where there's no translation for it": {
@@ -52198,6 +52238,11 @@
 		]
 	},
 	"engine\u0004{name} has no sound to draw": {
+		"used": [
+			"engine/jig/operations/proxies.py"
+		]
+	},
+	"engine\u0004{name} has no sound to play": {
 		"used": [
 			"engine/jig/operations/proxies.py"
 		]
@@ -69564,6 +69609,7 @@
 	},
 	"node\u0004Heard": {
 		"used": [
+			"node:system.play_media",
 			"node:system.play_sound"
 		]
 	},
@@ -75122,6 +75168,7 @@
 			"node:media.transcribe_audio",
 			"node:media.transform",
 			"node:media.trim",
+			"node:system.play_media",
 			"type:media"
 		]
 	},
@@ -78040,9 +78087,19 @@
 			"node:system.play_sound"
 		]
 	},
+	"node\u0004Play Media": {
+		"used": [
+			"node:system.play_media"
+		]
+	},
 	"node\u0004Play Media faster or slower by Factor: 2 is twice as fast and half as long, 0.5 half as\nfast. Video and sound together, the sound keeping its pitch; the frame rate stays, so frames\nare dropped or shown twice. A trim after it counts in the new time.": {
 		"used": [
 			"node:media.speed"
+		]
+	},
+	"node\u0004Play Media's sound in the window the run was started from, or every window from an\nautomation's run: what Speak Text says, a song, a video's sound (seeing a video is the Media\nPlayer's). It plays in the background under the master volume, the status bar saying what's\nplaying with a button that stops it, and in place of what Play Media played before. Mute\nsilences it; Do Not Disturb doesn't, as it's played on purpose. Media that needs encoding\nfirst, a recipe with steps, is made ready before it plays. Passes the Media through, so it\ncan be linked on toward the Group Output (which is what makes it run), and whether a window\nwas open to hear it.": {
+		"used": [
+			"node:system.play_media"
 		]
 	},
 	"node\u0004Play Sound": {
@@ -83257,6 +83314,7 @@
 			"node:system.machine_state",
 			"node:system.notify",
 			"node:system.pause_container",
+			"node:system.play_media",
 			"node:system.play_sound",
 			"node:system.prune_container_images",
 			"node:system.prune_container_volumes",
@@ -84058,6 +84116,11 @@
 			"node:media.transcribe_audio",
 			"node:media.transform",
 			"node:media.trim"
+		]
+	},
+	"node\u0004The Media to play, as the step before gave it (Speak Text's, Load Media's…): its media:<id> reference, or its source and steps, or a file's path. Relative paths start in {files}": {
+		"used": [
+			"node:system.play_media"
 		]
 	},
 	"node\u0004The Noise a picture starts from, by its seed: the same seed, settings and prompt make the\nsame picture. 0 picks one at random, and the picture is still cached, as a reply is.": {
@@ -92319,6 +92382,7 @@
 	},
 	"node\u0004Whether a window was open to play it": {
 		"used": [
+			"node:system.play_media",
 			"node:system.play_sound"
 		]
 	},

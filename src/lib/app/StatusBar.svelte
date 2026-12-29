@@ -5,8 +5,8 @@
      the user and a count of messages not seen there yet; dictation while it's on
      (docs/editors/window/status-bar.md#dictation), which a click stops, a voice note's button
      (docs/editors/file-browser/previews.md#voice-notes), which starts one, and stops and saves it
-     while it records, and a reply read aloud (docs/editors/chat/composer.md#reading-aloud), which a
-     click stops too. Right-click it for what it shows, as in Blender. -->
+     while it records, a reply read aloud (docs/editors/chat/composer.md#reading-aloud) and a
+     workflow's Play Media (docs/editors/window/status-bar.md#playing-media), which a click stops too. Right-click it for what it shows, as in Blender. -->
 <script lang="ts">
 
     import Badge from '#lib/components/Badge.svelte';
@@ -21,6 +21,7 @@
     import { engine, type QueueRun } from './engine.svelte.ts';
     import { dictation, toggleDictation } from './dictating.svelte.ts';
     import { reading, stopReading } from './reading.svelte.ts';
+    import { playingMedia, stopMedia } from './playing-media.svelte.ts';
     import { stopVoiceNote, toggleVoiceNote, voiceNote } from './voice-note.svelte.ts';
     import { fmt_time } from '#lib/utils/fmt_time.ts';
     import { findArea, layout } from './layout.svelte.ts';
@@ -185,6 +186,12 @@
             {#if reading.phase === 'speaking'}{t('Reading aloud')}{:else}{t('Getting the voice ready…')}{/if}
         </button>
     {/if}
+    {#if playingMedia.phase !== 'off'}
+        <button type="button" class="sb-dictation sb-media" data-tooltip={tip('Stop playing')} onclick={stopMedia}>
+            <Icon icon="lucide:circle-play" size="0.9rem" colour="currentColor" />
+            <span class="sb-media-name">{#if playingMedia.phase === 'playing'}{t('Playing “{name}”', { name: playingMedia.name })}{:else}{t('Getting “{name}” ready… {percent}%', { name: playingMedia.name, percent: Math.round(playingMedia.progress * 100) })}{/if}</span>
+        </button>
+    {/if}
     <div class="sb-engine" data-tooltip={engine.connected ? tip('Connected to the engine') : tip('Not connected to the engine')}>
         <div class="sb-dot" class:is-on={engine.connected}></div>
         {#if !engine.connected}{t('Engine offline')}{:else
@@ -327,6 +334,8 @@
     .sb-dictation.is-listening { background: color-mix(in srgb, var(--colour-feedback-error) 22%, transparent); }
     .sb-dictation:focus-visible { box-shadow: var(--shadow-focus-ring); }
     .sb-dictation:disabled      { cursor: default; color: var(--colour-text-secondary); }
+    .sb-media { min-width: 0; }
+    .sb-media-name { min-width: 0; max-width: 20rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sb-voice-note:not(.is-listening):not(:disabled):hover { background: var(--colour-state-hover); }
 
     .sb-dot {

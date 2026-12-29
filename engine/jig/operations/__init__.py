@@ -132,6 +132,7 @@ from .packages import PackageOps
 from .parity import NOT_OPERATIONS, PARITY, Capability
 from .pdf_edits import PdfEditOps
 from .pdfs import PdfOps
+from .playing import PlayMediaOps
 from .preprocess import PreprocessOps
 from .previews import PreviewOps
 from .project_backups import ProjectBackupOps
@@ -252,6 +253,7 @@ class Operations(
     MailSyncOps,
     ReminderOps,
     NotificationOps,
+    PlayMediaOps,
     NotifyOps,
     ModelOps,
     RuntimeOps,

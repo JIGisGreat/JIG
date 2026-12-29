@@ -155,6 +155,7 @@ MENU: list[MenuEntry] = [
                             "system.show",
                             "system.notify",
                             "system.play_sound",
+                            "system.play_media",
                         ],
                     ),
                     (

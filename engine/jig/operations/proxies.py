@@ -56,12 +56,15 @@ class ProxyOps(MediaOps):
         """Strips' frames in the cache, and those being drawn."""
         return media.Frames(self.paths.frames)
 
-    async def media_playback(self, value: Any, size: int = 0) -> dict[str, Any]:
+    async def media_playback(
+        self, value: Any, size: int = 0, sound: bool = False
+    ) -> dict[str, Any]:
         """How the browser plays Media (a recipe, or a path): `file`, the source as it is, when
         the recipe has no steps and the browser plays it; otherwise `proxy`, its id, made now
         if it isn't yet (`ready` false, its progress announced), at `size` percent (25, 50, 75
         or 100; 0 for the smallest at least 640 wide). With what it gives: its length, size,
-        frame rate, and whether it has video and sound."""
+        frame rate, and whether it has video and sound. With `sound`, for its sound alone (Play
+        Media's): a proxy is its sound alone, and Media with no sound is an error."""
         env = self._program_env()
         try:
             recipe = media.recipe(value, self.paths.files)
@@ -73,10 +76,15 @@ class ProxyOps(MediaOps):
             raise Unavailable(str(e)) from e
         if not shape["video"] and not shape["audio"]:
             raise Invalid("{name} has no video or sound to play", name=media.title(recipe))
+        if sound and not shape["audio"]:
+            raise Invalid("{name} has no sound to play", name=media.title(recipe))
         source = recipe.get("source")
         if not recipe["steps"] and source and proxies.playable(Path(source), infos[source]):
             return {"file": source, "ready": True, **shape}
-        pct = proxies.size_for(shape["width"], size)
+        if sound:
+            # Its sound alone, an M4A, named apart from the video's proxies by its size, 0.
+            shape = {**shape, "video": False, "width": 0, "height": 0, "frame_rate": 0}
+        pct = 0 if sound else proxies.size_for(shape["width"], size)
         found = proxies.proxy_id(recipe, pct)
         out = {"proxy": found, "size": pct, **shape}
         if self.proxies.shown(found) is not None:

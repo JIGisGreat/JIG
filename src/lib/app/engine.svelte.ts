@@ -143,6 +143,7 @@ function receive(m: Message): void {
 		case 'show':
 		case 'notify':
 		case 'sound':
+		case 'media':
 			// Sent to every window; each listener acts on this one's.
 			heard(windowListeners, m);
 			break;
@@ -183,7 +184,7 @@ export function onReminder(fn: (r: Reminder) => void): () => void {
 }
 
 /** Call `fn` for each thing a workflow shows, tells or plays, in any window (`show.ts`, `tray/`,
-    `sounds/events.ts`). */
+    `sounds/events.ts`, `playing-media.svelte.ts`). */
 export function onWindowEvent(fn: (m: WindowEvent) => void): () => void {
 	windowListeners.add(fn);
 	return () => windowListeners.delete(fn);
