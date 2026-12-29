@@ -72,6 +72,12 @@ class PackageInspectOps(OperationsBase):
         opened = self._opened(source)
         c, found, fmt, pkg = opened.contents, opened.files, opened.format, opened.meta
         picked = {str(k) for k in pkg.get("items") or []}
+        # Automations by name: their ids, a file's order, say nothing.
+        named = sorted(
+            c["automations"].items(),
+            key=lambda x: str(self._summary("automations", *x)["name"]).casefold(),
+        )
+        c = {**c, "automations": dict(named)}
         things = []
         for kind in sharing.DOCUMENT_KINDS:
             for pid, doc in c[kind].items():

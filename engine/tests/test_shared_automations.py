@@ -324,3 +324,13 @@ def test_an_empty_name_chooses_no_account_or_calendar(tmp_path):
     made = ok(c.post("/api/automations", json={"name": "A", "triggers": triggers}))
     got = ok(c.get(f"/api/automations/{made['id']}"))["triggers"]
     assert got[0]["accounts"] == [] and got[1]["calendars"] == []
+
+
+def test_inspect_lists_automations_by_name(tmp_path):
+    names = {"1": "carrot", "2": "Apple", "3": "banana"}
+    autos = {i: {"id": i, "name": n, "run": {"workflow": "lib:w:root"}} for i, n in names.items()}
+    data = {"format": "jig.package", "version": JSON_VERSION, "kind": "share"}
+    data["contents"] = {"automations": autos}
+    got = ok(client(tmp_path).post("/api/import/inspect", json={"data": data}))
+    for listed in (got["items"], got["acts"]):
+        assert [x["name"] for x in listed] == ["Apple", "banana", "carrot"]
