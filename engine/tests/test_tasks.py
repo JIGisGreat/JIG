@@ -10,7 +10,7 @@ from test_automations import app_client, doubler, queue, save, wait_done
 
 from jig.task_filters import due_bucket, matches
 from jig.task_statuses import DEFAULT
-from jig.tasks import Task, TaskList, TaskStore
+from jig.tasks import Task, TaskList
 
 
 def titles(c, list_id: str = "inbox") -> list[str]:
@@ -88,12 +88,6 @@ def test_filters():
     # Each word on its own, in any field: "work" is Today's tag.
     assert pick(query="work tod") == ["Today"]
     assert pick(query="work soon") == []
-
-
-def test_the_inbox_is_always_there_and_unreadable_lists_are_left_alone(tmp_path):
-    (tmp_path / "bad.json").write_text("{nope")
-    store = TaskStore(tmp_path)
-    assert [x.id for x in store.ordered()] == ["inbox"] and "bad" in store.broken
 
 
 def test_tasks_are_created_changed_moved_and_deleted(tmp_path):

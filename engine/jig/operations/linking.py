@@ -14,6 +14,7 @@ from typing import Any
 from .. import linking
 from ..database import SYSTEM, plain
 from ..linking import OWNED, record
+from ..tasks import TaskList
 from .base import OperationsBase
 
 # How long after a change to wait for those that come with it, in seconds.
@@ -29,6 +30,9 @@ HEARD = {
     "contacts": ("contact", "id"),
 }
 WHOLE = {"calendar_events": ("calendar", "calendar"), "contacts": ("address_book", "address_book")}
+# Changes to tasks that name them, which link those tasks (and their subtasks) again and not
+# their whole list; a change to the list names only the list.
+TASKS_NAMED = ("saved", "ran", "deleted")
 EDGE_FIELDS = "id, in, out, label"
 
 
@@ -76,8 +80,8 @@ class LinkOps(OperationsBase):
         self._link_failed = ""
         self._linking = asyncio.Lock()  # one look at a time, or both would write what's missing
 
-    def _link_soon(self, kind: str, key: Any = None) -> None:
-        self._to_link.setdefault(kind, set()).add(key)
+    def _link_soon(self, kind: str, *keys: Any) -> None:
+        self._to_link.setdefault(kind, set()).update(keys or (None,))
         loop = self._link_loop
         if loop is not None and self._link_now is not None and not loop.is_closed():
             loop.call_soon_threadsafe(self._link_now.set)
@@ -88,6 +92,12 @@ class LinkOps(OperationsBase):
             # Everything, and when the database is ready after installing or moving, as the
             # first look may have found it wasn't.
             self._link_soon(EVERYTHING)
+        elif (
+            what == "tasks"
+            and event.get("action") in TASKS_NAMED
+            and (named := event.get("ids") or ([event["id"]] if event.get("id") else []))
+        ):
+            self._link_soon("task", *named)
         elif what in HEARD:
             kind, field = HEARD[what]
             if event.get(field) is None and what in WHOLE:
@@ -144,6 +154,7 @@ class LinkOps(OperationsBase):
     async def _link_parts(self, b: _Batch, todo: dict[str, set[Any]]) -> None:
         self._link_projects(b, todo.get("project", set()))
         self._link_lists(b, todo.get("task_list", set()))
+        await self._link_tasks(b, todo.get("task", set()) - {None}, todo.get("task_list", set()))
         await self._link_chats(b, todo.get("chat", set()))
         if None in todo.get("event", ()):
             await self._link_events(b, "event WHERE links OR people", every=True)
@@ -204,6 +215,39 @@ class LinkOps(OperationsBase):
         b.owners("task_list", b.vars["lists"])
         b.owners("task", "SELECT VALUE id FROM task WHERE list INSIDE $lists")
         b.owners("task", b.vars["tasks"])
+
+    async def _link_tasks(self, b: _Batch, named: set[Any], lists: set[Any]) -> None:
+        """Some tasks, each with its subtasks (moved with it to another list), but not those of
+        a list linked whole in the same look. One no list has was deleted with its subtasks,
+        found by their edges to it, and their records go."""
+        if not named or None in lists:
+            return
+        where = {t.id: x for x in list(self.tasks.lists.values()) for t in x.tasks}
+        found: dict[str, tuple[TaskList, list[str]]] = {}
+        lost = [record("task", t) for t in map(str, named) if t not in where]
+        gone = set(lost)
+        while lost:
+            under = await self._link_read(
+                "SELECT VALUE in FROM subtask_of WHERE out INSIDE $up", {"up": lost}
+            )
+            lost = [r for r in under if r not in gone]
+            gone.update(lost)
+        for tid in [*map(str, named), *(str(r.id) for r in gone)]:
+            if (lst := where.get(tid)) is not None and lst.id not in lists:
+                found.setdefault(lst.id, (lst, []))[1].append(tid)
+        edges: dict[str, list] = {}
+        rows: list[dict[str, Any]] = []
+        for lst, roots in found.values():
+            kids = lst.children()
+            inside = set().union(*(lst.subtree_ids(tid, kids) for tid in roots))
+            mine = [t for t in lst.tasks if t.id in inside]
+            rows += linking.task_rows(lst, mine, self.paths.tasks / f"{lst.id}.json", edges)
+        b.add(rows, edges)
+        ids = {r["id"]: None for r in rows} | {r: None for r in gone if str(r.id) not in where}
+        if ids:
+            b.vars["named_tasks"] = list(ids)
+            b.rows_in.append("SELECT * FROM $named_tasks")
+            b.owners("task", b.vars["named_tasks"])
 
     async def _link_chats(self, b: _Batch, chats: set[Any]) -> None:
         if not chats:

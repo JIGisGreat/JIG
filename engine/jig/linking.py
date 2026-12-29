@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from .projects import Project
-from .tasks import TaskList
+from .tasks import Task, TaskList
 
 # The records standing in for files, and every edge worked out, with the side each is worked
 # out from (its owner): an edge is made again when its owner changes.
@@ -100,8 +100,19 @@ def list_rows(lst: TaskList, file: Path) -> tuple[list[dict[str, Any]], dict[str
     edges: dict[str, list] = {"in_list": [], "subtask_of": [], "links_to": [], "list_of": []}
     if lst.chat:
         edges["list_of"].append(edge(me, record("chat", lst.chat.removeprefix("chat:"))))
+    rows += task_rows(lst, lst.tasks, file, edges)
+    return rows, edges
+
+
+def task_rows(
+    lst: TaskList, tasks: Iterable[Task], file: Path, edges: dict[str, list]
+) -> list[dict[str, Any]]:
+    """Some of a list's tasks' records, their edges added to `edges`: each to its list, to its
+    parent and to the chats and tasks it links to."""
+    me = record("task_list", lst.id)
     statuses = lst.set
-    for t in lst.tasks:
+    rows: list[dict[str, Any]] = []
+    for t in tasks:
         task = record("task", t.id)
         rows.append(
             {
@@ -114,11 +125,11 @@ def list_rows(lst: TaskList, file: Path) -> tuple[list[dict[str, Any]], dict[str
                 "file": str(file),
             }
         )
-        edges["in_list"].append(edge(task, me))
+        edges.setdefault("in_list", []).append(edge(task, me))
         if t.parent:
-            edges["subtask_of"].append(edge(task, record("task", t.parent)))
-        edges["links_to"] += link_edges(task, (x.model_dump() for x in t.links))
-    return rows, edges
+            edges.setdefault("subtask_of", []).append(edge(task, record("task", t.parent)))
+        edges.setdefault("links_to", []).extend(link_edges(task, (x.model_dump() for x in t.links)))
+    return rows
 
 
 def attends(contacts: dict[Any, list[str]], events: dict[Any, list[str]]) -> list[dict]:

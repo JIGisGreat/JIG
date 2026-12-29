@@ -5,27 +5,24 @@ parent, in the same list, to any depth; walks over them use explicit stacks, nev
 task can name a workflow asset with input values that does it (its Run button), in the same shape
 as an automation's (`automations.Target`, `bindings.Binding`).
 
-`TaskStore` keeps the lists in memory and writes a list's file whenever it changes. The operations
-over it, with their causes and change events, are in `Operations`."""
+`task_store.TaskStore` keeps the lists in memory and writes a list's file whenever it changes. The
+operations over it, with their causes and change events, are in `Operations`."""
 
 from __future__ import annotations
 
-import json
 import re
 import time
 import uuid
-from collections.abc import Iterable
 from datetime import datetime
-from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from .automations import Target, validation_message
 from .bindings import UNATTENDED, Binding, only
 from .document import THEME_COLOUR
-from .messages import Message, Value, Wrong, reason
-from .storage import ID_PATTERN, write_atomic
+from .messages import Message, Value, Wrong
+from .storage import ID_PATTERN
 from .task_statuses import Status, Statuses, checked
 
 INBOX = "inbox"
@@ -87,6 +84,11 @@ class ListSync(BaseModel):
 
 
 class Task(BaseModel):
+    # Never changed in place: a list's file reuses the text of each task that's
+    # the same object as when it was written (`task_store.py`), so a change is a
+    # new Task (`model_copy(update=...)`).
+    model_config = ConfigDict(frozen=True)
+
     id: str = Field(default_factory=new_id)
     title: str = "Task"
     notes: str = ""
@@ -249,13 +251,16 @@ class TaskList(BaseModel):
         """Its statuses, its own or the default set."""
         return Statuses(self.statuses)
 
-    def dump(self) -> dict[str, Any]:
+    def dump(self, tasks: bool = True) -> dict[str, Any]:
+        """The list as its file has it; without `tasks`, all but its tasks."""
         extra = {k: v for k in ("chat", "icon", "icon_colour") if (v := getattr(self, k))}
         if self.statuses is not None:
             extra["statuses"] = [s.dump() for s in self.statuses]
         if self.sync is not None:
             extra["sync"] = self.sync.model_dump(mode="json")
-        return {"id": self.id, "name": self.name, **extra, "tasks": [t.dump() for t in self.tasks]}
+        if tasks:
+            extra["tasks"] = [t.dump() for t in self.tasks]
+        return {"id": self.id, "name": self.name, **extra}
 
     def unsynced(self) -> TaskList:
         """A copy kept only in JIG, as packages carry it: no link, and nothing of the server's."""
@@ -319,68 +324,3 @@ class TaskList(BaseModel):
 
 def message(e: ValidationError) -> Value:
     return validation_message(e)
-
-
-# ── Storage ──────────────────────────────────────────────────────────────────
-
-
-class TaskStore:
-    """The task lists, in memory, each written to its own file when it changes."""
-
-    def __init__(self, folder: Path):
-        self.folder = folder
-        self.lists: dict[str, TaskList] = {}
-        self.broken: dict[str, Value] = {}  # files that can't be read: id -> why
-        self.load()
-
-    def _path(self, list_id: str) -> Path:
-        if not ID_PATTERN.fullmatch(list_id):
-            raise ValueError(f"invalid list id {list_id!r}")
-        return self.folder / f"{list_id}.json"
-
-    def load(self) -> None:
-        self.lists.clear()
-        self.broken.clear()
-        if self.folder.is_dir():
-            for path in sorted(self.folder.glob("*.json")):
-                try:
-                    lst = TaskList.model_validate({**json.loads(path.read_text()), "id": path.stem})
-                except (OSError, ValueError) as e:
-                    why = message(e) if isinstance(e, ValidationError) else reason(e)
-                    self.broken[path.stem] = why
-                    continue
-                self.lists[lst.id] = lst
-        if INBOX not in self.lists and INBOX not in self.broken:
-            self.lists[INBOX] = TaskList(id=INBOX, name="Inbox")
-
-    def save(self, lst: TaskList) -> None:
-        self.folder.mkdir(parents=True, exist_ok=True)
-        path = self._path(lst.id)
-        write_atomic(path, json.dumps(lst.dump(), indent=2, ensure_ascii=False))
-        self.lists[lst.id] = lst
-        self.broken.pop(lst.id, None)
-
-    def delete(self, list_id: str) -> None:
-        self._path(list_id).unlink(missing_ok=True)
-        self.lists.pop(list_id, None)
-        self.broken.pop(list_id, None)
-
-    def ordered(self) -> list[TaskList]:
-        """The Inbox, then the user's lists by name, then chats' lists by name."""
-        rest = [x for x in self.lists.values() if x.id != INBOX]
-        rest.sort(key=lambda x: (bool(x.chat), x.name.lower()))
-        inbox = self.lists.get(INBOX)
-        return [inbox, *rest] if inbox else rest
-
-    def of_chat(self, chat_id: str) -> TaskList | None:
-        """A chat's list, if it has one."""
-        return next((x for x in self.lists.values() if x.chat == chat_id), None)
-
-    def find(self, task_id: str) -> tuple[TaskList, Task] | None:
-        found = ((lst, t) for lst in self.lists.values() for t in lst.tasks if t.id == task_id)
-        return next(found, None)
-
-    def all(self) -> Iterable[tuple[TaskList, Task]]:
-        for lst in self.ordered():
-            for t, _ in lst.tree():
-                yield lst, t

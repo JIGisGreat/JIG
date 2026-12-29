@@ -19,7 +19,7 @@ npm run perf -- --trace drag          # a Chrome trace of one action: style, lay
 | `organize` | Big Graph, Framed Graph, Zoned Graph, and 300 prompts | The Add menu with the prompts in two of its headings, showing 3D and Resources (the prompts' domain), opening it again on Resources, and searching; opening Framed Graph, View › Go to Frame and the sidebar's View tab with 80 frames, going to a frame from each, dragging a framed node; Shift+H on every node and back; opening Zoned Graph (Big Graph with each copy in a For Each zone) and dragging a node in a zone; opening the toolbar with the prompts in two of its sections |
 | `chat` | Long chat: 500 messages of Markdown | Switching an area to Chat and opening it, scrolling it with the messages' boxes solid and see-through, and turning them see-through |
 | `chats` | 500 chats: 20 pinned, 100 in 10 folders | Switching an area to Chat, with its Chats list (T) showing them, and the list on and off (switching to the Chats editor, timed before v0.7, went with it, E96) |
-| `tasks` | 500 tasks | Switching an area to Tasks, making 2,500 more in one request, and selecting a task of the 3,000 and another (QA-155) |
+| `tasks` | 500 tasks | Switching an area to Tasks, making 2,500 more in one request, and selecting a task of the 3,000 and another; then 7,000 more, selecting a task of the 10,000 and another, and renaming one until the list shows it (QA-155) |
 | `dense` | Dense Graph: 600 String nodes into one Join Strings and 400 Replace Strings, 1,001 nodes and 1,798 links | Opening it, panning, every node in view (Home) and panning, Select All, muting every node and back, moving them all (G), undoing that, saving, and grouping them (Ctrl+G) and undoing it (QA-154) |
 | `agents` | 200 agents | The engine's list of them, its size and time, and switching an area to Agents (QA-158) |
 | `table` | The database's `big` table: 5,000 rows | Opening it in the Database editor |
@@ -64,6 +64,7 @@ A profile lists the functions with the most time of their own and the app's and 
 | `chat.mjs` | The Chat editor's measurements |
 | `dense.mjs` | Dense Graph's measurement and its actions to profile |
 | `agents.mjs` | The agents' seed and measurement |
+| `tasks.mjs` | The Tasks editor's measurement |
 | `timing.mjs` | How they're timed and printed |
 | `images.mjs` | The images measurement |
 | `viewer.mjs` | The Image Viewer's measurement and its seed |

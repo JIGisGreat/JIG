@@ -14,6 +14,7 @@ import { effects } from './effects.mjs';
 import { layout } from './layout.mjs';
 import { dense } from './dense.mjs';
 import { agents } from './agents.mjs';
+import { tasks } from './tasks.mjs';
 import { chat, chats } from './chat.mjs';
 import { wires } from './wires.mjs';
 import { charts } from './charts.mjs';
@@ -249,21 +250,6 @@ async function organize({ page }) {
 		await clicked(page, toggle);
 		return clicked(page, toggle);
 	});
-}
-
-async function tasks({ page }) {
-	await act(page, 'switch area to Tasks (500 tasks)', () => switchArea(page, 'Node Editor', 'Tasks'));
-	// 2,500 more in one request (QA-155), and selecting one of the 3,000.
-	await act(page, 'make 2,500 more in one request', () =>
-		page.evaluate(async () => {
-			const made = Array.from({ length: 2500 }, (_, i) => ({ title: `More task ${i}` }));
-			const r = await fetch('/api/tasks', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(made) });
-			if (!r.ok) throw new Error(`POST /api/tasks: ${r.status}`);
-		}).then(() => page.waitForFunction(() => [...document.querySelectorAll('.tr-count')].some((c) => Number(c.textContent) >= 3000)))
-	);
-	await act(page, 'select a task (of 3,000)', () => page.locator('.tr-row').nth(5).click());
-	await act(page, 'select another', () => page.locator('.tr-row').nth(8).click());
-	await act(page, 'switch area back to Node Editor', () => switchArea(page, 'Tasks', 'Node Editor'));
 }
 
 async function table({ page }) {

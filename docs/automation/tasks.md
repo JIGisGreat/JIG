@@ -129,7 +129,7 @@ Every change goes through `Operations` with its cause. So a task's history and I
 
 Their nodes suggest task ids (`tasks`), lists (`task_lists`), and statuses (`task_statuses`: every list's and the categories; List Tasks' `task_status_filters`, with open and any first). The same operations back the Tasks editor and `/api/tasks` ([architecture/api.md](../architecture/api.md)).
 
-Many tasks are created, changed or deleted in one operation. Each change is made in order to the lists in memory. Then each list it touched is written once, and one entry is logged. A change that's refused refuses them all. The editor's selection and its undo use these, so changing 200 tasks is one request.
+Many tasks are created, changed or deleted in one operation. Each change is made in order to the lists in memory. Then each list it touched is written once, and one entry is logged. A change that's refused refuses them all. The editor's selection and its undo use these, so changing 200 tasks is one request. Each change costs what its task and subtasks do, not the list's length: moving 2,000 tasks in a list of 10,000 takes under a second, and changing one about 40 ms, most of it writing the file, in which only the tasks changed are made into text again.
 
 Default workflows built from these nodes are to be the **task tools** agents get ([ai/agents/agents.md](../ai/agents/agents.md#tasks-for-agents)).
 

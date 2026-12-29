@@ -48,7 +48,7 @@ from ..runtimes import pytorch
 from ..security import SecurityLog
 from ..settings import Settings
 from ..storage import ReadCache, WorkflowStore, pictures_named
-from ..tasks import TaskStore
+from ..task_store import TaskStore
 from ..tensors import Tensors
 from ..zone_state import ZoneStateStore
 

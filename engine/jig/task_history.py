@@ -116,9 +116,9 @@ def carried(
     to = to or now.carry(was.get(t.status))
     new = t.model_copy(update={"status": to.id, "updated": at})
     if (to.category == "done") != (was.category(t.status) == "done"):
-        new.completed = at if to.category == "done" else None
+        new = new.model_copy(update={"completed": at if to.category == "done" else None})
     if said := change_text(t, new, was=was, now=now):
-        new.history = [entry(at, by, said), *t.history][:HISTORY_KEPT]
+        new = new.model_copy(update={"history": [entry(at, by, said), *t.history][:HISTORY_KEPT]})
     return new
 
 
