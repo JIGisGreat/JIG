@@ -11,6 +11,7 @@ A workflow asset becomes a tool by being given to an Agent node:
   - Description: the asset's description.
   - Parameters: the workflow's inputs, by name in snake case, each with its type in JSON Schema, description and default.
   - Which are required: an input with an empty default (`""` or none) is, unless it's marked **Optional** in Sidebar › Workflow ([graph/groups.md](../../graph/groups.md#the-interface)), as Generate Image's three model files are, empty for the default image model's, and Generate Video's Image, empty From Text. An input with a default that isn't empty never is. An argument left out, or `null`, keeps the input's default, as a [node tool](nodes-as-tools.md)'s does.
+  - A call that leaves out a required input, or gives it `null`, is refused: the model is told the input it needs, as a tool error it can try again after, and nothing runs or is asked. Empty text it gives is a value. An MCP client's call is refused the same way.
   - Result: the workflow's outputs, as a JSON object by output name.
 - A workflow with an input a model can't fill (`tools`, `skills`, `messages`) can't be a tool unless that input is [set](nodes-as-tools.md#set-inputs). The picker says why. A workflow that doesn't compile can't be a tool either.
 - Its **side effects** are those of the nodes its compiled plan runs, linked workflows included.

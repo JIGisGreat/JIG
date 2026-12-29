@@ -61,6 +61,31 @@ def test_an_optional_input_needn_t_be_filled_and_keeps_its_default(tmp_path, mon
         assert out["h"][2]["content"] == '{"Loud": "hi"}'
 
 
+def test_a_call_without_a_required_input_is_refused_and_can_be_made_again(tmp_path, monkeypatch):
+    """Left out or null, the model is told which input is needed, and nothing runs; an empty
+    text it gives is a value."""
+    with client(tmp_path) as c:
+        save(c, _shout(optional=True))
+        Model(
+            monkeypatch,
+            call("shout", suffix="!"),
+            call("shout", text=None),
+            call("shout", text=""),
+            say("Done"),
+        )
+        out, _ = run_agent(c, [{"kind": "workflow", "ref": "lib:shout:root"}])
+        assert [x["ok"] for x in out["calls"]] == [False, False, True]
+        assert out["calls"][0]["error"] == "Shout needs 'text', so nothing was done."
+        assert out["calls"][1]["error"] == out["calls"][0]["error"]
+
+
+def test_shipped_inputs_that_may_be_empty_needn_t_be_given(tmp_path):
+    with client(tmp_path) as c:
+        for name, needed in [("render-sequence", []), ("blender-script", [])]:
+            save(c, json.loads((DEFAULTS / f"default-{name}.json").read_text()))
+            assert _schema(c, f"lib:default-{name}:root")["required"] == needed
+
+
 def test_optional_is_saved_only_when_set():
     doc = Workflow.model_validate(_shout(optional=True)).dump()
     a, b = doc["groups"]["root"]["interface"]["inputs"]

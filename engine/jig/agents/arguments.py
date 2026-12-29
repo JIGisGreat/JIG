@@ -114,10 +114,21 @@ def unknown_arguments(tool: Tool, args: dict[str, Any]) -> Message | None:
 
 
 def missing_arguments(tool: Tool, args: dict[str, Any]) -> Message | None:
-    """Why a call can't be made without an object its tool requires: an Update tool's Changes,
-    when no field was picked (tools.py), left out or empty would change nothing and say it was
-    done. None when it's given."""
-    missing = [p.name for p in tool.params if p.object and not p.optional and not args.get(p.name)]
+    """Why a call can't be made without what its tool requires. A workflow tool's required
+    inputs, those its schema lists (left out or null): run without one, it works on nothing and
+    says it succeeded. And an object a tool requires: an Update tool's Changes, when no field
+    was picked (tools.py), left out or empty would change nothing and say it was done. None
+    when all are given."""
+    workflow = tool.kind == "workflow"
+    missing = [
+        p.name
+        for p in tool.params
+        if not p.optional
+        and (
+            (p.object and not args.get(p.name))
+            or (workflow and p.default in (None, "") and args.get(p.name) is None)
+        )
+    ]
     if not missing:
         return None
     return Message(
