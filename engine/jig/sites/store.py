@@ -53,7 +53,8 @@ class Published(BaseModel):
     description: str = ""
     date: str = ""
     tags: list[str] = Field(default_factory=list)
-    # A post's: its record's other fields, which the lists' items give too (`spans.own_fields`).
+    # A post's: the record fields its template takes, which the lists' items give too
+    # (`spans.own_fields`).
     fields: dict[str, Any] = Field(default_factory=dict)
     # Its parameters given what spans pages, by id (`latest`, `related`…), and what they were
     # given, as a hash, to tell when it's to be drawn again; a tag page's tag

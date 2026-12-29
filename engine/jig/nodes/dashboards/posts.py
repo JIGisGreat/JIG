@@ -9,7 +9,8 @@ from .sites import SITE
 
 POST = "A post's record id (posts:<key>), from List Posts or List Records on the site's table"
 INFO = (
-    "The post: id, title, status, date, address, web address, when published, changed since, tags"
+    "The post: id, title, status, date, address, web address, when published, changed since, "
+    "unlisted, template, behind, type, tags and its record's other fields, but not its Body"
 )
 
 
@@ -22,10 +23,10 @@ class ListPosts(Node):
     """A site's posts of one post type, Posts at first, the latest first (up to 1,000 from
     Start): each one's record id, title, status (draft, scheduled or published), date, address,
     web address, when it was published, whether its record has changed since, its tags, and its
-    record's other fields by their names. A post is a record in the table Get Site names as its
-    posts (another post type's, its post_types' table); Create Record and Update Record write
-    them (title, body, summary, date, tags, address, and template for a Web Template of its
-    own)."""
+    record's other fields by their names, its Body only with Body on. A post is a record in the
+    table Get Site names as its posts (another post type's, its post_types' table); Create Record
+    and Update Record write them (title, body, summary, date, tags, address, and template for a
+    Web Template of its own)."""
 
     site = Input(str, suggest="sites", description=SITE)
     post_type = Input(
@@ -36,20 +37,21 @@ class ListPosts(Node):
         description="A post type's id or name, from Get Site's post_types; empty, Posts",
     )
     start = Input(int, default=0, min=0, description="How many of the latest to pass over")
+    body = Input(bool, default=False, description="Give each post's Body too; off, it's left out")
     out = Output("json", id="posts", name="Posts")
     total = Output(int, description="How many posts the post type has")
 
-    async def run(self, site: str, type: str, start: int) -> dict:
-        got = await self.ctx.ops.list_posts(site.strip(), start, type)
+    async def run(self, site: str, type: str, start: int, body: bool) -> dict:
+        got = await self.ctx.ops.list_posts(site.strip(), start, type, body)
         return {"posts": got["posts"], "total": got["total"]}
 
 
 @node("sites.published_posts", label="Published Posts", category="Sites", cache=False)
 class PublishedPosts(Node):
     """The published posts of a site that a list set to show Posts would show, as it gives them:
-    each a title, link (from the site's home), date, summary, tags, address and type, and its
-    record's other fields by their names, as published, but not its body. Unlisted posts and
-    drafts are left out."""
+    each a title, link (from the site's home), date, summary, tags, address and type, and the
+    record fields its template's parameters take, by their names, as published; never its other
+    fields or its body. Unlisted posts and drafts are left out."""
 
     site = Input(str, suggest="sites", description=SITE)
     post_type = Input(

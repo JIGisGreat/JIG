@@ -25,3 +25,20 @@ export function paramHints(
 	}
 	return {};
 }
+
+/** What's typed for a JSON parameter, as the record holds it: parsed, or kept as text while it
+    doesn't parse. */
+export function jsonValue(text: string): unknown {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return text;
+	}
+}
+
+/** A JSON parameter's value as its box shows it: what was `typed`, while that's still the value,
+    so it isn't rewritten as it's typed; else its text. */
+export function jsonText(value: unknown, typed: string | undefined): unknown {
+	if (typed !== undefined && JSON.stringify(jsonValue(typed)) === JSON.stringify(value)) return typed;
+	return value !== null && typeof value === 'object' ? JSON.stringify(value) : value;
+}

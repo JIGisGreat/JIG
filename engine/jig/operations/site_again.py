@@ -9,6 +9,7 @@ from typing import Any
 from .. import sites
 from ..sites import posts, spans
 from .base import Cause, NotFound, OperationsBase
+from .post_keys import listed_fields
 from .sites import _address
 
 # Why a page is drawn again by Publish Again, in the log.
@@ -104,9 +105,12 @@ class SiteAgainOps(OperationsBase):
             if template != p.layout:
                 await self.publish_post(s.key, p.post, cause)
                 return True
-            # Its record's other fields for the lists, while it's as it was published: a post
-            # published before pages kept them has none.
-            if posts.post_hash(r) == p.hash:
-                p = p.model_copy(update={"fields": spans.own_fields(r)})
+            # The fields its template takes, for the lists, while its record is as it was
+            # published: of the parameters its page was given, so no more than it shows.
+            w = self.layouts.get(template)
+            if w is not None and posts.post_hash(r) == p.hash:
+                spanned = spans.wanted(w.parameters, s=s)
+                taken = [q for q in w.parameters if q.id in p.values and q.id not in spanned]
+                p = p.model_copy(update={"fields": listed_fields(r, taken)})
         given = lists.values(p.spans, p.address, p.post, p.tag, spans.kind_of(p))
         return await self._drawn_again(s, p, given, AGAIN, cause, lists)

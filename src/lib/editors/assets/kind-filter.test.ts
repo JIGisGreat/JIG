@@ -57,3 +57,22 @@ test('every kind shown is kept as no filter', () => {
 	keepShown(filter, [...all], all);
 	assert.deepEqual(filter, {});
 });
+
+test('a filter showing no kind is kept, and not read as none set', () => {
+	const filter: KindFilter = {};
+	keepShown(filter, [], all);
+	assert.deepEqual(filter, { kinds_shown: [] });
+	const old: KindFilter = { kinds_shown: [], kinds_hidden: ['agent'] };
+	readOldFilter(old);
+	assert.deepEqual(old, { kinds_shown: [] });
+});
+
+test('a kind this version doesn’t know is left alone', () => {
+	const unknown = 'recipe' as ResourceKind;
+	const filter: KindFilter = {};
+	keepShown(filter, ['theme', unknown], all);
+	assert.deepEqual(filter.kinds_shown, ['theme', unknown]);
+	// Hidden alone, it says nothing of the kinds there were: every one shows.
+	assert.equal(read([unknown]), undefined);
+	assert.deepEqual(read(['prompt', unknown]), but('prompt').sort());
+});

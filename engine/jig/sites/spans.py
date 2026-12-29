@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -18,7 +19,7 @@ from . import post_lists
 from .files import up
 from .links import menu_pages, with_own
 from .post_types import POSTS, type_of
-from .posts import KEPT_APART, slug, tag_key, tags_of, when
+from .posts import EDITED, KEPT_APART, slug, tag_key, tags_of, when
 from .store import Published, Site
 from .tree import crumbs, parents_of
 
@@ -64,13 +65,19 @@ def tag_list(value: Any) -> list[str]:
     return out
 
 
-def own_fields(record: dict[str, Any]) -> dict[str, Any]:
+def own_fields(record: dict[str, Any], bound: Iterable[str]) -> dict[str, Any]:
     """The fields of a post's record that a list's item gives beside its own
-    (docs/library/sites/posts.md#what-spans-pages), under the record's names: all but those an
-    item gives itself, what isn't drawn (`KEPT_APART`) and the Body, which is the post's page's
-    and would have every page listing it drawn again at each edit of its text."""
-    mine = {plain(n) for n in (*ITEM, *KEPT_APART, "body")}
-    return {k: v for k, v in record.items() if not k.startswith("$") and plain(k) not in mine}
+    (docs/library/sites/posts.md#what-spans-pages), under the record's names: those of `bound`,
+    the fields its template's parameters are given, and so on its own page already. Never one an
+    item gives itself, one JIG reads (`EDITED`, the Body among them) or what isn't drawn
+    (`KEPT_APART`). Its share picture is given when the template takes it, as it's on its page
+    and in its head already."""
+    mine = {plain(n) for n in (*ITEM, *KEPT_APART, *EDITED)}
+    return {
+        k: record[k]
+        for k in bound
+        if k in record and not k.startswith("$") and plain(k) not in mine
+    }
 
 
 def tag_address(tag: str) -> str:
@@ -103,7 +110,7 @@ class Entry:
     unlisted: bool = False
     # Its post type, by id (docs/library/sites/posts.md#post-types).
     type: str = POSTS
-    # Its record's other fields (`own_fields`), as published.
+    # Its record's fields that its template takes (`own_fields`), as published.
     fields: dict[str, Any] = field(default_factory=dict)
 
     @property

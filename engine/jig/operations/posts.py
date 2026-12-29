@@ -10,7 +10,8 @@ from typing import Any
 from .. import database, layouts, sites
 from ..sites import post_types, posts, spans
 from .base import Cause, Invalid, NotFound, OperationsBase, describe, user
-from .layout_filling import _item_keys, _item_values, _plain
+from .layout_filling import _item_values
+from .post_keys import listed_fields, post_keys
 from .sites import _address
 
 # The posts a listing gives at most, the database's own limit.
@@ -110,26 +111,29 @@ class PostOps(OperationsBase):
         if w is None:
             return {"template": key, "fields": []}
         record = {k: v for k, v in r.items() if not k.startswith("$")}
-        keys = _item_keys(record, w.parameters)
         spanned = spans.wanted(w.parameters, s=s)
-        own = {_plain(n) for n in (*posts.EDITED, *posts.KEPT_APART)}
+        params = [p for p in w.parameters if p.id not in spanned]
+        keys = post_keys(record, params)
+        own = {spans.plain(n) for n in (*posts.EDITED, *posts.KEPT_APART)}
         fields = [
-            {
-                "key": keys.get(p.id) or posts.new_field(p.name) or p.id,
-                "param": p.model_dump(mode="json"),
-            }
-            for p in w.parameters
-            if p.id not in spanned and _plain(p.id) not in own and _plain(p.name) not in own
+            {"key": keys[p.id], "param": p.model_dump(mode="json")}
+            for p in params
+            if spans.plain(p.id) not in own and spans.plain(p.name) not in own
         ]
         return {"template": key, "fields": fields}
 
     def _post_info(
-        self, s: sites.Site, r: dict[str, Any], looks: dict[str, Any] | None = None
+        self,
+        s: sites.Site,
+        r: dict[str, Any],
+        looks: dict[str, Any] | None = None,
+        body: bool = False,
     ) -> dict[str, Any]:
         """A post as List Posts gives it: its record's id, title, status, date and address,
         and where it's published, when, and whether it's changed since; whether it's
         unlisted, the Web Template it's drawn in, whether its page is `behind` it, and its tags;
-        and its record's other fields by their names, one of the same name as these left out."""
+        and its record's other fields by their names, one of the same name as these left out,
+        and its Body unless `body` asks for it."""
         page = s.post_page(r["id"])
         base = self._site_url(s)
         template = self._template_key(r, s)
@@ -150,16 +154,17 @@ class PostOps(OperationsBase):
             "type": (s.type_for(r["id"]) or s.types()[0]).id,
             "tags": posts.tags_of(r),
         }
-        mine = {spans.plain(k) for k in info}
+        # The editor's own names for a post (`PostInfo`), Move Post's `redirects_left` too.
+        mine = {spans.plain(k) for k in (*info, "redirects_left", *([] if body else ["body"]))}
         other = {k: v for k, v in r.items() if not k.startswith("$") and spans.plain(k) not in mine}
         return info | other
 
     async def list_posts(
-        self, site: str, start: int = 0, post_type: str = "", body: bool = True
+        self, site: str, start: int = 0, post_type: str = "", body: bool = False
     ) -> dict[str, Any]:
         """A site's posts of one post type (Posts, given none), the latest first: each one's id,
         title, status (draft, scheduled or published), date and address, where it's published
-        and whether it's changed since, and its record's other fields (but its Body, without
+        and whether it's changed since, and its record's other fields (its Body only with
         `body`); and how many there are."""
         s = self._site(site)
         t = self._post_type(s, post_type)
@@ -170,10 +175,7 @@ class PostOps(OperationsBase):
                 t.table, order="date", desc=True, limit=MAX_POSTS, start=start
             )
         looks: dict[str, Any] = {}
-        listed = [self._post_info(s, self._record(r), looks) for r in found]
-        if not body:
-            for p in listed:
-                p.pop("body", None)
+        listed = [self._post_info(s, self._record(r), looks, body) for r in found]
         return {"posts": listed, "total": total}
 
     def _post_type(self, s: sites.Site, ref: Any) -> post_types.PostType:
@@ -245,6 +247,8 @@ class PostOps(OperationsBase):
         fields |= {"address": at, "date": r.get("date") or _iso(now)}
         title = str(r.get("title") or "").strip() or t.name
         summary = str(r.get("summary") or "")
+        spanned = spans.wanted(t.parameters, s=s)
+        taken = [p for p in t.parameters if p.id not in spanned]
         entry = spans.Entry(
             rid,
             title,
@@ -254,10 +258,12 @@ class PostOps(OperationsBase):
             spans.tag_list(r.get("tags")),
             unlisted=bool(r.get("unlisted")),
             type=kind.id,
-            fields=spans.own_fields(fields),
+            fields=listed_fields(fields, taken),
         )
         # Its Date is its day, as the lists give it (docs/library/sites/posts.md#what-spans-pages).
-        own = _item_values({**fields, "date": entry.day}, t.parameters)
+        data = {**fields, "date": entry.day}
+        own = _item_values(data, t.parameters)
+        own |= {pid: data[k] for pid, k in post_keys(data, taken).items() if k in data}
         # The templates it's drawn in
         # (docs/library/sites/building-a-site.md#templates-in-templates), each given its template's
         # values by name and what spans pages.
@@ -299,7 +305,7 @@ class PostOps(OperationsBase):
             slots=slots,
             image=image,
             post_type=mine,
-            fields=spans.own_fields(updated),
+            fields=listed_fields(updated, taken),
         )
         message = f"Published the post “{title}” at {at} in “{s.name}”"
         moved_from = current.address if current is not None and current.address != at else ""

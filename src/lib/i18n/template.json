@@ -1444,7 +1444,7 @@
 			"src/lib/editors/sites/MenuField.svelte"
 		]
 	},
-	"A parameter added to a post’s web template has a field in the post’s sidebar, so you can fill it as you write. And a list of posts, and List Posts, give every field of a post’s record by its name, beside its title, link and date; a published list leaves out the Body. For posts published before, choose Publish Again.": {
+	"A parameter added to a post’s web template has a field in the post’s sidebar, so you can fill it as you write. And a list of posts gives the fields its template takes, by their names, beside its title, link and date, while List Posts gives every field of a post’s record, and its Body when you turn Body on. For posts published before, choose Publish Again.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -58990,7 +58990,7 @@
 			"node:sites.page_site"
 		]
 	},
-	"node\u0004A site's posts of one post type, Posts at first, the latest first (up to 1,000 from\nStart): each one's record id, title, status (draft, scheduled or published), date, address,\nweb address, when it was published, whether its record has changed since, its tags, and its\nrecord's other fields by their names. A post is a record in the table Get Site names as its\nposts (another post type's, its post_types' table); Create Record and Update Record write\nthem (title, body, summary, date, tags, address, and template for a Web Template of its\nown).": {
+	"node\u0004A site's posts of one post type, Posts at first, the latest first (up to 1,000 from\nStart): each one's record id, title, status (draft, scheduled or published), date, address,\nweb address, when it was published, whether its record has changed since, its tags, and its\nrecord's other fields by their names, its Body only with Body on. A post is a record in the\ntable Get Site names as its posts (another post type's, its post_types' table); Create Record\nand Update Record write them (title, body, summary, date, tags, address, and template for a\nWeb Template of its own).": {
 		"used": [
 			"node:sites.list_posts"
 		]
@@ -61598,6 +61598,7 @@
 	"node\u0004Body": {
 		"used": [
 			"node:image.estimate_pose",
+			"node:sites.list_posts",
 			"node:web.request"
 		]
 	},
@@ -69425,6 +69426,11 @@
 	"node\u0004Give an asset a preview picture, shown on its tile in the Resource Manager and its\nsidebar (docs/library/assets.md#previews), kept small; an empty path takes it away, so it\nshows its kind's icon. It must be an asset already. Outputs its key.": {
 		"used": [
 			"node:assets.set_preview"
+		]
+	},
+	"node\u0004Give each post's Body too; off, it's left out": {
+		"used": [
+			"node:sites.list_posts"
 		]
 	},
 	"node\u0004Give its HTML too": {
@@ -87441,7 +87447,7 @@
 			"node:material.position"
 		]
 	},
-	"node\u0004The post: id, title, status, date, address, web address, when published, changed since, tags": {
+	"node\u0004The post: id, title, status, date, address, web address, when published, changed since, unlisted, template, behind, type, tags and its record's other fields, but not its Body": {
 		"used": [
 			"node:sites.move_post",
 			"node:sites.publish_post",
@@ -87539,7 +87545,7 @@
 			"node:prompts.list"
 		]
 	},
-	"node\u0004The published posts of a site that a list set to show Posts would show, as it gives them:\neach a title, link (from the site's home), date, summary, tags, address and type, and its\nrecord's other fields by their names, as published, but not its body. Unlisted posts and\ndrafts are left out.": {
+	"node\u0004The published posts of a site that a list set to show Posts would show, as it gives them:\neach a title, link (from the site's home), date, summary, tags, address and type, and the\nrecord fields its template's parameters take, by their names, as published; never its other\nfields or its body. Unlisted posts and drafts are left out.": {
 		"used": [
 			"node:sites.published_posts"
 		]

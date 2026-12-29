@@ -8,7 +8,7 @@
     import { BACKGROUND_PROPS } from '../layout/background.ts';
     import { describe } from '../layout/components.ts';
     import { findLayout, type LayoutParameter } from '../layout/layouts.svelte.ts';
-    import { paramHints } from './post-params.ts';
+    import { jsonText, jsonValue, paramHints } from './post-params.ts';
     import type { PostDraft } from './post-draft.svelte.ts';
     import { siteCall, type SiteInfo } from './sites.svelte.ts';
 
@@ -44,8 +44,16 @@
 
     const propOf = (type: string, id: string) => (type ? describe(type).props : BACKGROUND_PROPS).find((p) => p.id === id);
 
-    /** An object or a list of a JSON field, shown as its text. */
-    const shown = (v: unknown, type: string) => (type === 'json' && v && typeof v === 'object' ? JSON.stringify(v) : v);
+    // What's typed in each JSON field, by post and parameter.
+    const typed = new Map<string, string>();
+
+    const shown = (v: unknown, param: LayoutParameter) => (param.type === 'json' ? jsonText(v, typed.get(`${draft.id}:${param.id}`)) : v);
+
+    function write(key: string, param: LayoutParameter, v: unknown) {
+        if (param.type !== 'json' || typeof v !== 'string') return draft.setField(key, v);
+        typed.set(`${draft.id}:${param.id}`, v);
+        draft.setField(key, jsonValue(v));
+    }
 
 </script>
 
@@ -53,7 +61,7 @@
     {@const socket = interfaceInput({ id: param.id, name: param.name, type: param.type, default: param.default, description: param.description }, { ...(layout ? paramHints(layout, param.id, propOf) : {}), fields: param.fields })}
     {#key `${draft.id}:${param.id}`}
         <div data-tooltip={param.description || undefined}>
-            <SocketWidget {socket} value={shown(draft.values[key] ?? socket.input?.default, param.type)} onchange={(v) => draft.setField(key, v)} />
+            <SocketWidget {socket} value={shown(draft.values[key] ?? socket.input?.default, param)} onchange={(v) => write(key, param, v)} />
         </div>
     {/key}
 {/each}

@@ -199,40 +199,89 @@ def test_a_posts_list_settings_are_read_as_set(tmp_path):
         assert post_lists.settings(w.every_component()[0], w.parameters) is None
 
 
-def test_a_posts_own_fields_reach_its_lists_under_their_names(tmp_path):
+def taking(ops, key: str, *names: str) -> None:
+    """The site's posts drawn in a template that takes Title and `names`."""
+    named = [{"id": f"p{i}", "name": n, "type": "string"} for i, n in enumerate(("Title", *names))]
+    made = {"type": "web_template", "name": "Taking", "parameters": named}
+    template = ops.create_layout(made)["key"]
+    ops.sites.put(ops.sites.get(key).model_copy(update={"template": template}))
+
+
+def test_only_the_fields_a_posts_template_takes_reach_its_lists(tmp_path):
     with client(tmp_path) as c:
         ops, key, _, _ = blog(c)
+        # Summary, Template, Unlisted and Body are taken too, and stay out all the same; Image is
+        # the share picture, on the post's page and in its head already, so it's given.
+        taking(ops, key, "Hero Image", "Price ($)", "Summary", "Template", "Unlisted", "Image",
+               "Body", "Link", "Type")  # fmt: skip
         table = ops.sites.get(key).types()[0].table
         record = {"title": "Cats", "date": "2026-01-01", "body": "Long", "Hero Image": "cat.png"}
-        # A field named as one an item gives itself is the item's, not the record's.
-        record |= {"Link": "https://example.com", "type": "Mine"}
+        record |= {"price": "4", "notes": "Private", "image": "/home/me/cat.png", "summary": "S"}
+        record |= {"unlisted": False, "Link": "https://example.com", "type": "Mine"}
         rid = call(c, ops.create_record, table, record)["id"]
-        side = posts_list(count=5)
-        about = with_list(ops, "page", "About", side)
+        about = with_list(ops, "page", "About", posts_list(count=5))
         call(c, ops.publish_page, key, about, "/about/")
         call(c, ops.publish_post, key, rid)
+        # The post's own page is given what the list is, a punctuated name's field too.
+        [job] = [j for j in ops.renderer.jobs if j["at"] == "/2026/cats/"]
+        assert job["copies"][0]["values"]["p2"] == "4"
         call(c, ops.spread_settled, key)
 
         [got] = given(ops, "/about/")[about]["c1"]
-        assert got["Hero Image"] == "cat.png"
-        assert got["link"] == "../2026/cats/" and got["type"] == "posts" and "Link" not in got
-        assert "body" not in got and "status" not in got and "id" not in got
+        own = {"title", "link", "date", "summary", "tags", "address", "type"}
+        assert set(got) == own | {"Hero Image", "price", "image"}
+        assert got["link"] == "../2026/cats/" and got["type"] == "posts" and got["summary"] == "S"
+        assert ops.sites.get(key).post_page(rid).fields == {
+            "Hero Image": "cat.png",
+            "price": "4",
+            "image": "/home/me/cat.png",
+        }
         [shown] = ops.published_posts(key)["posts"]
-        assert shown["Hero Image"] == "cat.png"
+        assert set(shown) == own | {"Hero Image", "price", "image"}
+
+        # Publish Again keeps to the same.
+        call(c, ops.publish_again, key)
+        call(c, ops.spread_settled, key)
+        assert set(given(ops, "/about/")[about]["c1"][0]) == own | {"Hero Image", "price", "image"}
+
+
+def test_list_posts_gives_the_body_only_when_asked(tmp_path):
+    with client(tmp_path) as c:
+        ops, key, _, _ = blog(c)
+        table = ops.sites.get(key).types()[0].table
+        record = {"title": "Cats", "body": "Long", "notes": "N", "redirects_left": "mine"}
+        rid = call(c, ops.create_record, table, record)["id"]
+        done = call(c, ops.publish_post, key, rid)
+        assert "body" not in done and done["notes"] == "N" and "redirects_left" not in done
 
         [info] = call(c, ops.list_posts, key)["posts"]
-        assert info["Hero Image"] == "cat.png" and info["body"] == "Long"
-        assert info["type"] == "posts" and "Link" in info  # List Posts gives no link of its own
+        assert "body" not in info and info["notes"] == "N" and "redirects_left" not in info
+        [whole] = call(c, ops.list_posts, key, 0, "", True)["posts"]
+        assert whole["body"] == "Long"
         sid = ops.sites.get(key).id
-        [bare] = c.get(f"/api/sites/{sid}/posts", params={"body": False}).json()["posts"]
-        assert "body" not in bare and bare["Hero Image"] == "cat.png"
+        [bare] = c.get(f"/api/sites/{sid}/posts").json()["posts"]
+        assert "body" not in bare
+        [asked] = c.get(f"/api/sites/{sid}/posts", params={"body": True}).json()["posts"]
+        assert asked["body"] == "Long"
+
+        for on in (False, True):
+            values = {"site": key, "body": on}
+            root = grp(
+                [node("p", "sites.list_posts", values=values), OUT],
+                [hlink("p", "posts", "out", "p")],
+                outputs=[sock("p", "json", "P")],
+            )
+            ran = run(c, doc("listed", {"root": root}))
+            assert ran["status"] == "succeeded", json.dumps(ran)[:2000]
+            assert ("body" in ran["outputs"]["p"][0]) is on
 
 
 def test_publish_again_gives_the_lists_the_fields_of_a_post_published_without_them(tmp_path):
     with client(tmp_path) as c:
         ops, key, _, _ = blog(c)
+        taking(ops, key, "Hero")
         table = ops.sites.get(key).types()[0].table
-        rid = call(c, ops.create_record, table, {"title": "Cats", "image": "cat.png"})["id"]
+        rid = call(c, ops.create_record, table, {"title": "Cats", "hero": "cat.png"})["id"]
         about = with_list(ops, "page", "About", posts_list())
         call(c, ops.publish_page, key, about, "/about/")
         call(c, ops.publish_post, key, rid)
@@ -245,4 +294,4 @@ def test_publish_again_gives_the_lists_the_fields_of_a_post_published_without_th
 
         call(c, ops.publish_again, key)
         call(c, ops.spread_settled, key)
-        assert given(ops, "/about/")[about]["c1"][0]["image"] == "cat.png"
+        assert given(ops, "/about/")[about]["c1"][0]["hero"] == "cat.png"

@@ -137,10 +137,12 @@ def made_address(
     return at
 
 
-def new_field(name: str) -> str:
+def new_field(name: str, pid: str) -> str:
     """The record field a parameter is given when the post has none for it: its name as a field's
-    is written, `Hero Image` as `hero_image`."""
-    return re.sub(r"[\s-]+", "_", name.strip().lower())
+    is written, `Hero Image` as `hero_image` and `Price ($)` as `price`; its id, `pid`, when
+    that leaves nothing or the name starts with `$`, as what JIG adds to a record does."""
+    got = re.sub(r"[\W_]+", "_", name.strip().lower()).strip("_")
+    return got if got and not name.strip().startswith("$") else pid
 
 
 def post_hash(record: dict[str, Any]) -> str:

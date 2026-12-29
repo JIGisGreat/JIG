@@ -150,7 +150,7 @@ def add(app: FastAPI, engine: Engine) -> None:
     # ── Posts (docs/library/sites/posts.md) ──────────────────────────────────
 
     @app.get("/api/sites/{site_id}/posts")
-    async def list_posts(site_id: str, start: int = 0, type: str = "", body: bool = True) -> dict:
+    async def list_posts(site_id: str, start: int = 0, type: str = "", body: bool = False) -> dict:
         return await aop(ops.list_posts, site_id, start, type, body)
 
     @app.get("/api/sites/{site_id}/posts/fields")

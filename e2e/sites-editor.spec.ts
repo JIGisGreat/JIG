@@ -65,6 +65,9 @@ test('a site’s pages and posts: a page unlisted and undone, a post written and
 	await expect(page.getByRole('button', { name: 'Choose Hero Image' })).toBeVisible();
 	await page.getByRole('textbox', { name: 'Hero Image' }).fill('beans.png');
 	await expect.poll(async () => (await records())[0]?.hero_image).toBe('beans.png');
+	// Emptied, the field is off the record.
+	await page.getByRole('textbox', { name: 'Hero Image' }).fill('');
+	await expect.poll(async () => 'hero_image' in (await records())[0]).toBe(false);
 
 	// Published, its page drawn at /<year>/<title>/, and back in the list.
 	await area.getByRole('button', { name: 'Publish', exact: true }).click();

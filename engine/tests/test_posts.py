@@ -254,3 +254,58 @@ def test_a_posts_template_asks_for_fields_beside_those_jig_fills(tmp_path):
         r = c.get(f"/api/sites/{site['id']}/posts/fields", params={"post": rid})
         fields = {f["param"]["name"]: f["key"] for f in r.json()["fields"]}
         assert fields["Hero Image"] == "HeroImage" and fields["Type"] == "p6"
+
+
+def test_a_post_with_no_template_or_a_gone_one_asks_for_no_fields(tmp_path):
+    with client(tmp_path) as c:
+        ops = state(c).ops
+        site = call(c, ops.create_site, {"name": "Blog"})
+        types = [{"name": "Posts 2", "table": "more"}]
+        call(c, ops.update_site, site["key"], {"post_types": types})
+        rid = call(c, ops.create_record, site["posts"], {"title": "Cats"})["id"]
+        assert call(c, ops.post_fields, site["key"], rid) == {"template": "", "fields": []}
+
+        template = a_template(ops)
+        call(c, ops.update_record, rid, {"template": template})
+        ops.layouts.delete(template.split(":", 1)[1])
+        got = call(c, ops.post_fields, site["key"], rid)
+        assert got == {"template": template, "fields": []}
+
+
+@pytest.mark.parametrize(
+    "name,made",
+    [
+        ("Hero Image", "hero_image"),
+        (" Price ($) ", "price"),
+        ("Sub-title_2", "sub_title_2"),
+        ("Légende", "légende"),
+        ("$id", "p1"),
+        ("?!", "p1"),
+        ("", "p1"),
+    ],
+)
+def test_a_parameters_new_field_is_named_as_a_fields_is(name, made):
+    assert posts.new_field(name, "p1") == made
+
+
+def test_parameters_that_would_share_a_new_field_are_kept_apart(tmp_path):
+    with client(tmp_path) as c:
+        ops = state(c).ops
+        # Summary, Template and Unlisted are JIG's own; "Title?" would otherwise take the title.
+        names = ["Price ($)", "Price (€)", "Price", "Summary", "Template", "Unlisted", "Title?"]
+        parameters = [{"id": f"p{i}", "name": n, "type": "string"} for i, n in enumerate(names)]
+        template = ops.create_layout(
+            {"type": "web_template", "name": "Post", "parameters": parameters}
+        )["key"]
+        site = call(c, ops.create_site, {"name": "Blog", "template": template})
+        rid = call(c, ops.create_record, site["posts"], {"title": "Cats"})["id"]
+
+        def fields() -> dict[str, str]:
+            got = call(c, ops.post_fields, site["key"], rid)["fields"]
+            return {f["param"]["name"]: f["key"] for f in got}
+
+        # The one named as the field is has it; the others, their ids.
+        want = {"Price ($)": "p0", "Price (€)": "p1", "Price": "price", "Title?": "p6"}
+        assert fields() == want
+        call(c, ops.update_record, rid, {"price": "1", "p0": "2", "p1": "3"})
+        assert fields() == want
