@@ -180,6 +180,16 @@ export function optionItems(list: unknown[]): { options: OptionEntry[]; left: nu
 	return { options, left };
 }
 
+/** A List's line for an item that's a link: an object with a Title and a Link, as a list of
+    posts gives each post; null for any other. */
+export function titledLink(item: unknown): { title: string; link: string } | null {
+	if (item === null || typeof item !== 'object' || Array.isArray(item)) return null;
+	const f = reader(item, 'title');
+	const names = Object.keys(item).map(norm);
+	const title = f('title');
+	return title && names.includes('link') ? { title, link: f('link') } : null;
+}
+
 /** A list item as a line: text as it is, anything else as JSON. */
 export const lineOf = (v: unknown): string => (typeof v === 'string' ? v : text(v));
 

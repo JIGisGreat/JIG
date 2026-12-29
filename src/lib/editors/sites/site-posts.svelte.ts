@@ -24,7 +24,7 @@ const tablesOf = (s: SiteInfo) => siteTypes(s, '').map((k) => k.table).filter(Bo
 export async function loadPosts(s: SiteInfo): Promise<void> {
 	const kinds = siteTypes(s, '');
 	const got = await Promise.all(kinds.map((k) =>
-		siteCall<{ posts: PostInfo[]; total: number }>('GET', at(s, `/posts?body=false${k.id === POSTS ? '' : `&type=${encodeURIComponent(k.id)}`}`), undefined, true).catch(() => null)
+		siteCall<{ posts: PostInfo[]; total: number }>('GET', at(s, `/posts${k.id === POSTS ? '' : `?type=${encodeURIComponent(k.id)}`}`), undefined, true).catch(() => null)
 	));
 	const totals = Object.fromEntries(kinds.map((k, i) => [k.id, got[i]?.total ?? 0]));
 	const list = got.flatMap((g, i) => (g?.posts ?? []).map((p) => ({ ...p, type: p.type ?? kinds[i].id })));

@@ -201,6 +201,9 @@
                     <Icon icon="lucide:library" size="2rem" colour="var(--colour-text-tertiary)" />
                     <div>{t('Nothing here yet.')}</div>
                     <div class="rm-hint">{t('Workflows you save, agents, skills, prompts and images all show here. Use New to make one, or drop pictures here to import them.')}</div>
+                {:else if !rv.kinds_shown.size}
+                    <div>{t('No kinds are shown: the filter has every one off.')}</div>
+                    <Button size="xs" compact variant="ghost" icon="lucide:filter-x" onclick={() => rv.resetFilters()}>{t('Reset Filters')}</Button>
                 {:else}
                     <div>{space.query.trim() ? t('Nothing matches.') : rv.filtered.length < rv.items.length ? t('Nothing here with these filters.') : t('Nothing in this catalogue.')}</div>
                     <div class="rm-hint">{t('Drag things onto a catalogue to file them there.')}</div>

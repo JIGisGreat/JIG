@@ -46,8 +46,9 @@ class PostListOps(OperationsBase):
     ) -> dict[str, Any]:
         """The published posts a Posts list with these settings shows, as it gives them: each
         a Title, Link (from the site's home), Date, Summary, Tags, Address and Type, and the
-        record fields its template takes; of a post type by its id or name, or every type's;
-        with a tag, or any; newest, oldest or by title; 5 at first, 100 at most."""
+        record fields its template takes, by its parameters' names; of a post type by its id or
+        name, or every type's; with a tag, or any; newest, oldest or by title; 5 at first, 100 at
+        most."""
         s = self._site(site)
         q = post_lists.query(type, tag, count, order, False)
         return {"posts": [spans.item(e, "/") for e in spans.site_lists(s).query(q)]}

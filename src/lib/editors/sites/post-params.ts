@@ -6,14 +6,16 @@
 import type { LayoutInfo } from '../layout/layout-types.ts';
 import type { WidgetHints } from '../../graph/types.ts';
 
-/** How a parameter's widget looks, from the first property bound to it that says: a picture's
+/** How a parameter's widget looks: a date's for one of the type `datetime`; else from the first property bound to it that says: a picture's
     offers files and image resources, a date's a calendar, a long text's lines. `propOf` is a
     component type's property. */
 export function paramHints(
 	w: Pick<LayoutInfo, 'components' | 'surface'>,
 	param: string,
-	propOf: (type: string, prop: string) => WidgetHints | undefined
+	propOf: (type: string, prop: string) => WidgetHints | undefined,
+	type?: string
 ): WidgetHints {
+	if (type === 'datetime') return { subtype: 'date' };
 	const bound = [
 		...w.components.flatMap((c) => Object.entries(c.props).map(([id, b]) => ({ type: c.type, id, b }))),
 		...Object.entries(w.surface ?? {}).map(([id, b]) => ({ type: '', id, b }))
@@ -26,19 +28,23 @@ export function paramHints(
 	return {};
 }
 
-/** What's typed for a JSON parameter, as the record holds it: parsed, or kept as text while it
-    doesn't parse. */
+/** What's typed for a JSON parameter, as the record holds it: parsed, `''` for nothing typed,
+    or undefined while it isn't JSON, which isn't written. */
 export function jsonValue(text: string): unknown {
+	if (!text.trim()) return '';
 	try {
 		return JSON.parse(text);
 	} catch {
-		return text;
+		return undefined;
 	}
 }
 
 /** A JSON parameter's value as its box shows it: what was `typed`, while that's still the value,
-    so it isn't rewritten as it's typed; else its text. */
-export function jsonText(value: unknown, typed: string | undefined): unknown {
+    so it isn't rewritten as it's typed; else its JSON, a text holding a list or an object (a
+    parameter's default) as it is. */
+export function jsonText(value: unknown, typed: string | undefined): string {
 	if (typed !== undefined && JSON.stringify(jsonValue(typed)) === JSON.stringify(value)) return typed;
-	return value !== null && typeof value === 'object' ? JSON.stringify(value) : value;
+	if (value === undefined || value === null || value === '') return '';
+	if (typeof value === 'string' && /^\s*[[{]/.test(value) && jsonValue(value) !== undefined) return value;
+	return JSON.stringify(value);
 }

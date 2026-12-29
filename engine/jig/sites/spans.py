@@ -9,13 +9,13 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 from xml.sax.saxutils import escape, quoteattr
 
-from . import post_lists
+from . import field_pictures, post_lists
 from .files import up
 from .links import menu_pages, with_own
 from .post_types import POSTS, type_of
@@ -65,18 +65,18 @@ def tag_list(value: Any) -> list[str]:
     return out
 
 
-def own_fields(record: dict[str, Any], bound: Iterable[str]) -> dict[str, Any]:
+def own_fields(record: dict[str, Any], named: Mapping[str, str]) -> dict[str, Any]:
     """The fields of a post's record that a list's item gives beside its own
-    (docs/library/sites/posts.md#what-spans-pages), under the record's names: those of `bound`,
-    the fields its template's parameters are given, and so on its own page already. Never one an
-    item gives itself, one JIG reads (`EDITED`, the Body among them) or what isn't drawn
-    (`KEPT_APART`). Its share picture is given when the template takes it, as it's on its page
-    and in its head already."""
+    (docs/library/sites/posts.md#what-spans-pages): `named`, the field that gives each of its
+    template's parameters, by the name the item gives it under, and so on its own page already.
+    Never one an item gives itself, one JIG reads (`EDITED`, the Body among them) or what isn't
+    drawn (`KEPT_APART`). Its share picture is given when the template takes it, as it's on its
+    page and in its head already."""
     mine = {plain(n) for n in (*ITEM, *KEPT_APART, *EDITED)}
     return {
-        k: record[k]
-        for k in bound
-        if k in record and not k.startswith("$") and plain(k) not in mine
+        name: record[k]
+        for name, k in named.items()
+        if k in record and not k.startswith("$") and not {plain(k), plain(name)} & mine
     }
 
 
@@ -168,7 +168,7 @@ def item(e: Entry, at: str) -> dict[str, Any]:
         "tags": e.tags,
         "address": e.address,
         "type": e.type,
-        **e.fields,
+        **field_pictures.linked(e.fields, up(at) or "./"),
     }
 
 

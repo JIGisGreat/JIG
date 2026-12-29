@@ -95,7 +95,7 @@ export const users = (r: Resource) => usage.users[r.key]?.length ?? 0;
 export function resourceSpace(area: AreaLeaf): ResourceSpace {
 	const space = area_space<ResourceSpace>(area, 'assets', () => ({ catalogue: ALL, query: '', tree: true, sidebar: true, expanded: [], selected: [] }));
 	// Here, so it's read however the area came: the layout, a saved workspace, a dashboard.
-	readOldFilter(space);
+	readOldFilter(space, KINDS.map((k) => k.kind));
 	return space;
 }
 

@@ -6,9 +6,12 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from ..sites import field_pictures
 from .common import Engine, aop, op
+from .files import raw_headers
 
 
 class Publish(BaseModel):
@@ -150,8 +153,10 @@ def add(app: FastAPI, engine: Engine) -> None:
     # ── Posts (docs/library/sites/posts.md) ──────────────────────────────────
 
     @app.get("/api/sites/{site_id}/posts")
-    async def list_posts(site_id: str, start: int = 0, type: str = "", body: bool = False) -> dict:
-        return await aop(ops.list_posts, site_id, start, type, body)
+    async def list_posts(
+        site_id: str, start: int = 0, type: str = "", body: bool = False, fields: bool = False
+    ) -> dict:
+        return await aop(ops.list_posts, site_id, start, type, body, fields)
 
     @app.get("/api/sites/{site_id}/posts/fields")
     async def post_fields(site_id: str, post: str) -> dict:
@@ -162,6 +167,14 @@ def add(app: FastAPI, engine: Engine) -> None:
         site_id: str, type: str = "", tag: str = "", count: int = 5, order: str = "newest"
     ) -> dict:
         return op(ops.published_posts, site_id, type, tag, count, order)
+
+    @app.get("/api/site-assets/{name}")
+    def site_asset(name: str) -> FileResponse:
+        """A published picture, by its name in `assets/`: what a list's picture is shown from
+        while a page is drawn, and on the Layout Editor's canvas."""
+        path = op(ops.site_asset, name)
+        mime = field_pictures.PICTURE_TYPES[path.suffix]
+        return FileResponse(path, media_type=mime, headers=raw_headers(path.name, mime))
 
     @app.post("/api/sites/{site_id}/posts/publish")
     async def publish_post(site_id: str, body: Post) -> dict:

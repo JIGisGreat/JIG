@@ -50,8 +50,9 @@ class ListPosts(Node):
 class PublishedPosts(Node):
     """The published posts of a site that a list set to show Posts would show, as it gives them:
     each a title, link (from the site's home), date, summary, tags, address and type, and the
-    record fields its template's parameters take, by their names, as published; never its other
-    fields or its body. Unlisted posts and drafts are left out."""
+    record fields its template's parameters take, by the parameters' names, as published (a
+    picture as its copy in assets/); never its other fields or its body. Unlisted posts and
+    drafts are left out."""
 
     site = Input(str, suggest="sites", description=SITE)
     post_type = Input(

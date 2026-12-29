@@ -31,6 +31,7 @@ PICTURES = tuple(
         r"/api/images/[0-9a-f]{16}",
         r"/api/resources/images/[^/]+/thumbnail",
         r"/api/files/raw",
+        r"/api/site-assets/[0-9a-f]{16}\.[a-z]+",
         r"/api/files/pdf/page",
         r"/api/media/(?:thumbnail|frame)",
         r"/api/media/proxies/[^/]+",

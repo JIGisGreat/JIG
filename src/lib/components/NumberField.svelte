@@ -4,7 +4,8 @@
      whole steps. Typed text can be arithmetic (`5 * (2+3)`). A `slider`, as Blender draws a factor,
      shows a fill bar over its range instead of the arrows. Given a `default_value`, Backspace
      over it, or while it has focus, puts that back, as Blender's Reset to Default Value. A value
-     typed past min or max is kept to it, and the field says so. -->
+     typed past min or max is kept to it, and the field says so. Given `onclear`, it may be unset:
+     a `value` that isn't a number shows empty, and typing it empty unsets it. -->
 <script lang="ts">
 
     import CompactLabel from './CompactLabel.svelte';
@@ -33,6 +34,8 @@
         /** Accessible name when there's no visible label, or a fuller one than it ("Vector X"). */
         aria_label?: string;
         onchange?: (value: number) => void;
+        /** It was typed empty, for a value that may be unset; left out, emptying changes nothing. */
+        onclear?: () => void;
         /** What Backspace puts back (Blender's Reset to Default Value); left out, it does nothing. */
         default_value?: number;
         /** Its surface's own look over the theme's, as an inline style: a widget's Layout
@@ -56,6 +59,7 @@
         compact   = false,
         aria_label,
         onchange,
+        onclear,
         default_value,
     }: Props = $props();
 
@@ -66,10 +70,13 @@
     const lo = $derived(soft_min ?? min);
     const hi = $derived(soft_max ?? max);
     const bounded = $derived(lo !== undefined && hi !== undefined && hi > lo);
-    const fill = $derived(slider && bounded ? Math.min(Math.max((value - lo!) / (hi! - lo!), 0), 1) : null);
+    const fill = $derived(slider && bounded ? Math.min(Math.max(((Number.isFinite(value) ? value : lo!) - lo!) / (hi! - lo!), 0), 1) : null);
     // What an arrow, or an arrow key, adds or takes away.
     const nudge = $derived(integer ? Math.max(1, Math.round(step ?? 1)) : (step ?? 0.1));
-    const display = $derived(integer ? String(Math.round(value)) : value.toFixed(precision));
+    const unset = $derived(!Number.isFinite(value));
+    /** What it steps and drags from: unset, its lower bound or 0. */
+    const from = $derived(unset ? Math.max(min ?? 0, 0) : value);
+    const display = $derived(unset ? '' : integer ? String(Math.round(value)) : value.toFixed(precision));
 
     // Value change per pixel dragged. A slider covers its range in ~300px.
     const per_px = $derived(
@@ -79,7 +86,7 @@
     function step_by(dir: -1 | 1) {
         if (disabled) return;
         // Onto the next whole step, as Blender's arrows go.
-        const next = Math.round((value + dir * nudge) / nudge) * nudge;
+        const next = Math.round((from + dir * nudge) / nudge) * nudge;
         onchange?.(clamp(integer ? next : Number(next.toFixed(10))));
     }
 
@@ -117,7 +124,7 @@
     $effect(() => pointerleave);
 
     const scrub = new Scrub({
-        get value() { return value; },
+        get value() { return from; },
         get min() { return min; },
         get max() { return max; },
         get integer() { return integer; },
@@ -131,7 +138,7 @@
 
     function start_edit() {
         if (disabled) return;
-        draft = integer ? String(Math.round(value)) : String(value);
+        draft = unset ? '' : integer ? String(Math.round(value)) : String(value);
         editing = true;
         queueMicrotask(() => input_el?.select());
     }
@@ -152,6 +159,7 @@
             if ((min !== undefined && parsed < min) || (max !== undefined && parsed > max)) reject(draft.trim(), true);
             onchange?.(kept);
         } else if (draft.trim()) reject(draft.trim());
+        else if (!unset) onclear?.();
         editing = false;
     }
 
@@ -202,7 +210,7 @@
             role="slider"
             tabindex={disabled ? -1 : 0}
             aria-label={aria_label ?? label}
-            aria-valuenow={value}
+            aria-valuenow={unset ? undefined : value}
             aria-valuemin={min}
             aria-valuemax={max}
             aria-disabled={disabled}

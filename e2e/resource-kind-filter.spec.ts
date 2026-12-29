@@ -49,4 +49,16 @@ test('a filter saved as the kinds it hid keeps to what it showed, and showing a 
 	await palette.getByRole('option', { name: 'Liberation Sans', exact: true }).click();
 	await expect(page.locator(`.rm-main [data-key="${font.key}"]`)).toHaveAttribute('aria-selected', 'true');
 	await expect(header.getByRole('button', { name: 'Filter: 3 Kinds' })).toBeVisible();
+
+	// With every kind off, the empty list says so and puts them back.
+	await header.getByRole('button', { name: 'Filter: 3 Kinds' }).click();
+	// Narrowed, the first click ticks every kind and the second unticks them all.
+	const all = page.locator('label').filter({ has: page.getByRole('checkbox', { name: 'All Kinds' }) });
+	await all.click();
+	await all.click();
+	await page.keyboard.press('Escape');
+	const main = page.locator('.rm-main');
+	await expect(main).toContainText('No kinds are shown');
+	await main.getByRole('button', { name: 'Reset Filters' }).click();
+	await expect(main).not.toContainText('No kinds are shown');
 });

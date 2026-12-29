@@ -73,7 +73,7 @@ Pages and Posts are each a list (`site-rows.ts`): a row for each page, post, ind
 
 **The Page tab** shows the row:
 
-- **A post:** its title, address, visibility, template (Default, or a web template of its own), date and time, tags and summary. Each is its record's field, sent as it settles ([Writing a post](writing-and-undo.md)). Then a field for each other parameter of the web template it's drawn in (its own, else its tags', its type's or the site's), with its type's widget, a picture's or a date's where that's what's bound to it. It writes the record's field of the parameter's name, or a new one (**Hero Image** as `hero_image`, **Price ($)** as `price`; the parameter's id when the name leaves nothing, starts with `$`, or two would share one). A JSON field's text is kept parsed, or as typed while it doesn't parse; emptied, the field is removed and the parameter's default is drawn. What JIG fills (Title, Body, Date, Related, Latest…) has none.
+- **A post:** its title, address, visibility, template (Default, or a web template of its own), date and time, tags and summary. Each is its record's field, sent as it settles ([Writing a post](writing-and-undo.md)). The template's own fields follow ([below](#the-templates-fields)).
 - **A page:** its address and visibility; its layout and the web template it was drawn in, each with Open in Layout Editor; and its theme, the layout's own or else the site's, which the Layout Editor and Settings change.
 - **An index page:** what it lists, with **Choose in Settings**.
 
@@ -85,3 +85,15 @@ Under them: whether its layout has unsaved changes, is behind, or has what a rea
 - **A Page's site**: a draft's is moved to another site (Set Page's Site). A published Page's site is shown, not changed: it's unpublished first. A Page that another site has as its own, but that was published on this site before a Page belonged to one site, says so.
 - **A Page's Template**, its layout's own: the site's, **No Template**, or a web template.
 - **Visibility** of what's published is Set Visibility. A draft's is its record's `unlisted`, kept when it's published.
+
+### The template's fields
+
+Under a post's Summary, headed by the template's name, is a field for each parameter of the web template it's drawn in (its own, else its tags', its type's or the site's) that JIG doesn't fill: Title, Body, Date, Related, Latest and the like have none.
+
+- **Its widget** is its type's; a picture's where that's what's bound to it, and a date's for a parameter of the type `datetime` (which Update Layout and the API can set; the Layout Editor's types don't list it).
+- **It writes** the record's field of the parameter's name, or a new one: **Hero Image** as `hero_image`, **Price ($)** as `price`; the parameter's id when the name leaves nothing, starts with `$`, or two would share one. A field a parameter has already stays its own.
+- **Emptied, the field is removed,** a number's too, and the parameter's default is drawn, or nothing without one. An unset number shows empty, or its default.
+- **A JSON field** is saved parsed, once it parses; until then it's marked invalid and the record keeps what it had.
+- **Link and Type** reach only the post's own page, since a list gives its own, and so says the field. URL, Published, Changed and Behind are List Posts' own, and say that.
+- **Not in the template:** the record's other filled fields, such as one a renamed parameter left behind, are listed under that heading, to be read. Renaming a parameter doesn't rename the posts' fields.
+

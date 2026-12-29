@@ -9,12 +9,20 @@ test('a parameter’s widget is the one for what’s bound to it', () => {
 	assert.deepEqual(paramHints({ components, surface: {} }, 'other', () => undefined), {});
 });
 
-test('a JSON parameter is stored parsed, or as text while it doesn’t parse', () => {
+test('a date parameter has a date’s widget', () => {
+	assert.deepEqual(paramHints({ components: [], surface: {} }, 'p', () => undefined, 'datetime'), { subtype: 'date' });
+});
+
+test('a JSON parameter is stored parsed, and not at all while it doesn’t parse', () => {
 	assert.deepEqual(jsonValue('{"a": [1]}'), { a: [1] });
-	assert.equal(jsonValue('{"a":'), '{"a":');
+	assert.equal(jsonValue('{"a":'), undefined);
+	assert.equal(jsonValue('  '), '');
 	assert.equal(jsonText({ a: 1 }, undefined), '{"a":1}');
 	assert.equal(jsonText({ a: 1 }, '{ "a": 1 }'), '{ "a": 1 }');
 	assert.equal(jsonText(1, '1.0'), '1.0');
 	assert.equal(jsonText({ a: 2 }, '{"a":1}'), '{"a":2}');
-	assert.equal(jsonText('{"a":', '{"a":'), '{"a":');
+	// Text is shown quoted, so it's still JSON; a list written as text, as it's written.
+	assert.equal(jsonText('quoted', undefined), '"quoted"');
+	assert.equal(jsonText('[1, 2]', undefined), '[1, 2]');
+	assert.equal(jsonText(null, undefined), '');
 });

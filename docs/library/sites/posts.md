@@ -21,6 +21,7 @@ A post is a record in one of the site's tables, drawn in a web template when it'
 
 - The template's parameters are given the post's fields by name, as a mail merge's are ([layout-editor.md](../../editors/layout-editor/running-and-rendering.md#filling)). So a parameter Body bound to a Markdown component shows its body.
 - A field of your own, such as `hero_image`, is filled in the Sites editor's sidebar once the template has a parameter of its name ([The sidebar](../../editors/sites/list-and-sidebar.md#the-sidebar)).
+- An empty field draws the parameter's default, or nothing without one.
 - With no template, it's refused: "has no template for its posts: choose its Post Template in the Sites editor's Settings (Update Site's Template)".
 - Its record is marked published, with its address.
 - Published again after its address changed, the page moves, leaving a redirect as Move Page does.
@@ -132,9 +133,11 @@ Posts is the first type, made of the site's own fields as before, so a site from
 | **Pages** | The site's pages for a menu, each a Title, Link, Address and Current (the page it's on): its [Menu](publishing.md#links-to-the-sites-pages)'s, or every top Page by [Order](a-site.md#order) then title |
 | **Breadcrumbs** | A [subpage](a-site.md#subpages)'s way down from the site's home through its parent Pages to itself, each a Label and Link; none for a page at the top |
 
-**A post's own fields** are in its item too, under the record's names, but only those its [web template](#a-post-is-a-record) takes: the fields that give the template's parameters on the post's own page, so what a list adds is what that page is already given. So a template with a parameter **Hero Image** puts `hero_image` in the post's item, and a list's Repeat takes it by the same name. The rest (`notes`, say) stay out.
+**A post's own fields** are in its item too, but only those its [web template](#a-post-is-a-record) takes: those that give the template's parameters on the post's own page, each under its **parameter's name** (**Price ($)**, whatever record field holds it), which a Repeat takes it by. The rest (`notes`, say) stay out.
 
-Whatever the parameters are named, these stay out: what an item gives itself (Title, Link, Date, Summary, Tags, Address or Type, case and spaces aside), `template`, `unlisted`, `id`, `status` and the **Body**, which would have each page listing the post drawn again at every edit of its text. The share picture, `image`, is given when the template takes it, as it's on the post's page already. A List, or a Table with no columns named, shows the fields with the rest.
+Whatever the parameters are named, these stay out: what an item gives itself (Title, Link, Date, Summary, Tags, Address or Type), `template`, `unlisted`, `id`, `status` and the **Body**, which would have each listing page drawn again at every edit of it. The share picture, `image`, is given when the template takes it, as it's on the post's page already.
+
+**Pictures** are given as their [published copies](publishing.md#pictures). A **List** draws a post as its title, linked.
 
 **What a list shows is what's published.** Each post page keeps its title, summary, date, tags and those fields as Publish Post drew it, and the lists are made from those. So a record changed since isn't seen until it's published again, as its own page isn't. A post published before pages kept the fields gives them once it's published again, or by Publish Again while it's unchanged. A page keeps what its lists were given, as a hash.
 

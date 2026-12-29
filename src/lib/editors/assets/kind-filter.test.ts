@@ -6,15 +6,15 @@ import { test } from 'node:test';
 import { keepShown, readOldFilter, type KindFilter } from './kind-filter.ts';
 import type { ResourceKind } from './resources.svelte.ts';
 
-const read = (kinds_hidden: ResourceKind[]) => {
-	const filter: KindFilter = { kinds_hidden };
-	readOldFilter(filter);
-	assert.ok(!('kinds_hidden' in filter));
-	return filter.kinds_shown && [...filter.kinds_shown].sort();
-};
 const all: ResourceKind[] = ['workflow', 'behaviour', 'agent', 'skill', 'prompt', 'dashboard', 'layout', 'workspace', 'theme', 'font', 'image'];
 const but = (...out: ResourceKind[]) => all.filter((k) => !out.includes(k));
 
+const read = (kinds_hidden: ResourceKind[]) => {
+	const filter: KindFilter = { kinds_hidden };
+	readOldFilter(filter, all);
+	assert.ok(!('kinds_hidden' in filter));
+	return filter.kinds_shown && [...filter.kinds_shown].sort();
+};
 test('the old shipped Workflows filter shows Workflows and Behaviours alone', () => {
 	assert.deepEqual(read(['agent', 'skill', 'prompt', 'dashboard', 'layout']), ['behaviour', 'workflow']);
 });
@@ -26,29 +26,23 @@ test('the shipped Workflows workspace shows Workflows and Behaviours', () => {
 	assert.ok(!('kinds_hidden' in space));
 });
 
-test('a filter that hid little shows the kinds added since', () => {
+test('an old filter shows every kind but those it hid', () => {
 	assert.deepEqual(read(['prompt']), but('prompt').sort());
 	assert.deepEqual(read(['image']), but('image').sort());
-});
-
-test('a kind it names, and every kind before that one, it knew', () => {
-	// Images were unticked, so they were there, but themes, fonts and workspaces may not have been.
-	assert.deepEqual(read(['agent', 'skill', 'prompt', 'dashboard', 'layout', 'image']), ['behaviour', 'workflow']);
-	// With workspaces unticked too, what isn't named was left ticked.
-	assert.deepEqual(read(['agent', 'skill', 'prompt', 'dashboard', 'layout', 'workspace']), ['behaviour', 'font', 'image', 'theme', 'workflow']);
-});
-
-test('All Kinds off and one ticked shows that one', () => {
+	// Most of the first kinds hidden: the rest show, later ones among them.
+	const most: ResourceKind[] = ['behaviour', 'agent', 'skill', 'prompt'];
+	assert.deepEqual(read(most), but(...most).sort());
+	// One kind more or fewer than the shipped filter is the user's own.
+	const more: ResourceKind[] = ['agent', 'skill', 'prompt', 'dashboard', 'layout', 'image'];
+	assert.deepEqual(read(more), but(...more).sort());
 	assert.deepEqual(read(but('image')), ['image']);
-	// The newest kind was ticked back, so nothing names it.
-	assert.deepEqual(read(but('workspace')), ['workspace']);
 	assert.deepEqual(read(all), []);
 });
 
 test('a filter that hid nothing keeps nothing, and a new one is left as it is', () => {
 	assert.equal(read([]), undefined);
 	const filter: KindFilter = { kinds_shown: ['theme'], kinds_hidden: ['agent'] };
-	readOldFilter(filter);
+	readOldFilter(filter, all);
 	assert.deepEqual(filter, { kinds_shown: ['theme'] });
 });
 
@@ -63,7 +57,7 @@ test('a filter showing no kind is kept, and not read as none set', () => {
 	keepShown(filter, [], all);
 	assert.deepEqual(filter, { kinds_shown: [] });
 	const old: KindFilter = { kinds_shown: [], kinds_hidden: ['agent'] };
-	readOldFilter(old);
+	readOldFilter(old, all);
 	assert.deepEqual(old, { kinds_shown: [] });
 });
 

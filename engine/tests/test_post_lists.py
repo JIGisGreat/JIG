@@ -216,7 +216,8 @@ def test_only_the_fields_a_posts_template_takes_reach_its_lists(tmp_path):
                "Body", "Link", "Type")  # fmt: skip
         table = ops.sites.get(key).types()[0].table
         record = {"title": "Cats", "date": "2026-01-01", "body": "Long", "Hero Image": "cat.png"}
-        record |= {"price": "4", "notes": "Private", "image": "/home/me/cat.png", "summary": "S"}
+        record |= {"price": "4", "notes": "Private", "image": "https://example.com/c.png"}
+        record["summary"] = "S"
         record |= {"unlisted": False, "Link": "https://example.com", "type": "Mine"}
         rid = call(c, ops.create_record, table, record)["id"]
         about = with_list(ops, "page", "About", posts_list(count=5))
@@ -229,20 +230,21 @@ def test_only_the_fields_a_posts_template_takes_reach_its_lists(tmp_path):
 
         [got] = given(ops, "/about/")[about]["c1"]
         own = {"title", "link", "date", "summary", "tags", "address", "type"}
-        assert set(got) == own | {"Hero Image", "price", "image"}
+        assert set(got) == own | {"Hero Image", "Price ($)", "Image"}
         assert got["link"] == "../2026/cats/" and got["type"] == "posts" and got["summary"] == "S"
         assert ops.sites.get(key).post_page(rid).fields == {
             "Hero Image": "cat.png",
-            "price": "4",
-            "image": "/home/me/cat.png",
+            "Price ($)": "4",
+            "Image": "https://example.com/c.png",
         }
         [shown] = ops.published_posts(key)["posts"]
-        assert set(shown) == own | {"Hero Image", "price", "image"}
+        assert set(shown) == own | {"Hero Image", "Price ($)", "Image"}
 
         # Publish Again keeps to the same.
         call(c, ops.publish_again, key)
         call(c, ops.spread_settled, key)
-        assert set(given(ops, "/about/")[about]["c1"][0]) == own | {"Hero Image", "price", "image"}
+        again = given(ops, "/about/")[about]["c1"][0]
+        assert set(again) == own | {"Hero Image", "Price ($)", "Image"}
 
 
 def test_list_posts_gives_the_body_only_when_asked(tmp_path):
@@ -294,4 +296,4 @@ def test_publish_again_gives_the_lists_the_fields_of_a_post_published_without_th
 
         call(c, ops.publish_again, key)
         call(c, ops.spread_settled, key)
-        assert given(ops, "/about/")[about]["c1"][0]["hero"] == "cat.png"
+        assert given(ops, "/about/")[about]["c1"][0]["Hero"] == "cat.png"

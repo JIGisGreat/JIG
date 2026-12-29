@@ -123,7 +123,7 @@ A **Slot** (Layout › Arrange) marks where a page's own content goes in a web t
 | **Order** (`posts_order`) | **Newest First**, **Oldest First** or **By Title** |
 | **Leave Out This Post** (`posts_exclude`) | On at first: on a post's page, the post itself isn't listed |
 
-**Filled when its page is published.** A published page runs no workflow, so the engine works the list out as it draws the page, from the posts the other lists are made from ([What spans pages](posts.md#what-spans-pages)): each item a **Title**, **Link**, **Date**, **Summary**, **Tags**, **Address** and **Type**, its Link relative to the page it's on, and the post's [fields that its template takes](posts.md#what-spans-pages), by their names. Unlisted posts and drafts are left out.
+**Filled when its page is published.** A published page runs no workflow, so the engine works the list out as it draws the page, from the posts the other lists are made from ([What spans pages](posts.md#what-spans-pages)): each item a **Title**, **Link**, **Date**, **Summary**, **Tags**, **Address** and **Type**, its Link relative to the page it's on, and the post's [fields that its template takes](posts.md#what-spans-pages), by its parameters' names. Unlisted posts and drafts are left out.
 
 - **Drawn again when they change.** The list is kept with what the page spans, named for its layout and the components down to it (`list/<layout id>/<path>`), so a post published, moved, unpublished or retagged draws again every page whose list would differ, in the background, as a page listing **Latest** is.
 - **Where it can be:** in a Page, in any Web Template around it, and inside a widget a Widget component of theirs shows, however deep. One inside a Repeat lists the same posts for each item.

@@ -17,30 +17,18 @@ export function keepShown(filter: KindFilter, shown: ResourceKind[], every: read
 	else filter.kinds_shown = shown;
 }
 
-/** The kinds there were while filters kept what they hid, in the order they came. A fixed list:
-    a kind added since is in no old filter, so it's never added here. */
-const OLD_KINDS: ResourceKind[][] = [
-	['workflow', 'behaviour', 'agent', 'skill', 'prompt', 'dashboard', 'layout'],
-	['image'],
-	['theme', 'font'],
-	['workspace']
-];
+/** What the shipped Workflows workspace hid up to 0.8.0, to show Workflows and Behaviours alone:
+    there were no other kinds then but these and the two. */
+const OLD_WORKFLOWS: ResourceKind[] = ['agent', 'skill', 'prompt', 'dashboard', 'layout'];
 
-/** A filter kept as the kinds it hides, made one of the kinds it shows, in place.
-
-    It could have known the kinds up to the newest it names; a later one isn't hidden only because
-    it wasn't there to hide. So one that hides most of what it knew shows just what's left of
-    those, and one that hides half or less shows the later kinds too. One that hides everything it
-    knew shows the later kinds, as they're all it can have been left showing. */
-export function readOldFilter(filter: KindFilter): void {
+/** A filter kept as the kinds it hides, made one of the kinds it shows, in place: every kind of
+    `every` but those it hid. But for the shipped Workflows filter, exactly, which shows Workflows
+    and Behaviours, as it was meant to. */
+export function readOldFilter(filter: KindFilter, every: readonly ResourceKind[]): void {
 	const hidden = filter.kinds_hidden;
 	if (hidden === undefined) return;
 	delete filter.kinds_hidden;
-	if (filter.kinds_shown || !Array.isArray(hidden) || !hidden.length) return;
-	const newest = OLD_KINDS.findLastIndex((added) => added.some((k) => hidden.includes(k)));
-	const known = OLD_KINDS.slice(0, newest + 1).flat();
-	const later = OLD_KINDS.slice(newest + 1).flat();
-	const left = known.filter((k) => !hidden.includes(k));
-	const narrowed = left.length > 0 && left.length < known.length - left.length;
-	keepShown(filter, narrowed ? left : [...left, ...later], OLD_KINDS.flat());
+	if (filter.kinds_shown || !Array.isArray(hidden)) return;
+	const shipped = hidden.length === OLD_WORKFLOWS.length && OLD_WORKFLOWS.every((k) => hidden.includes(k));
+	keepShown(filter, shipped ? ['workflow', 'behaviour'] : every.filter((k) => !hidden.includes(k)), every);
 }

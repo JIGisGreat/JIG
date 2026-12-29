@@ -263,13 +263,14 @@ def test_a_post_with_no_template_or_a_gone_one_asks_for_no_fields(tmp_path):
         types = [{"name": "Posts 2", "table": "more"}]
         call(c, ops.update_site, site["key"], {"post_types": types})
         rid = call(c, ops.create_record, site["posts"], {"title": "Cats"})["id"]
-        assert call(c, ops.post_fields, site["key"], rid) == {"template": "", "fields": []}
+        got = call(c, ops.post_fields, site["key"], rid)
+        assert got == {"template": "", "fields": [], "others": []}
 
         template = a_template(ops)
         call(c, ops.update_record, rid, {"template": template})
         ops.layouts.delete(template.split(":", 1)[1])
         got = call(c, ops.post_fields, site["key"], rid)
-        assert got == {"template": template, "fields": []}
+        assert got == {"template": template, "fields": [], "others": []}
 
 
 @pytest.mark.parametrize(
@@ -309,3 +310,67 @@ def test_parameters_that_would_share_a_new_field_are_kept_apart(tmp_path):
         assert fields() == want
         call(c, ops.update_record, rid, {"price": "1", "p0": "2", "p1": "3"})
         assert fields() == want
+
+
+@pytest.mark.parametrize("order", [("a", "b"), ("b", "a")])
+def test_two_parameters_of_one_field_keep_apart_once_written(tmp_path, order):
+    with client(tmp_path) as c:
+        ops = state(c).ops
+        ops.renderer = Publishing(ops)
+        parameters = [
+            {"id": "a", "name": "Hero Image", "type": "string"},
+            {"id": "b", "name": "hero-image", "type": "string"},
+        ]
+        template = ops.create_layout(
+            {"type": "web_template", "name": "Post", "parameters": parameters}
+        )["key"]
+        site = call(c, ops.create_site, {"name": "Blog", "template": template})
+        rid = call(c, ops.create_record, site["posts"], {"title": "Cats"})["id"]
+
+        def fields() -> dict[str, str]:
+            got = call(c, ops.post_fields, site["key"], rid)["fields"]
+            return {f["param"]["id"]: f["key"] for f in got}
+
+        want = fields()
+        assert want == {"a": "hero_image", "b": "b"}
+        written = {"a": "one", "b": "two"}
+        given: dict = {}
+        for pid in order:
+            call(c, ops.update_record, rid, {want[pid]: written[pid]})
+            assert fields() == want
+            call(c, ops.publish_post, site["key"], rid)
+            given = ops.renderer.jobs[-1]["copies"][0]["values"]
+            # One with nothing written yet isn't given the other's.
+            assert given.get(pid) == written[pid]
+            other = "b" if pid == "a" else "a"
+            assert given.get(other) in (None, written[other])
+        assert (given["a"], given["b"]) == ("one", "two")
+
+
+def test_the_sidebar_is_told_of_fields_the_template_leaves_and_names_a_list_replaces(tmp_path):
+    with client(tmp_path) as c:
+        ops = state(c).ops
+        names = ["Link", "Type", "URL", "Cover"]
+        parameters = [{"id": f"p{i}", "name": n, "type": "string"} for i, n in enumerate(names)]
+        template = ops.create_layout(
+            {"type": "web_template", "name": "Post", "parameters": parameters}
+        )["key"]
+        site = call(c, ops.create_site, {"name": "Blog", "template": template})
+        record = {"title": "Cats", "image": "c.png", "hero_image": "cat.png", "empty": ""}
+        rid = call(c, ops.create_record, site["posts"], record)["id"]
+        got = call(c, ops.post_fields, site["key"], rid)
+        said = {f["param"]["name"]: f["replaced"] for f in got["fields"]}
+        assert said == {"Link": "list", "Type": "list", "URL": "list_posts", "Cover": None}
+        # Its value is shown though no parameter takes it; JIG's own fields aren't.
+        assert got["others"] == ["hero_image"]
+
+
+def test_the_posts_endpoint_leaves_record_fields_out_unless_asked(tmp_path):
+    with client(tmp_path) as c:
+        ops, key, _, add = blog(c)
+        add(notes="N", body="B")
+        sid = ops.sites.get(key).id
+        [bare] = c.get(f"/api/sites/{sid}/posts").json()["posts"]
+        assert "notes" not in bare and "body" not in bare and bare["title"] == "Hello, World!"
+        [whole] = c.get(f"/api/sites/{sid}/posts", params={"fields": True}).json()["posts"]
+        assert whole["notes"] == "N" and "body" not in whole

@@ -1308,6 +1308,12 @@ PARITY: tuple[Capability, ...] = (
         ("sites.published_posts",),
     ),
     Capability(
+        "A published picture, for drawing a list that shows it",
+        ("GET /api/site-assets/{name}",),
+        why_no_node="It's what a page's <img> reads while it's drawn: a workflow has the "
+        "picture as the record names it, and a published list gives its address in the site",
+    ),
+    Capability(
         "Make a site's page public or unlisted, and publish its pages again",
         ("POST /api/sites/{site_id}/pages/visibility", "POST /api/sites/{site_id}/pages/again"),
         ("sites.visibility", "sites.again"),
