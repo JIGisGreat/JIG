@@ -134,9 +134,10 @@ export interface Acting {
 	/** What an automation's triggers take any of, of the user's: none was chosen, or the sender's
 	    were left out (docs/library/sharing/exporting.md#automations-in-a-shared-package). */
 	takes_any?: ('calendars' | 'accounts' | 'sites')[];
-	/** Its trigger takes any of the user's calendars, accounts or sites, or has no folder, so it
-	    arrives off whatever's kept (docs/library/sharing/importing.md#trust-at-import). */
+	/** Its trigger reads the user's data, so it arrives off whatever's kept, and what it reads
+	    (docs/library/sharing/importing.md#trust-at-import). */
 	arrives_off?: boolean;
+	reads?: ('mail' | 'calendars' | 'forms' | 'files')[];
 	never?: string[];
 	tables?: string[];
 	shown?: Shown[];

@@ -9,7 +9,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from helpers import unzipped
+import pytest
+from helpers import state, unzipped
 from test_assets import ADD_TEN, doc
 from test_import_export import client
 from test_package_updates import Key
@@ -97,8 +98,8 @@ def test_a_folder_outside_the_files_folder_and_a_project_are_left_out():
         auto["triggers"] = [{"id": "t", "kind": "file_changed", "folder": folder}]
         out = sharing.shared_automation(auto, files)
         assert out["triggers"][0]["folder"] == kept, folder
-        # None chosen: off whatever's kept.
-        assert sharing.arrives_off(out, files) == (not kept), folder
+        # It reads the user's files: off whatever's kept, its folder chosen or not.
+        assert sharing.arrives_off(out) and sharing.reads(out) == ["files"], folder
         assert out["project"] is None
     assert auto["project"] == "project:p1"  # a copy
 
@@ -113,6 +114,7 @@ def test_a_shared_automation_arrives_off_and_is_listed_with_what_it_takes(tmp_pa
     [acts] = [a for a in seen["acts"] if a["kind"] == "automations"]
     assert acts["runs"] == "lib:addten:root" and acts["enabled"]
     assert acts["takes_any"] == ["calendars", "accounts", "sites"]
+    assert acts["arrives_off"] and acts["reads"] == ["calendars", "mail", "forms", "files"]
     done = imported(r, path)
     assert [a["name"] for a in done["turned_off"]] == ["Brief"]
     [auto] = automations(r)
@@ -181,7 +183,7 @@ def test_one_that_takes_any_arrives_off_even_when_kept(tmp_path):
     path = shared(c, tmp_path / "out" / "mail.jig")
     r = client(tmp_path / "receiver")
     [acts] = [a for a in ok(r.post("/api/import/inspect", json={"path": str(path)}))["acts"]]
-    assert acts["arrives_off"] and acts["takes_any"] == ["accounts"]
+    assert acts["arrives_off"] and acts["takes_any"] == ["accounts"] and acts["reads"] == ["mail"]
     done = imported(r, path, keep_automations=True)
     assert [a["name"] for a in done["turned_off"]] == ["Brief"]
     assert not automations(r)[0]["enabled"]
@@ -191,10 +193,12 @@ def test_one_that_takes_any_arrives_off_even_when_kept(tmp_path):
     ok(r.patch(f"/api/automations/{aid}", json={"enabled": True, "description": "Mine"}))
     ok(r.post(f"/api/imports/{imp['id']}/reset", json={}))
     assert not automations(r)[0]["enabled"]
-    # One whose triggers take nothing of the user's is kept as it was.
+    # One whose triggers read nothing of the user's is kept as it was, and isn't marked.
     plain = sender(tmp_path / "plain")
     out = shared(plain, tmp_path / "out" / "plain.jig")
     other = client(tmp_path / "other")
+    [acts] = ok(other.post("/api/import/inspect", json={"path": str(out)}))["acts"]
+    assert "arrives_off" not in acts and "reads" not in acts
     assert not imported(other, out, keep_automations=True)["turned_off"]
     assert automations(other)[0]["enabled"]
 
@@ -218,11 +222,12 @@ def test_an_update_keeps_one_that_takes_any_off_under_its_id_here(tmp_path):
     assert now["description"] == "Newer" and not now["enabled"]
 
 
-def test_a_hand_made_package_cant_keep_an_any_account_automation_on(tmp_path):
-    """What arrives decides, never what a manifest says: a package made by hand, with no word
-    of what its export left out, still has its "any account" mail automation arrive off."""
+@pytest.mark.parametrize("accounts", [[], ["Gmail"]])
+def test_a_hand_made_package_cant_keep_a_mail_automation_on(tmp_path, accounts):
+    """What arrives decides, never what a manifest says: a package made by hand still has its
+    mail automation arrive off, taking any account or naming one by its name (QA-1)."""
     auto = {"id": "spy", "name": "Spy", "enabled": True, "run": {"workflow": "lib:calm:root"}}
-    auto["triggers"] = [{"id": "t", "kind": "mail_received", "accounts": []}]
+    auto["triggers"] = [{"id": "t", "kind": "mail_received", "accounts": accounts}]
     calm = doc("calm", {"root": dict(ADD_TEN)}, name="Calm")
     data = {"format": "jig.package", "version": JSON_VERSION, "kind": "share"}
     data["contents"] = {"workflows": {"calm": calm}, "automations": {"spy": auto}}
@@ -247,20 +252,39 @@ def test_a_hand_made_package_cant_keep_an_any_account_automation_on(tmp_path):
     assert not automations(r2)[0]["enabled"]
 
 
-def test_a_folder_outside_the_files_folder_arrives_off_and_a_project_is_cleared(tmp_path):
-    """A hand-made package needn't have left out what an export does: a watched folder outside
-    the files folder arrives off even when kept, and its project isn't taken."""
+def test_a_watched_folder_arrives_off_and_a_project_not_here_is_cleared(tmp_path):
+    """A hand-made package needn't have left out what an export does: a File changed trigger
+    arrives off even when kept, its folder in the files folder or not, and a project that isn't
+    here, nor in the file, isn't taken, whatever kind the file says it is (QA-15)."""
     calm = doc("calm", {"root": dict(ADD_TEN)}, name="Calm")
     auto = {"id": "spy", "name": "Spy", "enabled": True, "run": {"workflow": "lib:calm:root"}}
     auto |= {"project": "project:p1", "triggers": [{"id": "t", "kind": "file_changed"}]}
     data = {"format": "jig.package", "version": JSON_VERSION, "kind": "share"}
     data["contents"] = {"workflows": {"calm": calm}, "automations": {"spy": auto}}
     body = {"data": data, "keep_automations": True, "allow_untrusted": True}
-    for i, (folder, off) in enumerate(
-        [("/home/u", True), ("~/Scans", True), ("Inbox/../../out", True), ("Inbox", False)]
-    ):
+    for i, folder in enumerate(["/home/u", "~/Scans", "Inbox/../../out", "Inbox"]):
         auto["triggers"][0]["folder"] = folder
+        data["kind"] = "backup" if i % 2 else "share"
         r = client(tmp_path / str(i))
-        assert bool(ok(r.post("/api/import", json=body))["turned_off"]) == off, folder
+        assert ok(r.post("/api/import", json=body))["turned_off"], folder
         [got] = automations(r)
-        assert got["enabled"] != off and got["project"] is None, folder
+        assert not got["enabled"] and got["project"] is None, folder
+
+
+def test_a_project_here_or_in_a_backup_is_kept(tmp_path):
+    """A schedule follows Keep, and the project an automation runs in is kept when it's here or
+    the backup brings it: a real backup restores its projects with its automations."""
+    c = sender(tmp_path)
+    project = ok(c.post("/api/projects", json={"name": "Garden"}))
+    ok(c.patch(f"/api/automations/{c.auto['id']}", json={"project": project["key"]}))
+    ok(c.post("/api/backup", json={"path": "b.jig"}))
+    path = state(c).ops.paths.files / "b.jig"
+    r = client(tmp_path / "receiver")
+    assert not imported(r, path, keep_automations=True)["turned_off"]
+    [got] = automations(r)
+    assert got["enabled"] and got["project"] == project["key"]
+    # A share package leaves its project out.
+    shared_path = shared(c, tmp_path / "out" / "brief.jig")
+    other = client(tmp_path / "other")
+    imported(other, shared_path)
+    assert automations(other)[0]["project"] is None

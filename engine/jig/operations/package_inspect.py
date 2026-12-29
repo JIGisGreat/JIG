@@ -102,10 +102,11 @@ class PackageInspectOps(OperationsBase):
             "images": sum(1 for p in found if p.startswith(sharing.IMAGES) and p.endswith(".webp")),
             "conflicts": clashes,
             "unchanged": same,
+            # An automation whose trigger reads the user's data arrives off, and what it reads.
             "acts": [
-                {**a, "arrives_off": True}
+                {**a, "arrives_off": True, "reads": took}
                 if a["kind"] == "automations"
-                and sharing.arrives_off(c["automations"].get(a["id"]), self.paths.files)
+                and (took := sharing.reads(c["automations"].get(a["id"])))
                 else a
                 for a in self._acting(c, found, moved)
             ],

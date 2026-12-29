@@ -1769,7 +1769,7 @@
 			"src/lib/app/ImportDialog.svelte"
 		]
 	},
-	"A shared package can bring the automations that run its workflows: choose them in Share Assets, or choose Share… on one in the Automations editor. They need no details of their own, and the workflow or agent each runs goes with it. Calendars, mail accounts and sites the triggers name, a folder outside the files folder and a project are left out, as they’re yours; they arrive off unless the receiver keeps them, and one whose trigger lost those always arrives off, for the receiver to choose their own.": {
+	"A shared package can bring the automations that run its workflows: choose them in Share Assets, or choose Share… on one in the Automations editor. They need no details of their own, and the workflow or agent each runs goes with it. Calendars, mail accounts and sites the triggers name, a folder outside the files folder and a project are left out, as they’re yours. One whose trigger reads the receiver’s mail, calendars, forms or files always arrives off, for them to check first; the rest arrive off unless the receiver keeps them.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -4798,7 +4798,27 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
-	"Arrives off, even if you keep automations: its trigger takes any of yours, or its folder isn’t chosen yet or is outside your files folder. Check it in the Automations editor, then turn it on.": {
+	"Arrives off: it reads your calendars. Turn it on in the Automations editor once you’ve checked it.": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Arrives off: it reads your files. Turn it on in the Automations editor once you’ve checked it.": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Arrives off: it reads your mail. Turn it on in the Automations editor once you’ve checked it.": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Arrives off: it reads your sites’ forms. Turn it on in the Automations editor once you’ve checked it.": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"Arrives off: its triggers read your data. Turn it on in the Automations editor once you’ve checked it.": {
 		"used": [
 			"src/lib/app/ImportTrust.svelte"
 		]

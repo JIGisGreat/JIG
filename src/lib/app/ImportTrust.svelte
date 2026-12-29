@@ -71,6 +71,18 @@
         sites: () => t('Takes forms on any of your sites: choose them in the Automations editor')
     };
 
+    /** Why an automation arrives off whatever's kept: what of the user's its trigger reads. */
+    const READS = {
+        mail: () => t('Arrives off: it reads your mail. Turn it on in the Automations editor once you’ve checked it.'),
+        calendars: () => t('Arrives off: it reads your calendars. Turn it on in the Automations editor once you’ve checked it.'),
+        forms: () => t('Arrives off: it reads your sites’ forms. Turn it on in the Automations editor once you’ve checked it.'),
+        files: () => t('Arrives off: it reads your files. Turn it on in the Automations editor once you’ve checked it.')
+    };
+
+    function offWords(reads: NonNullable<Acting['reads']>): string {
+        return reads.length === 1 ? READS[reads[0]]() : t('Arrives off: its triggers read your data. Turn it on in the Automations editor once you’ve checked it.');
+    }
+
     /** What an automation runs, by its name in the file when it's there. */
     function runs(key: string): string {
         const found = items.find((i) => i.key === key || (i.kind === 'workflow' && key.startsWith(`lib:${i.id}:`)));
@@ -115,7 +127,7 @@
                             <div>{a.enabled ? t('{trigger}, runs “{runs}”', args) : t('{trigger}, runs “{runs}” (off)', args)}</div>
                         {/if}
                         {#each a.takes_any ?? [] as any (any)}<div class="it-muted">{ANY[any]()}</div>{/each}
-                        {#if a.arrives_off && a.enabled}<div class="it-muted">{t('Arrives off, even if you keep automations: its trigger takes any of yours, or its folder isn’t chosen yet or is outside your files folder. Check it in the Automations editor, then turn it on.')}</div>{/if}
+                        {#if a.arrives_off && a.enabled}<div class="it-muted">{offWords(a.reads ?? [])}</div>{/if}
                         {#each a.shown ?? [] as s, i (i)}<div>{shownWords(s)}</div>{/each}
                         {#each a.live ?? [] as runs, i (i)}
                             <div>{keep.automations ? t('Live on: runs “{runs}” when shown', { runs }) : t('Live on: runs “{runs}” when shown: Live off from now on', { runs })}</div>

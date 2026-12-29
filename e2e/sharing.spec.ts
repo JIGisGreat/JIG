@@ -234,7 +234,10 @@ test('an automation is shared with what it runs, and its import says what it tak
 	const inspect = page.getByRole('dialog', { name: 'Import “Brief.jig”' });
 	await expect(inspect).toContainText('What it shares');
 	await expect(inspect).toContainText('Takes mail in any of your accounts');
-	await expect(inspect).toContainText('Arrives off, even if you keep automations');
+	// One reason, and no Keep tick, since it arrives off whatever's kept (QA-6).
+	await expect(inspect).toContainText('Arrives off: it reads your mail.');
+	await expect(inspect).not.toContainText('even if you keep');
+	await expect(inspect.getByRole('checkbox', { name: 'Keep automations and runs when shown' })).toHaveCount(0);
 	await inspect.getByRole('button', { name: 'Import', exact: true }).click();
 	await expect.poll(async () => (await (await request.get(`/api/automations/${auto.id}`)).json()).enabled ?? null).toBe(false);
 });
