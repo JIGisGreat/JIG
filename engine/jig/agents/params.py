@@ -156,13 +156,17 @@ def params_from(sockets: list[Socket], given: dict[str, Any]) -> tuple[list[Para
 def interface_params(
     inputs: list[Any], given: dict[str, Any], skip: frozenset[str] = frozenset()
 ) -> tuple[list[Param], Message | None]:
-    """A workflow tool's parameters from its interface inputs."""
+    """A workflow tool's parameters from its interface inputs: one marked Optional can be left
+    out though its default is empty (docs/ai/tools/workflows-as-tools.md)."""
+    kept = [s for s in inputs if s.id not in skip]
     sockets: list[Socket] = [
-        (s.id, s.name, s.type, s.description, s.default, None, False)
-        for s in inputs
-        if s.id not in skip
+        (s.id, s.name, s.type, s.description, s.default, None, False) for s in kept
     ]
-    return params_from(sockets, given)
+    params, why = params_from(sockets, given)
+    optional = {s.id for s in kept if s.optional}
+    for p in params:
+        p.optional = p.socket in optional
+    return params, why
 
 
 def interface_inputs(inputs: list[Any]) -> list[dict[str, Any]]:

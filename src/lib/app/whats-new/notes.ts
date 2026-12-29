@@ -52,7 +52,8 @@ export const notes = (): Note[] => [
 	{
 		id: 'v0.9.0',
 		items: [
-			{ domain: 'nodes', icon: 'lucide:text-cursor-input', title: t('Join Strings joins a list'), text: t('A list linked into Join Strings, such as Split String’s, gives each of its items in its place among the other links, so they’re joined with the Delimiter. Before, the list was joined as one piece of JSON text.') }
+			{ domain: 'nodes', icon: 'lucide:text-cursor-input', title: t('Join Strings joins a list'), text: t('A list linked into Join Strings, such as Split String’s, gives each of its items in its place among the other links, so they’re joined with the Delimiter. Before, the list was joined as one piece of JSON text.') },
+			{ domain: 'ai', icon: 'lucide:wrench', title: t('Optional inputs for tools'), text: t('A workflow’s input can be marked Optional in Sidebar › Workflow, so an agent using the workflow as a tool may leave it out, and it keeps its default. Generate Image’s three model files and Generate Video’s Image are, so an agent gives them only a prompt.') }
 		]
 	},
 	{

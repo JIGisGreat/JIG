@@ -1157,6 +1157,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"A model using the workflow as a tool may leave it out, and it keeps its default": {
+		"used": [
+			"src/lib/graph/InterfaceSettings.svelte"
+		]
+	},
 	"A model value names it as jig, such as jig:qwen3-8b.": {
 		"used": [
 			"src/lib/editors/preferences/ConnectionsSection.svelte"
@@ -2301,6 +2306,11 @@
 	"A workflow’s graph, built from nodes": {
 		"used": [
 			"src/lib/app/editors.ts"
+		]
+	},
+	"A workflow’s input can be marked Optional in Sidebar › Workflow, so an agent using the workflow as a tool may leave it out, and it keeps its default. Generate Image’s three model files and Generate Video’s Image are, so an agent gives them only a prompt.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"A workflow’s interface as one tree": {
@@ -25494,6 +25504,16 @@
 			"src/lib/editors/video/video-menus.ts",
 			"src/lib/editors/view3d/View3DEditor.svelte",
 			"src/lib/editors/view3d/view3d-menus.ts"
+		]
+	},
+	"Optional": {
+		"used": [
+			"src/lib/graph/InterfaceSettings.svelte"
+		]
+	},
+	"Optional inputs for tools": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"Options": {
@@ -53045,7 +53065,7 @@
 	"engine\u0004{name}: {value} is not one of its options": {
 		"used": [
 			"engine/jig/compiler/walk.py",
-			"engine/jig/executor.py"
+			"engine/jig/node_arguments.py"
 		]
 	},
 	"engine\u0004{nickname} can't be a nickname: letters, digits, dots, _ and -, not starting with -": {

@@ -21,7 +21,8 @@
             "name": "Image",
             "type": "image",
             "default": null,
-            "description": "The picture the video starts from, From Image; From Frames, a picture it takes its look from"
+            "description": "The picture the video starts from, From Image; From Frames, a picture it takes its look from",
+            "optional": true
           },
           {
             "id": "control_frames",

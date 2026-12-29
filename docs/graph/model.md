@@ -66,7 +66,7 @@ Rules:
 - `annotations` on a group are the marks drawn over its nodes with the Annotate tool ([editors/annotations.md](../editors/annotations.md#in-the-node-editor)), each `{ id, points, colour?, thickness? }` with its points as `[x0, y0, x1, y1, …]` in the group's units; layout only, never run, and saved only when there are any.
 - `mute` makes a node pass its inputs through instead of running. `parent` names the frame a node sits in (layout only).
 - `pair` on a zone's Input names its Output, as Blender pairs them; the zone's items are kept on the Output ([zones/kinds.md](zones/kinds.md#zones)).
-- `asset` marks a group as an **asset** and holds its metadata ([library/assets.md](../library/assets.md)); at the root it makes the whole workflow one. An interface socket's `description` is its tooltip, and what a model reads about a tool's parameter ([ai/tools/workflows-as-tools.md](../ai/tools/workflows-as-tools.md)).
+- `asset` marks a group as an **asset** and holds its metadata ([library/assets.md](../library/assets.md)); at the root it makes the whole workflow one. An interface socket's `description` is its tooltip, and what a model reads about a tool's parameter, and an input's `optional`, saved only when true, lets that model leave it out ([ai/tools/workflows-as-tools.md](../ai/tools/workflows-as-tools.md)).
 - `link` makes an entry a **linked definition**, keyed `lib:<workflow id>:<group id>` ([groups.md](groups.md#linked-workflows)).
 - `locked: true` (saved only when set) makes the workflow read-only until the user unlocks it ([below](#locked-workflows)).
 

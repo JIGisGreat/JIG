@@ -49,21 +49,24 @@
             "name": "Diffusion Model",
             "type": "string",
             "default": "",
-            "description": "The diffusion model's file, in diffusion_models/; empty uses the default image model's"
+            "description": "The diffusion model's file, in diffusion_models/; empty uses the default image model's",
+            "optional": true
           },
           {
             "id": "text_encoder",
             "name": "Text Encoder",
             "type": "string",
             "default": "",
-            "description": "The text encoder's file, in text_encoders/; empty uses the default image model's"
+            "description": "The text encoder's file, in text_encoders/; empty uses the default image model's",
+            "optional": true
           },
           {
             "id": "vae",
             "name": "VAE",
             "type": "string",
             "default": "",
-            "description": "The VAE's file, in vae/; empty uses the default image model's"
+            "description": "The VAE's file, in vae/; empty uses the default image model's",
+            "optional": true
           }
         ],
         "outputs": [

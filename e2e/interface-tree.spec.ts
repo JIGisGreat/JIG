@@ -1,7 +1,7 @@
 /* The sidebar's Workflow tab lists the interface as one tree (docs/graph/groups.md#the-interface):
    + adds an Input, an Output or a Panel, the selected item's settings below, − removes, dragging
-   reorders and puts a socket in a panel, right-click duplicates and deletes, and links follow
-   sockets by id through a rename and a reorder (E92). */
+   reorders and puts a socket in a panel, right-click duplicates and deletes, an input can be
+   Optional (E150), and links follow sockets by id through a rename and a reorder (E92). */
 
 import { expect, openLayout, overCanvas, test, undoable } from './fixtures.ts';
 
@@ -30,8 +30,13 @@ test('the interface is one tree: add, select, rename, drag, duplicate, delete (E
 	await expect(row('Input')).toHaveAttribute('aria-selected', 'true');
 	await socket.getByRole('textbox', { name: 'Name' }).fill('Speed');
 	await expect(row('Speed')).toBeVisible();
+	// An input can be Optional, for a tool's model to leave out (E150); an output can't.
+	const optional = socket.getByRole('checkbox', { name: 'Optional' });
+	await socket.locator('label', { has: page.getByRole('checkbox', { name: 'Optional' }) }).click();
+	await expect(optional).toBeChecked();
 	// + › Output goes with the outputs, above the inputs.
 	await add('Output');
+	await expect(optional).toHaveCount(0);
 	await expect(rows).toHaveText(['Text', 'Output', 'Speed']);
 	// + › Panel, with its own settings.
 	await add('Panel');

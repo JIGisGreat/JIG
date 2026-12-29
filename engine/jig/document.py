@@ -44,6 +44,9 @@ class InterfaceSocket(_Model):
     # The interface's panel it's drawn in on the group's nodes (docs/graph/groups.md#panels).
     # Saved only when set.
     panel: str | None = None
+    # An input a model using the workflow as a tool needn't fill, though its default is empty
+    # (docs/ai/tools/workflows-as-tools.md); left out, it keeps its default. Saved only when set.
+    optional: bool = False
 
 
 class InterfacePanel(_Model):
@@ -304,7 +307,7 @@ class Workflow(_Model):
                 del g["usage"]
             if not g["annotations"]:
                 del g["annotations"]
-            _dump_panels(g["interface"])
+            _dump_interface(g["interface"])
             for st in g.get("annotations", []):
                 for k in ("colour", "thickness"):
                     if st[k] is None:
@@ -315,11 +318,13 @@ class Workflow(_Model):
         return data
 
 
-def _dump_panels(interface: dict[str, Any]) -> None:
-    """An interface's panels, and its sockets' `panel`, saved only where there are any."""
+def _dump_interface(interface: dict[str, Any]) -> None:
+    """An interface's panels, and its sockets' `panel` and `optional`, saved only where set."""
     for sock in [*interface["inputs"], *interface["outputs"]]:
         if sock["panel"] is None:
             del sock["panel"]
+        if not sock["optional"]:
+            del sock["optional"]
     if not interface["panels"]:
         del interface["panels"]
     for p in interface.get("panels", []):

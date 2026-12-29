@@ -35,7 +35,7 @@ Write only this much; JIG fills in the format, version, id, names, link ids and 
 
 - `name`: the workflow's name, as the user will see it.
 - `groups`: one group, `main`, with its `interface`, `nodes` and `links`.
-- `interface.inputs` and `interface.outputs`: the workflow's parameters and results, each `{"id": "si_1", "type": "string", "name": "Text"}`. Ids are yours (`si_1`, `si_2`…, `so_1`…); types are socket types: `string`, `int`, `float`, `bool`, `json`, `image`, `media`, `any`…
+- `interface.inputs` and `interface.outputs`: the workflow's parameters and results, each `{"id": "si_1", "type": "string", "name": "Text"}`. Ids are yours (`si_1`, `si_2`…, `so_1`…); types are socket types: `string`, `int`, `float`, `bool`, `json`, `image`, `media`, `any`… An input can have a `default` and a `description`, and `"optional": true` where a model using the workflow as a tool may leave it out though its default is empty.
 - `nodes`: each `{"id": "…", "type": "…", "values": {…}}`. The id is yours, short and unique in the group (`read`, `sum`, `out`). `values` sets inputs nothing links into, by input id; what's left out takes its default.
 - `links`: each `{"from": [node id, output id], "to": [node id, input id]}`.
 
