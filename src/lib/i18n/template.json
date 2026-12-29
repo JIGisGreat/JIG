@@ -15214,7 +15214,8 @@
 	},
 	"Getting “{name}” ready… {percent}%": {
 		"used": [
-			"src/lib/app/StatusBar.svelte"
+			"src/lib/app/StatusBar.svelte",
+			"src/lib/app/phone/PhoneWindow.svelte"
 		]
 	},
 	"Git to one of these hosts uses only this key; none is any host, and ! leaves one out.": {
@@ -26795,7 +26796,8 @@
 	},
 	"Playing “{name}”": {
 		"used": [
-			"src/lib/app/StatusBar.svelte"
+			"src/lib/app/StatusBar.svelte",
+			"src/lib/app/phone/PhoneWindow.svelte"
 		]
 	},
 	"Podman {version}": {
@@ -34710,7 +34712,8 @@
 	},
 	"Stop playing": {
 		"used": [
-			"src/lib/app/StatusBar.svelte"
+			"src/lib/app/StatusBar.svelte",
+			"src/lib/app/phone/PhoneWindow.svelte"
 		]
 	},
 	"Stop presenting (Esc)": {

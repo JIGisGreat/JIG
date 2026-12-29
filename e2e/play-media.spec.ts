@@ -1,7 +1,8 @@
 /* A workflow's Play Media (docs/architecture/operations/window.md#play-media): its sound played in
    the window that asked, the status bar saying what's playing and stopping it, a new one in place
    of the last, a proxy of a recipe's sound waited for, Do Not Disturb letting it play, a voice
-   note stopping it and Mute holding it back; an automation's in the window used last. What the page plays is counted by spying on `<audio>`'s play and pause, since
+   note stopping it, a phone's bar for it and Mute holding it back; and an automation's in the
+   window used last. What the page plays is counted by spying on `<audio>`'s play and pause, since
    a headless browser may hear nothing. */
 
 import { execFileSync } from 'node:child_process';
@@ -10,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, openLayout, squareIcons, test } from './fixtures.ts';
+import { PHONE } from './phone-size.ts';
 
 /** `seconds` of a tone, as `name`'s kind of file. */
 function tone(name: string, seconds: number): Buffer {
@@ -132,6 +134,20 @@ test('Play Media plays in the window, shown and stopped in the status bar, one a
 	const recording = page.getByRole('button', { name: /Voice note \d/ });
 	await recording.click();
 	await expect(page.getByRole('button', { name: 'Record Voice Note' })).toBeVisible();
+
+	// On a phone, with no status bar, a bar above the tab bar shows it, and a tap stops it (QA-3).
+	const size = page.viewportSize();
+	await page.setViewportSize(PHONE);
+	await expect(page.getByRole('tablist', { name: 'Places' })).toBeVisible();
+	const bar = page.locator('.phw-media');
+	const paused = (await asked(page)).paused;
+	expect(await play('second.wav')).toBe(200);
+	await expect(bar).toHaveText('Playing “second.wav”');
+	await bar.click();
+	await expect(bar).toHaveCount(0);
+	expect((await asked(page)).paused).toBeGreaterThan(paused);
+	if (size) await page.setViewportSize(size);
+	await expect(page.getByRole('tablist', { name: 'Places' })).toHaveCount(0);
 
 	// Mute holds it back.
 	await page.getByRole('button', { name: 'Volume', exact: true }).click();

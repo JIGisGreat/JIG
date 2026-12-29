@@ -1,7 +1,8 @@
 <!-- The window on a phone (docs/editors/window/phone.md), in place of the top bar, the
      workspace and the status bar: the tab shown, one editor in an area of its own, and the tab
-     bar under it. An editor a phone doesn't show asks for a desktop, with Back. Its tabs are
-     apart from the layout and kept in this browser (`phone.svelte.ts`). -->
+     bar under it, with what Play Media plays above it, tapped to stop, as there's no status bar.
+     An editor a phone doesn't show asks for a desktop, with Back. Its tabs are apart from the
+     layout and kept in this browser (`phone.svelte.ts`). -->
 <script lang="ts">
 
     import { tick, untrack } from 'svelte';
@@ -12,6 +13,7 @@
     import Area from '../Area.svelte';
     import { EDITORS } from '../editors.ts';
     import { goBack } from '../open-editor.svelte.ts';
+    import { playingMedia, stopMedia } from '../playing-media.svelte.ts';
     import { followKeyboard } from './keyboard.ts';
     import { closeRegion, keepPhone, phone, PHONE_EDITORS, PHONE_TABS, phoneArea, phoneSaved, type PhoneTab } from './phone.svelte.ts';
     import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -86,6 +88,13 @@
     </div>
     <!-- Hidden while the keyboard is up, as a phone's own apps do. -->
     {#if !keyboard}
+        {#if playingMedia.phase !== 'off'}
+            <button type="button" class="phw-media" aria-label={t('Stop playing')} onclick={stopMedia}>
+                <Icon icon="lucide:circle-play" size="1rem" colour="currentColor" />
+                <span class="phw-media-name">{#if playingMedia.phase === 'playing'}{t('Playing “{name}”', { name: playingMedia.name })}{:else}{t('Getting “{name}” ready… {percent}%', { name: playingMedia.name, percent: Math.round(playingMedia.progress * 100) })}{/if}</span>
+                <Icon icon="lucide:square" size="0.9rem" colour="currentColor" />
+            </button>
+        {/if}
         <TabBar
             items={PHONE_TABS.map((x) => ({ value: x.id, label: x.label, icon: x.icon }))}
             active={phone.tab}
@@ -113,6 +122,27 @@
     }
 
     .phw-area > :global(.area) { border-radius: 0; }
+
+    .phw-media {
+        display:     flex;
+        align-items: center;
+        gap:         var(--space-xs);
+        padding:     var(--space-xs) var(--space-md);
+        border:      none;
+        border-top:  var(--border-width-sm) solid var(--colour-border-default);
+        background:  var(--colour-bg-surface);
+        color:       var(--colour-text-primary);
+        font:        inherit;
+        text-align:  start;
+    }
+
+    .phw-media-name {
+        flex:          1;
+        min-width:     0;
+        overflow:      hidden;
+        text-overflow: ellipsis;
+        white-space:   nowrap;
+    }
 
     .phw-desktop {
         display:         flex;

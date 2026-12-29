@@ -23,6 +23,7 @@ Blender has no phone layout, so the window follows a phone's own apps here (iOS'
   - The file dialog is the same on a phone, with its Places and sidebar starting closed ([file-browser/file-dialog.md](../file-browser/file-dialog.md#on-a-phone)).
 - **Controls big enough to tap:** headers, buttons and compact fields grow, and menus and pickers too. Text typed in is at least 16px, so iOS doesn't zoom into the field.
 - **Menus** open a submenu in their own place, with a Back row naming it, rather than beside them. They leave out an item's keys, which a phone has none for, while other hints stay (`PopupMenu`, an item's `keys` rather than its `hint`).
+- **What Play Media plays** shows in a bar above the tab bar, since there's no status bar: *Playing “brief.wav”*, with its square for Stop, and a tap anywhere on it stops it ([status-bar.md](status-bar.md#playing-media)). It goes when it ends, and hides with the tab bar while the keyboard is up.
 - **The on-screen keyboard** never covers what's typed. The window is the part of the screen the keyboard leaves (`phone/keyboard.ts`: the visual viewport, which is all iOS shrinks, and `interactive-widget` for Android's Chrome), and the tab bar hides while the keyboard is up.
 
 ## What it changes, and what it doesn't
