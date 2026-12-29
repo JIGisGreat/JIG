@@ -90,9 +90,29 @@ def test_a_failed_run_lets_go_of_them_and_a_stopped_one_leaves_them(tmp_path):
         ops = state(c).ops
         d = make_dashboard(c, placements=[form()])
         ops.kept_results.keep(d["id"], "f", {"y": 1}, 0)
-        ops._results_of(d["id"], "f", SimpleNamespace(status="cancelled", outputs=None))
+        ops._results_of(d["id"], "f", SimpleNamespace(status="cancelled", outputs=None, queued_at=1))
         assert placed(c, d)["f"]["kept"]["outputs"] == {"y": 1}
-        ops._results_of(d["id"], "f", SimpleNamespace(status="failed", outputs=None))
+        ops._results_of(d["id"], "f", SimpleNamespace(status="failed", outputs=None, queued_at=2))
+        assert "kept" not in placed(c, d)["f"]
+
+
+def test_an_older_run_ending_last_leaves_the_newer_ones_results(tmp_path):
+    with client(tmp_path) as c:
+        ops = state(c).ops
+        d = make_dashboard(c, placements=[form()])
+
+        def ended(queued_at: float, y: int | None) -> None:
+            status, outputs = ("failed", None) if y is None else ("succeeded", {"y": y})
+            run = SimpleNamespace(status=status, outputs=outputs, queued_at=queued_at)
+            ops._results_of(d["id"], "f", run)
+
+        ended(2, 2)
+        ended(1, 1)
+        assert placed(c, d)["f"]["kept"]["outputs"] == {"y": 2}
+        ended(1.5, None)  # nor does an older failure let go of them
+        assert placed(c, d)["f"]["kept"]["outputs"] == {"y": 2}
+        ended(4, None)
+        ended(3, 3)  # nor bring back what a newer failure let go
         assert "kept" not in placed(c, d)["f"]
 
 

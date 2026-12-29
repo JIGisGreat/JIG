@@ -96,11 +96,18 @@ class BoardRunOps(OperationsBase):
 
     def _results_of(self, did: str, pid: str, run: Run) -> None:
         """A form's run ended: what it gave is kept over the last, if the form still keeps
-        them. As the session's are, a failed run's are none, and a stopped one leaves the last."""
+        them. As the session's are, a failed run's are none, and a stopped one leaves the last. One
+        queued before a run that has already ended is older than what's there: it changes
+        nothing."""
         d = self.dashboards.get(did)
         p = d.placement(pid) if d else None
         if p is None or not _keeps(p):
             return
+        if run.status not in ("succeeded", "failed"):
+            return
+        if run.queued_at < self.results_as_of.get((did, pid), 0):
+            return
+        self.results_as_of[(did, pid)] = run.queued_at
         if run.status == "succeeded" and run.outputs is not None:
             outputs = {k: jsonable(v) for k, v in run.outputs.items()}  # as its event gave them
             self.kept_results.keep(did, pid, outputs, time.time())
