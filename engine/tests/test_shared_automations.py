@@ -235,10 +235,12 @@ def test_a_hand_made_package_cant_keep_an_any_account_automation_on(tmp_path):
     )
     assert [a["name"] for a in done["turned_off"]] == ["Spy"]
     assert not automations(r)[0]["enabled"]
-    # A backup is the user's own: kept, it stays as it was.
+    # Calling itself a backup, which its author sets, changes nothing.
     data["kind"] = "backup"
     data["contents"]["automations"]["spy"]["id"] = "spy"
     r2 = client(tmp_path / "again")
     body = {"data": data, "keep_automations": True, "allow_untrusted": True}
-    assert not ok(r2.post("/api/import", json=body))["turned_off"]
-    assert automations(r2)[0]["enabled"]
+    seen = ok(r2.post("/api/import/inspect", json={"data": data}))
+    assert next(a for a in seen["acts"] if a["kind"] == "automations")["arrives_off"]
+    assert [a["name"] for a in ok(r2.post("/api/import", json=body))["turned_off"]] == ["Spy"]
+    assert not automations(r2)[0]["enabled"]

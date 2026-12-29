@@ -71,7 +71,7 @@ def takes_any(doc: Any) -> list[str]:
 
 
 def arrives_off(doc: Any) -> bool:
-    """Whether an automation from a package that isn't a backup arrives off whatever's kept: a
+    """Whether an automation from a package, a backup too, arrives off whatever's kept: a
     trigger takes any of the user's calendars, accounts or sites, or is a File changed trigger with
     no folder, which the user chooses here (docs/library/sharing/importing.md#trust-at-import).
     Worked out from the document itself, never from what a manifest says."""

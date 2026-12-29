@@ -105,7 +105,6 @@ class PackageInspectOps(OperationsBase):
             "acts": [
                 {**a, "arrives_off": True}
                 if a["kind"] == "automations"
-                and pkg.get("kind") != "backup"
                 and sharing.arrives_off(c["automations"].get(a["id"]))
                 else a
                 for a in self._acting(c, found, moved)

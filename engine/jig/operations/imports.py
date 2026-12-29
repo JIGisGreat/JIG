@@ -222,9 +222,9 @@ class ImportOps(OperationsBase):
                 if kind == "fonts" and isinstance(raw, dict) and raw.get("name") != thing.name:
                     # A copy's new name, which the package's themes name it by.
                     renames.families[str(raw.get("name", "")).strip().lower()] = thing.name
-                # One whose trigger takes any of the user's, from someone else, is off whatever's
-                # kept, worked out from what arrives (a backup is the user's own).
-                off = not keep_automations or (not restoring and sharing.arrives_off(raw))
+                # One whose trigger takes any of the user's is off whatever's kept, worked out
+                # from what arrives: a backup too, as its file says that it is one.
+                off = not keep_automations or sharing.arrives_off(raw)
                 if kind == "automations" and thing.enabled and off:
                     # It could run commands at the next trigger: it arrives off, for the user to
                     # look at and turn on (docs/library/sharing/importing.md).
