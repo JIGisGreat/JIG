@@ -58,6 +58,25 @@ def shared_automation(doc: Any, files: Path | None = None) -> Any:
     return out
 
 
+def left_behind(doc: Any, shared: Any) -> list[str]:
+    """What of the sender's `shared_automation` left out of `doc`, comparing its copy `shared`:
+    "accounts", "calendars", "sites", "folder", "project", each once, for the sender to be told."""
+    if not isinstance(doc, dict):
+        return []
+    found: list[str] = []
+    for a, b in zip(doc.get("triggers") or [], shared.get("triggers") or [], strict=True):
+        if not isinstance(a, dict):
+            continue
+        field = OWN_LISTS.get(str(a.get("kind")))
+        if a.get("kind") == "file_changed":
+            field = "folder"
+        if field and a.get(field) and not b.get(field) and field not in found:
+            found.append(field)
+    if doc.get("project") and not shared.get("project"):
+        found.append("project")
+    return found
+
+
 def takes_any(doc: Any) -> list[str]:
     """What an automation's triggers take any of, of the receiver's: "calendars", "accounts",
     "sites", each once, for the Import dialog

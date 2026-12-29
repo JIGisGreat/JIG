@@ -12,6 +12,7 @@
     import Modal from '#lib/components/Modal.svelte';
     import SegmentedControl from '#lib/components/SegmentedControl.svelte';
     import { chooseFile } from '#lib/editors/files/file-dialog.svelte.ts';
+    import { listOf } from '#lib/utils/list.ts';
     import ImportDialog from './ImportDialog.svelte';
     import ReleaseFields from './ReleaseFields.svelte';
     import ShareDialog from './ShareDialog.svelte';
@@ -91,6 +92,13 @@
     });
 
     // ── Exported ─────────────────────────────────────────────────────────────
+    const BEHIND: Record<string, () => string> = {
+        accounts: () => t('its mail accounts'),
+        calendars: () => t('its calendars'),
+        sites: () => t('its sites'),
+        folder: () => t('its folder'),
+        project: () => t('its project')
+    };
 
     let exported_open = $state(false);
     $effect(() => { if (sharing.exported) exported_open = true; });
@@ -117,6 +125,11 @@
                 <div class="sd-heading">{t('Secrets left out')}</div>
                 <div class="sd-muted">{t("What was typed in these isn't in the file: whoever imports it types their own.")}</div>
                 {#each done.left_out as where, i (i)}<div>{where}</div>{/each}
+            {/if}
+            {#if done.left_behind?.length}
+                <div class="sd-heading">{t('Left out of automations')}</div>
+                <div class="sd-muted">{t("These name things of this install's, so they aren't in the file.")}</div>
+                {#each done.left_behind as b, i (i)}<div>{t('“{name}”: {things}', { name: b.name, things: listOf(b.what.map((w) => BEHIND[w]?.() ?? w)) })}</div>{/each}
             {/if}
             {#if done.not_carried?.length}
                 <div class="sd-heading">{t('Scripts not carried')}</div>

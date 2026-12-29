@@ -142,6 +142,7 @@ A package can bring the automation that runs its workflow, such as one that read
   | Its project | Left out: projects go only in backups |
 
 - **A trigger left without its calendars, accounts or sites takes any of the receiver's**, and one whose folder was left out takes none: the Import dialog says so beside its trigger, *Takes mail in any of your accounts*, and the user chooses theirs in the Automations editor. **An automation whose trigger reads the receiver's data** (Calendar event, Mail received, Form submitted, File changed) **arrives off even when the user keeps automations**, from a backup too ([importing.md](importing.md#trust-at-import)); only a schedule's and start-up's follow the Keep tick. The import holds to this itself, from what the file's triggers are, as a file needn't have been made by JIG: one that names accounts by hand arrives off as one that takes any does. The project is kept only when it's here or the file brings it (a backup's), never because the file calls itself a backup.
+- **The sender is told what each left behind** (its accounts, calendars, sites, folder or project): in the Exported dialog, the export's `left_behind` and Share Assets' *Left Behind* output.
 - **The saved automation isn't touched**, only the copy that goes. An export that isn't a backup leaves the same out wherever an automation is in it.
 
 Assets' **previews** go with whatever names them, under `library/previews/`, in every kind of package ([assets.md](../assets.md#previews)); only a preview's name is written from one.

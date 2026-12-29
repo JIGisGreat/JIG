@@ -18804,6 +18804,11 @@
 			"src/lib/editors/view3d/view-label.ts"
 		]
 	},
+	"Left out of automations": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
 	"Left out {n} thing from the web, drawn as an empty frame: {list}": {
 		"plural": "Left out {n} things from the web, drawn as empty frames: {list}",
 		"used": [
@@ -37804,6 +37809,11 @@
 			"src/lib/app/AreaDragOverlay.svelte"
 		]
 	},
+	"These name things of this install's, so they aren't in the file.": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
 	"They don't match: this isn't the file that fingerprint was made from.": {
 		"used": [
 			"src/lib/app/FingerprintCheck.svelte"
@@ -55003,6 +55013,31 @@
 			"src/lib/editors/files/PlacesPanel.svelte"
 		]
 	},
+	"its calendars": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
+	"its folder": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
+	"its mail accounts": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
+	"its project": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
+	"its sites": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
+		]
+	},
 	"key\u0004+": {
 		"used": [
 			"src/lib/editors/layout/page-view.ts"
@@ -67273,7 +67308,7 @@
 			"node:workflows.export"
 		]
 	},
-	"node\u0004Export assets as a shared package, for someone else: each must have a description, an\nauthor and a licence, and what they use goes with them. Assets are given by key, one per\nline or as a JSON list, and automations as automation:<id>, which bring what they run. The\nsecrets typed on their nodes are left out. Outputs the path written, the file's fingerprint,\nto publish beside it, the secrets left out and the Python Scripts whose files it couldn't\ncarry.": {
+	"node\u0004Export assets as a shared package, for someone else: each must have a description, an\nauthor and a licence, and what they use goes with them. Assets are given by key, one per\nline or as a JSON list, and automations as automation:<id>, which bring what they run. The\nsecrets typed on their nodes are left out. Outputs the path written, the file's fingerprint,\nto publish beside it, the secrets left out, the Python Scripts whose files it couldn't\ncarry, and what the automations left behind.": {
 		"used": [
 			"node:sharing.share"
 		]
@@ -73657,6 +73692,11 @@
 	"node\u0004Left": {
 		"used": [
 			"node:material.splitlr"
+		]
+	},
+	"node\u0004Left Behind": {
+		"used": [
+			"node:sharing.share"
 		]
 	},
 	"node\u0004Left Out": {
@@ -91639,6 +91679,11 @@
 			"node:system.notify"
 		]
 	},
+	"node\u0004What each automation left behind, as this install's: its name, and accounts, calendars, sites, folder or project": {
+		"used": [
+			"node:sharing.share"
+		]
+	},
 	"node\u0004What each element is given: a field, or one value for every element": {
 		"used": [
 			"node:geometry.store_named_attribute"
@@ -96763,6 +96808,11 @@
 	"“{name}”, drawn in it": {
 		"used": [
 			"src/lib/editors/sites/site-uses.ts"
+		]
+	},
+	"“{name}”: {things}": {
+		"used": [
+			"src/lib/app/SharingDialogs.svelte"
 		]
 	},
 	"“{name}”’s address, {address}, is inside this one’s: this site’s pages under it aren’t read, as that site is read there.": {

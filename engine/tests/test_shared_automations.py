@@ -84,6 +84,18 @@ def test_a_shared_automation_brings_what_it_runs_without_this_installs_things(tm
     assert "isn't here" in c.post("/api/export", json=gone).json()["detail"]
 
 
+def test_the_sender_is_told_what_an_automation_left_behind(tmp_path):
+    c = sender(tmp_path, TRIGGERS)
+    body = {"kind": "share", "items": [f"automation:{c.auto['id']}"], "path": "Brief.jig"}
+    done = ok(c.post("/api/export", json={**body, "name": "Brief"}))
+    # Its folder is in the files folder, so it went.
+    assert done["left_behind"] == [{"name": "Brief", "what": ["calendars", "accounts", "sites"]}]
+    auto = {"project": "project:p1", "triggers": [{"kind": "file_changed", "folder": "/x"}]}
+    out = sharing.shared_automation(auto, Path("/srv/files"))
+    assert sharing.left_behind(auto, out) == ["folder", "project"]
+    assert sharing.left_behind(out, out) == []
+
+
 def test_a_folder_outside_the_files_folder_and_a_project_are_left_out():
     files = Path("/srv/jig/files")
     auto = {"id": "a", "project": "project:p1", "triggers": []}

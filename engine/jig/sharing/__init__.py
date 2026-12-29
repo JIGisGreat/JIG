@@ -92,7 +92,13 @@ from .references import (
     tool_catalogues,
 )
 from .secret_inputs import LEFT_OUT, SecretInputs, left_out, without_secrets
-from .shared_automations import arrives_off, reads, shared_automation, takes_any
+from .shared_automations import (
+    arrives_off,
+    left_behind,
+    reads,
+    shared_automation,
+    takes_any,
+)
 from .signers import (
     InvalidSigner,
     OwnSigners,
@@ -211,6 +217,7 @@ __all__ = [
     "reach",
     "reference",
     "shared_automation",
+    "left_behind",
     "arrives_off",
     "reads",
     "takes_any",

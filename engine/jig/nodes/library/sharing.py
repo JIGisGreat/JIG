@@ -21,6 +21,14 @@ LEFT_OUT = "The secrets typed on its nodes, left out for whoever imports it to t
 NOT_CARRIED = "The Python Scripts whose files it couldn't carry: given by links, or not there"
 
 
+# What a shared automation left of the sender's behind
+# (docs/library/sharing/exporting.md#automations-in-a-shared-package).
+LEFT_BEHIND = (
+    "What each automation left behind, as this install's: its name, and accounts, calendars, "
+    "sites, folder or project"
+)
+
+
 def told(done: dict) -> dict:
     """An export's result, with the secrets left out of it and the scripts not carried, none
     too."""
@@ -122,8 +130,8 @@ class ShareAssets(Node):
     author and a licence, and what they use goes with them. Assets are given by key, one per
     line or as a JSON list, and automations as automation:<id>, which bring what they run. The
     secrets typed on their nodes are left out. Outputs the path written, the file's fingerprint,
-    to publish beside it, the secrets left out and the Python Scripts whose files it couldn't
-    carry."""
+    to publish beside it, the secrets left out, the Python Scripts whose files it couldn't
+    carry, and what the automations left behind."""
 
     assets = Input(
         str,
@@ -145,6 +153,7 @@ class ShareAssets(Node):
     fingerprint = Output(str)
     left_out = Output("json", name="Left Out", description=LEFT_OUT)
     not_carried = Output("json", name="Not Carried", description=NOT_CARRIED)
+    left_behind = Output("json", name="Left Behind", description=LEFT_BEHIND)
 
     def run(
         self,
@@ -168,7 +177,8 @@ class ShareAssets(Node):
             version=version,
             package_id=package_id,
         )
-        return told(ops.export_file(self.ctx.path(path), data, self.ctx.cause))
+        done = told(ops.export_file(self.ctx.path(path), data, self.ctx.cause))
+        return {**done, "left_behind": done.get("left_behind") or []}
 
 
 @node(

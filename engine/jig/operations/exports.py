@@ -87,10 +87,11 @@ class ExportOps(OperationsBase):
         # An automation names this install's calendars, accounts, sites, folders and project,
         # which aren't the receiver's
         # (docs/library/sharing/exporting.md#automations-in-a-shared-package).
-        c["automations"] = {
-            pid: sharing.shared_automation(doc, self.paths.files)
-            for pid, doc in c["automations"].items()
-        }
+        behind: list[dict[str, Any]] = []
+        for pid, doc in c["automations"].items():
+            out = c["automations"][pid] = sharing.shared_automation(doc, self.paths.files)
+            if what := sharing.left_behind(doc, out):
+                behind.append({"name": out.get("name") or pid, "what": what})
         try:
             # The window's, beside the saved ones `items` names.
             c["workspaces"] |= {
@@ -113,6 +114,7 @@ class ExportOps(OperationsBase):
         except sharing.PackageError as e:
             raise Invalid(str(e)) from e
         pkg = self._package(kind, name, description, c, found, keys or None)
+        pkg.left_behind = sorted(behind, key=lambda b: str(b["name"]).casefold())
         if made:
             pkg.meta[sharing.RELEASE] = made
         if left_out:
@@ -208,12 +210,12 @@ class ExportOps(OperationsBase):
 
     def export_file(
         self, path: Any, data: sharing.Package, cause: Cause | None = None
-    ) -> dict[str, str]:
+    ) -> dict[str, Any]:
         """Write an export to a file, a zip ending in `.jig` whatever the name given ends in,
         unsigned: only the user signs one (`signing.export_signed`,
         docs/architecture/operations/how-it-works.md#the-exceptions). Returns where, its fingerprint
         (docs/library/sharing/signing.md#fingerprints), and the secrets left out of it, if any
-        (`left_out`)."""
+        (`left_out`), and what its automations left behind (`left_behind`)."""
         return self._export_file(path, data, cause, None)
 
     def _export_file(
@@ -222,7 +224,7 @@ class ExportOps(OperationsBase):
         data: sharing.Package,
         cause: Cause | None,
         signer: tuple[sharing.Signer, Any] | None,
-    ) -> dict[str, str]:
+    ) -> dict[str, Any]:
         target = sharing.named(self.path(path))
         self._keep_out(cause, target)
         made = self._made(target)
@@ -237,6 +239,7 @@ class ExportOps(OperationsBase):
             {"path": str(target), "fingerprint": fingerprint}
             | ({"left_out": left_out} if left_out else {})
             | ({"not_carried": not_carried} if not_carried else {})
+            | ({"left_behind": data.left_behind} if data.left_behind else {})
         )
 
     @staticmethod
