@@ -10,6 +10,15 @@ import { findLayout } from './layouts.svelte.ts';
 import type { DataSource, LayoutComponent, LayoutInfo } from './layout-types.ts';
 import { PAGE_TYPES, sourceOnPage, stillControls, unusedOnPage } from './page-still.ts';
 import { everyComponent } from './tree.ts';
+import { POST_LISTS } from './post-list.ts';
+
+/** A Posts list set by hand to list more than published posts, which the engine refuses to
+    publish (docs/library/sites/building-a-site.md#posts-lists). */
+function unpublishedList(c: LayoutComponent): boolean {
+	const set = (id: string) => (c.props[id]?.kind === 'static' ? c.props[id]?.value : undefined);
+	const status = set('posts_status');
+	return POST_LISTS.has(c.type) && set('source') === 'posts' && !!status && status !== 'published';
+}
 
 /** What marks something a published page can't use: a pointer crossed out, apart from the eyes
     that hide and show (docs/editors/layout-editor/web-pages.md#on-a-published-page). */
@@ -43,6 +52,7 @@ export function widgetMark(key: string | null | undefined): string {
     starts (`still`, from `stillOf`), or a Widget or Repeat component whose widget isn't all. */
 export function componentMark(w: LayoutInfo, c: LayoutComponent, still: Set<string>): string {
 	if (!onPage(w)) return '';
+	if (unpublishedList(c)) return tip('A page with this list isn’t published: its Status lists posts that aren’t, which only JIG shows. Set it to Published.');
 	if (still.has(c.id)) return tip('Does nothing on a published page: it’s drawn as it starts. Only a Search and the controls in a Form work there.');
 	return c.type === 'widget' || c.type === 'repeat' ? widgetMark(c.widget) : '';
 }

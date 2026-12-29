@@ -37,11 +37,13 @@
         onswap?:  (type: string) => void;
         /** The node's id, in a node editor: a Marks widget draws on its picture. */
         node?:    string;
+        /** A number that may be unset: empty shows nothing, and typing it empty calls this. */
+        onclear?: () => void;
         /** The value its suggestions are for (`suggest_by`: a Profile's Model), from the node. */
         by?:      string;
     }
 
-    let { socket: s, value, onchange, compact = true, folder, onswap, node, by }: Props = $props();
+    let { socket: s, value, onchange, compact = true, folder, onswap, node, by, onclear }: Props = $props();
 
     // Matches the engine's coercion, so text such as "off" isn't shown as on.
     const asBool = (v: unknown) =>
@@ -68,7 +70,8 @@
     {#if s.type.widget === 'number'}
         <NumberField
             {compact}
-            value={Number(value)}
+            value={onclear && (value === undefined || value === null || value === '') ? NaN : Number(value)}
+            {onclear}
             label={s.label}
             integer={s.type.id === 'int'}
             min={s.input?.min}

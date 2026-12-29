@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from .. import sites
-from ..sites import spans
+from ..sites import posts, spans
 from .base import Cause, NotFound, OperationsBase
 from .sites import _address
 
@@ -92,6 +92,7 @@ class SiteAgainOps(OperationsBase):
 
     async def _page_again(self, s: sites.Site, p: sites.Published, cause: Cause | None) -> bool:
         lists = spans.site_lists(s)
+        pictures: list[tuple[str, bytes]] = []
         if p.tag or p.index:
             # Drawn in its tag's or its post type's template as it is now.
             now = self._drawn_in(s, p)
@@ -104,5 +105,13 @@ class SiteAgainOps(OperationsBase):
             if template != p.layout:
                 await self.publish_post(s.key, p.post, cause)
                 return True
+            # The fields its template takes, for the lists, while its record is as it was
+            # published: of the parameters its page was given, so no more than it shows.
+            w = self.layouts.get(template)
+            if w is not None and posts.post_hash(r) == p.hash:
+                spanned = spans.wanted(w.parameters, s=s)
+                taken = [q for q in w.parameters if q.id in p.values and q.id not in spanned]
+                listed, pictures = await self._listed_of(s, r, taken)
+                p = p.model_copy(update={"fields": listed})
         given = lists.values(p.spans, p.address, p.post, p.tag, spans.kind_of(p))
-        return await self._drawn_again(s, p, given, AGAIN, cause, lists)
+        return await self._drawn_again(s, p, given, AGAIN, cause, lists, pictures)

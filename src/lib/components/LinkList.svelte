@@ -10,6 +10,8 @@
         current?:  boolean;
         external?: boolean;
         disabled?: boolean;
+        /** Acts in place of going anywhere: drawn as a button that looks the same. */
+        onclick?:  () => void;
     }
 
     interface Props {
@@ -50,16 +52,7 @@
             {#if breadcrumbs && i === items.length - 1}
                 <span class="ll-link is-current" aria-current="page"><span class="ll-label">{item.label}</span></span>
             {:else}
-            <a
-                class="ll-link"
-                class:is-current={item.current}
-                class:is-disabled={item.disabled}
-                href={item.disabled ? undefined : item.href}
-                target={item.external ? '_blank' : undefined}
-                rel={item.external ? 'noopener noreferrer' : undefined}
-                aria-current={item.current ? 'page' : undefined}
-                aria-disabled={item.disabled || undefined}
-            >
+            {#snippet inside()}
                 {#if item.icon}
                     <span class="ll-icon">
                         <Icon icon={item.icon} size="1rem" colour="currentColor" />
@@ -74,7 +67,23 @@
                 {#if item.badge !== undefined}
                     <span class="ll-badge">{item.badge}</span>
                 {/if}
+            {/snippet}
+            {#if item.onclick}
+                <button type="button" class="ll-link ll-button" class:is-current={item.current} onclick={item.onclick}>{@render inside()}</button>
+            {:else}
+            <a
+                class="ll-link"
+                class:is-current={item.current}
+                class:is-disabled={item.disabled}
+                href={item.disabled ? undefined : item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                aria-current={item.current ? 'page' : undefined}
+                aria-disabled={item.disabled || undefined}
+            >
+                {@render inside()}
             </a>
+            {/if}
             {/if}
         </li>
     {/each}
@@ -114,6 +123,16 @@
     }
 
     .ll-compact .ll-link { padding: var(--space-2xs) 0; }
+
+    .ll-button {
+        inline-size: 100%;
+        border:      none;
+        background:  none;
+        text-align:  start;
+        cursor:      pointer;
+    }
+
+    .ll-button:focus-visible { outline: none; box-shadow: var(--shadow-focus-ring); }
 
     /* Across, as a menu: side by side, wrapping, a divider between them standing up, spaced
        on both sides. */

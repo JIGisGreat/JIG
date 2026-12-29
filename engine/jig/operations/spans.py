@@ -7,7 +7,7 @@ time, and then what the site publishes beside its pages (`site_files.py`)."""
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
 from .. import layouts, rendering, sites
@@ -204,6 +204,7 @@ class SpanOps(OperationsBase):
         why: str = "for what it lists",
         cause: Cause | None = None,
         lists: spans.Lists | None = None,
+        pictures: Iterable[tuple[str, bytes]] = (),
     ) -> bool:
         """A page drawn again with what it lists now, its other values as it was published; one
         that can't be is logged and left as it is, and one that's changed in `s` meanwhile
@@ -241,7 +242,14 @@ class SpanOps(OperationsBase):
             if listed:
                 found = lists or spans.site_lists(s)
                 given |= found.values(listed, p.address, p.post, p.tag, spans.kind_of(p))
-            [copy] = await self._filled(w, {**p.values, **given}, None, cause or JIG, chain=chain)
+            # A parameter the layout no longer has is left behind.
+            has = {q.id for q in w.parameters}
+            values = {
+                k: v
+                for k, v in {**p.values, **given}.items()
+                if k in has or k.startswith((TEMPLATE, post_lists.LIST))
+            }
+            [copy] = await self._filled(w, values, None, cause or JIG, chain=chain)
             copy["slots"] = _slots(p, w)
             shot = await self._drawn(s, w, copy, chain, p)
             record = p.model_copy(
@@ -255,7 +263,15 @@ class SpanOps(OperationsBase):
             )
             message = f"Drew “{p.title}” at {p.address} in “{s.name}” again, {why}"
             _, target = await self._written(
-                s.id, record, shot, p.description, message, cause or JIG, again=True, was=was
+                s.id,
+                record,
+                shot,
+                p.description,
+                message,
+                cause or JIG,
+                again=True,
+                was=was,
+                pictures=pictures,
             )
         except Exception as e:
             self.log.error(f"Couldn't draw {p.address} in “{s.name}” again: {e}", source="jig")

@@ -51,10 +51,16 @@ export function listOf(v: unknown): unknown[] {
 	return v === undefined || v === null ? [] : [v];
 }
 
+/** A picture a list of posts gives, its copy in a site's `assets/` as the way there from a page
+    (docs/library/sites/posts.md#what-spans-pages), its name its contents' hash. */
+const PUBLISHED = /^(?:\.\.?\/)+assets\/([0-9a-f]{16}\.(?:png|jpg|gif|webp|avif|svg|ico))$/;
+
 /** Where a picture's value is shown from: a web address or the engine's own as it is, an image
     resource's reference (`image:<id>`) where the engine serves it, or a path in the files folder. */
 export function pictureUrl(src: string): string {
 	const s = src.trim();
 	if (!s || /^https?:\/\//i.test(s) || s.startsWith('/api/')) return s;
+	const published = PUBLISHED.exec(s);
+	if (published) return `/api/site-assets/${published[1]}`;
 	return isImage(s) ? imageUrl(s) : shown(rawUrl(s));
 }

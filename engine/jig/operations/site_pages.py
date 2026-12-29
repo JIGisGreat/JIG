@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from typing import Any
 
 from .. import layouts, rendering, sites
 from ..account.gate import COOKIE_PREFIX
-from ..sites import head, links, spans
+from ..sites import field_pictures, head, links, spans
 from .base import Cause, Invalid, NotFound, OperationsBase, Unavailable
 from .sites import _address
 
@@ -221,14 +222,15 @@ class SitePageOps(OperationsBase):
         moved_from: str = "",
         again: bool = False,
         was: sites.Published | None = None,
-        picture: tuple[str, bytes] | None = None,
+        pictures: Iterable[tuple[str, bytes]] = (),
     ) -> tuple[sites.Site, Any]:
         """What was drawn written into the site at its record's address, over what was there;
         `moved_from`, where it was, left as a redirect to it. A page that's not a post's stays
         unlisted if what it's over was. With `again`, drawn again in the background from `was`:
         written only if the page is still as it was (not unpublished, moved or published since,
         which its own spread draws), unlisted or not as it is now; otherwise no target.
-        `picture`, a post's own share picture's type and bytes, is written into `assets/`."""
+        `pictures`, a post's share picture and those its list item gives, each a type and bytes,
+        are written into `assets/`."""
         at = record.address
         async with self._site_lock(sid):
             s = self._site(sid)
@@ -243,8 +245,9 @@ class SitePageOps(OperationsBase):
             folder = self.sites.files(s.id)
             record = record.model_copy(update={"description": description})
             own = [s.kept["icon"]] if "icon" in s.kept else []
-            if picture is not None:
+            for picture in pictures:
                 await asyncio.to_thread(sites.write_asset, folder, *picture)
+            own += field_pictures.asset_names(record.fields)
             if record.image and not record.image.startswith(("https://", "http://")):
                 own.append(record.image)
             target, assets = await asyncio.to_thread(

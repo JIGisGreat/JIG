@@ -64,8 +64,9 @@ ACCOUNT = "/api/account/"
 # JIG's MCP server (`mcp/offer.py`), which only a token reaches, not a session.
 MCP = "/mcp"
 # What the print page's pass reads: only what a page draws, its job, the layouts, themes and
-# fonts, and its pictures, by reference or from a file, which `own_files.py` keeps out of JIG's
-# own (`HELD`) (docs/editors/layout-editor/running-and-rendering.md#rendering).
+# fonts, and its pictures, by reference, from a file or a site's published ones; a file
+# `own_files.py` keeps out of JIG's own (`HELD`)
+# (docs/editors/layout-editor/running-and-rendering.md#rendering).
 PRINTS = tuple(
     re.compile(p)
     for p in (
@@ -75,6 +76,7 @@ PRINTS = tuple(
         r"/api/fonts(?:/[^/]+/files/[^/]+)?",
         r"/api/images/[0-9a-f]{16}",
         r"/api/files/raw",
+        r"/api/site-assets/[0-9a-f]{16}\.[a-z]+",
     )
 )
 

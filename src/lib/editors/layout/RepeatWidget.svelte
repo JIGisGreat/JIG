@@ -8,6 +8,7 @@
      since 500 items took half a second at once. -->
 <script lang="ts">
 
+    import type { Snippet } from 'svelte';
     import { t } from '#lib/i18n/i18n.svelte.ts';
     import { gridColumns, scaled } from './layout-style.ts';
     import { findLayout, layouts, listOf, loadLayouts, type LayoutComponent, type WidgetInstance } from './layouts.svelte.ts';
@@ -36,7 +37,17 @@
 
     const p = (id: string) => inst.prop(c, id);
 
-    const why = $derived(own ? '' : nestedNote(inst, c, edit));
+    const why = $derived((own ? '' : nestedNote(inst, c, edit)) || inst.postsNote(c));
+    /** Inside JIG, a Posts list's items each open their post, but for a click on a control of
+        their own. */
+    const opens = $derived(!edit && inst.listsPosts(c));
+
+    function open(e: MouseEvent | KeyboardEvent, i: number) {
+        if (e instanceof KeyboardEvent && e.key !== 'Enter') return;
+        const at = e.target instanceof Element ? e.target.closest('a, button, input, select, textarea, [role="button"], [contenteditable]') : null;
+        if (at && at !== e.currentTarget) return;
+        inst.openPost(c, items[i]);
+    }
     const items = $derived(listOf(p('items')));
     const direction = $derived(String(p('direction') ?? 'column'));
     /** Its columns, and on a phone its Columns on a Phone (WidgetNode's rule for a Grid). */
@@ -70,6 +81,14 @@
 
 </script>
 
+{#snippet item_of(i: number, body: Snippet)}
+    {#if opens}
+        <div class="rw-item rw-opens" class:rw-own={own} role="link" tabindex="0" onclick={(e) => open(e, i)} onkeydown={(e) => open(e, i)}>{@render body()}</div>
+    {:else}
+        <div class="rw-item" class:rw-own={own} inert={edit && own && i > 0}>{@render body()}</div>
+    {/if}
+{/snippet}
+
 {#if own && !kids.length}
     {#if edit}<div class="rw-note">{t('Nothing to repeat yet: add components inside it, or choose a widget in the sidebar.')}</div>{/if}
 {:else if why}
@@ -88,14 +107,16 @@
             {#if own}
                 <!-- Made again only for another instance holding it: the item is read as it changes. -->
                 {@const item = new ItemInstance(inst, c, i, () => items[i])}
-                <div class="rw-item rw-own" inert={edit && i > 0}>
+                {#snippet body()}
                     {#each kids as k (k.id)}
                         <WidgetNode inst={item} c={k} edit={edit && i === 0} {marked} {onselect} {onmenu} />
                     {/each}
-                </div>
+                {/snippet}
+                {@render item_of(i, body)}
             {:else}
                 {@const child = inst.inner(() => c, widget, { index: i, value: () => items[i] })}
-                <div class="rw-item"><WidgetView inst={child} /></div>
+                {#snippet body()}<WidgetView inst={child} />{/snippet}
+                {@render item_of(i, body)}
             {/if}
         {/each}
     </div>
@@ -143,6 +164,10 @@
     }
 
     .rw-end { block-size: 1px; }
+
+    .rw-opens { cursor: pointer; border-radius: var(--radius-sm); }
+    .rw-opens:hover { background: var(--colour-state-hover); }
+    .rw-opens:focus-visible { outline: none; box-shadow: var(--shadow-focus-ring); }
 
     .rw-note {
         padding:       var(--space-2xs) var(--space-xs);

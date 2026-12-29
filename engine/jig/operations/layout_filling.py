@@ -40,6 +40,20 @@ def _plain(text: str) -> str:
     return "".join(c for c in text.lower() if c not in " _-")
 
 
+def _item_keys(item: dict[str, Any], params: list[Parameter]) -> dict[str, str]:
+    """The field of an object that sets each parameter, by the parameter's id: one of its id, or
+    its id or name matched; a parameter it has no field for isn't in it."""
+    keys: dict[str, str] = {}
+    for k in item:
+        keys.setdefault(_plain(str(k)), k)
+    out: dict[str, str] = {}
+    for p in params:
+        k = p.id if p.id in item else keys.get(_plain(p.id), keys.get(_plain(p.name)))
+        if k is not None:
+            out[p.id] = k
+    return out
+
+
 def _item_values(item: Any, params: list[Parameter]) -> dict[str, Any]:
     """What an item of a mail merge sets, by parameter id, as a Repeat's item does
     (src/lib/editors/layout/items.ts): an object's fields the parameters of their id or name, and
@@ -48,15 +62,7 @@ def _item_values(item: Any, params: list[Parameter]) -> dict[str, Any]:
         return {}
     if not isinstance(item, dict):
         return {params[0].id: item} if params else {}
-    keys: dict[str, str] = {}
-    for k in item:
-        keys.setdefault(_plain(str(k)), k)
-    out: dict[str, Any] = {}
-    for p in params:
-        k = p.id if p.id in item else keys.get(_plain(p.id), keys.get(_plain(p.name)))
-        if k is not None:
-            out[p.id] = item[k]
-    return out
+    return {pid: item[k] for pid, k in _item_keys(item, params).items()}
 
 
 def _listed(params: list[Parameter], values: dict[str, Any]) -> dict[str, Any]:

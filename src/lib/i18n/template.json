@@ -1026,6 +1026,11 @@
 			"src/lib/editors/preferences/model-words.ts"
 		]
 	},
+	"A kind filter keeps to what you chose": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A kind of control’s colours, on the {side}, and its roundness; click one in the gallery to come here.": {
 		"used": [
 			"src/lib/editors/theme/ThemeFields.svelte"
@@ -1424,6 +1429,11 @@
 			"src/lib/editors/layout/LinkField.svelte"
 		]
 	},
+	"A page with this list isn’t published: its Status lists posts that aren’t, which only JIG shows. Set it to Published.": {
+		"used": [
+			"src/lib/editors/layout/page-marks.ts"
+		]
+	},
 	"A page’s components go here": {
 		"used": [
 			"src/lib/editors/layout/SlotWidget.svelte"
@@ -1437,6 +1447,11 @@
 	"A page…": {
 		"used": [
 			"src/lib/editors/sites/MenuField.svelte"
+		]
+	},
+	"A parameter added to a post’s web template has a field in the post’s sidebar, so you can fill it as you write. And a list of posts gives the fields its template takes, by their names, beside its title, link and date, while List Posts gives every field of a post’s record, and its Body when you turn Body on. For posts published before, publish them again.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"A password, hidden as it’s typed and kept out of the run’s record and the log; Change fires on Enter or leaving it": {
@@ -1532,6 +1547,11 @@
 	"A post’s Body goes into its Content slot. Each of these is given to a parameter of its name:": {
 		"used": [
 			"src/lib/editors/layout/GivenSection.svelte"
+		]
+	},
+	"A post’s own fields": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"A profile that’s gone": {
@@ -1885,6 +1905,11 @@
 		]
 	},
 	"A site’s posts are records in its posts table, written as any record is. Publish Post draws one in the site’s Page Template, its title, body and date filled in, at an address of its own such as /2026/hello-world/; Schedule Post publishes it at its time, and List Posts shows which have changed since they were published.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"A site’s posts on a dashboard": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -2247,6 +2272,11 @@
 		]
 	},
 	"A widget’s first wired value": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"A widget’s list of posts on a dashboard has a Site, chosen in its settings or bound to a parameter, so one widget can serve several sites, and says to choose one until it has. Its Status lists the published posts, the drafts, the scheduled ones or all of them, and clicking a post opens it in the Sites editor, a draft too, to finish it. Drafts never reach a site: a page whose list shows them isn’t published.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -3732,6 +3762,7 @@
 			"src/lib/editors/automations/AutomationsEditor.svelte",
 			"src/lib/editors/containers/container-words.ts",
 			"src/lib/editors/info/InfoEditor.svelte",
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
 			"src/lib/editors/view3d/view3d-menus.ts",
 			"src/lib/graph/NodeHeader.svelte"
@@ -7704,6 +7735,11 @@
 	"Choose a prompt in the list.": {
 		"used": [
 			"src/lib/editors/prompts/PromptsEditor.svelte"
+		]
+	},
+	"Choose a site to list its posts": {
+		"used": [
+			"src/lib/editors/sites/post-lists.svelte.ts"
 		]
 	},
 	"Choose a skill in the list.": {
@@ -11872,6 +11908,11 @@
 		"used": [
 			"src/lib/editors/layout/LinkField.svelte",
 			"src/lib/editors/sites/MenuField.svelte"
+		]
+	},
+	"Drafts": {
+		"used": [
+			"src/lib/editors/layout/post-list.ts"
 		]
 	},
 	"Drag and drop your file here, or browse": {
@@ -17304,7 +17345,7 @@
 			"src/lib/editors/layout/post-list.ts"
 		]
 	},
-	"Items: a list set here or bound to one. Posts: the site’s published posts, filled in when the page is published and drawn again when they change": {
+	"Items: a list set here or bound to one. Posts: a site’s posts, as the settings below choose; on a site’s page, filled in when it’s published and drawn again when they change": {
 		"used": [
 			"src/lib/editors/layout/post-list.ts"
 		]
@@ -22859,6 +22900,11 @@
 			"src/lib/graph/ZoneStatePanel.svelte"
 		]
 	},
+	"No kinds are shown: the filter has every one off.": {
+		"used": [
+			"src/lib/editors/assets/ResourceManager.svelte"
+		]
+	},
 	"No known hosts yet.": {
 		"used": [
 			"src/lib/editors/preferences/KnownHostsSection.svelte"
@@ -23208,6 +23254,11 @@
 		"used": [
 			"src/lib/editors/sequencer/sequencer-menus.ts",
 			"src/lib/editors/timeline/timeline-menus.ts"
+		]
+	},
+	"No site “{site}”": {
+		"used": [
+			"src/lib/editors/sites/post-lists.svelte.ts"
 		]
 	},
 	"No sites allowed yet: showing a picture allows its site.": {
@@ -23560,6 +23611,7 @@
 			"src/lib/editors/layout/display.ts",
 			"src/lib/editors/layout/layout.ts",
 			"src/lib/editors/layout/page-menu.ts",
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/layout/text.ts",
 			"src/lib/editors/layout/theme-values.ts",
 			"src/lib/editors/preferences/AccountPage.svelte",
@@ -23732,6 +23784,11 @@
 			"src/lib/editors/layout/media.ts"
 		]
 	},
+	"Not JSON yet, so it isn’t saved": {
+		"used": [
+			"src/lib/editors/sites/PostParameters.svelte"
+		]
+	},
 	"Not Synced": {
 		"used": [
 			"src/lib/editors/calendar/EventEditor.svelte",
@@ -23846,6 +23903,11 @@
 	"Not in a Stack": {
 		"used": [
 			"src/lib/editors/containers/ContainerRows.svelte"
+		]
+	},
+	"Not in the template": {
+		"used": [
+			"src/lib/editors/sites/PostParameters.svelte"
 		]
 	},
 	"Not in the template: write {placeholder} where it goes.": {
@@ -24635,6 +24697,16 @@
 	"On disk": {
 		"used": [
 			"src/lib/editors/agents/AgentSidebar.svelte"
+		]
+	},
+	"On its own page only: List Posts gives its own {name}": {
+		"used": [
+			"src/lib/editors/sites/PostParameters.svelte"
+		]
+	},
+	"On its own page only: a list gives its own {name}": {
+		"used": [
+			"src/lib/editors/sites/PostParameters.svelte"
 		]
 	},
 	"On or off": {
@@ -27623,6 +27695,7 @@
 	},
 	"Published": {
 		"used": [
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sites/PostWriter.svelte",
 			"src/lib/editors/sites/SiteRows.svelte",
 			"src/lib/editors/sites/TagRows.svelte"
@@ -29654,6 +29727,11 @@
 			"src/lib/components/CurveMapping.svelte"
 		]
 	},
+	"Reset Filters": {
+		"used": [
+			"src/lib/editors/assets/ResourceManager.svelte"
+		]
+	},
 	"Reset View": {
 		"used": [
 			"src/lib/components/CurveMapping.svelte"
@@ -31283,6 +31361,7 @@
 	},
 	"Scheduled": {
 		"used": [
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sites/PostWriter.svelte",
 			"src/lib/editors/sites/SiteRows.svelte"
 		]
@@ -33707,6 +33786,7 @@
 			"src/lib/app/add-menu.ts",
 			"src/lib/app/kinds.ts",
 			"src/lib/editors/layout/PageTemplateSection.svelte",
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/preferences/WebPicturesFields.svelte",
 			"src/lib/editors/sites/PageFields.svelte",
 			"src/lib/editors/sites/SiteSettings.svelte",
@@ -34521,6 +34601,7 @@
 			"src/lib/editors/calendar/EventFields.svelte",
 			"src/lib/editors/layout/components.ts",
 			"src/lib/editors/layout/display.ts",
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sites/SiteRows.svelte",
 			"src/lib/editors/tasks/TaskEditor.svelte",
 			"src/lib/editors/tasks/TaskFilters.svelte",
@@ -35963,6 +36044,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"The Resource Manager’s kind filter now keeps showing only the kinds you chose, so a kind JIG adds later stays out of it. In the Workflows workspace it shows Workflows and Behaviours alone again, and a filter you narrowed before keeps the kinds it showed.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"The SSH key “{name}” is due to be rotated": {
 		"used": [
 			"src/lib/app/tray/tray.svelte.ts"
@@ -37325,6 +37411,11 @@
 	"The site names a template that’s gone: choose another in Settings.": {
 		"used": [
 			"src/lib/editors/sites/TemplateFields.svelte"
+		]
+	},
+	"The site whose posts it lists, chosen here or bound to a parameter, so one widget serves several sites. In a site’s own page or template, that site": {
+		"used": [
+			"src/lib/editors/layout/post-list.ts"
 		]
 	},
 	"The sites allowed:": {
@@ -41150,6 +41241,11 @@
 	"Which part is good, in green; the far one is bad, in red": {
 		"used": [
 			"src/lib/editors/layout/display.ts"
+		]
+	},
+	"Which posts it lists. Drafts, Scheduled and All show only inside JIG, on a dashboard or in the Layout Editor: a page with one isn’t published": {
+		"used": [
+			"src/lib/editors/layout/post-list.ts"
 		]
 	},
 	"Which way the wind blows the snow": {
@@ -47790,6 +47886,7 @@
 	},
 	"engine\u0004There's no picture at {path}": {
 		"used": [
+			"engine/jig/operations/post_pictures.py",
 			"engine/jig/operations/site_files.py"
 		]
 	},
@@ -54347,6 +54444,11 @@
 			"engine/jig/operations/item_fields.py"
 		]
 	},
+	"engine\u0004“{name}” has a list of posts whose Status is {status}: only published posts go on a site's pages, so set its Status to Published, or show it on a dashboard": {
+		"used": [
+			"engine/jig/operations/post_lists.py"
+		]
+	},
 	"engine\u0004“{name}” has been changed since, so it was left as it is": {
 		"used": [
 			"engine/jig/operations/files.py",
@@ -58970,7 +59072,7 @@
 			"node:sites.page_site"
 		]
 	},
-	"node\u0004A site's posts of one post type, Posts at first, the latest first (up to 1,000 from\nStart): each one's record id, title, status (draft, scheduled or published), date, address,\nweb address, when it was published, whether its record has changed since, and its tags. A\npost is a\nrecord in the table Get Site names as its posts (another post type's, its post_types'\ntable); Create Record and Update Record write them (title, body, summary, date, tags,\naddress, and template for a Web Template of its own).": {
+	"node\u0004A site's posts of one post type, Posts at first, the latest first (up to 1,000 from\nStart): each one's record id, title, status (draft, scheduled or published), date, address,\nweb address, when it was published, whether its record has changed since, its tags, and its\nrecord's other fields by their names, its Body only with Body on. A post is a record in the\ntable Get Site names as its posts (another post type's, its post_types' table); Create Record\nand Update Record write them (title, body, summary, date, tags, address, and template for a\nWeb Template of its own).": {
 		"used": [
 			"node:sites.list_posts"
 		]
@@ -59954,6 +60056,7 @@
 		"used": [
 			"node:communication.list_events",
 			"node:file.load_folder",
+			"node:sites.published_posts",
 			"node:system.cancel_run",
 			"node:system.dismiss_notifications"
 		]
@@ -61578,6 +61681,7 @@
 	"node\u0004Body": {
 		"used": [
 			"node:image.estimate_pose",
+			"node:sites.list_posts",
 			"node:web.request"
 		]
 	},
@@ -66260,6 +66364,11 @@
 			"node:communication.send_mail"
 		]
 	},
+	"node\u0004Drafts": {
+		"used": [
+			"node:sites.published_posts"
+		]
+	},
 	"node\u0004Drag Start": {
 		"used": [
 			"node:system.notify",
@@ -69405,6 +69514,11 @@
 	"node\u0004Give an asset a preview picture, shown on its tile in the Resource Manager and its\nsidebar (docs/library/assets.md#previews), kept small; an empty path takes it away, so it\nshows its kind's icon. It must be an asset already. Outputs its key.": {
 		"used": [
 			"node:assets.set_preview"
+		]
+	},
+	"node\u0004Give each post's Body too; off, it's left out": {
+		"used": [
+			"node:sites.list_posts"
 		]
 	},
 	"node\u0004Give its HTML too": {
@@ -78769,6 +78883,11 @@
 			"node:sites.schedule_post"
 		]
 	},
+	"node\u0004Published": {
+		"used": [
+			"node:sites.published_posts"
+		]
+	},
 	"node\u0004Published Posts": {
 		"used": [
 			"node:sites.published_posts"
@@ -81087,6 +81206,11 @@
 			"node:sites.schedule_post"
 		]
 	},
+	"node\u0004Scheduled": {
+		"used": [
+			"node:sites.published_posts"
+		]
+	},
 	"node\u0004Scheduler": {
 		"used": [
 			"node:image.basic_scheduler"
@@ -82828,6 +82952,7 @@
 		"used": [
 			"node:communication.create_event",
 			"node:communication.update_event",
+			"node:sites.published_posts",
 			"node:system.container_status",
 			"node:tasks.create",
 			"node:tasks.get",
@@ -87421,7 +87546,7 @@
 			"node:material.position"
 		]
 	},
-	"node\u0004The post: id, title, status, date, address, web address, when published, changed since, tags": {
+	"node\u0004The post: id, title, status, date, address, web address, when published, changed since, unlisted, template, behind, type, tags and its record's other fields, but not its Body": {
 		"used": [
 			"node:sites.move_post",
 			"node:sites.publish_post",
@@ -87519,7 +87644,7 @@
 			"node:prompts.list"
 		]
 	},
-	"node\u0004The published posts of a site that a list set to show Posts would show, as it gives them:\neach a title, link (from the site's home), date, summary, tags, address and type. Unlisted\nposts and drafts are left out.": {
+	"node\u0004The published posts of a site that a list set to show Posts would show, as it gives them:\neach a title, link (from the site's home), date, summary, tags, address and type, and the\nrecord fields its template's parameters take, by the parameters' names, as published (a\npicture as its copy in assets/), and its record's id and status; never its other fields or its\nbody. Unlisted posts are left out, and drafts and scheduled posts unless Status asks for them:\nDrafts, Scheduled or All read them from their records as they are now, for a dashboard or a\nworkflow; a site's published pages list only published posts.": {
 		"used": [
 			"node:sites.published_posts"
 		]
@@ -92877,6 +93002,11 @@
 	"node\u0004Which points it changes: a field, or every one when nothing's linked": {
 		"used": [
 			"node:geometry.instance_on_points"
+		]
+	},
+	"node\u0004Which posts: those published, the drafts, those scheduled, or all three": {
+		"used": [
+			"node:sites.published_posts"
 		]
 	},
 	"node\u0004Which saved state to use, each key keeping its own: linked from what a run is about, such as a feed's address, each feed takes up where its own last run left off": {

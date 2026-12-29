@@ -20,7 +20,7 @@ import { everyComponent } from './tree.ts';
 import { convert, empty } from './values.ts';
 import { problem, type Problem } from './checks.ts';
 import { isBlank, sampleFor } from '../sites/given-samples.ts';
-import { listedPosts } from '../sites/post-lists.svelte.ts';
+import { listedPosts, listNote, listSite, openListed } from '../sites/post-lists.svelte.ts';
 import { POST_LISTS, postQuery, seeded } from './post-list.ts';
 import { findLayout } from './layouts.svelte.ts';
 
@@ -197,8 +197,30 @@ export class WidgetInstance {
 	    Layout Editor's canvas samples while there are none. */
 	posts(c: LayoutComponent): unknown[] {
 		if (this.scope.startsWith('publish')) return seeded[`${this.scope}/${c.id}`] ?? [];
-		const outer = this.within.length ? findLayout(this.within[0]) : this.def;
-		return listedPosts(outer, postQuery((id) => this.prop(c, id)), this.scope.startsWith('layout:'));
+		return listedPosts(this.outer(), postQuery((id) => this.prop(c, id)), this.scope.startsWith('layout:'));
+	}
+
+	/** The outermost layout this instance is drawn in, whose site a Posts list lists. */
+	private outer() {
+		return this.within.length ? findLayout(this.within[0]) : this.def;
+	}
+
+	/** Whether a component is a Posts list drawn inside JIG, whose items open their posts. */
+	listsPosts(c: LayoutComponent): boolean {
+		return !this.scope.startsWith('publish') && POST_LISTS.has(c.type) && this.bound(describe(c.type).props, c.props, 'source') === 'posts';
+	}
+
+	/** Why a Posts list drawn inside JIG shows nothing (it has no site), or ''; never on the
+	    Layout Editor's canvas, which shows samples. */
+	postsNote(c: LayoutComponent): string {
+		if (!this.listsPosts(c) || this.scope.startsWith('layout:')) return '';
+		return listNote(this.outer(), postQuery((id) => this.prop(c, id)));
+	}
+
+	/** A Posts list's item opened in the Sites editor: the post, to be written. */
+	openPost(c: LayoutComponent, item: unknown): void {
+		const s = listSite(this.outer(), postQuery((id) => this.prop(c, id)));
+		if (s) void openListed(s, item);
 	}
 
 	/** One of the widget's own Layout properties (its Background and Padding), as a component's. */

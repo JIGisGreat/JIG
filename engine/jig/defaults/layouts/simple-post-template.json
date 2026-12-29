@@ -12,23 +12,18 @@
       "id": "title",
       "name": "Title",
       "type": "string",
-      "default": "A Post's Title",
       "description": "The post's title"
     },
     {
       "id": "date",
       "name": "Date",
       "type": "string",
-      "default": "2026-01-01",
       "description": "The day it was published"
     },
     {
       "id": "tags",
       "name": "Tags",
       "type": "list",
-      "default": [
-        "news"
-      ],
       "description": "Its tags"
     }
   ],

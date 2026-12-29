@@ -52,7 +52,7 @@ A site is a document in `data/sites/<id>.json`, key `site:<id>`, not an asset: i
 - **Simple Post Template**: a post's **Title**, **Date** and **Tags** (a Tag Group) over its Body, in a Content of its own.
 - **Simple Posts Index**: the index's **Type** over a Repeat of its **Posts**, each a Row of its title, a ghost Button linked to the post, and its date, with a line under it.
 
-Their Pages, Posts and Tags are [List parameters](../../editors/layout-editor/interface-and-bindings.md#list-parameters), so the samples they show in the editor are set by hand: a menu item is added or moved in the header's Default.
+Their Pages, Posts and Tags are [List parameters](../../editors/layout-editor/interface-and-bindings.md#list-parameters). The header is a widget, which has no samples of its own, so what it shows in the editor is set by hand: a menu item is added or moved in the header's Default.
 
 **New Simple Site** (in the Sites editor and File › Add) is Create Site with its **Starter** (`starter: "simple"`), so a node or an agent starts one the same way.
 
@@ -72,7 +72,7 @@ Their Pages, Posts and Tags are [List parameters](../../editors/layout-editor/in
 - Create Site returns their keys (`samples`).
 - Undoing New Simple Site deletes the site and its samples, and redoing makes them again. Its templates stay, as anything appended does.
 - The Starter offers no choice without samples: an agent that builds its own pages deletes or rewrites them.
-- Until a page is published, the Layout Editor shows each template's parameters' defaults (*A Post's Title*, a menu of Home and About).
+- The web templates' parameters have no sample values as defaults, so an empty field draws nothing on a published page: an untagged post shows no tags. The Layout Editor's canvas shows [samples](../../editors/layout-editor/web-pages.md#samples-while-its-built) in their place, and the header's own default, a menu of Home and About.
 - Starting one takes about 0.1 s.
 
 ## A site's Pages

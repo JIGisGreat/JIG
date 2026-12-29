@@ -101,6 +101,8 @@ A Page published at two addresses is linked at the first of them by address. Tar
 
 **A Sticky header** ([layout.md](../../editors/layout-editor/layout.md#sticky)) is CSS's `position: sticky`, with no script. A published page puts its own and its templates' top-level components straight in the page's column, so a header there stays at the top all the way down.
 
+**In a list of posts,** a post's [field](posts.md#what-spans-pages) that names a picture (a file on this machine, or an image resource `image:<id>`, by itself or in a list) is copied into `assets/` when the post is published, and the list's item gives the way there from its page (`../assets/<hash>.png`), so a Repeat's Image shows it and a Table prints that address. Another file's path (from the top of a disk or from home, or a `file:` address) is left out. The post's page keeps the copies while it's published.
+
 ## Background effects
 
 A Page's or a template's [effects](../../editors/layout-editor/layout.md#background-effects), and a container's, are published with it, drawn as the Layout Editor shows them:

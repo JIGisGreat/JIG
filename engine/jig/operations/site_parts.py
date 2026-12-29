@@ -5,9 +5,11 @@ from __future__ import annotations
 
 from .forms import FormOps
 from .page_looks import PageLookOps
+from .post_keys import PostFieldOps
 from .post_lists import PostListOps
+from .post_pictures import PostPictureOps
 from .post_types import PostTypeOps
-from .posts import PostOps
+from .post_watching import PostWatchOps
 from .site_again import SiteAgainOps
 from .site_drafts import SiteDraftOps
 from .site_files import SiteFileOps
@@ -23,8 +25,10 @@ from .spans import SpanOps
 
 class SitePartOps(
     SiteOps,
-    PostOps,
+    PostWatchOps,
+    PostFieldOps,
     PostListOps,
+    PostPictureOps,
     PostTypeOps,
     SpanOps,
     SpanPageOps,

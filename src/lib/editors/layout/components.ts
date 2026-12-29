@@ -65,6 +65,9 @@ export interface PropDesc {
 	when?: { prop: string; is?: string; not?: string | string[] };
 	/** Shown only for a component in one of these (a Grid's spans). */
 	within?: Within[];
+	/** Shown only in a layout that isn't a site's own (not a Page or a Web Template): a Posts
+	    list's Site, which a site's page takes from its site. */
+	off_site?: boolean;
 	/** In the Layout section (./layout.ts), which every component has. */
 	layout?: boolean;
 	description?: string;

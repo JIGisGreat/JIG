@@ -14,10 +14,10 @@ In the Add menu, Display's text components come first, its own items, two steps 
   - **Progress Ring.**
   - **Stars:** a score, halves too, and how many it's out of. Rating is the control that sets one.
   - **Chart:** a chart a data source made, or one written in the sidebar from a starting point, its Data a list drawn as its dataset ([graph/charts.md](../../graph/charts.md#in-a-widget)).
-- **Lists:** Table (a list of objects; its columns, or else the first row's fields), List, Timeline, Feed Item (one entry: a name or icon, a title, a line, a time, unread or not), Link List and Tag Group (a Badge per item).
+- **Lists:** Table (a list of objects; its columns, or else the first row's fields), List (each item a line, one with a Title and a Link as its title, linked), Timeline, Feed Item (one entry: a name or icon, a title, a line, a time, unread or not), Link List and Tag Group (a Badge per item).
   - A list's items are objects whose fields are read by name, as a [Repeat](interface-and-bindings.md#one-for-each-item)'s are: a Timeline's Title, Date, Description, Icon and Colour; a link's Label, Link, Icon and Badge; a tag's Text and Colour.
   - Or the items are text, read as the first of those fields.
-  - A List's, Link List's or Timeline's Source can be Posts, a site's published posts ([library/sites](../../library/sites/building-a-site.md#posts-lists)), as a Repeat's can.
+  - A List's, Link List's or Timeline's Source can be Posts, a site's posts ([library/sites](../../library/sites/building-a-site.md#posts-lists)), as a Repeat's can: those published, or inside JIG its drafts and scheduled ones too, of its Site in a layout that isn't a site's ([inside JIG](../../library/sites/building-a-site.md#posts-lists-inside-jig)).
 - **Media:** Avatar (a picture, or the name's initial, or an icon, with a dot, count or status badge), Avatar Group (a Name and Picture per item, overlapping, those past At Most counted), Thumbnail (a picture in a frame of a set shape, with a caption), QR Code and [Shape](#shapes).
   - A Thumbnail's picture from the web waits for its *Show picture from …*, as an Image's does.
   - An avatar's picture from the web shows its initial instead, unless Preferences allows the site.

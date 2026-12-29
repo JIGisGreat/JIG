@@ -11,7 +11,8 @@
     import ProgressBar from '#lib/components/ProgressBar.svelte';
     import StatCard from '#lib/components/StatCard.svelte';
     import Table from '#lib/components/Table.svelte';
-    import { lineOf as line, tableOf } from './display-items.ts';
+    import { lineOf as line, tableOf, titledLink } from './display-items.ts';
+    import { placeOf, siteLink } from './site-links.ts';
     import Tabs from '#lib/components/Tabs.svelte';
     import { textColour } from './colours.ts';
     import { ACTED } from './action-controls.ts';
@@ -189,12 +190,25 @@
                 {/if}
             {:else if c.type === 'list'}
                 {@const items = listOf(p('items'))}
+                {@const note = inst.postsNote(c)}
+                {@const opens = inst.listsPosts(c)}
+                {#snippet entry(it: unknown)}
+                    {@const post = titledLink(it)}
+                    {@const to = post ? siteLink(post.link, placeOf(inst.scope)) : null}
+                    {#if post && opens}
+                        <button type="button" class="wn-post" onclick={() => inst.openPost(c, it)}>{post.title}</button>
+                    {:else if post && to?.href}
+                        <a href={to.href} target={to.external ? '_blank' : undefined} rel={to.external ? 'noopener noreferrer' : undefined}>{post.title}</a>
+                    {:else}
+                        {post ? post.title : line(it)}
+                    {/if}
+                {/snippet}
                 {#if p('numbered')}
-                    <ol class="wn-list">{#each items as it, i (i)}<li>{line(it)}</li>{/each}</ol>
+                    <ol class="wn-list">{#each items as it, i (i)}<li>{@render entry(it)}</li>{/each}</ol>
                 {:else}
-                    <ul class="wn-list">{#each items as it, i (i)}<li>{line(it)}</li>{/each}</ul>
+                    <ul class="wn-list">{#each items as it, i (i)}<li>{@render entry(it)}</li>{/each}</ul>
                 {/if}
-                {#if !items.length}<div class="wn-empty">{t('No items')}</div>{/if}
+                {#if note}<div class="wn-empty">{note}</div>{:else if !items.length}<div class="wn-empty">{t('No items')}</div>{/if}
             {:else if ACTED.has(c.type)}
                 <ActionWidget {inst} {c} {surface} />
             {:else if c.type === 'widget'}
@@ -214,6 +228,16 @@
 {/if}
 
 <style>
+
+    /* A post a Posts list opens inside JIG, drawn as a link. */
+    .wn-post {
+        all:             unset;
+        color:           var(--colour-accent);
+        text-decoration: underline;
+        cursor:          pointer;
+    }
+
+    .wn-post:focus-visible { box-shadow: var(--shadow-focus-ring); }
 
     /* The box is the component: what it draws fills it, given a size or a shape (Width, Height,
        Aspect Ratio) or not, down to its design-system component. */

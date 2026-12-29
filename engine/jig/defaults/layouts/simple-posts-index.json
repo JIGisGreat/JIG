@@ -12,25 +12,12 @@
       "id": "type",
       "name": "Type",
       "type": "string",
-      "default": "Posts",
       "description": "The post type's name"
     },
     {
       "id": "posts",
       "name": "Posts",
       "type": "list",
-      "default": [
-        {
-          "Title": "A Post's Title",
-          "Link": "",
-          "Date": "2026-01-01"
-        },
-        {
-          "Title": "Another Post",
-          "Link": "",
-          "Date": "2025-12-24"
-        }
-      ],
       "description": "Its posts, the latest first",
       "fields": [
         {

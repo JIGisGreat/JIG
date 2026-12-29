@@ -20,7 +20,10 @@ test('a site’s pages and posts: a page unlisted and undone, a post written and
 	const s = (value: unknown) => ({ kind: 'static', value });
 	const home = (await (await page.request.post('/api/layouts', { data: { type: 'page', name: 'Home', components: [{ id: 't', type: 'text', props: { text: s('Welcome') } }] } })).json()) as { key: string };
 	const post = (await (await page.request.post('/api/layouts', {
-		data: { type: 'web_template', name: 'Post', parameters: [{ id: 'title', name: 'Title', type: 'string' }], components: [{ id: 't', type: 'text', props: { text: { kind: 'param', param: 'title' } } }] }
+		data: { type: 'web_template', name: 'Post', parameters: [{ id: 'title', name: 'Title', type: 'string' }, { id: 'hero', name: 'Hero Image', type: 'string' }], components: [
+			{ id: 't', type: 'text', props: { text: { kind: 'param', param: 'title' } } },
+			{ id: 'h', type: 'image', props: { src: { kind: 'param', param: 'hero' } } }
+		] }
 	})).json()) as { key: string };
 	const site = (await (await page.request.post('/api/sites', { data: { name: 'Allotment', template: post.key } })).json()) as Site;
 	const done = await page.request.post(`/api/sites/${site.id}/pages`, { data: { layout: home.key, address: '/' } });
@@ -52,10 +55,19 @@ test('a site’s pages and posts: a page unlisted and undone, a post written and
 	await page.keyboard.type('The **beans** are up.');
 	const records = async () => {
 		const res = await page.request.post('/api/database/list', { data: { table: site.posts } });
-		return ((await res.json()) as { records: { title: string; body: string }[] }).records;
+		return ((await res.json()) as { records: { title: string; body: string; hero_image?: string }[] }).records;
 	};
 	await expect.poll(async () => (await records())[0]?.body).toBe('The **beans** are up.');
 	expect((await records())[0].title).toBe('First beans');
+
+	// The template's other parameter has a field in the sidebar, a picture's by what's bound to it,
+	// written to the record's field of its name.
+	await expect(page.getByRole('button', { name: 'Choose Hero Image' })).toBeVisible();
+	await page.getByRole('textbox', { name: 'Hero Image' }).fill('beans.png');
+	await expect.poll(async () => (await records())[0]?.hero_image).toBe('beans.png');
+	// Emptied, the field is off the record.
+	await page.getByRole('textbox', { name: 'Hero Image' }).fill('');
+	await expect.poll(async () => 'hero_image' in (await records())[0]).toBe(false);
 
 	// Published, its page drawn at /<year>/<title>/, and back in the list.
 	await area.getByRole('button', { name: 'Publish', exact: true }).click();

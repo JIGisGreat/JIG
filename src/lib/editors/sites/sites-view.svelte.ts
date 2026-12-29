@@ -55,8 +55,9 @@ export interface SitesSpace extends Record<string, unknown> {
 export const sitesSpace = (area: AreaLeaf) =>
 	area_space<SitesSpace>(area, 'sites', () => ({ site: null, selected: null, query: '', view: 'pages', writing: null, toolbar: true, sidebar: true, tab: 'row' }));
 
-/** Show a site in a Sites editor, its page or post at `selected` chosen, in the view it's in. */
-export async function showSite(key: string, selected: string | null = null): Promise<void> {
+/** Show a site in a Sites editor, its page or post at `selected` chosen, in the view it's in;
+    with `write`, a post opened to be written, as a Posts list inside JIG opens one. */
+export async function showSite(key: string, selected: string | null = null, write = false): Promise<void> {
 	const area = await editorArea('sites');
 	const view = selected && !selected.startsWith('/') && !selected.startsWith('layout:') ? 'posts' : 'pages';
 	// A post's post type is the one whose table its record is in.
@@ -65,7 +66,7 @@ export async function showSite(key: string, selected: string | null = null): Pro
 	const type = (s && siteTypes(s, '').find((k) => k.table === table)?.id) || POSTS;
 	// A site outside the window's project is shown all the same, the list widened to it.
 	const wide = s && !shows(s.key) ? { all_projects: true } : {};
-	if (area) Object.assign(sitesSpace(area), { site: key, selected, writing: null, query: '', view, type, ...wide });
+	if (area) Object.assign(sitesSpace(area), { site: key, selected, writing: write && view === 'posts' ? selected : null, query: '', view, type, ...wide });
 }
 
 /** Something to ask before it's done: what the confirm dialog says, and what it does. */

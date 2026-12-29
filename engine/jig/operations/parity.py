@@ -1303,14 +1303,26 @@ PARITY: tuple[Capability, ...] = (
         ("sites.delete_tag",),
     ),
     Capability(
-        "List the published posts a Posts list shows",
+        "List the posts a Posts list shows: published, or drafts and scheduled ones too",
         ("GET /api/sites/{site_id}/posts/listed",),
         ("sites.published_posts",),
+    ),
+    Capability(
+        "A published picture, for drawing a list that shows it",
+        ("GET /api/site-assets/{name}",),
+        why_no_node="It's what a page's <img> reads while it's drawn: a workflow has the "
+        "picture as the record names it, and a published list gives its address in the site",
     ),
     Capability(
         "Make a site's page public or unlisted, and publish its pages again",
         ("POST /api/sites/{site_id}/pages/visibility", "POST /api/sites/{site_id}/pages/again"),
         ("sites.visibility", "sites.again"),
+    ),
+    Capability(
+        "The fields a post's template asks for, for the Sites editor's sidebar",
+        ("GET /api/sites/{site_id}/posts/fields",),
+        why_no_node="It says which fields a form shows; a workflow reads the template's "
+        "parameters with Read Layout, and writes a post's fields with Update Record",
     ),
     Capability(
         "List, publish, schedule, unpublish and move a site's posts",

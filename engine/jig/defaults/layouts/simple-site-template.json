@@ -12,16 +12,6 @@
       "id": "pages",
       "name": "Pages",
       "type": "list",
-      "default": [
-        {
-          "Title": "Home",
-          "Link": ""
-        },
-        {
-          "Title": "About",
-          "Link": ""
-        }
-      ],
       "description": "The site's pages, for its menu: given when it's published",
       "fields": [
         {

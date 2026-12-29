@@ -73,7 +73,7 @@ The browser is held to that too: the engine holds every request the page makes (
 
 **Its pass.** The print page is let in by a one-time pass, not a session: 32 random bytes, kept only as their hash, in memory, with the job it was made for. It's set as the session cookie of the render's private window, so it's sent nowhere else. It ends with its render, after ten minutes at most ([architecture/sign-in/sessions.md](../../architecture/sign-in/sessions.md#sessions)). It reads only what a page draws (`PRINTS` in `account/gate.py`), so a script on the page could read no more:
 
-- **What it reads** (`GET` alone): its job (`/api/print`), the layouts, the themes and the fonts with their files, a picture by its reference (`/api/images/<id>`), and a picture's file (`/api/files/raw`).
+- **What it reads** (`GET` alone): its job (`/api/print`), the layouts, the themes and the fonts with their files, a picture by its reference (`/api/images/<id>`), a picture's file (`/api/files/raw`), and a site's published picture by its name (`/api/site-assets/<name>`, what [a list of posts](../../library/sites/posts.md#what-spans-pages) gives).
 - **A file** is held as a run's is: never the config folder, the logs, the key file, nor JIG's data and cache beyond the pictures runs made and image resources ([architecture/sign-in/account.md](../../architecture/sign-in/account.md#operations)).
 - **Anything else** is `403`: the account, the variables (a secret's value hidden besides), approvals, terminals, every change. `/api/health` gives it no folders.
 

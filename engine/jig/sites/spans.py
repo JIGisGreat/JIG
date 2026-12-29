@@ -9,16 +9,17 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 from xml.sax.saxutils import escape, quoteattr
 
-from . import post_lists
+from . import field_pictures, post_lists
 from .files import up
 from .links import menu_pages, with_own
 from .post_types import POSTS, type_of
-from .posts import slug, tag_key, tags_of, when
+from .posts import EDITED, KEPT_APART, slug, tag_key, tags_of, when
 from .store import Published, Site
 from .tree import crumbs, parents_of
 
@@ -46,6 +47,8 @@ SPANS = {
 TAG_SPANS = {**SPANS, "tag": "tag", "posts": "posts"}
 INDEX_SPANS = {**SPANS, "posts": "posts", "type": "type"}
 LATEST_OF = "latest:"
+# What a list's item gives by these names itself, over a post's record field of the same name.
+ITEM = ("title", "link", "date", "summary", "tags", "address", "type")
 
 
 def plain(text: str) -> str:
@@ -60,6 +63,21 @@ def tag_list(value: Any) -> list[str]:
         if tag_key(text) not in {tag_key(o) for o in out}:
             out.append(text)
     return out
+
+
+def own_fields(record: dict[str, Any], named: Mapping[str, str]) -> dict[str, Any]:
+    """The fields of a post's record that a list's item gives beside its own
+    (docs/library/sites/posts.md#what-spans-pages): `named`, the field that gives each of its
+    template's parameters, by the name the item gives it under, and so on its own page already.
+    Never one an item gives itself, one JIG reads (`EDITED`, the Body among them) or what isn't
+    drawn (`KEPT_APART`). Its share picture is given when the template takes it, as it's on its
+    page and in its head already."""
+    mine = {plain(n) for n in (*ITEM, *KEPT_APART, *EDITED)}
+    return {
+        name: record[k]
+        for name, k in named.items()
+        if k in record and not k.startswith("$") and not {plain(k), plain(name)} & mine
+    }
 
 
 def tag_address(tag: str) -> str:
@@ -92,6 +110,8 @@ class Entry:
     unlisted: bool = False
     # Its post type, by id (docs/library/sites/posts.md#post-types).
     type: str = POSTS
+    # Its record's fields that its template takes (`own_fields`), as published.
+    fields: dict[str, Any] = field(default_factory=dict)
 
     @property
     def day(self) -> str:
@@ -112,14 +132,20 @@ def entries(pages: list[Published], own: Entry | None = None) -> list[Entry]:
             p.published,
             p.unlisted,
             type_of(p.post_type),
+            p.fields,
         )
         for p in pages
         if p.post and not (own and p.post == own.post)
     ] + ([own] if own else [])
+    return latest_first(found)
+
+
+def latest_first(es: list[Entry]) -> list[Entry]:
+    """Posts the latest first, those of a day by their addresses, those with no date last."""
     least = datetime.min.replace(tzinfo=UTC)
-    found.sort(key=lambda e: e.address)
-    found.sort(key=lambda e: e.date or least, reverse=True)
-    return found
+    es.sort(key=lambda e: e.address)
+    es.sort(key=lambda e: e.date or least, reverse=True)
+    return es
 
 
 def listed(es: list[Entry]) -> list[Entry]:
@@ -147,6 +173,7 @@ def item(e: Entry, at: str) -> dict[str, Any]:
         "tags": e.tags,
         "address": e.address,
         "type": e.type,
+        **field_pictures.linked(e.fields, up(at) or "./"),
     }
 
 
@@ -260,7 +287,10 @@ class Lists:
                     for p in self.pages
                 ]
             elif what.startswith(post_lists.POSTS_OF):
-                out[pid] = [item(e, at) for e in self.query(post_lists.read(what), own)]
+                q = post_lists.read(what)
+                # A published page lists published posts only, whatever it was given.
+                shown = [] if post_lists.unpublished(q) else self.query(q, own)
+                out[pid] = [item(e, at) for e in shown]
             elif what == "breadcrumbs":
                 out[pid] = [
                     {"label": title, "link": link(at, address)}
