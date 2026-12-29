@@ -225,6 +225,15 @@ test('an automation is shared with what it runs, and its import says what it tak
 	await expect(dialog.getByRole('checkbox', { name: 'Brief', exact: true })).toBeChecked();
 	await expect(dialog.getByRole('button', { name: 'Export…' })).toBeEnabled();
 	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	// Share… from the Automations editor lists its own first, ticked.
+	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
+	await page.getByRole('menuitem', { name: 'Automations', exact: true }).click();
+	await page.locator('tbody tr').filter({ hasText: 'Brief' }).click({ button: 'right' });
+	await page.getByRole('menuitem', { name: 'Share…' }).click();
+	const first = dialog.getByRole('checkbox').first();
+	await expect(first).toHaveAccessibleName('Brief');
+	await expect(first).toBeChecked();
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
 
 	const res = await request.post('/api/export', { data: { kind: 'share', items: [`automation:${auto.id}`], name: 'Brief', path: 'Brief.jig' } });
 	expect(res.ok()).toBe(true);

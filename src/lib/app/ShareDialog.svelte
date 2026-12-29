@@ -54,7 +54,7 @@
 
     let open = $state(false);
     let assets = $state<ShareAsset[] | null>(null);
-    const share = $state({ chosen: [] as string[], name: '', description: '', query: '', version: '', package_id: '' });
+    const share = $state({ first: [] as string[], chosen: [] as string[], name: '', description: '', query: '', version: '', package_id: '' });
 
     $effect(() => {
         const s = sharing.share;
@@ -62,6 +62,7 @@
         open = true;
         untrack(() => {
             share.chosen = [...s.keys];
+            share.first = [...s.keys];
             share.name = '';
             share.description = '';
             share.query = '';
@@ -120,7 +121,8 @@
 
     const LABELS = { description: () => t('Description'), author: () => t('Author'), licence: () => t('Licence') };
 
-    const shown = $derived((assets ?? []).filter((a) => matches(share.query, a.name, a.description)));
+    // What it opened with is listed first, in sight, and stays there if unticked.
+    const shown = $derived((assets ?? []).filter((a) => matches(share.query, a.name, a.description)).sort((a, b) => Number(share.first.includes(b.key)) - Number(share.first.includes(a.key))));
     const chosen = $derived((assets ?? []).filter((a) => share.chosen.includes(a.key)));
     const not_ready = $derived(chosen.filter((a) => missing(a).length));
 
