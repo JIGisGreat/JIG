@@ -81,8 +81,13 @@ def atempo(factor: float) -> list[str]:
 
 
 def _fit(w: int, h: int) -> list[str]:
-    """A frame of any size fitted inside w×h, its shape kept and the rest black."""
+    """A frame of any size fitted inside w×h, its shape kept and the rest black.
+
+    Pad works its sizes out for each frame: Images to Video keeps its graph as it is when a
+    picture's size differs, and since FFmpeg 8.1 a filter refuses a frame of another size
+    than it was set up for.
+    """
     return [
         f"scale={w}:{h}:force_original_aspect_ratio=decrease",
-        f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2",
+        f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:eval=frame",
     ]
