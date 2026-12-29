@@ -163,10 +163,15 @@ def add(app: FastAPI, engine: Engine) -> None:
         return await aop(ops.post_fields, site_id, post)
 
     @app.get("/api/sites/{site_id}/posts/listed")
-    def published_posts(
-        site_id: str, type: str = "", tag: str = "", count: int = 5, order: str = "newest"
+    async def published_posts(
+        site_id: str,
+        type: str = "",
+        tag: str = "",
+        count: int = 5,
+        order: str = "newest",
+        status: str = "published",
     ) -> dict:
-        return op(ops.published_posts, site_id, type, tag, count, order)
+        return await aop(ops.published_posts, site_id, type, tag, count, order, status)
 
     @app.get("/api/site-assets/{name}")
     def site_asset(name: str) -> FileResponse:

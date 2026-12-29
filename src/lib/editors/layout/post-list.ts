@@ -3,8 +3,10 @@
    (or every type), a tag, how many and in what order. The engine fills it when its page is
    published (engine/jig/sites/post_lists.py, its twin, whose property ids these are), and a
    published page finds what it was given here (`seeded`, by the instance's scope and the
-   component's id); the Layout Editor's canvas asks the engine for the posts it would list
-   (../sites/post-lists.svelte.ts). */
+   component's id); the Layout Editor's canvas and a dashboard ask the engine for the posts it
+   would list (../sites/post-lists.svelte.ts). Its Site is for a layout that isn't a site's (a
+   widget on a dashboard), and a Status but Published only for where it's drawn inside JIG: the
+   engine refuses one on a page it publishes. */
 
 import { t, tip } from '#lib/i18n/i18n.svelte.ts';
 import type { PropDesc } from './components.ts';
@@ -23,10 +25,24 @@ const option = (value: string, label: () => string) => ({ value, get label() { r
 const SOURCE: PropDesc = {
 	id: 'source', get name() { return t('Source'); }, type: 'enum', default: 'items',
 	options: [option('items', () => t('Items')), option('posts', () => t('Posts'))],
-	get description() { return tip('Items: a list set here or bound to one. Posts: the site’s published posts, filled in when the page is published and drawn again when they change'); }
+	get description() { return tip('Items: a list set here or bound to one. Posts: a site’s posts, as the settings below choose; on a site’s page, filled in when it’s published and drawn again when they change'); }
 };
 
+/** The sites a list can show the posts of, each by its key and name: set by
+    ../sites/post-lists.svelte.ts, so this module needn't import the sites' state. */
+export const siteChoices: { list: () => { value: string; label: string }[] } = { list: () => [] };
+
 const POSTS_PROPS: PropDesc[] = [
+	{
+		id: 'posts_site', get name() { return t('Site'); }, type: 'enum', default: '', when: WHEN, off_site: true,
+		get options() { return [{ value: '', label: t('None') }, ...siteChoices.list()]; },
+		get description() { return tip('The site whose posts it lists, chosen here or bound to a parameter, so one widget serves several sites. In a site’s own page or template, that site'); }
+	},
+	{
+		id: 'posts_status', get name() { return t('Status'); }, type: 'enum', default: 'published', when: WHEN,
+		options: [option('published', () => t('Published')), option('draft', () => t('Drafts')), option('scheduled', () => t('Scheduled')), option('all', () => t('All'))],
+		get description() { return tip('Which posts it lists. Drafts, Scheduled and All show only inside JIG, on a dashboard or in the Layout Editor: a page with one isn’t published'); }
+	},
 	{ id: 'posts_type', get name() { return t('Post Type'); }, type: 'string', default: '', when: WHEN, get description() { return tip('A post type’s name, Posts or Projects say; empty, every type'); } },
 	{ id: 'posts_tag', get name() { return t('Tag'); }, type: 'string', default: '', when: WHEN, get description() { return tip('Only the posts with this tag; empty, any'); } },
 	{ id: 'posts_count', get name() { return t('How Many'); }, type: 'int', default: POSTS_COUNT, min: 1, max: POSTS_MOST, when: WHEN },
@@ -50,6 +66,9 @@ export interface PostQuery {
 	tag: string;
 	count: number;
 	order: string;
+	/** The site it lists, by key, id or name, where the layout isn't a site's; '' for none. */
+	site: string;
+	status: string;
 }
 
 /** A Posts list's settings, read through `get` (an instance's properties). */
@@ -59,7 +78,9 @@ export function postQuery(get: (id: string) => unknown): PostQuery {
 		type: String(get('posts_type') ?? '').trim(),
 		tag: String(get('posts_tag') ?? '').trim(),
 		count: Number.isFinite(n) ? Math.max(1, Math.min(POSTS_MOST, n)) : POSTS_COUNT,
-		order: String(get('posts_order') ?? 'newest')
+		order: String(get('posts_order') ?? 'newest'),
+		site: String(get('posts_site') ?? '').trim(),
+		status: String(get('posts_status') || 'published')
 	};
 }
 

@@ -46,7 +46,8 @@
     /** Inside a Repeat that repeats its own components: it can show the item's fields. */
     const repeated = $derived(inRepeat(widget.components, c));
     const within = $derived(withinOf(c.parent ? widget.components.find((x) => x.id === c.parent)?.type : undefined));
-    const shown = $derived(d.props.filter((p) => shows(p, c.props, d.props, within)));
+    const sited = $derived(widget.type === 'page' || widget.type === 'web_template');
+    const shown = $derived(d.props.filter((p) => shows(p, c.props, d.props, within) && !(p.off_site && sited)));
     const layout = $derived(shown.filter((p) => p.layout));
     /** In a Page, why it does nothing once it's published (./page-marks.ts). */
     const mark = $derived(componentMark(widget, c, stillOf(widget)));

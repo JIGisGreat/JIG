@@ -1429,6 +1429,11 @@
 			"src/lib/editors/layout/LinkField.svelte"
 		]
 	},
+	"A page with this list isn’t published: its Status lists posts that aren’t, which only JIG shows. Set it to Published.": {
+		"used": [
+			"src/lib/editors/layout/page-marks.ts"
+		]
+	},
 	"A page’s components go here": {
 		"used": [
 			"src/lib/editors/layout/SlotWidget.svelte"
@@ -1904,6 +1909,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"A site’s posts on a dashboard": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A skill is always an asset: agents are given skills from the library.": {
 		"used": [
 			"src/lib/editors/assets/asset-target.ts"
@@ -2262,6 +2272,11 @@
 		]
 	},
 	"A widget’s first wired value": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"A widget’s list of posts on a dashboard has a Site, chosen in its settings or bound to a parameter, so one widget can serve several sites, and says to choose one until it has. Its Status lists the published posts, the drafts, the scheduled ones or all of them, and clicking a post opens it in the Sites editor, a draft too, to finish it. Drafts never reach a site: a page whose list shows them isn’t published.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -3747,6 +3762,7 @@
 			"src/lib/editors/automations/AutomationsEditor.svelte",
 			"src/lib/editors/containers/container-words.ts",
 			"src/lib/editors/info/InfoEditor.svelte",
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
 			"src/lib/editors/view3d/view3d-menus.ts",
 			"src/lib/graph/NodeHeader.svelte"
@@ -7719,6 +7735,11 @@
 	"Choose a prompt in the list.": {
 		"used": [
 			"src/lib/editors/prompts/PromptsEditor.svelte"
+		]
+	},
+	"Choose a site to list its posts": {
+		"used": [
+			"src/lib/editors/sites/post-lists.svelte.ts"
 		]
 	},
 	"Choose a skill in the list.": {
@@ -11887,6 +11908,11 @@
 		"used": [
 			"src/lib/editors/layout/LinkField.svelte",
 			"src/lib/editors/sites/MenuField.svelte"
+		]
+	},
+	"Drafts": {
+		"used": [
+			"src/lib/editors/layout/post-list.ts"
 		]
 	},
 	"Drag and drop your file here, or browse": {
@@ -17319,7 +17345,7 @@
 			"src/lib/editors/layout/post-list.ts"
 		]
 	},
-	"Items: a list set here or bound to one. Posts: the site’s published posts, filled in when the page is published and drawn again when they change": {
+	"Items: a list set here or bound to one. Posts: a site’s posts, as the settings below choose; on a site’s page, filled in when it’s published and drawn again when they change": {
 		"used": [
 			"src/lib/editors/layout/post-list.ts"
 		]
@@ -23230,6 +23256,11 @@
 			"src/lib/editors/timeline/timeline-menus.ts"
 		]
 	},
+	"No site “{site}”": {
+		"used": [
+			"src/lib/editors/sites/post-lists.svelte.ts"
+		]
+	},
 	"No sites allowed yet: showing a picture allows its site.": {
 		"used": [
 			"src/lib/editors/preferences/WebPicturesFields.svelte"
@@ -23580,6 +23611,7 @@
 			"src/lib/editors/layout/display.ts",
 			"src/lib/editors/layout/layout.ts",
 			"src/lib/editors/layout/page-menu.ts",
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/layout/text.ts",
 			"src/lib/editors/layout/theme-values.ts",
 			"src/lib/editors/preferences/AccountPage.svelte",
@@ -27663,6 +27695,7 @@
 	},
 	"Published": {
 		"used": [
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sites/PostWriter.svelte",
 			"src/lib/editors/sites/SiteRows.svelte",
 			"src/lib/editors/sites/TagRows.svelte"
@@ -31328,6 +31361,7 @@
 	},
 	"Scheduled": {
 		"used": [
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sites/PostWriter.svelte",
 			"src/lib/editors/sites/SiteRows.svelte"
 		]
@@ -33752,6 +33786,7 @@
 			"src/lib/app/add-menu.ts",
 			"src/lib/app/kinds.ts",
 			"src/lib/editors/layout/PageTemplateSection.svelte",
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/preferences/WebPicturesFields.svelte",
 			"src/lib/editors/sites/PageFields.svelte",
 			"src/lib/editors/sites/SiteSettings.svelte",
@@ -34566,6 +34601,7 @@
 			"src/lib/editors/calendar/EventFields.svelte",
 			"src/lib/editors/layout/components.ts",
 			"src/lib/editors/layout/display.ts",
+			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sites/SiteRows.svelte",
 			"src/lib/editors/tasks/TaskEditor.svelte",
 			"src/lib/editors/tasks/TaskFilters.svelte",
@@ -37375,6 +37411,11 @@
 	"The site names a template that’s gone: choose another in Settings.": {
 		"used": [
 			"src/lib/editors/sites/TemplateFields.svelte"
+		]
+	},
+	"The site whose posts it lists, chosen here or bound to a parameter, so one widget serves several sites. In a site’s own page or template, that site": {
+		"used": [
+			"src/lib/editors/layout/post-list.ts"
 		]
 	},
 	"The sites allowed:": {
@@ -41200,6 +41241,11 @@
 	"Which part is good, in green; the far one is bad, in red": {
 		"used": [
 			"src/lib/editors/layout/display.ts"
+		]
+	},
+	"Which posts it lists. Drafts, Scheduled and All show only inside JIG, on a dashboard or in the Layout Editor: a page with one isn’t published": {
+		"used": [
+			"src/lib/editors/layout/post-list.ts"
 		]
 	},
 	"Which way the wind blows the snow": {
@@ -54398,6 +54444,11 @@
 			"engine/jig/operations/item_fields.py"
 		]
 	},
+	"engine\u0004“{name}” has a list of posts whose Status is {status}: only published posts go on a site's pages, so set its Status to Published, or show it on a dashboard": {
+		"used": [
+			"engine/jig/operations/post_lists.py"
+		]
+	},
 	"engine\u0004“{name}” has been changed since, so it was left as it is": {
 		"used": [
 			"engine/jig/operations/files.py",
@@ -60005,6 +60056,7 @@
 		"used": [
 			"node:communication.list_events",
 			"node:file.load_folder",
+			"node:sites.published_posts",
 			"node:system.cancel_run",
 			"node:system.dismiss_notifications"
 		]
@@ -66310,6 +66362,11 @@
 		"used": [
 			"node:communication.save_draft",
 			"node:communication.send_mail"
+		]
+	},
+	"node\u0004Drafts": {
+		"used": [
+			"node:sites.published_posts"
 		]
 	},
 	"node\u0004Drag Start": {
@@ -78826,6 +78883,11 @@
 			"node:sites.schedule_post"
 		]
 	},
+	"node\u0004Published": {
+		"used": [
+			"node:sites.published_posts"
+		]
+	},
 	"node\u0004Published Posts": {
 		"used": [
 			"node:sites.published_posts"
@@ -81144,6 +81206,11 @@
 			"node:sites.schedule_post"
 		]
 	},
+	"node\u0004Scheduled": {
+		"used": [
+			"node:sites.published_posts"
+		]
+	},
 	"node\u0004Scheduler": {
 		"used": [
 			"node:image.basic_scheduler"
@@ -82885,6 +82952,7 @@
 		"used": [
 			"node:communication.create_event",
 			"node:communication.update_event",
+			"node:sites.published_posts",
 			"node:system.container_status",
 			"node:tasks.create",
 			"node:tasks.get",
@@ -87576,7 +87644,7 @@
 			"node:prompts.list"
 		]
 	},
-	"node\u0004The published posts of a site that a list set to show Posts would show, as it gives them:\neach a title, link (from the site's home), date, summary, tags, address and type, and the\nrecord fields its template's parameters take, by the parameters' names, as published (a\npicture as its copy in assets/); never its other fields or its body. Unlisted posts and\ndrafts are left out.": {
+	"node\u0004The published posts of a site that a list set to show Posts would show, as it gives them:\neach a title, link (from the site's home), date, summary, tags, address and type, and the\nrecord fields its template's parameters take, by the parameters' names, as published (a\npicture as its copy in assets/), and its record's id and status; never its other fields or its\nbody. Unlisted posts are left out, and drafts and scheduled posts unless Status asks for them:\nDrafts, Scheduled or All read them from their records as they are now, for a dashboard or a\nworkflow; a site's published pages list only published posts.": {
 		"used": [
 			"node:sites.published_posts"
 		]
@@ -92934,6 +93002,11 @@
 	"node\u0004Which points it changes: a field, or every one when nothing's linked": {
 		"used": [
 			"node:geometry.instance_on_points"
+		]
+	},
+	"node\u0004Which posts: those published, the drafts, those scheduled, or all three": {
+		"used": [
+			"node:sites.published_posts"
 		]
 	},
 	"node\u0004Which saved state to use, each key keeping its own: linked from what a run is about, such as a feed's address, each feed takes up where its own last run left off": {

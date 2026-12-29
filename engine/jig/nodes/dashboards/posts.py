@@ -51,8 +51,10 @@ class PublishedPosts(Node):
     """The published posts of a site that a list set to show Posts would show, as it gives them:
     each a title, link (from the site's home), date, summary, tags, address and type, and the
     record fields its template's parameters take, by the parameters' names, as published (a
-    picture as its copy in assets/); never its other fields or its body. Unlisted posts and
-    drafts are left out."""
+    picture as its copy in assets/), and its record's id and status; never its other fields or its
+    body. Unlisted posts are left out, and drafts and scheduled posts unless Status asks for them:
+    Drafts, Scheduled or All read them from their records as they are now, for a dashboard or a
+    workflow; a site's published pages list only published posts."""
 
     site = Input(str, suggest="sites", description=SITE)
     post_type = Input(
@@ -70,10 +72,23 @@ class PublishedPosts(Node):
         default="newest",
         description="Newest first, oldest first, or by title",
     )
+    status = Input(
+        "enum",
+        options=[
+            ("published", "Published"),
+            ("draft", "Drafts"),
+            ("scheduled", "Scheduled"),
+            ("all", "All"),
+        ],
+        default="published",
+        description="Which posts: those published, the drafts, those scheduled, or all three",
+    )
     out = Output("json", id="posts", name="Posts")
 
-    def run(self, site: str, type: str, tag: str, count: int, order: str) -> dict:
-        return self.ctx.ops.published_posts(site.strip(), type, tag, count, order)
+    async def run(
+        self, site: str, type: str, tag: str, count: int, order: str, status: str
+    ) -> dict:
+        return await self.ctx.ops.published_posts(site.strip(), type, tag, count, order, status)
 
 
 @node(

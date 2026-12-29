@@ -137,10 +137,15 @@ def entries(pages: list[Published], own: Entry | None = None) -> list[Entry]:
         for p in pages
         if p.post and not (own and p.post == own.post)
     ] + ([own] if own else [])
+    return latest_first(found)
+
+
+def latest_first(es: list[Entry]) -> list[Entry]:
+    """Posts the latest first, those of a day by their addresses, those with no date last."""
     least = datetime.min.replace(tzinfo=UTC)
-    found.sort(key=lambda e: e.address)
-    found.sort(key=lambda e: e.date or least, reverse=True)
-    return found
+    es.sort(key=lambda e: e.address)
+    es.sort(key=lambda e: e.date or least, reverse=True)
+    return es
 
 
 def listed(es: list[Entry]) -> list[Entry]:
@@ -282,7 +287,10 @@ class Lists:
                     for p in self.pages
                 ]
             elif what.startswith(post_lists.POSTS_OF):
-                out[pid] = [item(e, at) for e in self.query(post_lists.read(what), own)]
+                q = post_lists.read(what)
+                # A published page lists published posts only, whatever it was given.
+                shown = [] if post_lists.unpublished(q) else self.query(q, own)
+                out[pid] = [item(e, at) for e in shown]
             elif what == "breadcrumbs":
                 out[pid] = [
                     {"label": title, "link": link(at, address)}

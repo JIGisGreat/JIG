@@ -73,6 +73,10 @@
     }
 
     const items = $derived(listOf(p('items')));
+    /** A Posts list drawn inside JIG: why it shows nothing, and its items opening their posts. */
+    const note = $derived(inst.postsNote(c));
+    const opens = $derived(inst.listsPosts(c));
+    const links = $derived(linkItems(items, place).map((l, i) => (opens ? { ...l, disabled: undefined, onclick: () => inst.openPost(c, items[i]) } : l)));
 
     /** A Meter's best value, at the part Best names. */
     function optimum(): number {
@@ -119,6 +123,8 @@
             <Chart option={withData(asChart(p('chart')), rows)} height={px('chart_height', 80, 240)} aria_label={str('label') || undefined} />
         </div>
     {/if}
+{:else if note && (c.type === 'timeline' || c.type === 'linklist')}
+    <div class="dw-empty">{note}</div>
 {:else if c.type === 'timeline'}
     {#if items.length}
         <div class="dw-text" translate="no"><Timeline items={timelineItems(items)} compact={!!p('compact')} /></div>
@@ -142,7 +148,7 @@
     </div>
 {:else if c.type === 'linklist'}
     {#if items.length}
-        <div class="dw-text" translate="no"><LinkList items={linkItems(items, place)} divided={!!p('divided')} compact={!!p('compact')} across={str('direction') === 'across'} breadcrumbs={!!p('breadcrumbs')} label={p('breadcrumbs') ? t('Breadcrumbs') : undefined} /></div>
+        <div class="dw-text" translate="no"><LinkList items={links} divided={!!p('divided')} compact={!!p('compact')} across={str('direction') === 'across'} breadcrumbs={!!p('breadcrumbs')} label={p('breadcrumbs') ? t('Breadcrumbs') : undefined} /></div>
     {:else}
         {@render none(t('No links'))}
     {/if}

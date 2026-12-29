@@ -1303,7 +1303,7 @@ PARITY: tuple[Capability, ...] = (
         ("sites.delete_tag",),
     ),
     Capability(
-        "List the published posts a Posts list shows",
+        "List the posts a Posts list shows: published, or drafts and scheduled ones too",
         ("GET /api/sites/{site_id}/posts/listed",),
         ("sites.published_posts",),
     ),

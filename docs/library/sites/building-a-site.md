@@ -113,10 +113,12 @@ A **Slot** (Layout › Arrange) marks where a page's own content goes in a web t
 
 ## Posts lists
 
-**A list of posts can go anywhere**, not only where a template is given one: "the five newest posts tagged News" in a Page's sidebar, a site template's footer, or a post's own page. A **List**, **Link List**, **Timeline** or **Repeat** has a **Source** property, **Items** at first. Set to **Posts**, its Items are the site's published posts instead, and its settings are set where it's placed:
+**A list of posts can go anywhere**, not only where a template is given one: "the five newest posts tagged News" in a Page's sidebar, a site template's footer, or a post's own page. A **List**, **Link List**, **Timeline** or **Repeat** has a **Source** property, **Items** at first. Set to **Posts**, its Items are a site's posts instead, and its settings are set where it's placed:
 
 | Setting | What it does |
 |---|---|
+| **Site** (`posts_site`) | The site whose posts it lists, by its key, id or name, chosen or bound to a parameter. Only in a layout that isn't a site's (a widget, for a dashboard): a Page or a Web Template lists its own site's, and so does a widget shown inside one |
+| **Status** (`posts_status`) | **Published** at first; **Drafts**, **Scheduled** or **All** (the three) only where it's drawn inside JIG ([below](#posts-lists-inside-jig)) |
 | **Post Type** (`posts_type`) | A post type's name or id, Posts or Projects; empty, every type's |
 | **Tag** (`posts_tag`) | Only the posts with this tag, matched as tags are (`News` and `news` are one); empty, any |
 | **How Many** (`posts_count`) | 5 at first, from 1 to 100 |
@@ -128,8 +130,29 @@ A **Slot** (Layout › Arrange) marks where a page's own content goes in a web t
 - **Drawn again when they change.** The list is kept with what the page spans, named for its layout and the components down to it (`list/<layout id>/<path>`), so a post published, moved, unpublished or retagged draws again every page whose list would differ, in the background, as a page listing **Latest** is.
 - **Where it can be:** in a Page, in any Web Template around it, and inside a widget a Widget component of theirs shows, however deep. One inside a Repeat lists the same posts for each item.
 - **Its settings** are read as they're set, or a parameter's default where one is bound to a parameter.
-- **In the Layout Editor** the canvas shows the posts it would list now, from its site's (a Page's site, or the site a Web Template is drawn for), followed as they change; while there are none, or the layout belongs to no site, the [samples](../../editors/layout-editor/web-pages.md#samples-while-its-built).
-- **Setting it** is setting a component's properties, so the Layout nodes that set them set it too, and the Layout Editor's Component tab. **Published Posts** (`sites.published_posts`, `GET /api/sites/{id}/posts/listed`) lists what one would show, for an agent or a workflow.
+- **In the Layout Editor** the canvas shows the posts it would list now, from its site's (a Page's site, or the site a Web Template is drawn for, or else its Site), followed as they change; while there are none, or it has no site, the [samples](../../editors/layout-editor/web-pages.md#samples-while-its-built).
+- **Setting it** is setting a component's properties, so the Layout nodes that set them set it too, and the Layout Editor's Component tab. **Published Posts** (`sites.published_posts`, `GET /api/sites/{id}/posts/listed`) lists what one would show, for an agent or a workflow, with the same Status.
+
+### Posts lists inside JIG
+
+**On a dashboard**, a widget's Posts list lists the posts of its **Site**. Bound to a parameter of the widget, and that to one of the dashboard's ([apps.md](../../editors/dashboard/apps.md#a-dashboards-parameters)), one widget can serve several sites. With no Site, it says "Choose a site to list its posts" instead of drawing nothing, and with one that isn't there, "No site" and its name. The Layout Editor shows the samples in its place.
+
+**Its Status** chooses which posts:
+
+| Status | What it lists |
+|---|---|
+| **Published** | What's published, as a page's list does: each post as its page was drawn |
+| **Drafts** | The posts whose records' status is a draft (or none), from their records as they are now |
+| **Scheduled** | Those waiting for their time, from their records |
+| **All** | The three together, in its Order |
+
+A draft or a scheduled post is given as a published one is, from its record: its title, date, summary, tags, address (empty until it has one, and its Link with it) and type, and the fields its template takes. Each item, of any Status, gives its record's **Id** and **Status** as well. Unlisted posts are left out, as everywhere.
+
+**Only inside JIG.** Drafts, Scheduled and All are for a dashboard and the Layout Editor. Publishing a page whose list has another Status is refused, naming the layout that has it, wherever the list is (a Page, the Web Templates around it, a widget a Widget component shows). A page published before and changed so since isn't drawn again, and the log says why. A published page's lists are only ever given published posts, whatever they ask. The Layout Editor marks such a list in a Page or a Web Template.
+
+**Opening a post.** Drawn inside JIG, each item opens its post in a Sites editor, to be written there: a Link List's links and a List's titles are buttons, and so is a Repeat's whole item, but for a control of its own inside it. So a draft can be found on a dashboard and finished. A Timeline's items don't open.
+
+**At scale:** with 300 drafts, the engine lists the latest 100 in about 30 ms, and a dashboard shows a Link List of them about 150 ms after it's opened; a Repeat of them draws its first 40 as soon, the rest as they're scrolled near.
 
 ## What a site uses
 
