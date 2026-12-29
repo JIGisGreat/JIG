@@ -16,6 +16,7 @@ from .calls import NodeError
 from .compiler import FlatNode, Source
 from .messages import quoted
 from .passed import asking, typed_only
+from .conversions import SPREAD_INTO
 from .types import coerce, convert, spreads
 
 
@@ -48,13 +49,15 @@ class Arguments:
 
     def joined(self, src: Source) -> list[Any]:
         """A multi-input slot's values: a list straight into a socket of text gives its items
-        (`spreads`, docs/graph/nodes/special-sockets.md#multi-input-sockets)."""
+        (`spreads`, docs/graph/nodes/special-sockets.md#multi-input-sockets). A null among
+        them, or alone, is empty text in a socket of text."""
         *before, to = src.chain or ("any",)
         spread = bool(before) and spreads(before[-1], to)
         items = self.value(replace(src, chain=tuple(before))) if spread else None
         if not isinstance(items, list):
-            return [self.value(src)]
-        return [coerce(convert(v, "json", to), to) for v in items]
+            v = self.value(src)
+            return ["" if v is None and to in SPREAD_INTO else v]
+        return ["" if v is None else coerce(convert(v, "json", to), to) for v in items]
 
     def arguments(self, node: FlatNode, unpulled: AbstractSet[str] = frozenset()) -> dict[str, Any]:
         """What `run` (or `needs`) is called with; a lazy input not pulled is None."""

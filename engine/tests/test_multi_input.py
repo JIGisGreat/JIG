@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from helpers import link, node, sock
 from test_import_export import client, doc, run
 
@@ -94,6 +95,23 @@ def test_a_list_into_join_strings_joins_its_items_in_place(tmp_path):
         version=2,
     )
     assert run(c, d)["outputs"] == {"r": "a-b-c-d"}
+
+
+@pytest.mark.parametrize(("text", "joined"), [('[1, null, "", 2]', "1---2"), ("null", "")])
+def test_a_null_into_join_strings_is_empty_text(tmp_path, text, joined):
+    c = client(tmp_path)
+    d = doc(
+        "z",
+        "Null",
+        [
+            node("p", "data.parse_json", values={"string": text}),
+            node("j", "text.join", values={"delimiter": "-"}),
+        ],
+        [link("p", "value", "j", "strings"), link("j", "string", "out", "r")],
+        [sock("r", "string", "R")],
+        version=2,
+    )
+    assert run(c, d)["outputs"] == {"r": joined}
 
 
 def test_a_list_items_are_each_made_text(tmp_path):
