@@ -105,7 +105,7 @@ class PackageInspectOps(OperationsBase):
             "acts": [
                 {**a, "arrives_off": True}
                 if a["kind"] == "automations"
-                and sharing.arrives_off(c["automations"].get(a["id"]))
+                and sharing.arrives_off(c["automations"].get(a["id"]), self.paths.files)
                 else a
                 for a in self._acting(c, found, moved)
             ],

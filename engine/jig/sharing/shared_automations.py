@@ -8,6 +8,8 @@ import copy
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from ..files import paths as files_paths
+
 # What each trigger kind names of this install, by its field: calendars, mail accounts and sites,
 # by their ids here. Left out, the trigger takes any of the receiver's, which the Import dialog
 # says.
@@ -70,17 +72,29 @@ def takes_any(doc: Any) -> list[str]:
     return found
 
 
-def arrives_off(doc: Any) -> bool:
+def _outside(folder: str, files: Path) -> bool:
+    """Whether a File changed trigger's folder is, or may be, outside the files folder: absolute
+    or `~` to somewhere else, or with `..` in it (not followed, as a link may be before it)."""
+    try:
+        p = files_paths.resolve(files, folder)
+    except (ValueError, RuntimeError):
+        return True
+    return ".." in Path(folder.replace("\\", "/")).parts or not p.is_relative_to(files)
+
+
+def arrives_off(doc: Any, files: Path) -> bool:
     """Whether an automation from a package, a backup too, arrives off whatever's kept: a
     trigger takes any of the user's calendars, accounts or sites, or is a File changed trigger with
-    no folder, which the user chooses here (docs/library/sharing/importing.md#trust-at-import).
-    Worked out from the document itself, never from what a manifest says."""
+    no folder, which the user chooses here, or one outside the files folder (`files`)
+    (docs/library/sharing/importing.md#trust-at-import). Worked out from the document itself,
+    never from what a manifest says."""
     if takes_any(doc):
         return True
     triggers = doc.get("triggers") if isinstance(doc, dict) else None
-    return any(
-        isinstance(t, dict)
-        and t.get("kind") == "file_changed"
-        and not str(t.get("folder") or "").strip()
-        for t in triggers or []
-    )
+    for t in triggers or []:
+        if not isinstance(t, dict) or t.get("kind") != "file_changed":
+            continue
+        folder = str(t.get("folder") or "").strip()
+        if not folder or _outside(folder, files):
+            return True
+    return False

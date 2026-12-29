@@ -224,7 +224,10 @@ class ImportOps(OperationsBase):
                     renames.families[str(raw.get("name", "")).strip().lower()] = thing.name
                 # One whose trigger takes any of the user's is off whatever's kept, worked out
                 # from what arrives: a backup too, as its file says that it is one.
-                off = not keep_automations or sharing.arrives_off(raw)
+                off = not keep_automations or sharing.arrives_off(raw, self.paths.files)
+                # A project is this install's: only a backup carries its projects.
+                if kind == "automations" and not restoring and thing.project:
+                    thing = thing.model_copy(update={"project": None})
                 if kind == "automations" and thing.enabled and off:
                     # It could run commands at the next trigger: it arrives off, for the user to
                     # look at and turn on (docs/library/sharing/importing.md).

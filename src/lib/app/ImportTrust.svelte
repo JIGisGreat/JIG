@@ -115,7 +115,7 @@
                             <div>{a.enabled ? t('{trigger}, runs “{runs}”', args) : t('{trigger}, runs “{runs}” (off)', args)}</div>
                         {/if}
                         {#each a.takes_any ?? [] as any (any)}<div class="it-muted">{ANY[any]()}</div>{/each}
-                        {#if a.arrives_off && a.enabled}<div class="it-muted">{t('Arrives off, even if you keep automations: its trigger takes any of yours, or a folder not chosen yet. Choose them in the Automations editor, then turn it on.')}</div>{/if}
+                        {#if a.arrives_off && a.enabled}<div class="it-muted">{t('Arrives off, even if you keep automations: its trigger takes any of yours, or its folder isn’t chosen yet or is outside your files folder. Check it in the Automations editor, then turn it on.')}</div>{/if}
                         {#each a.shown ?? [] as s, i (i)}<div>{shownWords(s)}</div>{/each}
                         {#each a.live ?? [] as runs, i (i)}
                             <div>{keep.automations ? t('Live on: runs “{runs}” when shown', { runs }) : t('Live on: runs “{runs}” when shown: Live off from now on', { runs })}</div>

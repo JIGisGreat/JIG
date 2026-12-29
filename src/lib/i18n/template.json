@@ -4798,7 +4798,7 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
-	"Arrives off, even if you keep automations: its trigger takes any of yours, or a folder not chosen yet. Choose them in the Automations editor, then turn it on.": {
+	"Arrives off, even if you keep automations: its trigger takes any of yours, or its folder isn’t chosen yet or is outside your files folder. Check it in the Automations editor, then turn it on.": {
 		"used": [
 			"src/lib/app/ImportTrust.svelte"
 		]

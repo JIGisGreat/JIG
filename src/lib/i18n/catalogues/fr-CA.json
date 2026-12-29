@@ -941,7 +941,7 @@
 	"Arguments": "Arguments",
 	"Arrange": "Disposer",
 	"Arrange the Wiring view": "Organiser la vue Câblage",
-	"Arrives off, even if you keep automations: its trigger takes any of yours, or a folder not chosen yet. Choose them in the Automations editor, then turn it on.": "Arrive désactivée, même si vous gardez les automatisations : son déclencheur prend n’importe lesquels des vôtres, ou un dossier pas encore choisi. Choisissez-les dans l’éditeur Automatisations, puis activez-la.",
+	"Arrives off, even if you keep automations: its trigger takes any of yours, or its folder isn’t chosen yet or is outside your files folder. Check it in the Automations editor, then turn it on.": "Arrive désactivée, même si vous gardez les automatisations : son déclencheur prend n’importe lesquels des vôtres, ou son dossier n’est pas encore choisi ou se trouve hors de votre dossier de fichiers. Vérifiez-la dans l’éditeur Automatisations, puis activez-la.",
 	"Arrows": "Flèches",
 	"Artist": "Artiste",
 	"As 2026-11-09, or as the language writes it": "Comme 2026-11-09, ou comme la langue l'écrit",

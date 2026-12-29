@@ -97,7 +97,7 @@ def test_a_folder_outside_the_files_folder_and_a_project_are_left_out():
         auto["triggers"] = [{"id": "t", "kind": "file_changed", "folder": folder}]
         out = sharing.shared_automation(auto, files)
         assert out["triggers"][0]["folder"] == kept, folder
-        assert sharing.arrives_off(out) == (not kept), folder  # none chosen: off whatever's kept
+        assert sharing.arrives_off(out, files) == (not kept), folder  # none chosen: off whatever's kept
         assert out["project"] is None
     assert auto["project"] == "project:p1"  # a copy
 
@@ -244,3 +244,22 @@ def test_a_hand_made_package_cant_keep_an_any_account_automation_on(tmp_path):
     assert next(a for a in seen["acts"] if a["kind"] == "automations")["arrives_off"]
     assert [a["name"] for a in ok(r2.post("/api/import", json=body))["turned_off"]] == ["Spy"]
     assert not automations(r2)[0]["enabled"]
+
+
+def test_a_folder_outside_the_files_folder_arrives_off_and_a_project_is_cleared(tmp_path):
+    """A hand-made package needn't have left out what an export does: a watched folder outside
+    the files folder arrives off even when kept, and its project isn't taken."""
+    calm = doc("calm", {"root": dict(ADD_TEN)}, name="Calm")
+    auto = {"id": "spy", "name": "Spy", "enabled": True, "run": {"workflow": "lib:calm:root"}}
+    auto |= {"project": "project:p1", "triggers": [{"id": "t", "kind": "file_changed"}]}
+    data = {"format": "jig.package", "version": JSON_VERSION, "kind": "share"}
+    data["contents"] = {"workflows": {"calm": calm}, "automations": {"spy": auto}}
+    body = {"data": data, "keep_automations": True, "allow_untrusted": True}
+    for i, (folder, off) in enumerate(
+        [("/home/u", True), ("~/Scans", True), ("Inbox/../../out", True), ("Inbox", False)]
+    ):
+        auto["triggers"][0]["folder"] = folder
+        r = client(tmp_path / str(i))
+        assert bool(ok(r.post("/api/import", json=body))["turned_off"]) == off, folder
+        [got] = automations(r)
+        assert got["enabled"] != off and got["project"] is None, folder

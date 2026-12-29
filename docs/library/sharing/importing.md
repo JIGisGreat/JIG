@@ -93,7 +93,7 @@ Importing someone's work is trusting them with the user's computer. A workflow c
   - **A dashboard's wires that run something after those** are listed too, each naming the placement whose event leads to it. So a form run when shown whose Finished runs another shows both ([editors/dashboard/apps.md](../../editors/dashboard/apps.md#sharing-an-app)).
   - **A workspace's node editors with Live on**, and those in a dashboard's or widget's areas, are listed with the workflow each would run, since Live runs it as soon as it's shown ([graph/execution/caching-and-live-runs.md](../../graph/execution/caching-and-live-runs.md#live-runs)), and an imported workspace joins the window and is shown at once. An area showing another editor counts too, as its node editor keeps Live for when it's shown again.
 - **What's changed as it arrives:**
-  - automations come in off, and one whose trigger takes any of the user's calendars, accounts or sites, or no folder, even when kept, from a backup too ([why](exporting.md#automations-in-a-shared-package));
+  - automations come in off, and one whose trigger takes any of the user's calendars, accounts or sites, or no folder or one outside the files folder, even when kept, from a backup too ([why](exporting.md#automations-in-a-shared-package));
   - the package's placements and data sources that run when shown run only when asked;
   - its dashboards' wires that run something after a widget here are removed;
   - its workspaces' node editors arrive with Live off, and so do the window's layout's, when a backup's is put back;
@@ -106,7 +106,7 @@ Importing someone's work is trusting them with the user's computer. A workflow c
   - An agent whose behaviour runs it is listed and left, as it runs with every message; so is a locked workflow.
   - The dialog lists what the conflict rule chosen reaches (Keep Both reaches only what takes in its copies), and the import's result lists it as `here`.
 - **Keeping them:** under the list, **Keep automations and runs when shown** and **Keep approvals**, unticked, shown when there's something for them. Ticked, those arrive as they were. They're the API's `keep_automations` (placements and data sources too, the package's and here, and Live) and `keep_approvals`. The Import File node has neither and never keeps, so a workflow can't import something and turn it on.
-- **Backups too.** A backup might be someone else's, and the file itself says whether it is one. Restoring one's own, the user ticks both; an automation that takes any of theirs, or has no folder, still arrives off, to turn on again.
+- **Backups too.** A backup might be someone else's, and the file itself says whether it is one. Restoring one's own, the user ticks both; an automation that takes any of theirs, or has no folder or one outside the files folder, still arrives off, to turn on again. Outside a backup, which carries its projects, an automation's project is cleared.
 - **Afterwards** File › Import says what was turned off and reset, and where to turn each back on (the Automations editor, the agent's Tools). The import's result lists them (`turned_off`, `reset`, `manual`; a workspace's node editors whose Live was turned off are in `manual` as `workspace`, and the window's layout's as `window`).
 
 ## The Imports list
