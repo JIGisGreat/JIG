@@ -127,6 +127,9 @@ export interface Acting {
 	    (docs/library/sharing/packages.md#scripts-carried). */
 	python?: { mode: 'code' | 'file' | null; code?: string | null; file?: string | null; carried?: string[] }[];
 	trigger?: string;
+	/** Why an automation can't be read, so Import would refuse the package. */
+	unreadable?: string;
+	unreadable_said?: EngineMessage | null;
 	/** `trigger` as its messages (docs/architecture/i18n/engine.md#the-engines-messages). */
 	trigger_said?: EngineMessage | EngineList | null;
 	runs?: string;

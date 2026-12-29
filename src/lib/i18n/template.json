@@ -17067,6 +17067,11 @@
 			"src/lib/editors/timeline/TimelineEditor.svelte"
 		]
 	},
+	"It can’t be read, so this file can’t be imported: {why}": {
+		"used": [
+			"src/lib/app/ImportTrust.svelte"
+		]
+	},
 	"It can’t be shown": {
 		"used": [
 			"src/lib/editors/view3d/View3DEditor.svelte"

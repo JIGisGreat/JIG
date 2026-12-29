@@ -3303,6 +3303,7 @@
 	"It can't run: {why}": "Elle ne peut pas s'exécuter : {why}",
 	"It can’t be played": "Il ne peut pas être lu",
 	"It can’t be read": "Il ne peut pas être lu",
+	"It can’t be read, so this file can’t be imported: {why}": "Elle est illisible; ce fichier ne peut donc pas être importé : {why}",
 	"It can’t be shown": "Elle ne peut pas être affichée",
 	"It can’t run: {why}.": "Il ne peut pas s’exécuter : {why}.",
 	"It can’t update it: {why}. Import imports it as any file.": "Impossible de le mettre à jour : {why}. Importer l’importe comme n’importe quel fichier.",

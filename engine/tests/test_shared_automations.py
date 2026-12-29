@@ -300,3 +300,15 @@ def test_a_project_here_or_in_a_backup_is_kept(tmp_path):
     other = client(tmp_path / "other")
     imported(other, shared_path)
     assert automations(other)[0]["project"] is None
+
+
+@pytest.mark.parametrize("broken", [{"triggers": ["nonsense"]}, {"triggers": None}])
+def test_inspect_says_which_automation_import_would_refuse(tmp_path, broken):
+    auto = {"id": "a", "name": "Brief", "run": {"workflow": "lib:w:root"}} | broken
+    data = {"format": "jig.package", "version": JSON_VERSION, "kind": "share"}
+    data["contents"] = {"automations": {"a": auto}}
+    c = client(tmp_path)
+    [act] = ok(c.post("/api/import/inspect", json={"data": data}))["acts"]
+    assert act["unreadable"].startswith("triggers")
+    res = c.post("/api/import", json={"data": data, "allow_untrusted": True})
+    assert res.status_code == 400, res.text

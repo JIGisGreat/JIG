@@ -5,9 +5,13 @@ from __future__ import annotations
 
 from typing import Any
 
+from pydantic import ValidationError
+
 from .. import agents, prompts, sharing
+from ..automations import Automation
 from ..library import link_key
-from .base import OperationsBase
+from ..messages import reason, said_of
+from .base import OperationsBase, _first_error
 
 
 class PackageInspectOps(OperationsBase):
@@ -43,6 +47,19 @@ class PackageInspectOps(OperationsBase):
         if isinstance(doc, dict) and doc.get("icon"):
             out["icon"] = doc["icon"]
         return out
+
+    def _readable(self, c: dict[str, Any], acts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """`acts`, with each automation Import would refuse the package over saying why
+        (`unreadable`): read as Import reads it, so it's known before."""
+        for a in acts:
+            if a["kind"] != "automations":
+                continue
+            try:
+                Automation.model_validate({**c["automations"][a["id"]], "id": a["id"]})
+            except (ValueError, TypeError) as e:  # a ValidationError is a ValueError
+                why = _first_error(e) if isinstance(e, ValidationError) else reason(e)
+                a |= {"unreadable": str(why), "unreadable_said": said_of(why)}
+        return acts
 
     async def inspect_package(self, source: Any, expected: str = "") -> dict[str, Any]:
         """What a JIG file holds, before anything is imported (docs/library/sharing/README.md):
@@ -108,7 +125,7 @@ class PackageInspectOps(OperationsBase):
                 if a["kind"] == "automations"
                 and (took := sharing.reads(c["automations"].get(a["id"])))
                 else a
-                for a in self._acting(c, found, moved)
+                for a in self._readable(c, self._acting(c, found, moved))
             ],
             "left_out": sharing.left_out(pkg),  # to type here (#secrets)
             "not_carried": sharing.not_carried(pkg),  # #scripts-carried

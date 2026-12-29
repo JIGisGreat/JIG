@@ -11,6 +11,7 @@
     import { t } from '#lib/i18n/i18n.svelte.ts';
     import { listOf } from '#lib/utils/list.ts';
     import { EDITORS } from './editors.ts';
+    import { engineText } from './errors.ts';
     import { kindOf } from './kinds.ts';
     import type { EditorType } from './layout.svelte.ts';
     import { seconds } from './when.ts';
@@ -122,7 +123,9 @@
                             {/if}
                         {/each}
                         {#if a.scripts?.length}<div>{t('Scripts:')} <span class="it-mono">{a.scripts.join(', ')}</span></div>{/if}
-                        {#if a.trigger}
+                        {#if a.unreadable}
+                            <div class="it-unreadable">{t('It can’t be read, so this file can’t be imported: {why}', { why: engineText(a.unreadable, a.unreadable_said) })}</div>
+                        {:else if a.trigger}
                             {@const args = { trigger: summaryText(a.trigger, a.trigger_said), runs: runs(a.runs ?? '') }}
                             <div>{a.enabled ? t('{trigger}, runs “{runs}”', args) : t('{trigger}, runs “{runs}” (off)', args)}</div>
                         {/if}
@@ -233,5 +236,6 @@
     .it-code { white-space: pre-wrap; }
 
     .it-muted { color: var(--colour-text-secondary); }
+    .it-unreadable { color: var(--colour-feedback-warning-text, var(--colour-feedback-warning)); }
 
 </style>
