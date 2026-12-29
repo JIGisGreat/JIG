@@ -74,7 +74,7 @@ They're shown only while JIG isn't the window in front and Do Not Disturb isn't 
 
 ## Playing media
 
-What a workflow's Play Media plays ([operations/window.md](../../architecture/operations/window.md#play-media)) shows on the right while it plays: *Playing “brief.wav”*, or *Getting “brief.wav” ready… 40%* while its proxy is made. A click stops it. One plays at a time: the next takes its place. It plays under the master volume, so the tray's speaker turns it down; Mute stops it starting, and silences it while it plays. It goes when it ends. A reply read aloud plays apart from it.
+What a workflow's Play Media plays ([operations/window.md](../../architecture/operations/window.md#play-media)) shows on the right while it plays: *Playing “brief.wav”*, or *Getting “brief.wav” ready… 40%* while its proxy is made. A click stops it. One plays at a time: the next takes its place. It plays under the master volume, so the tray's speaker turns it down; Mute stops it starting, and silences it while it plays. It goes when it ends. A reply read aloud plays apart from it. Starting [dictation](#dictation) or a voice note stops it, as the microphone would hear it.
 
 The code is `app/playing-media.svelte.ts`, the window's one player of Media, an `<audio>` element, which plays a video's file as its sound alone.
 
@@ -92,7 +92,7 @@ Dictation writes what you say into a text field. It runs through Whisper on JIG'
 - **When you stop,** the whole recording is heard once more, its language told afresh, and its words replace the pieces', settled, with the caret after them.
   - They're one step of the field's own undo (the browser's in a text field, CodeMirror's in a text), so Ctrl+Z there takes them out. The pieces never were steps.
   - If hearing it again fails, the pieces' words stay.
-- **Stopping on its own.** A recording stops itself at 15 minutes. If its field closes, or its text there is changed, it stops where it is. Starting dictation stops a reply being [read aloud](../chat/composer.md#reading-aloud).
+- **Stopping on its own.** A recording stops itself at 15 minutes. If its field closes, or its text there is changed, it stops where it is. Starting dictation stops a reply being [read aloud](../chat/composer.md#reading-aloud) and [Media a workflow plays](#playing-media).
 - **What it needs:**
   - a secure page, `localhost` or HTTPS, as browsers give the microphone to no other. Elsewhere it says so rather than recording;
   - a speech model chosen, or it says where to choose one, before recording;

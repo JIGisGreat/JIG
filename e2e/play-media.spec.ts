@@ -1,7 +1,7 @@
 /* A workflow's Play Media (docs/architecture/operations/window.md#play-media): its sound played in
    the window that asked, the status bar saying what's playing and stopping it, a new one in place
-   of the last, a proxy of a recipe's sound waited for, Do Not Disturb letting it play and Mute
-   holding it back. What the page plays is counted by spying on `<audio>`'s play and pause, since
+   of the last, a proxy of a recipe's sound waited for, Do Not Disturb letting it play, a voice
+   note stopping it and Mute holding it back. What the page plays is counted by spying on `<audio>`'s play and pause, since
    a headless browser may hear nothing. */
 
 import { execFileSync } from 'node:child_process';
@@ -85,6 +85,18 @@ test('Play Media plays in the window, shown and stopped in the status bar, one a
 	await page.locator('.tp').getByText('Do Not Disturb').click();
 	await page.keyboard.press('Escape');
 	await line.click();
+
+	// A voice note stops it, as the microphone would hear it.
+	expect((await request.put('/api/models/defaults/speech', { data: { model: 'whisper-small.safetensors' } })).ok()).toBe(true);
+	await page.route((url) => url.pathname === '/api/speech/dictate', (route) => route.fulfill({ json: { text: '', language: 'en' } }));
+	await page.route((url) => url.pathname === '/api/speech/note', (route) => route.fulfill({ json: { sound: 'Voice Notes/Voice note.m4a', text: '' } }));
+	expect(await play('second.wav')).toBe(200);
+	await expect(line).toHaveText('Playing “second.wav”');
+	await page.getByRole('button', { name: 'Record Voice Note' }).click();
+	await expect(line).toHaveCount(0);
+	const recording = page.getByRole('button', { name: /Voice note \d/ });
+	await recording.click();
+	await expect(page.getByRole('button', { name: 'Record Voice Note' })).toBeVisible();
 
 	// Mute holds it back.
 	await page.getByRole('button', { name: 'Volume', exact: true }).click();
