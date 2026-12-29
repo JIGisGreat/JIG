@@ -126,3 +126,9 @@ export function pseudo(text: string): string {
 	out += [...text.slice(at)].map((c) => ACCENTED[c] ?? c).join('');
 	return `[${out} ${'·'.repeat(Math.max(1, Math.round(text.length / 3)))}]`;
 }
+
+/** A description the engine sent, its docstring's wrapping undone: a single line break joins
+    its lines with a space, and a blank line stays, between paragraphs. */
+export function unwrapped(text: string): string {
+	return text.replace(/[ \t]*(?<!\n)\n(?!\n)[ \t]*/g, ' ');
+}
