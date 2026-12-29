@@ -1,5 +1,8 @@
 <p align="center">
-  <img src=".github/readme/jig-icon-white.png" alt="JIG" title="JIG Logo" width="256">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/jig-icon-white.png">
+    <img src=".github/readme/jig-icon-black.png" alt="JIG" title="JIG Logo" width="256">
+  </picture>
   <br><br>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-AGPLv3-blue.svg" alt="Licence: AGPLv3"></a>
   <a href="https://github.com/JIGisGreat/JIG/releases/latest"><img src="https://img.shields.io/github/v/release/JIGisGreat/JIG" alt="Latest Release"></a>
