@@ -1168,6 +1168,17 @@ PARITY: tuple[Capability, ...] = (
         ("layouts.rename_item_field",),
     ),
     Capability(
+        "Rename a Web Template's parameter, and its field in the posts drawn in it",
+        ("POST /api/layouts/{layout_id}/post-fields/rename",),
+        ("sites.rename_post_field",),
+    ),
+    Capability(
+        "How many posts renaming a Web Template's parameter would rename its field in",
+        ("GET /api/layouts/{layout_id}/post-fields/rename",),
+        why_no_node="It's the Layout Editor's question before it renames; Rename Post Field's "
+        "outputs say what it renamed and what it left",
+    ),
+    Capability(
         "Themes",
         (
             "GET /api/themes",

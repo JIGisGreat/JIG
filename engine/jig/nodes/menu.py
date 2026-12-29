@@ -1243,6 +1243,7 @@ MENU: list[MenuEntry] = [
                     "sites.move_post",
                     "sites.rename_tag",
                     "sites.delete_tag",
+                    "sites.rename_post_field",
                 ],
             ),
         ],

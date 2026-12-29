@@ -39,6 +39,16 @@ class FieldRename(BaseModel):
     drafts: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
 
+class PostFieldRename(BaseModel):
+    # A Web Template's parameter, by id or name, its new name, and the name the posts' fields
+    # were written for when it isn't the parameter's now.
+    parameter: str
+    to: str
+    old: str = Field(default="", alias="from")
+    # Only these posts, for undoing a rename; by id, each with the field to write.
+    posts: list[str] | dict[str, str] | None = None
+
+
 class DashboardPicture(BaseModel):
     # A picture file to copy into the dashboard's folder; null removes it.
     path: str | None = None
@@ -162,6 +172,19 @@ def add(app: FastAPI, e: Engine) -> None:
             body.old,
             body.new,
             drafts=body.drafts,
+        )
+
+    @app.get("/api/layouts/{layout_id}/post-fields/rename")
+    async def post_field_renames(layout_id: str, parameter: str, to: str, old: str = "") -> dict:
+        """What renaming a Web Template's parameter would rename in its posts
+        (docs/editors/sites/list-and-sidebar.md#renaming-a-parameter)."""
+        return await aop(ops.post_field_renames, layout_id, parameter, to, old)
+
+    @app.post("/api/layouts/{layout_id}/post-fields/rename")
+    async def rename_post_field(layout_id: str, body: PostFieldRename) -> dict:
+        """A Web Template's parameter renamed, and its field in every post drawn in it."""
+        return await aop(
+            ops.rename_post_field, layout_id, body.parameter, body.to, body.old, body.posts
         )
 
     @app.post("/api/layouts/{layout_id}/render")

@@ -24,6 +24,7 @@
     import GivenSection from './GivenSection.svelte';
     import ListFieldsSection from './ListFieldsSection.svelte';
     import { renameItemField } from './field-rename.svelte.ts';
+    import { renameParameter } from './parameter-rename.svelte.ts';
     import PageSection from './PageSection.svelte';
     import PageTemplateSection from './PageTemplateSection.svelte';
     import TemplateParentSection from './TemplateParentSection.svelte';
@@ -100,7 +101,8 @@
 
     function rename(p: LayoutParameter, input: HTMLInputElement) {
         const v = input.value.trim();
-        if (v && v !== p.name) void updateParameter(widget, p.id, { name: v }, t('Rename Parameter'));
+        // Cancelled, the field shows the name it has again.
+        if (v && v !== p.name) void renameParameter(widget, p, v).then((done) => { if (!done) input.value = p.name; });
     }
 
 </script>

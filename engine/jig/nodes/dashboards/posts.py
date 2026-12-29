@@ -202,6 +202,34 @@ class RenameTag(Node):
 
 
 @node(
+    "sites.rename_post_field",
+    label="Rename Post Field",
+    category="Sites",
+    side_effects="Renames a Web Template's parameter, and its field in the posts drawn in it",
+    slow=True,
+)
+class RenamePostField(Node):
+    """Rename a Web Template's parameter, and with it the record field that gives it in every
+    post of every site drawn in the template, so each keeps its value under the new name. A post
+    whose field is keyed by the parameter's id needs nothing; one with a field of the new name
+    already keeps its own, and is skipped. From, when given, is the name the posts' fields were
+    written for, for a parameter renamed before. Outputs the posts renamed and those skipped."""
+
+    template = Input(str, suggest="layouts", description="The Web Template's key (layout:<id>)")
+    parameter = Input(str, description="The parameter, by its id or its name")
+    old = Input(str, id="from", name="From", description="The posts' old name; none, its own")
+    to = Input(str, name="To", description="The parameter's new name")
+    renamed = Output("json", id="posts", name="Posts", description="The renamed posts' ids")
+    skipped = Output("json", description="The posts whose new field was taken already")
+
+    async def run(self, template: str, parameter: str, to: str, **inputs: Any) -> dict:
+        done = await self.ctx.ops.rename_post_field(
+            template.strip(), parameter.strip(), to, inputs["from"], cause=self.ctx.cause
+        )
+        return {"posts": done["renamed"], "skipped": done["skipped"]}
+
+
+@node(
     "sites.delete_tag",
     label="Delete Tag",
     category="Sites",

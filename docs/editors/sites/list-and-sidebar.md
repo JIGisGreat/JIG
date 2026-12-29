@@ -95,5 +95,26 @@ Under a post's Summary, headed by the template's name, is a field for each param
 - **Emptied, the field is removed,** a number's too, and the parameter's default is drawn, or nothing without one. An unset number shows empty, or its default.
 - **A JSON field** is saved parsed, once it parses; until then it's marked invalid and the record keeps what it had.
 - **Link and Type** reach only the post's own page, since a list gives its own, and so says the field. URL, Published, Changed and Behind are List Posts' own, and say that.
-- **Not in the template:** the record's other filled fields, such as one a renamed parameter left behind, are listed under that heading, to be read. Renaming a parameter doesn't rename the posts' fields.
+- **Not in the template:** the record's other filled fields, such as one a parameter renamed without its posts left behind, are listed under that heading, to be read. Renaming a parameter in the Layout Editor offers to rename the posts' fields too ([below](#renaming-a-parameter)).
+
+#### Renaming a parameter
+
+**A post keeps a parameter's value under a field of its name** (`hero_image` for Hero Image), so renaming a Web Template's parameter would leave each post's value under the old name, read by nothing and listed under Not in the template. So renaming one in the Layout Editor's Layout tab asks first, when a post drawn in the template keeps its value by the old name:
+
+- **Rename in Posts** renames the parameter in the saved template and the field in every post drawn in it, in every site, of every post type, as one undo step, which renames both back;
+- **Parameter Only** renames the parameter alone, as before;
+- **Cancel** renames nothing.
+
+A template with unsaved changes takes the rename in its draft in the same step, so saving it keeps it. Only a parameter the saved template has is offered; one added since has no posts' values yet.
+
+**Which posts change.** A post is renamed when it's drawn in the template now (its own, its tags', its post type's or its site's) and the field that gives the parameter is matched by name. Its new field is the one the sidebar writes for the new name: **Strapline** as `strapline`.
+
+- A post whose field is the parameter's id needs nothing: the id still matches.
+- A field JIG reads (`title`, `summary` and the rest) stays as it is.
+- A post that has a field of the new name already keeps both as they are, and is **skipped**, as it is when another of the template's parameters has the new name, or the new name is a field JIG reads.
+- A post published and unchanged since stays unchanged: it holds what it held, by another name.
+
+It's **Rename Post Field** (`POST /api/layouts/<id>/post-fields/rename`, and its node in Sites): the template, the parameter by id or name, its new name, and From, the name the posts' fields were written for, which by default is the parameter's own. From mends posts of a parameter renamed before, the template saved with its new name already. It gives the posts renamed and those skipped, and each renamed post's field before and after (`fields`); the editor says how many of each. The Layout Editor asks first with `GET` on the same address, which changes nothing and gives the counts. Undo gives the posts it renamed back the fields they had (`Sub_Title` stays `Sub_Title`), passing `posts` as each post's field to write, and redo the fields it gave them.
+
+**At scale:** with 300 posts drawn in the template, counting them takes about 0.06 s and renaming them about 0.35 s.
 

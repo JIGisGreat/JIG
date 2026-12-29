@@ -21,6 +21,7 @@ A post is a record in one of the site's tables, drawn in a web template when it'
 
 - The template's parameters are given the post's fields by name, as a mail merge's are ([layout-editor.md](../../editors/layout-editor/running-and-rendering.md#filling)). So a parameter Body bound to a Markdown component shows its body.
 - A field of your own, such as `hero_image`, is filled in the Sites editor's sidebar once the template has a parameter of its name ([The sidebar](../../editors/sites/list-and-sidebar.md#the-sidebar)).
+- Renaming the parameter in the Layout Editor offers to rename that field in the posts drawn in the template ([Rename Post Field](../../editors/sites/list-and-sidebar.md#renaming-a-parameter)).
 - An empty field draws the parameter's default, or nothing without one.
 - With no template, it's refused: "has no template for its posts: choose its Post Template in the Sites editor's Settings (Update Site's Template)".
 - Its record is marked published, with its address.

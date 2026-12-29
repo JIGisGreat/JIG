@@ -26243,6 +26243,11 @@
 			"src/lib/editors/layout/edits.svelte.ts"
 		]
 	},
+	"Parameter Only": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"Parameter {n}": {
 		"used": [
 			"src/lib/editors/dashboard/params.svelte.ts",
@@ -29283,7 +29288,7 @@
 	"Rename Parameter": {
 		"used": [
 			"src/lib/editors/dashboard/DashboardParameters.svelte",
-			"src/lib/editors/layout/LayoutPanel.svelte"
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"Rename Post": {
@@ -29367,6 +29372,11 @@
 			"src/lib/graph/workflow/steps.ts"
 		]
 	},
+	"Rename in Posts": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"Rename in place": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -29390,6 +29400,11 @@
 	"Rename the chat": {
 		"used": [
 			"src/lib/app/editors.ts"
+		]
+	},
+	"Rename the field in posts too?": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"Rename the marker": {
@@ -29417,6 +29432,17 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Renamed parameters follow into posts": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Renamed the field in {n} post": {
+		"plural": "Renamed the field in {n} posts",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"Rename…": {
 		"used": [
 			"src/lib/app/saved-workspaces.svelte.ts",
@@ -29424,6 +29450,11 @@
 		]
 	},
 	"Renaming a List’s field in the Layout tab renames it everywhere its items are already set: where the widget is shown or placed, a Page’s own list, and what a page was published with, so nothing loses its value. Other layouts open with unsaved changes follow it too, so saving one doesn’t bring the old name back. One Undo puts it all back, and nodes can do it too with Rename Item Field.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Renaming a web template’s parameter in the Layout tab offers to rename its field in every post drawn in the template, in every site, so each post keeps showing its value rather than listing it under Not in the template. A post that has a field of the new name already keeps its own. One Undo puts the parameter and the posts back, and nodes can do it too with Rename Post Field.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -42740,6 +42771,11 @@
 			"engine/jig/operations/rendering.py"
 		]
 	},
+	"engine\u0004A parameter needs a name": {
+		"used": [
+			"engine/jig/operations/post_field_renames.py"
+		]
+	},
 	"engine\u0004A path can't hold a NUL character": {
 		"used": [
 			"engine/jig/files/refused.py"
@@ -45978,6 +46014,11 @@
 	"engine\u0004Planned": {
 		"used": [
 			"engine/jig/task_statuses.py"
+		]
+	},
+	"engine\u0004Posts are drawn in a Web Template: “{name}” is a {type}": {
+		"used": [
+			"engine/jig/operations/post_field_renames.py"
 		]
 	},
 	"engine\u0004Projects": {
@@ -54346,7 +54387,8 @@
 	},
 	"engine\u0004“{layout}” has no parameter {name}": {
 		"used": [
-			"engine/jig/operations/item_fields.py"
+			"engine/jig/operations/item_fields.py",
+			"engine/jig/operations/post_field_renames.py"
 		]
 	},
 	"engine\u0004“{name}” can't be a data source": {
@@ -68912,6 +68954,7 @@
 			"node:git.diff",
 			"node:git.switch",
 			"node:layouts.rename_item_field",
+			"node:sites.rename_post_field",
 			"node:themes.create"
 		]
 	},
@@ -77794,7 +77837,8 @@
 	},
 	"node\u0004Parameter": {
 		"used": [
-			"node:layouts.rename_item_field"
+			"node:layouts.rename_item_field",
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004Parameters": {
@@ -78583,6 +78627,7 @@
 			"node:sites.delete_tag",
 			"node:sites.list_posts",
 			"node:sites.published_posts",
+			"node:sites.rename_post_field",
 			"node:sites.rename_tag",
 			"node:sites.update"
 		]
@@ -80010,6 +80055,11 @@
 			"node:communication.rename_folder"
 		]
 	},
+	"node\u0004Rename Post Field": {
+		"used": [
+			"node:sites.rename_post_field"
+		]
+	},
 	"node\u0004Rename Saved Workspace": {
 		"used": [
 			"node:workspaces.rename"
@@ -80018,6 +80068,11 @@
 	"node\u0004Rename Tag": {
 		"used": [
 			"node:sites.rename_tag"
+		]
+	},
+	"node\u0004Rename a Web Template's parameter, and with it the record field that gives it in every\npost of every site drawn in the template, so each keeps its value under the new name. A post\nwhose field is keyed by the parameter's id needs nothing; one with a field of the new name\nalready keeps its own, and is skipped. From, when given, is the name the posts' fields were\nwritten for, for a parameter renamed before. Outputs the posts renamed and those skipped.": {
+		"used": [
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004Rename a catalogue; what's inside it moves with it. Outputs its new path.": {
@@ -80068,6 +80123,11 @@
 	"node\u0004Renames a List parameter's field, and in the values given it": {
 		"used": [
 			"node:layouts.rename_item_field"
+		]
+	},
+	"node\u0004Renames a Web Template's parameter, and its field in the posts drawn in it": {
+		"used": [
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004Renames a container": {
@@ -82273,6 +82333,7 @@
 			"node:sites.publish",
 			"node:sites.publish_post",
 			"node:sites.published_posts",
+			"node:sites.rename_post_field",
 			"node:sites.rename_tag",
 			"node:sites.schedule_post",
 			"node:sites.unpublish",
@@ -82379,6 +82440,7 @@
 		"used": [
 			"node:layouts.render",
 			"node:sharing.reset_import",
+			"node:sites.rename_post_field",
 			"node:system.stop_stack"
 		]
 	},
@@ -83958,6 +84020,7 @@
 			"node:prompts.get",
 			"node:prompts.update",
 			"node:sites.create",
+			"node:sites.rename_post_field",
 			"node:sites.update"
 		]
 	},
@@ -84526,6 +84589,11 @@
 		"used": [
 			"node:sites.create",
 			"node:sites.update"
+		]
+	},
+	"node\u0004The Web Template's key (layout:<id>)": {
+		"used": [
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004The a channel of in": {
@@ -87403,6 +87471,16 @@
 			"node:document.read_pdf"
 		]
 	},
+	"node\u0004The parameter's new name": {
+		"used": [
+			"node:sites.rename_post_field"
+		]
+	},
+	"node\u0004The parameter, by its id or its name": {
+		"used": [
+			"node:sites.rename_post_field"
+		]
+	},
 	"node\u0004The part of the id after the colon; empty: made": {
 		"used": [
 			"node:database.create_record"
@@ -87552,6 +87630,16 @@
 			"node:sites.publish_post",
 			"node:sites.schedule_post",
 			"node:sites.unpublish_post"
+		]
+	},
+	"node\u0004The posts whose new field was taken already": {
+		"used": [
+			"node:sites.rename_post_field"
+		]
+	},
+	"node\u0004The posts' old name; none, its own": {
+		"used": [
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004The posts' record ids": {
@@ -87742,6 +87830,11 @@
 		"used": [
 			"node:git.pull",
 			"node:git.push"
+		]
+	},
+	"node\u0004The renamed posts' ids": {
+		"used": [
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004The reply's length at most, in tokens; 0 isn't sent, so the model's own applies": {
@@ -89273,7 +89366,8 @@
 			"node:git.diff",
 			"node:layouts.rename_item_field",
 			"node:sites.move",
-			"node:sites.move_post"
+			"node:sites.move_post",
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004To Degrees": {
@@ -95630,6 +95724,12 @@
 			"src/lib/editors/video/VideoSidebar.svelte"
 		]
 	},
+	"{n} kept its own: it has a field of the new name.": {
+		"plural": "{n} kept their own: they have a field of the new name.",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"{n} layout": {
 		"plural": "{n} layouts",
 		"used": [
@@ -95837,6 +95937,12 @@
 		"plural": "{n} points",
 		"used": [
 			"src/lib/graph/preview-summary.ts"
+		]
+	},
+	"{n} post drawn in “{template}” keeps its value under the field “{from}”. Rename the field there too, so the post keeps showing it?": {
+		"plural": "{n} posts drawn in “{template}” keep their values under the field “{from}”. Rename the field there too, so the posts keep showing them?",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"{n} post is drawn in it": {

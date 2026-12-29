@@ -1,6 +1,7 @@
 /* A post's own fields (docs/library/sites/posts.md#what-spans-pages): what its lists show of them
    on a page published for real, a picture as its copy in the site, and their fields in the Sites
-   editor's sidebar (docs/editors/sites/list-and-sidebar.md#the-templates-fields). */
+   editor's sidebar (docs/editors/sites/list-and-sidebar.md#the-templates-fields), renamed with
+   the template's parameter (#renaming-a-parameter). */
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -94,4 +95,65 @@ test('a list shows a post’s picture as its published copy, and the sidebar edi
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
 	}
+});
+
+test('renaming a template’s parameter offers to rename its posts’ fields, one undo step', async ({ page }) => {
+	const made = async (url: string, data: unknown) => {
+		const res = await page.request.post(url, { data: data as object });
+		expect(res.ok(), await res.text()).toBe(true);
+		return res.json();
+	};
+	const template = await made('/api/layouts', { type: 'web_template', name: 'Recipe', parameters: [{ id: 'sub', name: 'Subtitle', type: 'string' }] });
+	const site = await made('/api/sites', { name: 'Kitchen', template: template.key });
+	const { id: soup } = await made('/api/database/records', { table: site.posts, data: { title: 'Soup', subtitle: 'Hot' } });
+	const { id: stew } = await made('/api/database/records', { table: site.posts, data: { title: 'Stew', subtitle: 'Old', strapline: 'Mine' } });
+	// Matched by name, though not as the sidebar would write it: undo gives it back as it was.
+	const { id: pie } = await made('/api/database/records', { table: site.posts, data: { title: 'Pie', Sub_Title: 'Sweet' } });
+	const record = async (rid: string) => (await (await page.request.get(`/api/database/record?id=${encodeURIComponent(rid)}`)).json()) as Record<string, unknown>;
+	const saved = async () => ((await (await page.request.get(`/api/layouts/${encodeURIComponent(template.key)}`)).json()) as { parameters: { name: string }[] }).parameters[0].name;
+
+	await openLayout(page);
+	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
+	await page.getByRole('menuitem', { name: 'Layout Editor', exact: true }).click();
+	await page.getByRole('button', { name: 'Browse layouts' }).click();
+	await page.getByRole('menuitem', { name: 'Recipe', exact: true }).click();
+	await page.getByRole('complementary', { name: 'Sidebar' }).getByRole('tab', { name: 'Layout', exact: true }).click();
+	const unsaved = page.getByRole('toolbar', { name: 'Layout Editor header' }).getByRole('img', { name: 'Unsaved changes' });
+	const rename = async (from: string, to: string) => {
+		const name = page.locator('.wp-param').getByRole('textbox', { name: 'Name', exact: true });
+		// The parameter's section stays open once opened.
+		if (!(await name.isVisible())) await page.locator('.wp').getByText(`${from} (String)`, { exact: true }).click();
+		await name.fill(to);
+		await name.press('Enter');
+	};
+
+	// Asked, it renames the parameter and the field in the posts that keep it by name; the one
+	// with a field of the new name already keeps its own.
+	await rename('Subtitle', 'Strapline');
+	const dialog = page.getByRole('dialog');
+	await expect(dialog.getByText('2 posts drawn in “Recipe” keep their values under the field “Subtitle”.', { exact: false })).toBeVisible();
+	await dialog.getByRole('button', { name: 'Rename in Posts' }).click();
+	await expect.poll(async () => (await record(soup)).strapline).toBe('Hot');
+	expect('subtitle' in (await record(soup))).toBe(false);
+	expect(await record(pie)).toMatchObject({ strapline: 'Sweet' });
+	expect(await record(stew)).toMatchObject({ subtitle: 'Old', strapline: 'Mine' });
+	expect(await saved()).toBe('Strapline');
+	await expect(page.getByText('Renamed the field in 2 posts 1 kept its own: it has a field of the new name.')).toBeVisible();
+	await expect(unsaved).toHaveCount(0);
+
+	// One undo puts the parameter and the posts back, each field as it was.
+	await page.getByRole('toolbar', { name: 'Top bar' }).getByRole('button', { name: 'Edit', exact: true }).click();
+	await page.getByRole('menuitem', { name: /^Undo Rename Parameter/ }).click();
+	await expect.poll(async () => (await record(soup)).subtitle).toBe('Hot');
+	const back = await record(pie);
+	expect(back.Sub_Title).toBe('Sweet');
+	expect('strapline' in back || 'subtitle' in back).toBe(false);
+	expect(await saved()).toBe('Subtitle');
+
+	// Parameter Only leaves the posts as they are, the rename the draft's to save.
+	await rename('Subtitle', 'Tagline');
+	await dialog.getByRole('button', { name: 'Parameter Only' }).click();
+	await expect(unsaved).toHaveCount(1);
+	expect(await saved()).toBe('Subtitle');
+	expect((await record(soup)).subtitle).toBe('Hot');
 });
