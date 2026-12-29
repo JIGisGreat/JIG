@@ -133,7 +133,7 @@ class PlaySound(Node):
 
     sound = Input("enum", options=_SOUNDS, default="notification", description="The sound")
     played = Output(str, id="sound", name="Sound")
-    heard = Output(bool, description="Whether a window was open to play it")
+    heard = Output(bool, description="Whether a window took it, with Mute off")
 
     async def run(self, sound: str) -> dict:
         # On the event loop, where the events' listeners are.
@@ -153,11 +153,11 @@ class PlayMedia(Node):
     """Play Media's sound in the window the run was started from, or the one used most recently from
     an automation's run: what Speak Text says, a song, a video's sound (seeing a video is the Media
     Player's). It plays in the background under the master volume, the status bar saying what's
-    playing with a button that stops it, and in place of what Play Media played before. Mute
-    silences it; Do Not Disturb doesn't, as it's played on purpose. Media that needs encoding first,
-    a recipe with steps, is made ready before it plays. Passes the Media through, so it can be
-    linked on toward the Group Output (which is what makes it run), and whether a window was open to
-    hear it."""
+    playing with a button that stops it, and in place of what Play Media played before. Mute holds
+    it back, the window saying so; Do Not Disturb doesn't, as it's played on purpose. Media that
+    needs encoding first, a recipe with steps, is made ready before it plays. Passes the Media
+    through, so it can be linked on toward the Group Output (which is what makes it run), and
+    whether a window took it with Mute off."""
 
     media = Input(
         "media",
@@ -166,7 +166,7 @@ class PlayMedia(Node):
         f"its media:<id> reference, or its source and steps, or a file's path. {RELATIVE}",
     )
     played = Output("media", id="media", name="Media")
-    heard = Output(bool, description="Whether a window was open to play it")
+    heard = Output(bool, description="Whether a window took it, with Mute off")
 
     async def run(self, media: object) -> dict:
         try:

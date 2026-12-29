@@ -74,7 +74,7 @@ They're shown only while JIG isn't the window in front and Do Not Disturb isn't 
 
 ## Playing media
 
-What a workflow's Play Media plays ([operations/window.md](../../architecture/operations/window.md#play-media)) shows on the right while it plays: *Playing “brief.wav”*, or *Getting “brief.wav” ready… 40%* while its proxy is made. A click stops it. One plays at a time: the next takes its place. It plays under the master volume, so the tray's speaker turns it down; Mute stops it starting, and silences it while it plays. It goes when it ends. A reply read aloud plays apart from it. Starting [dictation](#dictation) or a voice note stops it, as the microphone would hear it. On a phone, which has no status bar, the same line is a bar above the tab bar ([phone.md](phone.md#how-its-laid-out)).
+What a workflow's Play Media plays ([operations/window.md](../../architecture/operations/window.md#play-media)) shows on the right while it plays: *Playing “brief.wav”*, or *Getting “brief.wav” ready… 40%* while its proxy is made. A click stops it. One plays at a time: the next takes its place. It plays under the master volume, so the tray's speaker turns it down; Mute stops it starting, with a toast saying so, and silences it while it plays. It goes when it ends. A reply read aloud plays apart from it. Starting [dictation](#dictation) or a voice note stops it, as the microphone would hear it. On a phone, which has no status bar, the same line is a bar above the tab bar ([phone.md](phone.md#how-its-laid-out)).
 
 The code is `app/playing-media.svelte.ts`, the window's one player of Media, an `<audio>` element, which plays a video's file as its sound alone.
 

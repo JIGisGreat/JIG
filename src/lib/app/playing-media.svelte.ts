@@ -21,10 +21,10 @@ let audio: HTMLAudioElement | null = null;
 /** A proxy being made, played when it's ready. */
 let waiting: Playback | null = null;
 
-/** Play `playback`'s sound as `name`, in place of what's playing; nothing while muted. */
+/** Play `playback`'s sound as `name`, in place of what's playing; nothing while muted, saying so. */
 export function playMedia(name: string, playback: Playback): void {
 	stopMedia();
-	if (interfacePrefs.sounds.mute) return;
+	if (interfacePrefs.sounds.mute) return report('info', rpt('“{name}” wasn’t played: sound is muted', { name }));
 	playingMedia.name = name;
 	if (playback.ready) return start(playback);
 	waiting = playback;

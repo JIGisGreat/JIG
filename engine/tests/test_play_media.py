@@ -5,6 +5,7 @@ FFmpeg on clips made for the test."""
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import time
@@ -79,6 +80,23 @@ def test_an_automations_media_plays_in_the_window_used_last(tmp_path):
             assert played() == "tab-2"
         # With none open, none plays it.
         assert state(c).ops._last_used() is None
+
+
+def test_while_muted_the_window_is_told_and_it_isnt_heard(tmp_path):
+    """QA-8: Mute, as the layout keeps it, holds it back, so Heard is false and the log says so;
+    the window still gets the event, to say it wasn't played."""
+    with client(tmp_path) as c:
+        make(_files(c) / "clip.mp4", *H264)
+        layout = state(c).ops.paths.layout
+        layout.parent.mkdir(parents=True, exist_ok=True)
+        layout.write_text(json.dumps({"interface": {"sounds": {"mute": True}}}))
+        with c.websocket_connect("/api/events?client=tab-1") as ws:
+            got = ok(c.post("/api/media/play", json={"media": "clip.mp4"}, headers=TAB))
+            assert got["heard"] is False and heard(ws, "media")["window"] == "tab-1"
+            lines = [e["message"] for e in state(c).ops.log.entries if "“" in e["message"]]
+            assert lines[-1] == "Didn't play “clip.mp4”: sound is muted"
+            layout.write_text(json.dumps({"interface": {"sounds": {"mute": False}}}))
+            assert ok(c.post("/api/media/play", json={"media": "clip.mp4"}, headers=TAB))["heard"]
 
 
 def test_media_without_sound_or_a_file_is_refused(tmp_path):

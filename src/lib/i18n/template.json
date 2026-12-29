@@ -78192,7 +78192,7 @@
 			"node:media.speed"
 		]
 	},
-	"node\u0004Play Media's sound in the window the run was started from, or the one used most recently from\nan automation's run: what Speak Text says, a song, a video's sound (seeing a video is the Media\nPlayer's). It plays in the background under the master volume, the status bar saying what's\nplaying with a button that stops it, and in place of what Play Media played before. Mute\nsilences it; Do Not Disturb doesn't, as it's played on purpose. Media that needs encoding first,\na recipe with steps, is made ready before it plays. Passes the Media through, so it can be\nlinked on toward the Group Output (which is what makes it run), and whether a window was open to\nhear it.": {
+	"node\u0004Play Media's sound in the window the run was started from, or the one used most recently from\nan automation's run: what Speak Text says, a song, a video's sound (seeing a video is the Media\nPlayer's). It plays in the background under the master volume, the status bar saying what's\nplaying with a button that stops it, and in place of what Play Media played before. Mute holds\nit back, the window saying so; Do Not Disturb doesn't, as it's played on purpose. Media that\nneeds encoding first, a recipe with steps, is made ready before it plays. Passes the Media\nthrough, so it can be linked on toward the Group Output (which is what makes it run), and\nwhether a window took it with Mute off.": {
 		"used": [
 			"node:system.play_media"
 		]
@@ -92475,7 +92475,7 @@
 			"node:file.info"
 		]
 	},
-	"node\u0004Whether a window was open to play it": {
+	"node\u0004Whether a window took it, with Mute off": {
 		"used": [
 			"node:system.play_media",
 			"node:system.play_sound"
@@ -96743,6 +96743,11 @@
 	"“{name}” wasn't installed for {host}": {
 		"used": [
 			"src/lib/editors/preferences/SshInstallForm.svelte"
+		]
+	},
+	"“{name}” wasn’t played: sound is muted": {
+		"used": [
+			"src/lib/app/playing-media.svelte.ts"
 		]
 	},
 	"“{name}”'s {detail} isn't saved yet: save where it's open, then share it": {

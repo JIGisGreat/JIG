@@ -155,8 +155,13 @@ test('Play Media plays in the window, shown and stopped in the status bar, one a
 	await volumes.getByRole('button', { name: 'Mute', exact: true }).click();
 	await expect.poll(async () => (await (await request.get('/api/layout')).json()).interface?.sounds?.mute).toBe(true);
 	const before = (await asked(page)).played.length;
-	expect(await play('first.wav')).toBe(200);
-	await page.waitForTimeout(500);
+	const muted = await page.evaluate(
+		async (client) => (await fetch('/api/media/play', { method: 'POST', headers: { 'content-type': 'application/json', 'x-jig-client': client }, body: JSON.stringify({ media: 'first.wav' }) })).json(),
+		client
+	);
+	// Not heard, and the window says why (QA-8).
+	expect(muted.heard).toBe(false);
+	await expect(page.getByText('“first.wav” wasn’t played: sound is muted').first()).toBeVisible();
 	await expect(line).toHaveCount(0);
 	expect((await asked(page)).played.length).toBe(before);
 });
