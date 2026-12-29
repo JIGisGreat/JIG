@@ -52,6 +52,8 @@ Each browser measurement starts from the Layout workspace's top area showing a N
 
 `--profile` and `--trace` take an action from `profile.mjs`: `open`, `selectall`, `drag`, `zonedrag` (dragging a node in one of Zoned Graph's zones), `livedrag` (dragging one with Live on), `release` (letting go of a dragged node), `return` (back to a workspace showing Big Graph), `leave`, `chat`, `tasks`, `sites` (the Sites editor's Pages to Posts, E136), `workspace`, `stroke` (letting go of a stroke drawn on Big Canvas), `relabel` (typing in a button's Label on Big Widget until it's drawn), `remove` (removing an import of 1,000 workflows), `toolbar` (opening the node toolbar), `palette` (opening the command palette), `type` (typing in it), `canvas` (opening Big Canvas), `prefsearch` (searching Preferences for a word all 300 known hosts say), and Dense Graph's `denseopen`, `denseselect`, `denseview` (Home), `densepan`, `densemove` (G), `densemute`, `denseundo` and `densegroup` (Ctrl+G).
 
+They take `hide` and `show` too, Ctrl+H on every node of Big Graph and again, as the graph measurement has it, and `tiles`, the Resource Manager's tiles from 256 px to 64 with the images, prompts, skills, workflows and agents the whole run has.
+
 A profile lists the functions with the most time of their own and the app's and Svelte Flow's with the most in all; a trace sums what the main thread did (Layerize and HitTest show up there, and never in a profile) and lists the biggest style recalculations with how many elements each touched.
 
 | File | |

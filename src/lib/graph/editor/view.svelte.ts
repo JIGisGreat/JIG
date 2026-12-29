@@ -198,6 +198,10 @@ export class EditorView {
 		new Set(this.edges.flatMap((e) => [`${e.source}|${e.sourceHandle}`, `${e.target}|${e.targetHandle}`]))
 	);
 
+	/** The types of the Outputs and Group Outputs on the canvas, a line each: a string, so the Add
+	    menus that offer one only while there's none are made again only when one comes or goes. */
+	outputTypes = $derived(this.nodes.filter((n) => this.kindOf(n) === 'group_output').map((n) => n.data.type).join('\n'));
+
 	isLinked(nodeId: string, handle: string): boolean {
 		return this.linked.has(`${nodeId}|${handle}`);
 	}
