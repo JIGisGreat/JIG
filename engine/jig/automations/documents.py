@@ -135,6 +135,12 @@ class Trigger(BaseModel):
             raise Wrong("“{zone}” isn't a time zone", zone=v)
         return v
 
+    @field_validator("accounts", "calendars")
+    @classmethod
+    def _named(cls, v: list[str]) -> list[str]:
+        """An empty name chooses none: left in, it read "the Inbox of " and took nothing."""
+        return [x for x in v if x.strip()]
+
     @field_validator("senders")
     @classmethod
     def _senders(cls, v: list[str]) -> list[str]:

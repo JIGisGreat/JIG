@@ -312,3 +312,15 @@ def test_inspect_says_which_automation_import_would_refuse(tmp_path, broken):
     assert act["unreadable"].startswith("triggers")
     res = c.post("/api/import", json={"data": data, "allow_untrusted": True})
     assert res.status_code == 400, res.text
+
+
+def test_an_empty_name_chooses_no_account_or_calendar(tmp_path):
+    triggers = [
+        {"kind": "mail_received", "accounts": ["", " "]},
+        {"kind": "calendar_event", "calendars": [""]},
+    ]
+    assert sharing.takes_any({"triggers": triggers}) == ["accounts", "calendars"]
+    c = client(tmp_path)
+    made = ok(c.post("/api/automations", json={"name": "A", "triggers": triggers}))
+    got = ok(c.get(f"/api/automations/{made['id']}"))["triggers"]
+    assert got[0]["accounts"] == [] and got[1]["calendars"] == []

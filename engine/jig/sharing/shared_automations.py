@@ -77,6 +77,13 @@ def left_behind(doc: Any, shared: Any) -> list[str]:
     return found
 
 
+def _none(chosen: Any) -> bool:
+    """Whether a trigger's list chooses nothing: empty names are dropped as it's read."""
+    if isinstance(chosen, list):
+        return not any(str(x).strip() for x in chosen)
+    return not chosen
+
+
 def takes_any(doc: Any) -> list[str]:
     """What an automation's triggers take any of, of the receiver's: "calendars", "accounts",
     "sites", each once, for the Import dialog
@@ -84,7 +91,7 @@ def takes_any(doc: Any) -> list[str]:
     found: list[str] = []
     for t in (doc.get("triggers") or []) if isinstance(doc, dict) else []:
         field = OWN_LISTS.get(str(t.get("kind"))) if isinstance(t, dict) else None
-        if field and not t.get(field) and field not in found:
+        if field and field not in found and _none(t.get(field)):
             found.append(field)
     return found
 
