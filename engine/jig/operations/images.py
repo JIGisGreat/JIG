@@ -286,14 +286,16 @@ class ImageOps(OperationsBase):
     def _in_use(self, prefix: str) -> set[str]:
         """The ids of the references with `prefix` (`image:`, `media:`) the result cache's
         entries, the kept runs and the areas' state name: the layout's and the dashboards' area
-        widgets', where a chat's draft keeps its pictures; zone states' are read apart, as
+        widgets', where a chat's draft keeps its pictures, and the forms' kept results
+        (`dashboard_results.py`); zone states' are read apart, as
         they're in the database (`_sweep_unused`)
         (docs/graph/images/image-values.md#kept-while-used)."""
         used = self.cache.named(prefix) if self.cache else set()
         for run in self.runs.runs.values() if self.runs else ():
             text = json.dumps([run.inputs, run.events, run.outputs], default=str)
             used |= references.ids_in(text, prefix)
-        for path in [self.paths.layout, *sorted(self.paths.dashboards.glob("*.json"))]:
+        texts = [self.paths.layout, *sorted(self.paths.dashboards.glob("*.json"))]
+        for path in [*texts, *self.kept_results.files()]:  # forms' kept results too
             try:
                 used |= references.ids_in(path.read_text(encoding="utf-8"), prefix)
             except (OSError, UnicodeDecodeError):

@@ -20,7 +20,17 @@ When it runs by itself is set by **Runs** in the sidebar:
 
 Runs started by hand are interactive. Runs a form starts by itself are background runs, which wait for the user's ([graph/execution/run-queue.md](../../graph/execution/run-queue.md#run-priority)). A form doesn't start another background run while its last is still waiting or running, or when it ran a moment ago. So a dashboard shown in two areas runs once.
 
-Results are kept for the session, so every area showing a dashboard shows the same ones. They aren't saved. A form's run goes through `Operations.run_placement` (`POST /api/dashboards/{id}/placements/{placement}/run`), with the values being typed laid over the saved ones. Its source in the queue and the log is the dashboard and the form.
+### Results
+
+Results are kept for the session, so every area showing a dashboard shows the same ones. A run that fails without results shows none; a run stopped by the user leaves the last ones shown.
+
+- **Keep Results**, a switch in the sidebar's Widget tab (`keep_results`), off at first, keeps a form's last results past the session: they're still there after a reload or a restart. Only a workflow form has it.
+- **Where:** the engine keeps them beside the dashboard's pictures, in `data/dashboards/<id>/results.json`, by placement id, and gives them with the dashboard (Get Dashboard, each form's `kept`: its `outputs` and when, `at`). Each run of the form that succeeds replaces them, whether run by hand, when shown or on a timer; one that fails lets go of them, as the session shows none; one stopped leaves them.
+- **What they keep:** what they name in the cache (an image, Media, geometry) is kept while they keep it, as the result cache's entries are ([graph/images/image-values.md](../../graph/images/image-values.md#kept-while-used)).
+- **Let go** when the switch goes off, the form is removed, its dashboard is deleted (an undo of the delete brings it back without them) or an import replaces the dashboard. Turning the switch on again starts with none until the form runs.
+- **This install's alone:** they're view state, so an export or a backup of the dashboard doesn't carry them, and Delete Everything clears them. Turning the switch on or off is a change to the dashboard, an undo step.
+
+A form's run goes through `Operations.run_placement` (`POST /api/dashboards/{id}/placements/{placement}/run`), with the values being typed laid over the saved ones. Its source in the queue and the log is the dashboard and the form.
 
 ## Widgets
 

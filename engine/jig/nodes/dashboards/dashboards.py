@@ -98,7 +98,9 @@ class UpdateDashboard(Node):
     keep_author (true: a viewer's changes last their session), parameters (the whole list, each
     {id, name, type, default, description}), background (merged: picture, dim, blur, and layers,
     its effects bottom to top, each {id, effect, and its settings})). A placement's `header`:
-    false hides its header outside Edit mode. A placement's wires:
+    false hides its header outside Edit mode; a workflow form's `keep_results`: true keeps its
+    last run's results past the session (Get Dashboard gives them as its `kept`). A placement's
+    wires:
     `bindings`, its inputs by id, each {kind: placement, placement, output} (another placement's
     id and output) or {kind: param, param} (one of the dashboard's parameters); `actions`, each
     {event, placement, do} (run, refresh, or an area widget's action) or {event, placement,

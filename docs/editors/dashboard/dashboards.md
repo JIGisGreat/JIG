@@ -15,7 +15,7 @@ A dashboard is a document in `data/dashboards/<id>.json`, key `dashboard:<id>`. 
   - its cell (`x`, `y`) and size (`w`, `h`);
   - a title (empty shows the workflow's name);
   - the workflow's input values, or the widget's parameter values;
-  - whether it shows its inputs;
+  - whether it shows its inputs, and for a workflow form whether it keeps its results past the session (`keep_results`, [Results](placements.md#results));
   - when it runs by itself (`update`, `every`, [Workflow forms](placements.md#workflow-forms));
 - its **background** ([below](#background));
 - `keep_author`, whether it keeps its [author's state](apps.md#the-authors-state);
@@ -50,7 +50,7 @@ The engine keeps every placement inside the grid's width, and keeps their ids un
   - **Removing:** `X` or `Delete` removes the selected placement.
   - **Wiring** (View › Wiring, or the Wiring button) shows the placements as nodes and their wires as links, in place of the grid ([The Wiring view](wiring.md#the-wiring-view)).
 - **Sidebar (N):**
-  - **Widget**, in Edit mode, where placements are selected (a placement's Widget Settings turns Edit mode on). For a workflow form: its title, Show header, the workflow it runs (with Open), Show inputs, and when it runs. For a widget: its title, Open in Layout Editor, and its parameters' values. For an area widget: its title and editor; it has no Show header, since its title decides. Then the placement's wiring ([Wiring in the Widget tab](wiring.md#wiring-in-the-widget-tab)).
+  - **Widget**, in Edit mode, where placements are selected (a placement's Widget Settings turns Edit mode on). For a workflow form: its title, Show header, the workflow it runs (with Open), Show inputs, Keep results, and when it runs. For a widget: its title, Open in Layout Editor, and its parameters' values. For an area widget: its title and editor; it has no Show header, since its title decides. Then the placement's wiring ([Wiring in the Widget tab](wiring.md#wiring-in-the-widget-tab)).
   - **Dashboard:** name, description, columns, row height, spacing (between placements), a note that a dashboard has no theme of its own (it's drawn in the window's, and its look is its [background](#background)), Set as Home, and the Asset section: Mark as Asset, or its metadata and Clear Asset ([library/assets.md](../../library/assets.md#assets)).
   - **[Editor Settings](../window/toolbar-and-sidebar.md#editor-settings):** its View has the dashboard's [background](#background). There's no Background for the area, as other editors have, since the dashboard's is the same everywhere.
 - **Right-click** a placement for Run, Open in Node Editor, Widget Settings and Remove. A widget's offers Refresh, Open in Layout Editor, Widget Settings and Remove. An area widget's offers Widget Settings and Remove, from its header in Edit mode; outside Edit mode its editor has the right-click.

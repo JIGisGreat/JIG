@@ -80,6 +80,11 @@ export interface Placement {
 	update: UpdateMode;
 	/** Seconds, for `timer`. */
 	every: number;
+	/** Keep Results: a workflow form's last results kept past the session
+	    (docs/editors/dashboard/placements.md#results). */
+	keep_results?: boolean;
+	/** Only from Get Dashboard, with `keep_results`: the results its last run kept. */
+	kept?: KeptResults;
 	/** An area widget's editor, as last saved (docs/editors/dashboard/placements.md#area-widgets). */
 	area?: PlacementArea | null;
 	/** Its inputs wired to other placements' outputs, by input id (./wires.ts). */
@@ -89,6 +94,12 @@ export interface Placement {
 	/** Only from Get Dashboard, and not for area widgets: for a widget, its name or why it's
 	    missing. */
 	target?: FormTarget;
+}
+
+/** A form's last results, kept by the engine past the session: its outputs, and when (s). */
+export interface KeptResults {
+	outputs: Record<string, unknown>;
+	at: number;
 }
 
 export interface DashboardInfo {
@@ -172,7 +183,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T 
 // ── Changing them (each an undo step) ────────────────────────────────────────
 
 export const strip = (p: Placement): Placement => {
-	const { target: _t, ...rest } = $state.snapshot(p) as Placement;
+	const { target: _t, kept: _k, ...rest } = $state.snapshot(p) as Placement;
 	return rest;
 };
 

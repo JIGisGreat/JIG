@@ -45,6 +45,7 @@ from .base import (
     describe,
     user,
 )
+from .board_runs import BoardRunOps
 from .boards import BoardOps
 from .caldav import CalDavOps
 from .calendar_backups import CalendarBackupOps
@@ -320,6 +321,7 @@ class Operations(
     AgentSendOps,
     ChatChunkOps,
     BoardOps,
+    BoardRunOps,
     LayoutOps,
     ItemFieldOps,
     NodeSourceOps,

@@ -1,7 +1,7 @@
 /* What a dashboard's Edit mode adds with, and how a placement sits
    (docs/editors/dashboard/dashboards.md#layout): the toolbar's search and folding sections,
-   Shift+A's mega menu, a header hidden, and a widget whose Background is None drawn with no card.
-   */
+   Shift+A's mega menu, a header hidden, a form's results kept past a reload, and a widget whose
+   Background is None drawn with no card. */
 
 import { expect, openLayout, test, type Page } from './fixtures.ts';
 
@@ -16,7 +16,7 @@ async function showDashboard(page: Page, name: string): Promise<void> {
 
 const header = (page: Page) => page.getByRole('toolbar', { name: 'Dashboard header' });
 
-async function placements(page: Page, name: string): Promise<{ id: string; source: string; header?: boolean; area?: { type: string } }[]> {
+async function placements(page: Page, name: string): Promise<{ id: string; source: string; header?: boolean; keep_results?: boolean; area?: { type: string } }[]> {
 	const { dashboards } = (await (await page.request.get('/api/dashboards')).json()) as { dashboards: { id: string; name: string }[] };
 	const id = dashboards.find((d) => d.name === name)!.id;
 	return ((await (await page.request.get(`/api/dashboards/${id}`)).json()) as { placements: never[] }).placements;
@@ -96,6 +96,30 @@ test('hides a placement’s header outside Edit mode, from the Widget tab (E101)
 	await expect(placed.locator('.dg-head')).toHaveCount(1);
 	await header(page).getByRole('button', { name: 'Edit', exact: true }).click();
 	await expect(placed.locator('.dg-head')).toHaveCount(0);
+});
+
+test('keeps a form’s results past a reload with Keep results (E152)', async ({ page }) => {
+	await page.request.post('/api/dashboards', {
+		data: { name: 'Board', placements: [{ id: 'a', source: 'lib:default-text-basics:root', x: 0, y: 0 }] }
+	});
+	await showDashboard(page, 'Board');
+	const placed = page.getByRole('group', { name: 'Text Basics' });
+	await placed.click({ button: 'right', position: { x: 20, y: 10 } });
+	await page.getByRole('menuitem', { name: 'Widget Settings' }).click();
+	const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
+	await sidebar.locator('label').filter({ has: page.getByRole('checkbox', { name: 'Keep results' }) }).click();
+	await expect.poll(async () => (await placements(page, 'Board'))[0].keep_results).toBe(true);
+	await header(page).getByRole('button', { name: 'Edit', exact: true }).click();
+	await placed.getByRole('button', { name: 'Run', exact: true }).click();
+	await expect(placed.getByText('JIG JOINS STRINGS')).toBeVisible();
+	// The window shows it again as it was, and the result the engine kept, which nothing has run.
+	const runs: string[] = [];
+	page.on('request', (r) => {
+		if (r.method() === 'POST' && r.url().endsWith('/run')) runs.push(r.url());
+	});
+	await page.reload();
+	await expect(page.getByRole('group', { name: 'Text Basics' }).getByText('JIG JOINS STRINGS')).toBeVisible();
+	expect(runs).toEqual([]);
 });
 
 test('draws a widget whose Background is None with no card (E101)', async ({ page }) => {

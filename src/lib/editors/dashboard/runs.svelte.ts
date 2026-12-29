@@ -1,6 +1,7 @@
 /* The runs of a dashboard's workflow forms and widgets' data sources (./dashboards.svelte.ts). A
    form's last run is kept per placement for the session, so every area showing the dashboard
-   shows the same results, and a dashboard shown twice runs its forms once. */
+   shows the same results, and a dashboard shown twice runs its forms once. A form with Keep
+   Results on has the engine keep them past it too, read back with the dashboard (`keptInto`). */
 
 import { socketProtocols } from '#lib/app/account/session-key.ts';
 import { rpt, t } from '#lib/i18n/i18n.svelte.ts';
@@ -28,6 +29,15 @@ const resultKey = (d: string, p: string) => `${d}/${p}`;
 
 export function resultOf(d: DashboardInfo, p: Placement): FormResult | undefined {
 	return results[resultKey(d.id, p.id)];
+}
+
+/** A dashboard read: what its forms with Keep Results kept, shown for those this session hasn't
+    run (docs/editors/dashboard/placements.md#results). */
+export function keptInto(d: DashboardInfo): void {
+	for (const p of d.placements) {
+		const key = resultKey(d.id, p.id);
+		if (p.kept && !results[key]) results[key] = { run: null, status: 'succeeded', outputs: p.kept.outputs, error: null, at: p.kept.at * 1000 };
+	}
 }
 
 const going = (r: FormResult | undefined) => !!r && (r.status === 'queued' || r.status === 'running');

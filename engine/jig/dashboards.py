@@ -111,6 +111,8 @@ class Placement(BaseModel):
     # when the dashboard is shown, or every `every` seconds while it's shown.
     update: Literal["manual", "load", "timer"] = "manual"
     every: int = Field(default=300, ge=MIN_EVERY)
+    # Keep Results: a workflow form's last results kept past the session (`dashboard_results.py`).
+    keep_results: bool = False
     # An area widget's editor; only with the `area` source.
     area: PlacementArea | None = None
     # Wires (docs/editors/dashboard/apps.md): its inputs bound to other
@@ -149,6 +151,8 @@ class Placement(BaseModel):
             self.area = self.area or PlacementArea()
         else:
             self.area = None
+        if self.source == AREA_SOURCE or self.source.startswith("layout:"):
+            self.keep_results = False  # a form's alone
         return self
 
 

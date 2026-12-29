@@ -2287,6 +2287,11 @@
 			"src/lib/graph/editor/nodes.svelte.ts"
 		]
 	},
+	"A workflow form on a dashboard can keep its last results with Keep results in its Widget settings, so they’re still there after a reload or a restart.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A workflow plays a sound": {
 		"used": [
 			"src/lib/app/sounds/words.ts"
@@ -14738,6 +14743,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Forms keep their results": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Forms on pages": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -17447,6 +17457,11 @@
 			"src/lib/graph/NodePanel.svelte"
 		]
 	},
+	"Its last results are saved, so they’re still there after a reload or a restart; off, they last the session": {
+		"used": [
+			"src/lib/editors/dashboard/PlacementPanel.svelte"
+		]
+	},
 	"Its layout has changes the Layout Editor hasn’t saved: publishing saves them first": {
 		"used": [
 			"src/lib/editors/sites/SiteRows.svelte"
@@ -18168,6 +18183,11 @@
 			"src/lib/editors/chat/AgentTarget.svelte"
 		]
 	},
+	"Keep Results": {
+		"used": [
+			"src/lib/editors/dashboard/PlacementPanel.svelte"
+		]
+	},
 	"Keep This Chat Here": {
 		"used": [
 			"src/lib/editors/chat/ChatHeader.svelte"
@@ -18233,6 +18253,11 @@
 	"Keep its things and drop the record": {
 		"used": [
 			"src/lib/editors/preferences/ImportsPage.svelte"
+		]
+	},
+	"Keep results": {
+		"used": [
+			"src/lib/editors/dashboard/PlacementPanel.svelte"
 		]
 	},
 	"Keep saving to the copy": {
@@ -34563,6 +34588,11 @@
 			"src/lib/app/top-menus.svelte.ts"
 		]
 	},
+	"Stop Keeping Results": {
+		"used": [
+			"src/lib/editors/dashboard/PlacementPanel.svelte"
+		]
+	},
 	"Stop Presenting": {
 		"used": [
 			"src/lib/editors/layout/Present.svelte",
@@ -49170,7 +49200,7 @@
 	},
 	"engine\u0004it can't run: {error}": {
 		"used": [
-			"engine/jig/operations/boards.py"
+			"engine/jig/operations/board_runs.py"
 		]
 	},
 	"engine\u0004it can't run: {issue}": {
@@ -54171,7 +54201,7 @@
 	"engine\u0004“{name}” can't run: {errors}": {
 		"used": [
 			"engine/jig/operations/agent_sends.py",
-			"engine/jig/operations/boards.py",
+			"engine/jig/operations/board_runs.py",
 			"engine/jig/operations/layouts.py",
 			"engine/jig/operations/running.py",
 			"engine/jig/operations/turns.py"
@@ -54298,6 +54328,7 @@
 	},
 	"engine\u0004“{name}” has no placement {placement}": {
 		"used": [
+			"engine/jig/operations/board_runs.py",
 			"engine/jig/operations/boards.py"
 		]
 	},
@@ -54308,7 +54339,7 @@
 	},
 	"engine\u0004“{name}” has nothing to run": {
 		"used": [
-			"engine/jig/operations/boards.py"
+			"engine/jig/operations/board_runs.py"
 		]
 	},
 	"engine\u0004“{name}” has sent to {sent} recipients from runs in the last hour, and this would pass its limit of {most}: try again later, or raise it in Preferences › Account › Limits": {
@@ -54385,7 +54416,7 @@
 	},
 	"engine\u0004“{name}” isn't a widget": {
 		"used": [
-			"engine/jig/operations/boards.py",
+			"engine/jig/operations/board_runs.py",
 			"engine/jig/operations/chat_widgets.py",
 			"engine/jig/operations/layouts.py"
 		]
@@ -62074,7 +62105,7 @@
 			"node:communication.update_contact"
 		]
 	},
-	"node\u0004Change a dashboard: the fields picked as sockets, and Changes, what to set (name,\ndescription, catalogue, icon, columns, row_height, gap, placements (the whole list),\nkeep_author (true: a viewer's changes last their session), parameters (the whole list, each\n{id, name, type, default, description}), background (merged: picture, dim, blur, and layers,\nits effects bottom to top, each {id, effect, and its settings})). A placement's `header`:\nfalse hides its header outside Edit mode. A placement's wires:\n`bindings`, its inputs by id, each {kind: placement, placement, output} (another placement's\nid and output) or {kind: param, param} (one of the dashboard's parameters); `actions`, each\n{event, placement, do} (run, refresh, or an area widget's action) or {event, placement,\ninput, value}. logic: its wiring's logic nodes, the whole list, each {id, type\n(logic.compare, logic.boolean_math or logic.switch), properties (Switch's data_type;\nCompare's, float for a and b or string for a_string and b_string, equal or not_equal), values\n(its inputs' own), bindings (as a placement's; a placement binding may name a logic node)}.\nOutputs its key.": {
+	"node\u0004Change a dashboard: the fields picked as sockets, and Changes, what to set (name,\ndescription, catalogue, icon, columns, row_height, gap, placements (the whole list),\nkeep_author (true: a viewer's changes last their session), parameters (the whole list, each\n{id, name, type, default, description}), background (merged: picture, dim, blur, and layers,\nits effects bottom to top, each {id, effect, and its settings})). A placement's `header`:\nfalse hides its header outside Edit mode; a workflow form's `keep_results`: true keeps its\nlast run's results past the session (Get Dashboard gives them as its `kept`). A placement's\nwires:\n`bindings`, its inputs by id, each {kind: placement, placement, output} (another placement's\nid and output) or {kind: param, param} (one of the dashboard's parameters); `actions`, each\n{event, placement, do} (run, refresh, or an area widget's action) or {event, placement,\ninput, value}. logic: its wiring's logic nodes, the whole list, each {id, type\n(logic.compare, logic.boolean_math or logic.switch), properties (Switch's data_type;\nCompare's, float for a and b or string for a_string and b_string, equal or not_equal), values\n(its inputs' own), bindings (as a placement's; a placement binding may name a logic node)}.\nOutputs its key.": {
 		"used": [
 			"node:dashboards.update"
 		]

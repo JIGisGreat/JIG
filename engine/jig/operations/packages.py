@@ -122,6 +122,7 @@ class PackageOps(OperationsBase):
             self.fonts.put(thing)
         elif kind == "dashboards":
             self.dashboards.put(thing)
+            self.kept_results.only(pid, [])  # what it replaced kept them, not it
         elif kind == "automations":
             self.automations.put(thing)
         elif kind == "tasks":
