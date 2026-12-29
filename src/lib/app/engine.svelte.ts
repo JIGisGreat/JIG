@@ -215,9 +215,30 @@ function notify(e: LogEntry): void {
 	else toast.info(e.message, ms);
 }
 
+/** Tell the engine this tab is the one used most recently, which an automation's Play Media
+    plays in (docs/architecture/operations/window.md#play-media): when it's focused, or first
+    clicked or typed in since it lost focus. Opening counts too, on the engine's side. */
+let unused = false;
+let watchingUse = false;
+function used(): void {
+	unused = false;
+	if (socket?.readyState === WebSocket.OPEN) socket.send('{"type":"used"}');
+}
+function watchUse(): void {
+	window.addEventListener('focus', used);
+	window.addEventListener('blur', () => (unused = true));
+	for (const type of ['pointerdown', 'keydown'] as const) {
+		window.addEventListener(type, () => unused && used(), { capture: true, passive: true });
+	}
+}
+
 /** Follow the engine's log and queue. Safe to call more than once. */
 export function connectEvents(): void {
 	if (socket) return;
+	if (!watchingUse) {
+		watchingUse = true;
+		watchUse();
+	}
 	const proto = location.protocol === 'https:' ? 'wss' : 'ws';
 	// As this tab, so what its runs show comes to it.
 	const ws = new WebSocket(`${proto}://${location.host}/api/events?client=${CLIENT_ID}`, socketProtocols());

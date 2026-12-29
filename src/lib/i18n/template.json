@@ -35920,7 +35920,7 @@
 			"src/lib/editors/layout/media.ts"
 		]
 	},
-	"The Play Media node plays Media’s sound in the window the run came from, or in every window when an automation runs it, so a workflow can read its Speak Text aloud with nobody opening it. The status bar shows what’s playing, and clicking it stops it; the next one takes its place. It plays under the master volume, and a video plays its sound only. Mute silences it, but Do Not Disturb doesn’t, since a workflow plays it on purpose.": {
+	"The Play Media node plays Media’s sound in the window the run came from, or in the window you used most recently when an automation runs it, so a workflow can read its Speak Text aloud with nobody opening it. The status bar shows what’s playing, and clicking it stops it; the next one takes its place. It plays under the master volume, and a video plays its sound only. Mute silences it, but Do Not Disturb doesn’t, since a workflow plays it on purpose.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -78189,7 +78189,7 @@
 			"node:media.speed"
 		]
 	},
-	"node\u0004Play Media's sound in the window the run was started from, or every window from an\nautomation's run: what Speak Text says, a song, a video's sound (seeing a video is the Media\nPlayer's). It plays in the background under the master volume, the status bar saying what's\nplaying with a button that stops it, and in place of what Play Media played before. Mute\nsilences it; Do Not Disturb doesn't, as it's played on purpose. Media that needs encoding\nfirst, a recipe with steps, is made ready before it plays. Passes the Media through, so it\ncan be linked on toward the Group Output (which is what makes it run), and whether a window\nwas open to hear it.": {
+	"node\u0004Play Media's sound in the window the run was started from, or the one used most recently from\nan automation's run: what Speak Text says, a song, a video's sound (seeing a video is the Media\nPlayer's). It plays in the background under the master volume, the status bar saying what's\nplaying with a button that stops it, and in place of what Play Media played before. Mute\nsilences it; Do Not Disturb doesn't, as it's played on purpose. Media that needs encoding first,\na recipe with steps, is made ready before it plays. Passes the Media through, so it can be\nlinked on toward the Group Output (which is what makes it run), and whether a window was open to\nhear it.": {
 		"used": [
 			"node:system.play_media"
 		]

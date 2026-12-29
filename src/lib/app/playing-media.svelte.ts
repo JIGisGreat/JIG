@@ -1,5 +1,5 @@
 /* A workflow's Play Media (docs/architecture/operations/window.md#play-media): the `media` window
-   event for this tab or every one, its sound played in the background under the master volume, one
+   event for this tab, its sound played in the background under the master volume, one
    at a time, a new one in place of what's playing. What it plays is what a Preview plays
    (`editors/video/playback.ts`): the file as it is, or a proxy of its sound alone, waited for while
    the engine makes it. An `<audio>` plays a video's file as its sound alone. Mute holds it back, Do

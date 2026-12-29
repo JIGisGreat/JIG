@@ -3,8 +3,9 @@
 changes made outside JIG (docs/architecture/file-watching.md#whats-watched), and the workflows
 it has open with unsaved changes, which runs can't save over
 (docs/ai/building-workflows.md#open-workflows), and whether it has a Containers editor open with
-the containers whose stats it shows (docs/editors/containers/editor.md#kept-live), and those whose
-output its Info editors show (docs/editors/containers/logs-and-console.md#logs)."""
+the containers whose stats it shows (docs/editors/containers/editor.md#kept-live), those whose
+output its Info editors show (docs/editors/containers/logs-and-console.md#logs), and when it's
+used, for an automation's Play Media (docs/architecture/operations/window.md#play-media)."""
 
 from __future__ import annotations
 
@@ -31,8 +32,9 @@ def received(ops: Operations, ws: WebSocket) -> Callable[[str], None]:
     """What handles a window's messages, each in place of the last of its type, kept until the
     socket closes (`while_watching`): `{"type": "watch", "paths": [...]}` and
     `{"type": "unsaved", "workflows": [...]}` and
-    `{"type": "containers", "open": true, "stats": [...], "logs": [...]}`. Anything else is
-    ignored."""
+    `{"type": "containers", "open": true, "stats": [...], "logs": [...]}`, and
+    `{"type": "used"}`, the tab focused (docs/architecture/operations/window.md#play-media).
+    Anything else is ignored."""
 
     def handle(text: str) -> None:
         if len(text) > MAX_MESSAGE:
@@ -58,6 +60,8 @@ def received(ops: Operations, ws: WebSocket) -> Callable[[str], None]:
                 for got in (message.get("stats"), message.get("logs"))
             )
             ops.containers_shown(window(ws), message.get("open") is True, ids, logs)
+        elif message.get("type") == "used":
+            ops.window_used(ws.query_params.get("client", "")[:64])
 
     return handle
 

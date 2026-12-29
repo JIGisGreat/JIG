@@ -1,7 +1,7 @@
 /* A workflow's Play Media (docs/architecture/operations/window.md#play-media): its sound played in
    the window that asked, the status bar saying what's playing and stopping it, a new one in place
    of the last, a proxy of a recipe's sound waited for, Do Not Disturb letting it play, a voice
-   note stopping it and Mute holding it back. What the page plays is counted by spying on `<audio>`'s play and pause, since
+   note stopping it and Mute holding it back; an automation's in the window used last. What the page plays is counted by spying on `<audio>`'s play and pause, since
    a headless browser may hear nothing. */
 
 import { execFileSync } from 'node:child_process';
@@ -9,7 +9,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { expect, openLayout, test } from './fixtures.ts';
+import { expect, openLayout, squareIcons, test } from './fixtures.ts';
 
 /** `seconds` of a tone, as `name`'s kind of file. */
 function tone(name: string, seconds: number): Buffer {
@@ -26,11 +26,9 @@ function tone(name: string, seconds: number): Buffer {
 /** What the page's `<audio>` elements were asked: each play's address, and how many paused. */
 const asked = (page: Page) => page.evaluate(() => (window as unknown as { asked: { played: string[]; paused: number } }).asked);
 
-test('Play Media plays in the window, shown and stopped in the status bar, one at a time', async ({ page, request }) => {
-	for (const name of ['first.wav', 'second.wav']) {
-		expect((await request.put(`/api/files/raw?path=${name}`, { data: tone(name, 30) })).ok()).toBe(true);
-	}
-	await page.addInitScript(() => {
+/** Count what the page's `<audio>` elements are asked, from its first script on. */
+const spy = (page: Page) =>
+	page.addInitScript(() => {
 		const w = window as unknown as { asked: { played: string[]; paused: number } };
 		w.asked = { played: [], paused: 0 };
 		const { play, pause } = HTMLMediaElement.prototype;
@@ -43,6 +41,43 @@ test('Play Media plays in the window, shown and stopped in the status bar, one a
 			return pause.call(this);
 		};
 	});
+
+test('an automation’s Play Media plays only in the window used most recently (Q-6)', async ({ page, request }) => {
+	expect((await request.put('/api/files/raw?path=brief.wav', { data: tone('brief.wav', 30) })).ok()).toBe(true);
+	const other = await page.context().newPage();
+	await squareIcons(other);
+	for (const p of [page, other]) {
+		await spy(p);
+		await openLayout(p);
+		await p.locator('.sb').click({ position: { x: 5, y: 5 } });
+	}
+	// From no window, as an automation's run: the one opened last plays it, the other doesn't.
+	const play = async () => {
+		const res = await request.post('/api/media/play', { data: { media: 'brief.wav' } });
+		expect(await res.json()).toMatchObject({ heard: true });
+	};
+	await play();
+	await expect(other.locator('.sb-media')).toHaveText('Playing “brief.wav”');
+	await other.locator('.sb-media').click();
+	await page.waitForTimeout(300);
+	await expect(page.locator('.sb-media')).toHaveCount(0);
+	// Focusing the first makes it the one.
+	await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+	await expect.poll(async () => {
+		await play();
+		const shown = await page.locator('.sb-media').count();
+		if (!shown) await other.locator('.sb-media').click();
+		return shown;
+	}).toBe(1);
+	await expect(other.locator('.sb-media')).toHaveCount(0);
+	await other.close();
+});
+
+test('Play Media plays in the window, shown and stopped in the status bar, one at a time', async ({ page, request }) => {
+	for (const name of ['first.wav', 'second.wav']) {
+		expect((await request.put(`/api/files/raw?path=${name}`, { data: tone(name, 30) })).ok()).toBe(true);
+	}
+	await spy(page);
 	const socket = page.waitForEvent('websocket', (ws) => ws.url().includes('/api/events'));
 	await openLayout(page);
 	const client = new URL((await socket).url()).searchParams.get('client') ?? '';

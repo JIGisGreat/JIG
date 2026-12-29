@@ -1,11 +1,13 @@
 """Play Media (docs/architecture/operations/window.md#play-media): Media's sound played in the
-window the request or run came from, or every window from none, as a Preview plays it, with real
+window the request or run came from, or the one used most recently from none, as a Preview plays
+it, with real
 FFmpeg on clips made for the test."""
 
 from __future__ import annotations
 
 import shutil
 import subprocess
+import time
 
 import pytest
 from helpers import link, node, run_root, sock, state
@@ -37,14 +39,46 @@ def test_play_media_goes_to_the_window_that_asked(tmp_path):
             assert m["window"] == "tab-1" and m["name"] == "clip.mp4"
             # Played as it is, as a Preview plays it: the window plays its sound alone.
             assert m["playback"]["file"] == str(clip) and m["playback"]["ready"]
-            # From a tab closed since, every window plays it.
+            # From a tab closed since, the one used most recently plays it, and only it.
             gone = {"x-jig-client": "tab-2"}
             ok(c.post("/api/media/play", json={"media": "clip.mp4"}, headers=gone))
-            assert heard(ws, "media")["window"] is None
+            assert heard(ws, "media")["window"] == "tab-1"
         # With no window open, nobody heard it.
         assert ok(c.post("/api/media/play", json={"media": "clip.mp4"}))["heard"] is False
         lines = [e["message"] for e in state(c).ops.log.entries if "“" in e["message"]]
         assert lines[-1] == "Played “clip.mp4”"
+
+
+def test_an_automations_media_plays_in_the_window_used_last(tmp_path):
+    """Q-6: from no window, in one: the tab opened or focused most recently that's still open."""
+    with client(tmp_path) as c:
+        make(_files(c) / "clip.mp4", *H264)
+
+        def played() -> str | None:
+            ok(c.post("/api/media/play", json={"media": "clip.mp4"}))
+            window = heard(one, "media")["window"]
+            assert heard(two, "media")["window"] == window  # one event, for one tab
+            return window
+
+        def use(ws, tab: str) -> None:
+            ws.send_text('{"type": "used"}')
+            for _ in range(200):  # the socket's message is handled beside the requests
+                if state(c).ops._last_used() == tab:
+                    return
+                time.sleep(0.01)
+            raise AssertionError(f"{tab} wasn't used")
+
+        with (
+            c.websocket_connect("/api/events?client=tab-1") as one,
+            c.websocket_connect("/api/events?client=tab-2") as two,
+        ):
+            assert played() == "tab-2"  # opened last
+            use(one, "tab-1")
+            assert played() == "tab-1"
+            use(two, "tab-2")
+            assert played() == "tab-2"
+        # With none open, none plays it.
+        assert state(c).ops._last_used() is None
 
 
 def test_media_without_sound_or_a_file_is_refused(tmp_path):
