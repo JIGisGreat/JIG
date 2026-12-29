@@ -26,6 +26,8 @@ How the kinds work:
 
 - **They combine with the tree's choice**: Workflows' tree with only Behaviours checked shows nothing. The trees' counts follow them.
 - **The funnel's label** says which kinds show: their names while there are one or two, else how many.
+- **A narrowed filter stays narrow.** The area keeps the kinds it shows (`kinds_shown`, nothing while that's every kind), so a kind added to JIG later is left out until it's ticked. Showing a resource from elsewhere, as the command palette does a font, ticks its kind.
+- **Filters saved up to 0.8.0** kept the kinds they hid, and are read once, as the area is (`assets/kind-filter.ts`). Such a filter knew the kinds up to the newest it names, in the order JIG gained them. One that hid most of those keeps to the rest of them; one that hid half or less, or all of them, shows the newer kinds too.
 - **All Kinds**, above them, turns every kind back on when any is off, and every kind off when none is, to turn on only the one or two wanted.
 - **With the filters in the header**, the checks are a toggle per kind, an icon each, after one for All Kinds.
 

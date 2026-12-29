@@ -1026,6 +1026,11 @@
 			"src/lib/editors/preferences/model-words.ts"
 		]
 	},
+	"A kind filter keeps to what you chose": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A kind of control’s colours, on the {side}, and its roundness; click one in the gallery to come here.": {
 		"used": [
 			"src/lib/editors/theme/ThemeFields.svelte"
@@ -35969,6 +35974,11 @@
 		]
 	},
 	"The Resource Manager’s 3D › Blender has Render with Blender, Export with Blender and Run Script in Blender: workflows that run your installed Blender in the background through Run Command, to render a .blend’s frames, save its scene as glTF, USD or OBJ and load it as Geometry, or run a Python script with bpy. Blender is an input, blender when it’s on the PATH; an agent asks before using one.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"The Resource Manager’s kind filter now keeps showing only the kinds you chose, so a kind JIG adds later stays out of it. In the Workflows workspace it shows Workflows and Behaviours alone again. A filter saved before is read the same way.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]

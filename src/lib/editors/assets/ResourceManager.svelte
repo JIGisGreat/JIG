@@ -135,17 +135,17 @@
                 <ProjectFilter checked={!!space.all_projects} onchange={(c) => (space.all_projects = c)} />
                 {#if filtersInHeader(area)}
                     <!-- In a row in the header, a toggle per kind, as Blender's header filters are. -->
-                    <Button size="xs" compact variant={rv.kinds_hidden.length ? 'ghost' : 'solid'} icon="lucide:list-checks" aria_label={t('All Kinds')} tooltip={rv.kinds_hidden.length ? tip('Show every kind') : tip('Hide every kind')} onclick={() => rv.toggleKinds()} />
+                    <Button size="xs" compact variant={rv.narrowed ? 'ghost' : 'solid'} icon="lucide:list-checks" aria_label={t('All Kinds')} tooltip={rv.narrowed ? tip('Show every kind') : tip('Hide every kind')} onclick={() => rv.toggleKinds()} />
                     {#each KINDS as k (k.kind)}
-                        {@const on = !rv.kinds_hidden.includes(k.kind)}
+                        {@const on = rv.kinds_shown.has(k.kind)}
                         <Button size="xs" compact variant={on ? 'solid' : 'ghost'} icon={k.icon} aria_label={t('Show {kind}', { kind: k.label })} tooltip={tip('Show {kind}', { kind: k.label })} onclick={() => rv.showKind(k.kind, !on)} />
                     {/each}
                 {:else}
                     <div class="rm-kinds" role="group" aria-label={t('Kinds')}>
-                        <Checkbox compact label={t('All Kinds')} tooltip={rv.kinds_hidden.length ? tip('Show every kind') : tip('Hide every kind')} checked={!rv.kinds_hidden.length} onchange={() => rv.toggleKinds()} />
+                        <Checkbox compact label={t('All Kinds')} tooltip={rv.narrowed ? tip('Show every kind') : tip('Hide every kind')} checked={!rv.narrowed} onchange={() => rv.toggleKinds()} />
                         <div class="rm-kinds-rule"></div>
                         {#each KINDS as k (k.kind)}
-                            <Checkbox compact label={k.label} checked={!rv.kinds_hidden.includes(k.kind)} onchange={(c) => rv.showKind(k.kind, c)} />
+                            <Checkbox compact label={k.label} checked={rv.kinds_shown.has(k.kind)} onchange={(c) => rv.showKind(k.kind, c)} />
                         {/each}
                     </div>
                 {/if}

@@ -39,12 +39,9 @@
               "modified"
             ],
             "unused": false,
-            "kinds_hidden": [
-              "agent",
-              "skill",
-              "prompt",
-              "dashboard",
-              "layout"
+            "kinds_shown": [
+              "workflow",
+              "behaviour"
             ],
             "column_widths": {
               "type": 119,

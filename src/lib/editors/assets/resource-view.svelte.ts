@@ -23,6 +23,7 @@ import { matches } from '#lib/utils/search.ts';
 import { dragLabel } from '#lib/utils/drag_image.ts';
 import { ALL, ASSET_DRAG_TYPE, catalogueAndChildren, library, RESOURCES_DRAG_TYPE, refreshLibrary, UNASSIGNED } from './library.svelte.ts';
 import { loadImages } from './images.svelte.ts';
+import { keepShown, readOldFilter, type KindFilter } from './kind-filter.ts';
 import { resourceActions } from './resource-menus.ts';
 import { deleteLabel, KINDS, nodeDrag, resourceTip, usage, type Resource, type ResourceKind } from './resources.svelte.ts';
 import { loadAssetLibraries } from './asset-libraries.svelte.ts';
@@ -50,7 +51,7 @@ export const ASSET_FILTERS = [
 	{ value: 'others', get label() { return t('Unmarked'); } }
 ];
 
-export interface ResourceSpace extends Record<string, unknown> {
+export interface ResourceSpace extends Record<string, unknown>, KindFilter {
 	/** `all`, `unassigned` or a catalogue id, within `kind`. */
 	catalogue:  string;
 	/** The tree the selection is in: `all` or a kind. */
@@ -77,8 +78,6 @@ export interface ResourceSpace extends Record<string, unknown> {
 	/** The collections' tree is shown, and the rows open in it (their paths). */
 	collections_open?: boolean;
 	collections_expanded?: string[];
-	/** The kinds the filter hides, whichever tree is chosen. */
-	kinds_hidden?: ResourceKind[];
 	/** The list's columns hidden; the name always shows. */
 	columns_hidden?: Column[];
 	/** The list's columns' widths, at Resolution Scale 1; the rest at their own. */
@@ -93,8 +92,14 @@ export const refreshResources = () => Promise.all([refreshLibrary(), refreshSave
 /** How many use it, once that's been read. */
 export const users = (r: Resource) => usage.users[r.key]?.length ?? 0;
 
-export const resourceSpace = (area: AreaLeaf) =>
-	area_space<ResourceSpace>(area, 'assets', () => ({ catalogue: ALL, query: '', tree: true, sidebar: true, expanded: [], selected: [] }));
+export function resourceSpace(area: AreaLeaf): ResourceSpace {
+	const space = area_space<ResourceSpace>(area, 'assets', () => ({ catalogue: ALL, query: '', tree: true, sidebar: true, expanded: [], selected: [] }));
+	// Here, so it's read however the area came: the layout, a saved workspace, a dashboard.
+	readOldFilter(space);
+	return space;
+}
+
+const every_kind = KINDS.map((k) => k.kind);
 
 /** Show a collection's items, and make it the window's active one where what's made can join it:
     in the window's project, or in none. */
@@ -140,9 +145,11 @@ export class ResourceView {
 
 	/** This install's resources, or an asset library's too (`space.library`). */
 	items = $derived(resourcesIn(this.space.library));
+	kinds_shown = $derived(new Set(this.space.kinds_shown ?? every_kind));
+	/** The kind filter leaves some kind out. */
+	narrowed = $derived(every_kind.some((k) => !this.kinds_shown.has(k)));
 	/** What the filters let through, for the trees' counts. */
-	kinds_hidden = $derived(this.space.kinds_hidden ?? []);
-	filtered = $derived(this.items.filter((r) => (this.asset_filter === 'all' || (this.asset_filter === 'assets') === r.asset) && (!this.unused || !users(r)) && !this.kinds_hidden.includes(r.kind) && shows(r.key, this.space.all_projects)));
+	filtered = $derived(this.items.filter((r) => (this.asset_filter === 'all' || (this.asset_filter === 'assets') === r.asset) && (!this.unused || !users(r)) && this.kinds_shown.has(r.kind) && shows(r.key, this.space.all_projects)));
 
 	// Its view options (docs/editors/window/toolbar-and-sidebar.md#view-options).
 	view = $derived(viewFor(this.area));
@@ -202,9 +209,8 @@ export class ResourceView {
 
 	/** The kinds shown, named while there are two or fewer. */
 	#kinds_label = $derived.by(() => {
-		const { kinds_hidden } = this;
-		if (!kinds_hidden.length) return '';
-		const kinds = KINDS.filter((k) => !kinds_hidden.includes(k.kind));
+		if (!this.narrowed) return '';
+		const kinds = KINDS.filter((k) => this.kinds_shown.has(k.kind));
 		if (!kinds.length) return t('No Kinds');
 		return kinds.length <= 2 ? kinds.map((k) => k.label).join(', ') : t(['{n} Kind', '{n} Kinds'], { n: kinds.length });
 	});
@@ -216,16 +222,17 @@ export class ResourceView {
 	resetFilters(): void {
 		this.space.assets = 'all';
 		this.space.unused = false;
-		this.space.kinds_hidden = [];
+		delete this.space.kinds_shown;
 	}
 
 	showKind(k: ResourceKind, show: boolean): void {
-		this.space.kinds_hidden = show ? this.kinds_hidden.filter((x) => x !== k) : [...this.kinds_hidden, k];
+		const others = [...this.kinds_shown].filter((x) => x !== k);
+		keepShown(this.space, show ? [...others, k] : others, every_kind);
 	}
 
 	/** Every kind back on when any is off, else every kind off, to turn on only one or two. */
 	toggleKinds(): void {
-		this.space.kinds_hidden = this.kinds_hidden.length ? [] : KINDS.map((k) => k.kind);
+		keepShown(this.space, this.narrowed ? every_kind : [], every_kind);
 	}
 
 	// ── The list's columns ───────────────────────────────────────────────────
