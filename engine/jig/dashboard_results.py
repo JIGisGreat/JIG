@@ -7,7 +7,8 @@ Everything empties the data folder they're in.
 
 The references they name (`image:<id>`, `media:<id>`…) are kept while they're kept: the cache's
 sweep reads these files with the dashboards' (`Operations._in_use`). `Operations` lets go of a
-form's when its switch goes off, it's removed, its dashboard is deleted or its next run fails
+form's when its switch goes off, its workflow is changed, it's removed, its dashboard is deleted
+or its next run fails
 (`operations/board_runs.py`).
 """
 
@@ -32,8 +33,8 @@ _newest: dict[tuple[Path, str], float] = {}
 
 
 class KeptResults:
-    """Each dashboard's kept results, `{placement id: {"outputs", "at"}}`, a file beside its
-    pictures."""
+    """Each dashboard's kept results, `{placement id: {"outputs", "at", "source"}}`, a file beside
+    its pictures. `source` is the workflow that gave them."""
 
     def __init__(self, store: DashboardStore) -> None:
         self.store = store
@@ -45,11 +46,11 @@ class KeptResults:
         found = read_json(self._path(did))
         return {k: v for k, v in found.items() if isinstance(v, dict) and "outputs" in v}
 
-    def keep(self, did: str, pid: str, outputs: dict[str, Any], at: float) -> None:
+    def keep(self, did: str, pid: str, outputs: dict[str, Any], at: float, source: str) -> None:
         """Keep a form's results over the last it kept."""
         with _held:
             kept = self.read(did)
-            kept[pid] = {"outputs": outputs, "at": at}
+            kept[pid] = {"outputs": outputs, "at": at, "source": source}
             self._write(did, kept)
 
     def newest(self, did: str, pid: str, queued_at: float) -> bool:

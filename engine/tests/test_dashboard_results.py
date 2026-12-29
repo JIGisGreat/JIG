@@ -13,6 +13,7 @@ from test_dashboards import make_dashboard
 from jig.sharing.kinds import JSON_VERSION
 
 IMAGE = "image:0123456789abcdef"
+SOURCE = "lib:addten:root"
 
 
 def form(keep: bool = True, pid: str = "f") -> dict:
@@ -85,16 +86,33 @@ def test_kept_results_go_with_the_switch_the_form_and_the_dashboard(tmp_path):
         assert not (deleted / "results.json").exists()
 
 
+def test_a_form_given_another_workflow_lets_go_of_the_first_ones(tmp_path):
+    with client(tmp_path) as c:
+        save(c, doc("addten", {"root": ADD_TEN}, name="Add Ten"))
+        save(c, doc("other", {"root": ADD_TEN}, name="Other"))
+        d = make_dashboard(c, placements=[form()])
+        run_form(c, d)
+        other = {**form(), "source": "lib:other:root"}
+        res = c.patch(f"/api/dashboards/{d['id']}", json={"placements": [other]})
+        assert res.status_code == 200, res.text
+        assert "kept" not in placed(c, d)["f"]
+        assert not results_file(tmp_path, d).exists()
+        # A run of the first, ending after the change, isn't kept either.
+        late = SimpleNamespace(status="succeeded", outputs={"y": 1}, queued_at=10**12)
+        state(c).ops._results_of(d["id"], "f", SOURCE, late)
+        assert "kept" not in placed(c, d)["f"]
+
+
 def test_a_failed_run_lets_go_of_them_and_a_stopped_one_leaves_them(tmp_path):
     with client(tmp_path) as c:
         ops = state(c).ops
         d = make_dashboard(c, placements=[form()])
-        ops.kept_results.keep(d["id"], "f", {"y": 1}, 0)
+        ops.kept_results.keep(d["id"], "f", {"y": 1}, 0, SOURCE)
         cancelled = SimpleNamespace(status="cancelled", outputs=None, queued_at=1)
-        ops._results_of(d["id"], "f", cancelled)
+        ops._results_of(d["id"], "f", SOURCE, cancelled)
         assert placed(c, d)["f"]["kept"]["outputs"] == {"y": 1}
         failed = SimpleNamespace(status="failed", outputs=None, queued_at=2)
-        ops._results_of(d["id"], "f", failed)
+        ops._results_of(d["id"], "f", SOURCE, failed)
         assert "kept" not in placed(c, d)["f"]
 
 
@@ -106,7 +124,7 @@ def test_an_older_run_ending_last_leaves_the_newer_ones_results(tmp_path):
         def ended(queued_at: float, y: int | None) -> None:
             status, outputs = ("failed", None) if y is None else ("succeeded", {"y": y})
             run = SimpleNamespace(status=status, outputs=outputs, queued_at=queued_at)
-            ops._results_of(d["id"], "f", run)
+            ops._results_of(d["id"], "f", SOURCE, run)
 
         ended(2, 2)
         ended(1, 1)
@@ -122,7 +140,7 @@ def test_the_sweep_keeps_what_kept_results_name_until_they_go(tmp_path):
     with client(tmp_path) as c:
         ops = state(c).ops
         d = make_dashboard(c, placements=[form()])
-        ops.kept_results.keep(d["id"], "f", {"picture": IMAGE}, 0)
+        ops.kept_results.keep(d["id"], "f", {"picture": IMAGE}, 0, SOURCE)
         assert IMAGE.removeprefix("image:") in ops.images_in_use()
         c.patch(f"/api/dashboards/{d['id']}", json={"placements": [form(False)]})
         assert IMAGE.removeprefix("image:") not in ops.images_in_use()
@@ -140,7 +158,7 @@ def test_a_widget_or_an_area_never_keeps_results_and_delete_everything_clears_th
         )
         shown = placed(c, d)
         assert shown["a"]["keep_results"] is False and shown["w"]["keep_results"] is False
-        state(c).ops.kept_results.keep(d["id"], "f", {"y": 1}, 0)
+        state(c).ops.kept_results.keep(d["id"], "f", {"y": 1}, 0, SOURCE)
         res = c.post("/api/delete-everything", json={"confirm": "delete everything"})
         assert res.status_code == 200, res.text
         assert not results_file(tmp_path, d).exists()
@@ -149,7 +167,7 @@ def test_a_widget_or_an_area_never_keeps_results_and_delete_everything_clears_th
 def test_an_export_leaves_them_out_and_an_import_over_the_dashboard_drops_them(tmp_path):
     with client(tmp_path) as c:
         d = make_dashboard(c, placements=[form()])
-        state(c).ops.kept_results.keep(d["id"], "f", {"y": 1}, 0)
+        state(c).ops.kept_results.keep(d["id"], "f", {"y": 1}, 0, SOURCE)
         pkg = unzipped(c.post("/api/export", json={"items": [d["key"]]}))
         assert "results.json" not in str(pkg.get("files")) and "kept" not in str(pkg["contents"])
         c.patch(f"/api/dashboards/{d['id']}", json={"name": "Changed"})  # so it replaces
