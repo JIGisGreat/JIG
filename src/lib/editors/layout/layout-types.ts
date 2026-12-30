@@ -132,6 +132,8 @@ export interface LayoutInfo {
 	/** Its preview picture, while it's an asset (docs/library/assets.md#previews). */
 	preview?: string;
 	updated: string;
+	/** The saved file's revision, which a save sends back as `expect`; not listed. */
+	revision?: string;
 	/** The project its data sources run in, a key; null for none (docs/library/projects.md#runs-carry-their-project). */
 	project: string | null;
 	/** As the Layout Editor has it, from its draft: changes go there (`editedLayout`). */

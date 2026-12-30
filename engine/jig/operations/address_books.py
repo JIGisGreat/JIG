@@ -19,15 +19,16 @@ from ..calendar.calendars import message
 from ..change_history import entry
 from ..contacts import KINDS, AddressBook, AddressBookStore, CardError, ContactStore, vcard
 from ..contacts.records import BIG_CARD, HISTORY_KEPT, content_aside
-from ..messages import Message
-from .base import Cause, Invalid, NotFound, OperationsBase, Unsent, describe, user
+from ..messages import Message, Numbered, quoted
+from .base import Cause, Invalid, NotFound, Unsent, describe, user
+from .deleted_books import DeletedBookOps
 from .errors import UNSENT
 
 # What an address book's settings may be changed to; its kind and address stay.
 CHANGEABLE = ("name", "colour", "icon", "refresh")
 
 
-class AddressBookOps(OperationsBase):
+class AddressBookOps(DeletedBookOps):
     # ── The stores ───────────────────────────────────────────────────────────
 
     @cached_property
@@ -81,6 +82,7 @@ class AddressBookOps(OperationsBase):
             out["unsent"] = len(b.deleted)
         out.pop("deleted", None)
         out.pop("sync_token", None)
+        out.pop("too_big", None)
         return out
 
     async def _book_counts(self) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
@@ -141,6 +143,8 @@ class AddressBookOps(OperationsBase):
             b = self.address_books.items[b.id]
         else:
             self.address_books.save(b)
+            if await self._bring_back(b):
+                self._contacts_changed(b.id, cause, "imported")
         self._book_changed(b, f"Created the address book “{b.name}”", cause, "created")
         self._join_made(cause, keys=[b.key])
         return await self.get_address_book(b.id)
@@ -163,7 +167,8 @@ class AddressBookOps(OperationsBase):
         if any(x.get("url") == b.url and x.get("what") == "contacts" for x in a.left_out):
             self.accounts.leave_out(a.id, b.url, b.name, out=False, what="contacts")
             self._changed("accounts", id=a.id)
-        return b.model_copy(update={"deleted": [], "sync_token": None, "fetched": None})
+        fresh = {"deleted": [], "too_big": {}, "sync_token": None, "fetched": None}
+        return b.model_copy(update=fresh)
 
     async def update_address_book(
         self, ref: str, changes: dict[str, Any], cause: Cause | None = None
@@ -198,6 +203,7 @@ class AddressBookOps(OperationsBase):
             with contextlib.suppress(LookupError):
                 self.accounts.leave_out(b.account, b.url, b.name, what="contacts")
                 self._changed("accounts", id=b.account)
+        await self._keep_deleted(b)
         with self._db():
             n = await self.contacts.delete_book(b.id)
         self.address_books.delete(b.id)
@@ -225,7 +231,14 @@ class AddressBookOps(OperationsBase):
 
     async def _take_in_cards(self, b: AddressBook, text: str, cause: Cause | None) -> dict:
         """Put a `.vcf` file's contacts in an address book, by UID, so what's there is updated
-        rather than doubled."""
+        rather than doubled. One too big (`vcard.MOST_FILE`), with too many contacts
+        (`MOST_CARDS`) or one contact too big (`MOST_CARD`) is refused, nothing taken in."""
+        if (n := vcard.counted(text)) > vcard.MOST_CARDS:
+            raise Invalid(
+                "It has {n} contacts, more than the {most} a file can import",
+                n=Numbered(n),
+                most=Numbered(vcard.MOST_CARDS),
+            )
         try:
             big = len(text) >= BIG_CARD  # read in a thread, so it doesn't hold up the engine
             cards = await asyncio.to_thread(vcard.parse, text) if big else vcard.parse(text)
@@ -247,6 +260,13 @@ class AddressBookOps(OperationsBase):
                 if not card.first("UID"):
                     card.lines.append(vcard.Line("UID", vcard.escaped(uid)))
                 text_of = card.text()
+                if (n := vcard.size(text_of)) > vcard.MOST_CARD:
+                    raise Invalid(
+                        "The contact {name} is {size} MB, more than the {most} MB a contact can be",
+                        name=quoted(vcard.named(card, uid)),
+                        size=Numbered(vcard.megabytes(n)),
+                        most=Numbered(vcard.megabytes(vcard.MOST_CARD)),
+                    )
                 row = had.get(uid)
                 try:
                     if row is None:
@@ -266,7 +286,9 @@ class AddressBookOps(OperationsBase):
                         continue
                 except CardError as e:
                     raise Invalid(
-                        "The contact {uid} can't be read: {error}", uid=repr(uid), error=e
+                        "The contact {name} can't be read: {error}",
+                        name=quoted(vcard.named(card, uid)),
+                        error=e,
                     ) from e
                 taken.add(new["ref"])
                 writes.append(self._contact_outgoing(b, new, row))
@@ -289,7 +311,11 @@ class AddressBookOps(OperationsBase):
         if not text.strip():
             if not str(path).strip():
                 raise Invalid("give the file to import, or vCard text")
+            found = self.file_info(path, cause)
+            self._not_too_big(found.get("size") or 0, found.get("name") or str(path))
             text = self.read_text_file(path, cause=cause).text
+        else:
+            self._not_too_big(vcard.size(text), "")
         counts = await self._take_in_cards(b, text, cause)
         where = f" from {self.path(path).name}" if str(path).strip() else ""
         self._done(
@@ -298,6 +324,24 @@ class AddressBookOps(OperationsBase):
             address_book={"id": b.id, "name": b.name},
         )
         return {"address_book": b.id, **counts}
+
+    @staticmethod
+    def _not_too_big(n: int, name: str) -> None:
+        if n <= vcard.MOST_FILE:
+            return
+        size, most = vcard.megabytes(n), vcard.megabytes(vcard.MOST_FILE)
+        if name:
+            raise Invalid(
+                "“{name}” is {size} MB, more than the {most} MB a contacts file can be",
+                name=name,
+                size=Numbered(size),
+                most=Numbered(most),
+            )
+        raise Invalid(
+            "The vCard text is {size} MB, more than the {most} MB that can be imported",
+            size=Numbered(size),
+            most=Numbered(most),
+        )
 
     async def contacts_text(self, ref: str, contacts: Any = None) -> str:
         """An address book's contacts as one `.vcf` text, by name; or the contacts named, by

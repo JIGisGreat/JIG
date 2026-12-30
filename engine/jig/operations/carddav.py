@@ -14,12 +14,13 @@ import time
 from typing import Any
 
 from .. import accounts, change_history
-from ..accounts.syncing import Adapter, Conflict, Unfinished
+from ..accounts.syncing import Adapter, Conflict, Dav, Unfinished
 from ..contacts import AddressBook, CardError, vcard
 from ..contacts.records import HISTORY_KEPT, content_aside
 from ..messages import Message, message_of
-from .base import Cause, Invalid, OperationsBase
+from .base import Cause, Invalid
 from .caldav import FIND_EVERY
+from .carddav_big import CardDavBigOps
 from .looping import step
 
 
@@ -27,7 +28,7 @@ def _key(book: str) -> str:
     return f"addressbook:{book}"
 
 
-class CardDavOps(OperationsBase):
+class CardDavOps(CardDavBigOps):
     # ── Changes in JIG, marked to send ───────────────────────────────────────
 
     def _contact_outgoing(
@@ -197,7 +198,11 @@ class CardDavOps(OperationsBase):
                     sent += 1
                 except Conflict:
                     conflicts += 1
-                    self._contact_conflict(b, gone.get("name") or "", "deleted")
+                    name = gone.get("name") or ""
+                    if await self._too_big_there(server, url, gone["href"]):
+                        self._say_too_big_to_delete(b, name)
+                    else:
+                        self._contact_conflict(b, name, "deleted")
                 done.append(gone["href"])
         finally:
             # Read again, as the calendars' are: what changed meanwhile stays.
@@ -211,12 +216,19 @@ class CardDavOps(OperationsBase):
             href = row.get("href") or server.new_href(url, row["uid"])
             etag = row.get("etag") if row.get("href") else None
             unfinished = None
+            # Left out for its size: a change can't be made over it, and waits, said once.
+            if row.get("href") in b.too_big:
+                self._say_too_big_to_change(b, row)
+                continue
             try:
                 href, etag = await server.put(url, href, row["vcf"], etag)
                 sent += 1
                 history = None
             except Conflict:
                 conflicts += 1
+                if await self._too_big_there(server, url, href):
+                    self._say_too_big_to_change(b, row)  # still to send: Not Synced
+                    continue
                 etag = row.get("etag")
                 history = self._contact_conflict(b, row, "changed")
             except Unfinished as e:  # kept where it was made, the rest sent next time
@@ -261,8 +273,24 @@ class CardDavOps(OperationsBase):
             gone = [h for h, r in by_href.items() if h not in got.etags and not r.get("pending")]
         else:
             gone = [h for h in got.removed if h in by_href]
-        wanted = [h for h, e in got.etags.items() if by_href.get(h, {}).get("etag") != e]
+        # Those left out for their size before, while they're on the server as they were.
+        big = {
+            h: e
+            for h, e in b.too_big.items()
+            if h not in got.removed and got.etags.get(h, None if got.full else e) == e
+        }
+        wanted = [
+            h for h, e in got.etags.items() if by_href.get(h, {}).get("etag") != e and h not in big
+        ]
         fetched = await server.fetch(url, wanted) if wanted else {}
+        for href in sorted(server.too_big & set(wanted)) if isinstance(server, Dav) else []:
+            self._contact_too_big(b, href, None)
+            big[href] = got.etags[href]
+        for href, (_, text) in list(fetched.items()):
+            if (n := vcard.size(text)) > vcard.MOST_CARD:
+                self._contact_too_big(b, href, vcard.megabytes(n))
+                big[href] = got.etags[href]
+                del fetched[href]
         writes, counts = await self._contacts_taken(b, fetched, by_href)
         for h in gone:
             if by_href[h].get("pending"):
@@ -275,6 +303,7 @@ class CardDavOps(OperationsBase):
         skipped = kept | stayed
         # One changed in JIG meanwhile waits for the next sync, as an event does (`caldav.py`).
         update: dict[str, Any] = {} if skipped else {"sync_token": got.token}
+        update["too_big"] = big
         if writes and not b.fetched:
             # Its new contacts are written in the version its server's are.
             versions = [w["version"] for w in writes]

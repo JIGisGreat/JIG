@@ -13,7 +13,7 @@
 
 <script lang="ts">
 
-    import { BaseEdge, type EdgeProps } from '@xyflow/svelte';
+    import type { EdgeProps } from '@xyflow/svelte';
     import { useEditor, useWorkflow } from './context.ts';
     import { slotPx } from './multi-input.ts';
     import { socketId } from './registry.svelte.ts';
@@ -28,19 +28,26 @@
         sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition
     }: EdgeProps = $props();
 
-    // Its two nodes: what follows depends on these, not on the whole list of nodes.
-    const from = $derived(editor.node(source));
-    const to   = $derived(editor.node(target));
+    // Its two nodes' data: what follows depends on these, not on the whole list of nodes, nor on
+    // where the nodes are, so moving 1,000 nodes doesn't look at every link again (QA-154).
+    const from_data = $derived(editor.nodeData(source));
+    const to_data   = $derived(editor.nodeData(target));
+    const from = $derived(from_data && { id: source, data: from_data });
+    const to   = $derived(to_data && { id: target, data: to_data });
+
+    const out_socket = $derived(editor.socketOf(from, sourceHandleId));
+    const in_socket  = $derived(editor.socketOf(to, targetHandleId));
 
     // Into a multi-input socket, each link ends at the middle of its own slot of the pill
     // (docs/editors/node-editor/nodes-and-links.md#multi-input-sockets); the handle's middle is the
-    // pill's.
-    const end_y = $derived.by(() => {
-        if (!targetHandleId || to?.data.ui.collapsed || !editor.socketOf(to, targetHandleId)?.input?.multi) return targetY;
+    // pill's. Apart from `targetY`, so a move only adds it.
+    const slot_offset = $derived.by(() => {
+        if (!targetHandleId || to?.data.ui.collapsed || !in_socket?.input?.multi) return 0;
         const links = editor.linksInto(target, targetHandleId);
         const k = links.findIndex((e) => e.id === id);
-        return k < 0 ? targetY : targetY + (k - (links.length - 1) / 2) * slotPx();
+        return k < 0 ? 0 : (k - (links.length - 1) / 2) * slotPx();
     });
+    const end_y = $derived(targetY + slot_offset);
 
     const path = $derived(noodlePath({ sourceX, sourceY, targetX, targetY: end_y, sourcePosition, targetPosition }));
 
@@ -52,8 +59,8 @@
     // Out of a zone's body, or a field where one can't go (docs/graph/fields.md#where-a-field-goes).
     const invalid = $derived(editor.zones.leaves(source, target) || editor.fields.refused.has(id));
 
-    const out_type = $derived(editor.socketOf(from, sourceHandleId)?.type);
-    const in_type = $derived(editor.socketOf(to, targetHandleId)?.type);
+    const out_type = $derived(out_socket?.type);
+    const in_type = $derived(in_socket?.type);
     const colour = $derived(out_type?.colour ?? 'var(--colour-text-secondary)');
 
     // Into an input that converts the value (an Integer into a Float), a gradient from one colour
@@ -81,14 +88,16 @@
     </defs>
 {/if}
 
-<BaseEdge
+<!-- Svelte Flow's BaseEdge, drawn here: its wider path, which takes the pointer, spreads its other
+     attributes, so moving 1,000 nodes set every attribute of every link at each step (QA-154). -->
+<path
     {id}
-    {path}
-    class="se {selected ? 'se--selected' : ''} {editor.insertTarget === id ? 'se--insert' : ''} {skipped ? 'se--skipped' : ''} {invalid ? 'se--invalid' : ''}"
+    d={path}
+    class="svelte-flow__edge-path se {selected ? 'se--selected' : ''} {editor.insertTarget === id ? 'se--insert' : ''} {skipped ? 'se--skipped' : ''} {invalid ? 'se--invalid' : ''}"
+    fill="none"
     style="--se-colour: {blend ? `url(#${gradient})` : colour}"
-    role="img"
-    aria-label={label}
 />
+<path d={path} stroke-opacity={0} stroke-width={20} fill="none" class="svelte-flow__edge-interaction" role="img" aria-label={label} />
 
 <style>
 

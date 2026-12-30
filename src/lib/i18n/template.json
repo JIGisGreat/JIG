@@ -4560,6 +4560,7 @@
 	},
 	"Another tab, an agent or a node saved “{name}” since you opened it. Overwrite replaces that version with yours; Reload shows that version and discards your unsaved changes.": {
 		"used": [
+			"src/lib/editors/layout/draft.svelte.ts",
 			"src/lib/graph/workflow/saving.ts"
 		]
 	},
@@ -8742,6 +8743,11 @@
 		]
 	},
 	"Contacts in sections and cards": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Contacts within limits": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -16391,6 +16397,16 @@
 			"src/lib/app/sharing.svelte.ts"
 		]
 	},
+	"Imported: {added}, {updated}.": {
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
+	"Importing contacts takes a file of up to 256 MB with up to 50,000 contacts, each up to 8 MB; a bigger one is refused, saying which limit it passed, and nothing in it is imported. Syncing an address book leaves out a contact over 8 MB on the server and says so in Info, and the rest still sync.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Imports": {
 		"used": [
 			"src/lib/editors/preferences/ImportsPage.svelte",
@@ -22686,6 +22702,11 @@
 			"src/lib/editors/contacts/ContactRows.svelte"
 		]
 	},
+	"No contacts were added or changed": {
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
 	"No contacts yet. New makes one; Import… reads a .vcf file.": {
 		"used": [
 			"src/lib/editors/contacts/ContactRows.svelte"
@@ -25961,6 +25982,7 @@
 	},
 	"Overwrite": {
 		"used": [
+			"src/lib/editors/layout/draft.svelte.ts",
 			"src/lib/graph/workflow/saving.ts"
 		]
 	},
@@ -26241,6 +26263,11 @@
 			"src/lib/editors/dashboard/params.svelte.ts",
 			"src/lib/editors/layout/BindingField.svelte",
 			"src/lib/editors/layout/edits.svelte.ts"
+		]
+	},
+	"Parameter Only": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"Parameter {n}": {
@@ -28599,6 +28626,7 @@
 	},
 	"Reload": {
 		"used": [
+			"src/lib/editors/layout/draft.svelte.ts",
 			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
 			"src/lib/editors/text/TextBody.svelte",
 			"src/lib/editors/text/TextEditor.svelte",
@@ -29283,7 +29311,7 @@
 	"Rename Parameter": {
 		"used": [
 			"src/lib/editors/dashboard/DashboardParameters.svelte",
-			"src/lib/editors/layout/LayoutPanel.svelte"
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"Rename Post": {
@@ -29367,6 +29395,11 @@
 			"src/lib/graph/workflow/steps.ts"
 		]
 	},
+	"Rename in Posts": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"Rename in place": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -29392,9 +29425,19 @@
 			"src/lib/app/editors.ts"
 		]
 	},
+	"Rename the field in posts too?": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"Rename the marker": {
 		"used": [
 			"src/lib/app/editors.ts"
+		]
+	},
+	"Rename the parameter anyway?": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"Rename the saved workspace; tabs added from it keep their names": {
@@ -29417,6 +29460,23 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Renamed parameters follow into posts": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Renamed the field in {n} post": {
+		"plural": "Renamed the field in {n} posts",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
+	"Renamed the field in {n} post.": {
+		"plural": "Renamed the field in {n} posts.",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"Rename…": {
 		"used": [
 			"src/lib/app/saved-workspaces.svelte.ts",
@@ -29424,6 +29484,11 @@
 		]
 	},
 	"Renaming a List’s field in the Layout tab renames it everywhere its items are already set: where the widget is shown or placed, a Page’s own list, and what a page was published with, so nothing loses its value. Other layouts open with unsaved changes follow it too, so saving one doesn’t bring the old name back. One Undo puts it all back, and nodes can do it too with Rename Item Field.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Renaming a web template’s parameter in the Layout tab offers to rename its field in every post drawn in the template, in every site, so each post keeps showing its value rather than listing it under Not in the template. A post that has a field of the new name already keeps its own. One Undo puts the parameter and the posts back, and nodes can do it too with Rename Post Field.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -31172,6 +31237,11 @@
 	"Save “{name}” first: the saved version is exported.": {
 		"used": [
 			"src/lib/app/exports.svelte.ts"
+		]
+	},
+	"Save “{template}” first: its saved copy still has a parameter named “{name}”": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"Saved": {
@@ -42740,6 +42810,11 @@
 			"engine/jig/operations/rendering.py"
 		]
 	},
+	"engine\u0004A parameter needs a name": {
+		"used": [
+			"engine/jig/operations/post_field_renames.py"
+		]
+	},
 	"engine\u0004A path can't hold a NUL character": {
 		"used": [
 			"engine/jig/files/refused.py"
@@ -44642,6 +44717,11 @@
 			"engine/jig/operations/updates.py"
 		]
 	},
+	"engine\u0004It has {n} contacts, more than the {most} a file can import": {
+		"used": [
+			"engine/jig/operations/address_books.py"
+		]
+	},
 	"engine\u0004It isn't YuNet, the only ONNX face detector JIG runs": {
 		"used": [
 			"engine/jig/runtimes/pytorch/face_parts.py"
@@ -45980,6 +46060,11 @@
 			"engine/jig/task_statuses.py"
 		]
 	},
+	"engine\u0004Posts are drawn in a Web Template: “{name}” is a {type}": {
+		"used": [
+			"engine/jig/operations/post_field_renames.py"
+		]
+	},
 	"engine\u0004Projects": {
 		"used": [
 			"engine/jig/nodes/library/projects.py"
@@ -47036,7 +47121,12 @@
 			"engine/jig/providers/base.py"
 		]
 	},
-	"engine\u0004The contact {uid} can't be read: {error}": {
+	"engine\u0004The contact {name} can't be read: {error}": {
+		"used": [
+			"engine/jig/operations/address_books.py"
+		]
+	},
+	"engine\u0004The contact {name} is {size} MB, more than the {most} MB a contact can be": {
 		"used": [
 			"engine/jig/operations/address_books.py"
 		]
@@ -47573,6 +47663,11 @@
 	"engine\u0004The username or password is wrong": {
 		"used": [
 			"engine/jig/account/account.py"
+		]
+	},
+	"engine\u0004The vCard text is {size} MB, more than the {most} MB that can be imported": {
+		"used": [
+			"engine/jig/operations/address_books.py"
 		]
 	},
 	"engine\u0004The values' precision, in place of KV Cache Type's": {
@@ -54117,6 +54212,11 @@
 			"engine/jig/mail/session.py"
 		]
 	},
+	"engine\u0004{url}'s list of contacts is over {most} MB, more than JIG reads": {
+		"used": [
+			"engine/jig/accounts/caldav.py"
+		]
+	},
 	"engine\u0004{user} isn't a user's name: letters, digits, dots, _ and -, not starting with -": {
 		"used": [
 			"engine/jig/ssh/authorized.py"
@@ -54344,9 +54444,15 @@
 			"engine/jig/search.py"
 		]
 	},
+	"engine\u0004“{layout}” has a parameter {name} already": {
+		"used": [
+			"engine/jig/operations/post_field_renames.py"
+		]
+	},
 	"engine\u0004“{layout}” has no parameter {name}": {
 		"used": [
-			"engine/jig/operations/item_fields.py"
+			"engine/jig/operations/item_fields.py",
+			"engine/jig/operations/post_field_renames.py"
 		]
 	},
 	"engine\u0004“{name}” can't be a data source": {
@@ -54593,6 +54699,11 @@
 	"engine\u0004“{name}” is subscribed, so its events can't be changed in JIG": {
 		"used": [
 			"engine/jig/operations/events.py"
+		]
+	},
+	"engine\u0004“{name}” is {size} MB, more than the {most} MB a contacts file can be": {
+		"used": [
+			"engine/jig/operations/address_books.py"
 		]
 	},
 	"engine\u0004“{name}” isn't a List: only a List's items have fields": {
@@ -68912,6 +69023,7 @@
 			"node:git.diff",
 			"node:git.switch",
 			"node:layouts.rename_item_field",
+			"node:sites.rename_post_field",
 			"node:themes.create"
 		]
 	},
@@ -77794,7 +77906,8 @@
 	},
 	"node\u0004Parameter": {
 		"used": [
-			"node:layouts.rename_item_field"
+			"node:layouts.rename_item_field",
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004Parameters": {
@@ -78583,6 +78696,7 @@
 			"node:sites.delete_tag",
 			"node:sites.list_posts",
 			"node:sites.published_posts",
+			"node:sites.rename_post_field",
 			"node:sites.rename_tag",
 			"node:sites.update"
 		]
@@ -80010,6 +80124,11 @@
 			"node:communication.rename_folder"
 		]
 	},
+	"node\u0004Rename Post Field": {
+		"used": [
+			"node:sites.rename_post_field"
+		]
+	},
 	"node\u0004Rename Saved Workspace": {
 		"used": [
 			"node:workspaces.rename"
@@ -80018,6 +80137,11 @@
 	"node\u0004Rename Tag": {
 		"used": [
 			"node:sites.rename_tag"
+		]
+	},
+	"node\u0004Rename a Web Template's parameter, and with it the record field that gives it in every\npost of every site drawn in the template, so each keeps its value under the new name. A post\nwhose field is keyed by the parameter's id needs nothing; one with a field of the new name\nalready keeps its own, and is skipped. From, when given, is the name the posts' fields were\nwritten for, for a parameter renamed before. Outputs the posts renamed and those skipped.": {
+		"used": [
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004Rename a catalogue; what's inside it moves with it. Outputs its new path.": {
@@ -80068,6 +80192,11 @@
 	"node\u0004Renames a List parameter's field, and in the values given it": {
 		"used": [
 			"node:layouts.rename_item_field"
+		]
+	},
+	"node\u0004Renames a Web Template's parameter, and its field in the posts drawn in it": {
+		"used": [
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004Renames a container": {
@@ -82273,6 +82402,7 @@
 			"node:sites.publish",
 			"node:sites.publish_post",
 			"node:sites.published_posts",
+			"node:sites.rename_post_field",
 			"node:sites.rename_tag",
 			"node:sites.schedule_post",
 			"node:sites.unpublish",
@@ -82379,6 +82509,7 @@
 		"used": [
 			"node:layouts.render",
 			"node:sharing.reset_import",
+			"node:sites.rename_post_field",
 			"node:system.stop_stack"
 		]
 	},
@@ -83958,6 +84089,7 @@
 			"node:prompts.get",
 			"node:prompts.update",
 			"node:sites.create",
+			"node:sites.rename_post_field",
 			"node:sites.update"
 		]
 	},
@@ -84526,6 +84658,11 @@
 		"used": [
 			"node:sites.create",
 			"node:sites.update"
+		]
+	},
+	"node\u0004The Web Template's key (layout:<id>)": {
+		"used": [
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004The a channel of in": {
@@ -87403,6 +87540,16 @@
 			"node:document.read_pdf"
 		]
 	},
+	"node\u0004The parameter's new name": {
+		"used": [
+			"node:sites.rename_post_field"
+		]
+	},
+	"node\u0004The parameter, by its id or its name": {
+		"used": [
+			"node:sites.rename_post_field"
+		]
+	},
 	"node\u0004The part of the id after the colon; empty: made": {
 		"used": [
 			"node:database.create_record"
@@ -87552,6 +87699,16 @@
 			"node:sites.publish_post",
 			"node:sites.schedule_post",
 			"node:sites.unpublish_post"
+		]
+	},
+	"node\u0004The posts whose new field was taken already": {
+		"used": [
+			"node:sites.rename_post_field"
+		]
+	},
+	"node\u0004The posts' old name; none, its own": {
+		"used": [
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004The posts' record ids": {
@@ -87742,6 +87899,11 @@
 		"used": [
 			"node:git.pull",
 			"node:git.push"
+		]
+	},
+	"node\u0004The renamed posts' ids": {
+		"used": [
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004The reply's length at most, in tokens; 0 isn't sent, so the model's own applies": {
@@ -89273,7 +89435,8 @@
 			"node:git.diff",
 			"node:layouts.rename_item_field",
 			"node:sites.move",
-			"node:sites.move_post"
+			"node:sites.move_post",
+			"node:sites.rename_post_field"
 		]
 	},
 	"node\u0004To Degrees": {
@@ -95461,6 +95624,12 @@
 			"src/lib/editors/contacts/contacts-view.svelte.ts"
 		]
 	},
+	"{n} contact added": {
+		"plural": "{n} contacts added",
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
 	"{n} container": {
 		"plural": "{n} containers",
 		"used": [
@@ -95630,6 +95799,12 @@
 			"src/lib/editors/video/VideoSidebar.svelte"
 		]
 	},
+	"{n} kept its own: it has a field of the new name.": {
+		"plural": "{n} kept their own: they have a field of the new name.",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"{n} layout": {
 		"plural": "{n} layouts",
 		"used": [
@@ -95792,6 +95967,12 @@
 			"src/lib/editors/layout/WidgetControl.svelte"
 		]
 	},
+	"{n} other has a field of the new name already and keeps its own.": {
+		"plural": "{n} others have a field of the new name already and keep their own.",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"{n} out of {max} stars": {
 		"used": [
 			"src/lib/components/RatingDisplay.svelte",
@@ -95837,6 +96018,18 @@
 		"plural": "{n} points",
 		"used": [
 			"src/lib/graph/preview-summary.ts"
+		]
+	},
+	"{n} post drawn in “{template}” keeps its value under the field “{from}”, and can’t take the name “{to}”: it’s a field JIG reads, or the post has one of that name already. Renaming the parameter leaves that value undrawn.": {
+		"plural": "{n} posts drawn in “{template}” keep their values under the field “{from}”, and can’t take the name “{to}”: it’s a field JIG reads, or the posts have one of that name already. Renaming the parameter leaves those values undrawn.",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
+	"{n} post drawn in “{template}” keeps its value under the field “{from}”. Rename the field there too, so the post keeps showing it?": {
+		"plural": "{n} posts drawn in “{template}” keep their values under the field “{from}”. Rename the field there too, so the posts keep showing them?",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"{n} post is drawn in it": {
@@ -96044,6 +96237,12 @@
 		"plural": "{n} tracked changes",
 		"used": [
 			"src/lib/editors/document/as-markdown.ts"
+		]
+	},
+	"{n} updated": {
+		"plural": "{n} updated",
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
 		]
 	},
 	"{n} waiting": {
@@ -96672,6 +96871,7 @@
 	},
 	"“{name}” changed elsewhere": {
 		"used": [
+			"src/lib/editors/layout/draft.svelte.ts",
 			"src/lib/graph/workflow/saving.ts"
 		]
 	},
@@ -96907,6 +97107,7 @@
 	},
 	"“{name}” was changed elsewhere, so it wasn't saved. Save it to choose between that version and yours.": {
 		"used": [
+			"src/lib/editors/layout/draft.svelte.ts",
 			"src/lib/graph/workflow/saving.ts"
 		]
 	},
@@ -96998,6 +97199,11 @@
 	"“{site}”’s {type}": {
 		"used": [
 			"src/lib/editors/sites/site-uses.ts"
+		]
+	},
+	"“{template}” has a parameter named “{name}” already": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"“{text}” isn’t a number, so the value stays {value}": {

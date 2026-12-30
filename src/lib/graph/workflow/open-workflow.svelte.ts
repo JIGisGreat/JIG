@@ -12,7 +12,7 @@ import { GraphDoc } from '../editor.svelte.ts';
 import { registry } from '../registry.svelte.ts';
 import { RunState, type MovedSeed } from '../run.svelte.ts';
 import type { DocGroup, WorkflowDoc } from '../types.ts';
-import { changeKey, reachable, stepName } from './steps.ts';
+import { changeKey, reachable, reentry, stepName } from './steps.ts';
 import { runKey, sameRun, type RunShape } from './run-shape.ts';
 import { saveWorkflow } from './saving.ts';
 
@@ -224,13 +224,17 @@ export class Workflow {
 		this.committed = key;
 		this.committedDoc = after;
 		const what = name === undefined ? stepName(before, after) : { name, deletes: false };
+		const enter = reentry(this.doc, before);
 		history.push({
 			name: what.name,
 			deletes: what.deletes,
 			workflow: this.id,
 			where: () => this.name,
 			undo: () => this.restore(before),
-			redo: () => this.restore(after)
+			redo: () => {
+				this.restore(after);
+				enter();
+			}
 		});
 	}
 

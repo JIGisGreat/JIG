@@ -45,7 +45,8 @@ export class Grab {
 		const dx = axis === 'y' ? 0 : (pointer.x - from.x) / zoom;
 		const dy = axis === 'x' ? 0 : (pointer.y - from.y) / zoom;
 		const grid = this.grid();
-		const snap = (v: number, moved: boolean) => (moved && viewFor(area).snap ? Math.round(v / grid) * grid : v);
+		const snapping = viewFor(area).snap;
+		const snap = (v: number, moved: boolean) => (moved && snapping ? Math.round(v / grid) * grid : v);
 		editor.nodes = editor.nodes.map((n) => {
 			const p = start.get(n.id);
 			return p ? { ...n, position: { x: snap(p.x + dx, axis !== 'y'), y: snap(p.y + dy, axis !== 'x') } } : n;

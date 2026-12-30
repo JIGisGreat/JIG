@@ -2,6 +2,7 @@
    for unsaved changes, and what each undo step is called
    (docs/editors/window/saving-and-undo.md#undo). */
 
+import type { GraphDoc } from '../editor.svelte.ts';
 import type { DocGroup, WorkflowDoc } from '../types.ts';
 import type { Stroke } from '#lib/app/annotate/strokes.ts';
 import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -154,4 +155,22 @@ function whatChanged(a: WorkflowDoc, b: WorkflowDoc): string {
 	if (annotated) return annotated;
 	const order = ['Change Value', 'Change Items', 'Change Interface', 'Mark as Asset', 'Clear Asset', 'Change Asset', 'Rename Group', 'Toggle Mute', 'Frame', 'Reorder Links', 'Toggle Node Preview', 'Toggle Node Panel', 'Change Node', 'Resize Node', 'Move'];
 	return order.find((n) => changed.has(n)) ?? 'Edit';
+}
+
+/** For redo (undoing leaves a group the step made, as the group goes): each area that's in one,
+    as when Ctrl+G entered it, is taken back in, if it's still where undo left it
+    (docs/editors/window/saving-and-undo.md#undo). Call as the step is made; returns what redo
+    calls once the groups are back. */
+export function reentry(doc: GraphDoc, before: WorkflowDoc): () => void {
+	const made = [...doc.views].flatMap((view) => {
+		const path = view.path;
+		const at = path.findIndex((p, i) => i > 0 && !before.groups[path[i - 1].group]?.nodes.some((n) => n.id === p.instance));
+		return at > 0 ? [{ view, path, at }] : [];
+	});
+	return () => {
+		for (const { view, path, at } of made) {
+			const here = view.path;
+			if (doc.views.has(view) && here.length === at && here.every((p, i) => p.instance === path[i].instance)) view.path = doc.validPath(path);
+		}
+	};
 }

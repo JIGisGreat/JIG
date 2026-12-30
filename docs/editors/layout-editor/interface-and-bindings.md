@@ -12,6 +12,8 @@ A widget's interface is what it takes and gives where it's placed, as a group's 
 - **Outputs:** values it gives, typed the same way, with a name and a description. Each is bound to what it gives, as a property is ([Bindings](#bindings)): what a control holds, a data source's output, a parameter or a typed value. Unbound, it gives nothing.
 - **Events:** that something happened in it: one of a control's events (a Button's Press), or a data source's run finishing. They're a list of their own rather than outputs of an event type, since an event carries no value: it can only be wired to something that runs, and a value only to an input.
 
+**Renaming a Web Template's parameter** in the Layout tab offers to rename the field that gives it in the posts drawn in the template, when some post keeps its value by the old name ([editors/sites](../sites/list-and-sidebar.md#renaming-a-parameter)).
+
 A dashboard wires outputs and events to its other placements ([dashboard/apps.md](../dashboard/apps.md)). Removing a control or a data source unbinds an output that gave it, and unsets an event that named it: the event never happens, but it stays, with what's wired to it. A widget saved before version 4 has neither.
 
 ## List parameters
@@ -67,7 +69,7 @@ A Web Template's parameter is given values by every Page and Web Template drawn 
 - A **record without the field**, text items, and a list given as text.
 - A **record with the new name already**: its new field is the one read, and the old is kept, read by nothing, so renaming back puts every record back as it was.
 - **View state**: a Widget area's values and a dashboard's parameters' values, which are the area's; a chat's widget, kept as it was shown; what spans pages, worked out again each time.
-- A **post's** records, which are its own, and an **Item binding** of a Repeat over another list, or outside any Repeat.
+- A **post's** records, which are its own, and an **Item binding** of a Repeat over another list, or outside any Repeat. A Web Template's parameter renamed is offered to its posts' fields instead ([editors/sites](../sites/list-and-sidebar.md#renaming-a-parameter)).
 
 #### Item bindings
 

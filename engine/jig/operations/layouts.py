@@ -8,7 +8,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from .. import layouts
+from .. import layouts, revisions
 from ..compiler import errors_in
 from ..document import Asset
 from ..messages import Message, why_missing
@@ -40,6 +40,8 @@ class LayoutOps(OperationsBase):
         if targets:
             for s in out["sources"]:
                 s["target"] = self.data_source_target(s)
+            # What a draft's save sends back as `expect`.
+            out["revision"] = revisions.of_file(self.layouts.path(w.id))
         return out
 
     def layout_target(self, key: str) -> dict[str, Any]:
@@ -208,7 +210,11 @@ class LayoutOps(OperationsBase):
         return done
 
     def update_layout(
-        self, ref: str, changes: dict[str, Any], cause: Cause | None = None
+        self,
+        ref: str,
+        changes: dict[str, Any],
+        cause: Cause | None = None,
+        expect: str | None = None,
     ) -> dict[str, Any]:
         """Change a layout: its type, name, description, catalogue, icon, size (`w`, `h`, and `fit`:
         its height fitted where it's placed rather than `h` rows), `page` (a fixed-size page's
@@ -222,8 +228,14 @@ class LayoutOps(OperationsBase):
         site's) and `side`
         (light or dark), its `surface` (Background and Padding, as bindings), the `project` its
         data sources run in (a key, or null for none), or asset metadata (`asset`: false clears
-        it, true or an object marks it)."""
-        w = self._layout(ref)
+        it, true or an object marks it). With `expect`, a layout written since that revision is
+        refused (docs/architecture/operations/how-it-works.md#whole-document-writes)."""
+        with revisions.held:  # read, checked and written together
+            w = self._layout(ref)
+            revisions.check(expect, self.layouts.path(w.id), w.name)
+            return self._update_layout(w, changes, cause)
+
+    def _update_layout(self, w: layouts.Layout, changes: dict, cause: Cause | None) -> dict:
         data = w.model_dump(mode="json")
         changes = named(dict(changes or {}), w.name)
         if "asset" in changes:

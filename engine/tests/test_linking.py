@@ -138,6 +138,41 @@ def test_changes_are_heard_and_linked_a_moment_later(tmp_path):
             time.sleep(0.1)
 
 
+def test_a_change_to_some_tasks_links_only_those_and_their_subtasks(tmp_path):
+    """A change, a move and a delete name their tasks, which are linked again with their
+    subtasks, not their whole lists (QA-155): another task's record, put out of date here, is
+    left as it is."""
+    with app_client(tmp_path) as c:
+        ops = state(c).ops
+        work = ops.create_task_list({"name": "Work"})["id"]
+        top, other = (t["id"] for t in ops.create_tasks([{"title": "Top"}, {"title": "Other"}]))
+        sub = ops.create_task({"title": "Sub", "parent": top})["id"]
+        deep = ops.create_task({"title": "Deep", "parent": sub})["id"]
+        relink(c, **{"*": [None]})
+        db = ops.database
+        call(c, db.one, "root", f"UPDATE task:`{other}` SET title = 'Stale'", {})
+        soon: list[tuple] = []
+        real = ops._link_soon
+        ops._link_soon = lambda kind, *keys: (soon.append((kind, *keys)), real(kind, *keys))
+        ops.update_task(top, {"title": "Moved", "list": work})
+        assert soon == [("task", top), ("task", top)]  # announced for each list
+        relink(c, task=[top])
+        records, edges = stand_ins(c), graph(c)
+        assert records[f"task:{top}"]["title"] == "Moved"
+        assert records[f"task:{other}"]["title"] == "Stale"
+        lst = f"task_list:{work}"
+        assert {("in_list", f"task:{x}", lst) for x in (top, sub, deep)} <= edges
+        mine = ("in_list", f"task:{other}", "task_list:inbox")
+        assert {e for e in edges if e[2] == "task_list:inbox"} == {mine}
+        ops.delete_task(top)
+        relink(c, task=[top])
+        records, edges = stand_ins(c), graph(c)
+        assert not {f"task:{x}" for x in (top, sub, deep)} & set(records)
+        assert {e for e in edges if e[0] in ("in_list", "subtask_of")} == {mine}
+        assert soon[-1] == ("task", top)
+        assert records[f"task:{other}"]["title"] == "Stale"
+
+
 def test_collections_are_held_by_the_projects_and_collections_theyre_in(tmp_path):
     """A collection is in its parents by its own `parents`, so it owns the `holds` from them:
     a parent's change leaves them, and the collection's makes them again."""

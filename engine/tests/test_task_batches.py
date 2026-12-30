@@ -3,6 +3,9 @@ one request, one write per list and one entry in the log."""
 
 from __future__ import annotations
 
+import json
+import time
+
 from helpers import state
 from test_automations import app_client
 from test_tasks import titles
@@ -124,32 +127,65 @@ def test_update_tasks_and_delete_tasks_nodes(tmp_path):
 
 def test_a_big_batch_goes_through_each_list_once(tmp_path, monkeypatch):
     """Changing, deleting or making thousands of tasks in a list of thousands looks each task up
-    in the batch's own index, and works out the list's subtasks once, rather than going through
-    the list for each task (QA-155): 10,000 tasks took 18 s to delete half of."""
-    from jig.operations import task_batches
+    in the batch's own index, and works out the subtasks once, rather than going through the list
+    for each task (QA-155): 10,000 tasks took 18 s to delete half of. Writing the list makes the
+    text of only the tasks changed."""
+    from jig import task_store
     from jig.tasks import TaskList
 
-    calls = {"index": 0, "children": 0, "put": 0}
+    calls = {"index": 0, "children": 0, "subtree": 0, "_task_text": 0}
 
-    def counted(name, cls):
-        real = getattr(cls, name)
+    def counted(name, owner):
+        real = getattr(owner, name)
 
         def call(*args, **kwargs):
             calls[name] += 1
             return real(*args, **kwargs)
 
-        monkeypatch.setattr(cls, name, call)
+        monkeypatch.setattr(owner, name, call)
 
     with app_client(tmp_path) as c:
         top = made(c, *(f"t{i}" for i in range(300)))
         subs = [{"title": f"s{i}", "parent": t["id"]} for i, t in enumerate(top[:100])]
         c.post("/api/tasks", json=subs)
-        counted("index", TaskList)
-        counted("children", TaskList)
-        counted("put", task_batches._Lists)
+        for name in ("index", "children", "subtree"):
+            counted(name, TaskList)
+        counted("_task_text", task_store)
         done = c.patch("/api/tasks", json=[{"id": t["id"], "status": "done"} for t in top])
-        assert len(done.json()) == 300 and calls == {"index": 0, "children": 0, "put": 1}
+        assert len(done.json()) == 300 and calls == counts(0, 300)
         gone = state(c).ops.delete_tasks([t["id"] for t in top[:200]])
-        assert len(gone) == 300 and calls == {"index": 0, "children": 1, "put": 2}
+        assert len(gone) == 300 and calls == counts(0, 300)
         c.post("/api/tasks", json=[{"title": f"n{i}"} for i in range(300)])
-        assert calls == {"index": 0, "children": 1, "put": 3} and len(titles(c)) == 400
+        assert calls == counts(0, 600) and len(titles(c)) == 400
+        c.patch(f"/api/tasks/{top[250]['id']}", json={"title": "One"})
+        assert calls == counts(0, 601)
+
+
+def counts(walks: int, texts: int) -> dict[str, int]:
+    return {"index": walks, "children": walks, "subtree": walks, "_task_text": texts}
+
+
+def test_moving_thousands_of_tasks_at_once_stays_quick(tmp_path):
+    """Each move went through its list several times, so moving thousands was quadratic: 2,000
+    moves in a list of 10,000 took 14 s (QA-155). Moved to another list with their subtasks,
+    before a task, and under another, in one batch."""
+    with app_client(tmp_path) as c:
+        ops = state(c).ops
+        top = [t["id"] for t in ops.create_tasks([{"title": f"t{i}"} for i in range(3000)])]
+        kids = [{"title": f"s{i}", "parent": t} for i, t in enumerate(top[:1000])]
+        subs = [t["id"] for t in ops.create_tasks(kids)]
+        work = ops.create_task_list({"name": "Work"})["id"]
+        moves = [{"id": t, "list": work} for t in top[:1000]]
+        moves += [{"id": t, "before": top[1000]} for t in top[2000:2999]]
+        moves += [{"id": t, "parent": top[2999]} for t in top[1000:2000]]
+        started = time.monotonic()
+        assert len(ops.update_tasks(moves)) == 2999
+        assert time.monotonic() - started < 10  # 0.7 s on the machine it was written on
+        lists = ops.tasks.lists
+        pairs = zip(top[:1000], subs, strict=True)
+        assert [t.id for t in lists[work].tasks] == [x for pair in pairs for x in pair]
+        assert [t.id for t in lists["inbox"].tasks] == [*top[2000:], *top[1000:2000]]
+        assert {t.parent for t in lists["inbox"].tasks[1000:]} == {top[2999]}
+        assert {t.parent for t in lists[work].tasks[1::2]} == set(top[:1000])
+        stored = json.loads((ops.paths.tasks / f"{work}.json").read_text())
+        assert [t["id"] for t in stored["tasks"]] == [t.id for t in lists[work].tasks]

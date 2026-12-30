@@ -6,7 +6,7 @@ import { bigWidgetLabel } from './layout.mjs';
 import { DENSE_ACTIONS } from './dense.mjs';
 import { posted, thousand } from './imports.mjs';
 import { siteView, sitesShown } from './sites.mjs';
-import { bigGraphShown, browse, openBigGraph, switchArea, visibleNode } from './app.mjs';
+import { bigGraphShown, browse, centre, openBigGraph, switchArea, visibleNode } from './app.mjs';
 
 /** Each action: what it needs seeded, getting ready, and the action itself. */
 export const ACTIONS = {
@@ -111,6 +111,50 @@ export const ACTIONS = {
 			await page.waitForTimeout(500);
 		},
 		act: (page) => page.mouse.up()
+	},
+	/** Hiding the unused sockets of every node (Ctrl+H), as the graph measurement has it: Big
+	    Graph panned and zoomed, every node selected, those in view on the page. */
+	hide: {
+		seeds: ['graph'],
+		ready: async (page) => {
+			await openBigGraph(page);
+			await page.waitForTimeout(1500);
+			const { x, y } = await centre(page);
+			await page.mouse.move(x, y);
+			await page.mouse.down({ button: 'middle' });
+			for (let i = 0; i < 60; i++) await page.mouse.move(x + i * 4, y + i * 2);
+			await page.mouse.up({ button: 'middle' });
+			for (let i = 0; i < 20; i++) await page.mouse.wheel(0, i < 10 ? 100 : -100);
+			await page.waitForTimeout(500);
+			await page.mouse.move(x, y);
+			await page.keyboard.press('a');
+			console.log(`  ${await page.locator('.svelte-flow__node').count()} nodes on the page`);
+			await page.waitForTimeout(500);
+		},
+		act: (page) => page.keyboard.press('Control+h')
+	},
+	/** Showing them again (Ctrl+H). */
+	show: {
+		seeds: ['graph'],
+		ready: async (page) => {
+			await ACTIONS.hide.ready(page);
+			await ACTIONS.hide.act(page);
+			await page.waitForTimeout(1000);
+		},
+		act: (page) => page.keyboard.press('Control+h')
+	},
+	/** The Resource Manager's tiles from 256 px to 64, with what the whole run has in it: 500
+	    images, 300 prompts, skills and workflows, and 200 agents (F2bq). */
+	tiles: {
+		seeds: ['images', 'library', 'workflows', 'agents'],
+		ready: async (page) => {
+			await switchArea(page, 'Node Editor', 'Resource Manager');
+			await page.locator('label[data-tooltip="Thumbnails"]').first().click();
+			await page.getByRole('listbox', { name: 'Resources' }).waitFor();
+			await tileSize(page).fill('4');
+			await page.waitForTimeout(1500);
+		},
+		act: (page) => tileSize(page).fill('2')
 	},
 	leave: {
 		seeds: ['graph'],
@@ -243,6 +287,8 @@ export const ACTIONS = {
 		}
 	}
 };
+
+const tileSize = (page) => page.getByRole('toolbar', { name: 'Resource Manager header' }).first().getByRole('slider', { name: 'Thumbnail size' });
 
 const paletteField = (page) => page.getByRole('dialog', { name: 'Command Palette' }).getByRole('combobox', { name: 'Search', exact: true });
 

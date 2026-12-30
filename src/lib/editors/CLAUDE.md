@@ -214,7 +214,7 @@ docs/editors/layout-editor/README.md, type id `layout`. A layout has a `type` (`
 - `layout-menu.ts`: a layout's right-click items (`layoutItems`; Render… `render-layout.ts`), both editors' browsers' and the Layout menu's. `layout-browser.ts` is the Layout Editor's browser.
 - `component-selection.svelte.ts`: the editor's selected components (a `Picking`), the toolbar's rows with folded containers' hidden (`shownRows`), and what acts on them, every selected at once: `component-menu.ts`'s items, the right-click's and the toolbar's buttons alike, over `edits.svelte.ts`'s many-at-once edits (`canMove`, `moveComponents`, …); Duplicate's and a page's copies are `copies.ts` (tested beside it).
 - `LayoutEmpty.svelte`: the canvas without a layout to draw: the layouts to choose from; New makes one (`createOfType`).
-- `ComponentTree.svelte`: the toolbar. `ComponentPanel.svelte` / `DataPanel.svelte` / `LayoutPanel.svelte`: the sidebar's tabs; outputs and events `OutputsSection.svelte`, Item Fields `ListFieldsSection.svelte`, renames `field-rename.svelte.ts`. `BindingField.svelte`: one binding.
+- `ComponentTree.svelte`: the toolbar. `ComponentPanel.svelte` / `DataPanel.svelte` / `LayoutPanel.svelte`: the sidebar's tabs; outputs and events `OutputsSection.svelte`, Item Fields `ListFieldsSection.svelte`, renames `field-rename.svelte.ts`, `parameter-rename.svelte.ts`. `BindingField.svelte`: one binding.
 
 ### Text, pictures and backgrounds
 

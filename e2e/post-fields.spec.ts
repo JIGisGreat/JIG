@@ -1,6 +1,7 @@
 /* A post's own fields (docs/library/sites/posts.md#what-spans-pages): what its lists show of them
    on a page published for real, a picture as its copy in the site, and their fields in the Sites
-   editor's sidebar (docs/editors/sites/list-and-sidebar.md#the-templates-fields). */
+   editor's sidebar (docs/editors/sites/list-and-sidebar.md#the-templates-fields), renamed with
+   the template's parameter (#renaming-a-parameter). */
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -94,4 +95,132 @@ test('a list shows a post’s picture as its published copy, and the sidebar edi
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
 	}
+});
+
+test('renaming a template’s parameter offers to rename its posts’ fields, one undo step', async ({ page }) => {
+	const made = async (url: string, data: unknown) => {
+		const res = await page.request.post(url, { data: data as object });
+		expect(res.ok(), await res.text()).toBe(true);
+		return res.json();
+	};
+	const template = await made('/api/layouts', { type: 'web_template', name: 'Recipe', parameters: [{ id: 'sub', name: 'Subtitle', type: 'string' }] });
+	const site = await made('/api/sites', { name: 'Kitchen', template: template.key });
+	const { id: soup } = await made('/api/database/records', { table: site.posts, data: { title: 'Soup', subtitle: 'Hot' } });
+	const { id: stew } = await made('/api/database/records', { table: site.posts, data: { title: 'Stew', subtitle: 'Old', strapline: 'Mine' } });
+	// Matched by name, though not as the sidebar would write it: undo gives it back as it was.
+	const { id: pie } = await made('/api/database/records', { table: site.posts, data: { title: 'Pie', Sub_Title: 'Sweet' } });
+	const record = async (rid: string) => (await (await page.request.get(`/api/database/record?id=${encodeURIComponent(rid)}`)).json()) as Record<string, unknown>;
+	const saved = async () => ((await (await page.request.get(`/api/layouts/${encodeURIComponent(template.key)}`)).json()) as { parameters: { name: string }[] }).parameters[0].name;
+
+	await openLayout(page);
+	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
+	await page.getByRole('menuitem', { name: 'Layout Editor', exact: true }).click();
+	await page.getByRole('button', { name: 'Browse layouts' }).click();
+	await page.getByRole('menuitem', { name: 'Recipe', exact: true }).click();
+	await page.getByRole('complementary', { name: 'Sidebar' }).getByRole('tab', { name: 'Layout', exact: true }).click();
+	const unsaved = page.getByRole('toolbar', { name: 'Layout Editor header' }).getByRole('img', { name: 'Unsaved changes' });
+	const rename = async (from: string, to: string) => {
+		const name = page.locator('.wp-param').getByRole('textbox', { name: 'Name', exact: true });
+		// The parameter's section stays open once opened.
+		if (!(await name.isVisible())) await page.locator('.wp').getByText(`${from} (String)`, { exact: true }).click();
+		await name.fill(to);
+		await name.press('Enter');
+	};
+
+	// Asked, it renames the parameter and the field in the posts that keep it by name; the one
+	// with a field of the new name already keeps its own.
+	await rename('Subtitle', 'Strapline');
+	const dialog = page.getByRole('dialog');
+	await expect(dialog.getByText('2 posts drawn in “Recipe” keep their values under the field “Subtitle”.', { exact: false })).toBeVisible();
+	await expect(dialog.getByText('1 other has a field of the new name already and keeps its own.', { exact: false })).toBeVisible();
+	// One the engine refuses renames nothing, and the field shows the old name again.
+	const refuse = /\/post-fields\/rename$/;
+	await page.route(refuse, (route) => route.fulfill({ status: 409, json: { detail: 'Not now' } }));
+	await dialog.getByRole('button', { name: 'Rename in Posts' }).click();
+	await expect(page.locator('.wp-param').getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Subtitle');
+	expect(await saved()).toBe('Subtitle');
+	await page.unroute(refuse);
+	await rename('Subtitle', 'Strapline');
+	await dialog.getByRole('button', { name: 'Rename in Posts' }).click();
+	await expect.poll(async () => (await record(soup)).strapline).toBe('Hot');
+	expect('subtitle' in (await record(soup))).toBe(false);
+	expect(await record(pie)).toMatchObject({ strapline: 'Sweet' });
+	expect(await record(stew)).toMatchObject({ subtitle: 'Old', strapline: 'Mine' });
+	expect(await saved()).toBe('Strapline');
+	await expect(page.getByText('Renamed the field in 2 posts. 1 kept its own: it has a field of the new name.')).toBeVisible();
+	await expect(unsaved).toHaveCount(0);
+
+	// One undo puts the parameter and the posts back, each field as it was.
+	await page.getByRole('toolbar', { name: 'Top bar' }).getByRole('button', { name: 'Edit', exact: true }).click();
+	await page.getByRole('menuitem', { name: /^Undo Rename Parameter/ }).click();
+	await expect.poll(async () => (await record(soup)).subtitle).toBe('Hot');
+	const back = await record(pie);
+	expect(back.Sub_Title).toBe('Sweet');
+	expect('strapline' in back || 'subtitle' in back).toBe(false);
+	expect(await saved()).toBe('Subtitle');
+
+	// Parameter Only leaves the posts as they are, the rename the draft's to save.
+	await rename('Subtitle', 'Tagline');
+	await dialog.getByRole('button', { name: 'Parameter Only' }).click();
+	await expect(unsaved).toHaveCount(1);
+	expect(await saved()).toBe('Subtitle');
+	expect((await record(soup)).subtitle).toBe('Hot');
+
+	// A draft changed by a rename in this window saves as before; one whose template was saved
+	// elsewhere since asks.
+	await rename('Tagline', 'Strapline');
+	await dialog.getByRole('button', { name: 'Rename in Posts' }).click();
+	await expect.poll(async () => (await record(soup)).strapline).toBe('Hot');
+	const save = async () => {
+		await page.locator('.wp').getByText('Parameters', { exact: false }).first().click();
+		await page.keyboard.press('Control+s');
+	};
+	await rename('Strapline', 'Kicker');
+	await dialog.getByRole('button', { name: 'Parameter Only' }).click();
+	await save();
+	await expect(unsaved).toHaveCount(0);
+	expect(await saved()).toBe('Kicker');
+	await rename('Kicker', 'Lede');
+	await expect(unsaved).toHaveCount(1);
+	const changed = await page.request.patch(`/api/layouts/${encodeURIComponent(template.key)}`, { data: { description: 'From elsewhere' } });
+	expect(changed.ok()).toBe(true);
+	await save();
+	await expect(dialog.getByText('“Recipe” changed elsewhere')).toBeVisible();
+	await dialog.getByRole('button', { name: 'Reload' }).click();
+	await expect(unsaved).toHaveCount(0);
+	expect(await saved()).toBe('Kicker');
+});
+
+test('a parameter renamed to another’s name is refused, and one no post can take is asked about', async ({ page }) => {
+	const made = async (url: string, data: unknown) => {
+		const res = await page.request.post(url, { data: data as object });
+		expect(res.ok(), await res.text()).toBe(true);
+		return res.json();
+	};
+	const parameters = [{ id: 'sub', name: 'Subtitle', type: 'string' }, { id: 'c', name: 'Cover', type: 'string' }];
+	const template = await made('/api/layouts', { type: 'web_template', name: 'Recipe', parameters });
+	const site = await made('/api/sites', { name: 'Kitchen', template: template.key });
+	await made('/api/database/records', { table: site.posts, data: { title: 'Soup', subtitle: 'Hot' } });
+
+	await openLayout(page);
+	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
+	await page.getByRole('menuitem', { name: 'Layout Editor', exact: true }).click();
+	await page.getByRole('button', { name: 'Browse layouts' }).click();
+	await page.getByRole('menuitem', { name: 'Recipe', exact: true }).click();
+	await page.getByRole('complementary', { name: 'Sidebar' }).getByRole('tab', { name: 'Layout', exact: true }).click();
+	await page.locator('.wp').getByText('Subtitle (String)', { exact: true }).click();
+	const name = page.locator('.wp-param').getByRole('textbox', { name: 'Name', exact: true }).first();
+	const dialog = page.getByRole('dialog');
+
+	await name.fill('cover');
+	await name.press('Enter');
+	await expect(page.getByText('“Recipe” has a parameter named “Cover” already')).toBeVisible();
+	await expect(name).toHaveValue('Subtitle');
+	await expect(dialog).toHaveCount(0);
+
+	await name.fill('Summary');
+	await name.press('Enter');
+	await expect(dialog.getByText('can’t take the name “Summary”', { exact: false })).toBeVisible();
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	await expect(name).toHaveValue('Subtitle');
 });

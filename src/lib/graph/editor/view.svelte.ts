@@ -2,11 +2,10 @@
    on its canvas, and the lookups every edit uses. */
 
 import type { GraphDoc } from '../editor.svelte.ts';
+import { LiveGroup } from './live-group.svelte.ts';
 import { type CacheMode, report } from '#lib/app/engine.svelte.ts';
-import { canConvert, fixedSockets, internalLinkPriority, nodeDef, registry, resolveSockets, socketType } from '../registry.svelte.ts';
-import type { Stroke } from '#lib/app/annotate/strokes.ts';
+import { canConvert, fixedSockets, nodeDef, registry, resolveSockets, socketType } from '../registry.svelte.ts';
 import { canvasToGroup, type GraphEdge, type GraphNode } from '../convert.svelte.ts';
-import { byInput } from '../multi-input.ts';
 import type {
 	DocGroup,
 	GraphNodeData,
@@ -17,8 +16,8 @@ import type {
 	WidgetHints
 } from '../types.ts';
 import { widgetHints } from './hints.ts';
-import { zoneKey, zoneNodes, zonesOf, type Zones } from '../zones.ts';
-import { fieldKey, fieldNodes, fieldsOf, type Fields } from '../fields.ts';
+import type { Zones } from '../zones.ts';
+import type { Fields } from '../fields.ts';
 import { rpt, t } from '#lib/i18n/i18n.svelte.ts';
 import { onWall } from '#lib/app/wall/wall-mode.svelte.ts';
 
@@ -43,41 +42,6 @@ export function without<T>(record: Record<string, T>, key: string): Record<strin
 	const rest = { ...record };
 	delete rest[key];
 	return rest;
-}
-
-/** A group definition being edited: on one or more canvases. */
-export class LiveGroup {
-	#nodes = $state.raw<GraphNode[]>([]);
-	get nodes(): GraphNode[] {
-		return this.#nodes;
-	}
-	set nodes(v: GraphNode[]) {
-		this.#nodes = v;
-		const key = zoneKey(v, nodeDef);
-		if (key !== this.zoneKey) this.zoneKey = key;
-		const fields = fieldKey(v, nodeDef);
-		if (fields !== this.fieldKey) this.fieldKey = fields;
-	}
-	edges = $state.raw<GraphEdge[]>([]);
-	/** The nodes by id. */
-	byId = $derived(new Map(this.nodes.map((n) => [n.id, n])));
-	/** The links into each socket, in order, by `node|handle`. */
-	into = $derived(byInput(this.edges));
-	/** The root graph is a group too (docs/PHILOSOPHY.md#graph-principles). */
-	iface = $state<GroupInterface>({ inputs: [], outputs: [] });
-	/** Its annotations, in the document's units, not the canvas's (docs/editors/annotations.md). */
-	annotations = $state.raw<Stroke[]>([]);
-	/** The nodes whose kinds decide what's in each zone, a line each, set with the nodes: state
-	    that changes only when they do, so moving and measuring nodes, which replace the list,
-	    don't have every link look at the zones again. */
-	private zoneKey = $state('');
-	/** Which zone each node is in, from the links
-	 * (docs/graph/zones/how-zones-run.md#whats-in-a-zone). */
-	zones = $derived(zonesOf(zoneNodes(this.zoneKey, nodeDef), this.edges));
-	/** The nodes that take or give a field, a line each, as `zoneKey`. */
-	private fieldKey = $state('');
-	/** Which sockets carry a field, from the links (docs/graph/fields.md#where-a-field-goes). */
-	fields = $derived(fieldsOf(fieldNodes(this.fieldKey, nodeDef), this.edges, internalLinkPriority));
 }
 
 const EMPTY = new LiveGroup();
@@ -198,12 +162,21 @@ export class EditorView {
 		new Set(this.edges.flatMap((e) => [`${e.source}|${e.sourceHandle}`, `${e.target}|${e.targetHandle}`]))
 	);
 
+	/** The types of the Outputs and Group Outputs on the canvas, a line each: a string, so the Add
+	    menus that offer one only while there's none are made again only when one comes or goes. */
+	outputTypes = $derived(this.nodes.filter((n) => this.kindOf(n) === 'group_output').map((n) => n.data.type).join('\n'));
+
 	isLinked(nodeId: string, handle: string): boolean {
 		return this.linked.has(`${nodeId}|${handle}`);
 	}
 
 	node(id: string): GraphNode | undefined {
 		return this.live.byId.get(id);
+	}
+
+	/** A node's data: what reads only this doesn't run again when nodes move (`LiveGroup.data`). */
+	nodeData(id: string): GraphNodeData | undefined {
+		return this.live.data.get(id);
 	}
 
 	/** The zones on the canvas (`zones.ts`). */
@@ -222,7 +195,7 @@ export class EditorView {
 		return this.kindOf(n) !== 'group' || !!(n.data.group && this.groupIface(n.data.group));
 	}
 
-	kindOf(node: GraphNode): NodeKind | undefined {
+	kindOf(node: Pick<GraphNode, 'data'>): NodeKind | undefined {
 		return nodeDef(node.data.type)?.kind;
 	}
 
@@ -234,8 +207,9 @@ export class EditorView {
 	}
 
 	/** A node's sockets, from the node itself: what reads only this depends on this node alone,
-	    not on every node (Svelte Flow replaces the list once per node as it measures them). */
-	socketsOf(n: GraphNode | undefined) {
+	    not on every node (Svelte Flow replaces the list once per node as it measures them). Its id
+	    and data are enough, so a caller can pass `{ id, data }` and not depend on its place. */
+	socketsOf(n: Pick<GraphNode, 'id' | 'data'> | undefined) {
 		if (!n) return { inputs: [], outputs: [] };
 		const sockets = resolveSockets(this.pairedData(n.data), this.iface, this.groupIface, this.widgetHints);
 		if (this.kindOf(n) !== 'reroute') return sockets;
@@ -251,7 +225,7 @@ export class EditorView {
 	pairedData(data: GraphNodeData): GraphNodeData {
 		const def = nodeDef(data.type);
 		if (!data.pair || !def?.items.some((l) => l.paired)) return data;
-		const theirs = this.node(data.pair)?.data.items ?? {};
+		const theirs = this.nodeData(data.pair)?.items ?? {};
 		const items = { ...data.items };
 		for (const l of def.items) if (l.paired) items[l.id] = theirs[l.id] ?? [];
 		return { ...data, items };
@@ -323,7 +297,7 @@ export class EditorView {
 		return this.socketOf(this.node(nodeId), handle);
 	}
 
-	socketOf(n: GraphNode | undefined, handle: string | null | undefined): ResolvedSocket | undefined {
+	socketOf(n: Pick<GraphNode, 'id' | 'data'> | undefined, handle: string | null | undefined): ResolvedSocket | undefined {
 		if (!handle) return undefined;
 		const { inputs, outputs } = this.socketsOf(n);
 		return (handle.startsWith('in:') ? inputs : outputs).find((s) => s.handle === handle);

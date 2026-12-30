@@ -230,7 +230,7 @@ export function addItems(editor: GraphEditor): PopupMenuItem[] {
 	const nodes = menus.filter((m) => !assetMenus.includes(m));
 	const all = [...nodes, ...assetMenus.map((m, i) => ({ ...m, separator: i === 0 })), ...libraryMenus(editor)];
 	// One Output to a workflow, and one Group Output to a group: not offered while there is one.
-	const held = new Set(editor.nodes.filter((n) => editor.kindOf(n) === 'group_output').map((n) => n.data.type));
+	const held = new Set(editor.outputTypes.split('\n'));
 	return mapLeaves(all, (leaf) => (held.has(leaf.id) ? { ...leaf, disabled: true } : leaf));
 }
 

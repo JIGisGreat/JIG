@@ -46,7 +46,9 @@ def _kept(value: Any) -> Value:
         return Message(value.key, **value.values)
     if isinstance(value, Said):
         return Message(value.key) if str(value) == value.key else shown(value)
-    return value if isinstance(value, Message | Listed | Dated | Clocked) else shown(value)
+    return (
+        value if isinstance(value, Message | Listed | Numbered | Dated | Clocked) else shown(value)
+    )
 
 
 def sent(value: Value) -> Any:
@@ -55,6 +57,8 @@ def sent(value: Value) -> Any:
         return value.said()
     if isinstance(value, Listed):
         return {"list": [sent(v) for v in value.items], "or": value.either}
+    if isinstance(value, Numbered):
+        return {"number": value.value}
     if isinstance(value, Dated):
         return {"date": value.at.strftime("%Y-%m-%dT%H:%M")}
     if isinstance(value, Clocked):
@@ -185,6 +189,26 @@ class Listed:
         return hash(self.items)
 
 
+class Numbered:
+    """A number a message counts or measures, shown as the language writes one ("50 001", "9,4"),
+    sent as ``{"number": 50001}``. Any other value is shown as the English has it."""
+
+    __slots__ = ("value",)
+
+    def __init__(self, value: float | str):
+        number = float(value)
+        self.value: float = int(number) if number.is_integer() else number
+
+    def __str__(self) -> str:
+        return str(self.value)
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Numbered) and self.value == other.value
+
+    def __hash__(self) -> int:
+        return hash(self.value)
+
+
 class Dated:
     """A day and a time on the clock, shown as the language writes them: "Mon 3 Nov 2026 at
     09:00" in English, sent as ``{"date": "2026-11-03T09:00"}``."""
@@ -224,6 +248,8 @@ class Clocked:
 
 
 def _taken(value: Any) -> Value:
+    if isinstance(value, dict) and "number" in value:
+        return Numbered(value["number"])
     if isinstance(value, dict) and "time" in value:
         return Clocked(str(value["time"]))
     if isinstance(value, dict) and "date" in value:
@@ -236,7 +262,7 @@ def _taken(value: Any) -> Value:
     return shown(value)
 
 
-type Value = str | Message | Listed | Dated | Clocked
+type Value = str | Message | Listed | Numbered | Dated | Clocked
 
 
 class Said(Exception):

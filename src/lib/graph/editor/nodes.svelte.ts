@@ -229,9 +229,10 @@ export class EditorNodes extends EditorLinks {
 		const selected = this.nodes.filter((n) => n.selected);
 		if (!selected.length) return;
 		const value = selected.some((n) => !n.data.ui[key]);
-		this.nodes = this.nodes.map((n) =>
-			n.selected ? { ...n, data: { ...n.data, ui: { ...n.data.ui, [key]: value } } } : n
-		);
+		// Off is as a node without the flag, so turning it off leaves none, and on then off is no
+		// change to save.
+		const flagged = (ui: NodeUI): NodeUI => (value ? { ...ui, [key]: true } : (without(ui as Record<string, unknown>, key) as NodeUI));
+		this.nodes = this.nodes.map((n) => (n.selected && !!n.data.ui[key] !== value ? { ...n, data: { ...n.data, ui: flagged(n.data.ui) } } : n));
 	}
 
 	/** Whether a node's output preview shows (`NodeUI.preview`): a Preview node's unless folded,

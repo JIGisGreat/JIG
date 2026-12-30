@@ -18,8 +18,9 @@ export interface DraftKind<T extends object> {
 	/** "Prompt", for the history and the window's lists of unsaved documents. */
 	label: string;
 	/** Write the fields that changed (all of them when it was changed elsewhere meanwhile);
-	    resolves to the document as saved, or null when it wasn't. */
-	write: (key: string, changes: Partial<T>, doc: T) => Promise<T | null>;
+	    resolves to the document as saved, or null when it wasn't. `quiet`: a save nobody asked
+	    for, which never asks anything. */
+	write: (key: string, changes: Partial<T>, doc: T, quiet: boolean) => Promise<T | null>;
 }
 
 /** A copy through JSON, which reads through the state's proxies: a snapshot copies each value
@@ -155,7 +156,7 @@ export class Draft<T extends object> {
 		) as Partial<T>;
 		this.saving = true;
 		try {
-			const done = await this.kind.write(this.key, changes, doc);
+			const done = await this.kind.write(this.key, changes, doc, quiet);
 			if (!done) return false;
 			this.saved = plain(done);
 			this.elsewhere = false;
@@ -174,6 +175,13 @@ export class Draft<T extends object> {
 		this.settle();
 		this.become(plain(this.saved));
 		this.elsewhere = false;
+	}
+
+	/** Drop the unsaved changes for the engine's version (Reload, when it was changed
+	    elsewhere). */
+	reload(fresh: T): void {
+		this.saved = plain(fresh);
+		this.revert();
 	}
 
 	/** The engine's version: taken when there's nothing unsaved, else only noted. */

@@ -162,6 +162,8 @@ export function makeGroup(editor: GraphEditor): void {
 		instance
 	];
 	editor.edges = outer;
+	// Its nodes keep the sizes they were drawn at, so they're shown at once (QA-154).
+	editor.doc.liveGroup(gid, innerNodes);
 	enterGroup(editor, instanceId);
 }
 

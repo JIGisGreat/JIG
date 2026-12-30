@@ -3,7 +3,7 @@
    the rows it leaves. */
 
 import { matches as found } from '#lib/utils/search.ts';
-import { findList, findTask, tasks, type Task, type TaskListInfo } from './tasks.svelte.ts';
+import { findList, tasks, type Task, type TaskListInfo } from './tasks.svelte.ts';
 import { finished, statusKey } from './status-sets.ts';
 import { locale, t } from '#lib/i18n/i18n.svelte.ts';
 import { timeOf } from '#lib/app/time-of-day.ts';
@@ -38,27 +38,60 @@ export function treeOf(list: TaskListInfo): { task: Task; depth: number }[] {
 	return out;
 }
 
+/** The lists' tasks looked up many at once, as a batch over thousands needs (finding each by a
+    scan is quadratic): where each is, its subtree and its place, each list walked once. Of the
+    tasks as they are when it's made. */
+export function taskIndex() {
+	const at = new Map<string, { list: TaskListInfo; task: Task; i: number }>();
+	for (const list of tasks.lists) list.tasks.forEach((task, i) => at.has(task.id) || at.set(task.id, { list, task, i }));
+	const trees = new Map<string, { rows: ReturnType<typeof treeOf>; pos: Map<string, number> }>();
+	const tree = (list: TaskListInfo) => {
+		let got = trees.get(list.id);
+		if (!got) {
+			const rows = treeOf(list);
+			trees.set(list.id, (got = { rows, pos: new Map(rows.map((x, i) => [x.task.id, i])) }));
+		}
+		return got;
+	};
+	/** A task and everything under it, in display order. */
+	const subtree = (id: string): Task[] => {
+		const found = at.get(id);
+		if (!found) return [];
+		const { rows, pos } = tree(found.list);
+		const i = pos.get(id)!;
+		const out = [rows[i].task];
+		for (let j = i + 1; j < rows.length && rows[j].depth > rows[i].depth; j++) out.push(rows[j].task);
+		return out;
+	};
+	return {
+		find: (id: string | null | undefined): Task | undefined => (id ? at.get(id)?.task : undefined),
+		subtree,
+		/** Where a task is: its list, parent, and the task after it and its subtasks in the list
+		    (to put it back before). */
+		place(id: string): { list: string; parent: string | null; before: string | null } | null {
+			const found = at.get(id);
+			if (!found) return null;
+			const { list, task, i } = found;
+			const inside = new Set(subtree(id).map((x) => x.id));
+			let after = i;
+			while (after < list.tasks.length && inside.has(list.tasks[after].id)) after++;
+			return { list: list.id, parent: task.parent, before: list.tasks[after]?.id ?? null };
+		}
+	};
+}
+
 /** A task and everything under it, in display order. */
-export function subtreeOf(list: TaskListInfo, id: string): Task[] {
+export const subtreeOf = (list: TaskListInfo, id: string): Task[] => {
 	const tree = treeOf(list);
 	const i = tree.findIndex((x) => x.task.id === id);
 	if (i < 0) return [];
 	const out = [tree[i].task];
 	for (let j = i + 1; j < tree.length && tree[j].depth > tree[i].depth; j++) out.push(tree[j].task);
 	return out;
-}
+};
 
-/** Where a task is: its list, parent, and the task after it and its subtasks in the list (to put
-    it back before). */
-export function placeOf(id: string): { list: string; parent: string | null; before: string | null } | null {
-	const tk = findTask(id);
-	const list = tk && findList(tk.list);
-	if (!tk || !list) return null;
-	const inside = new Set(subtreeOf(list, id).map((x) => x.id));
-	const at = list.tasks.findIndex((x) => x.id === id);
-	const after = list.tasks.slice(at).find((x) => !inside.has(x.id));
-	return { list: list.id, parent: tk.parent, before: after?.id ?? null };
-}
+/** Where one task is (`taskIndex`'s `place`). */
+export const placeOf = (id: string) => taskIndex().place(id);
 
 /** The fields a task is saved with, to bring it back. */
 

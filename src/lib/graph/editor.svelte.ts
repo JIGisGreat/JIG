@@ -22,9 +22,10 @@
    absolute positions and name their frame in `data.parent`, and `fitFrames` fits each frame around
 
    `GraphEditor` is built in layers, a file each in `editor/`, each adding one job to the one
-   under it: `view` (the path, the canvas and its lookups), `groups`, `items`, `links` (with the
-   interface), `nodes`, `layout` (frames and making room) and `edits` (reroutes, the viewer, the
-   clipboard, dissolve and swap). Callers only ever see `GraphEditor`. */
+   under it: `view` (the path, the canvas and its lookups, in the `LiveGroup` of `live-group`),
+   `groups`, `items`, `links` (with the interface), `nodes`, `layout` (frames and making room) and
+   `edits` (reroutes, the viewer, the clipboard, dissolve and swap). Callers only ever see
+   `GraphEditor`. */
 
 import { SvelteMap } from 'svelte/reactivity';
 import { report } from '#lib/app/engine.svelte.ts';
@@ -35,11 +36,13 @@ import { interfacePrefs } from '#lib/app/interface.svelte.ts';
 import { canvasToGroup, groupToCanvas, scaledUi, type GraphEdge, type GraphNode } from './convert.svelte.ts';
 import type { DocGroup, GroupInterface } from './types.ts';
 import { unowned } from '#lib/utils/unowned.svelte.ts';
-import { EditorView, isLinkKey, LiveGroup, type PathEntry } from './editor/view.svelte.ts';
+import { EditorView, isLinkKey, type PathEntry } from './editor/view.svelte.ts';
+import { LiveGroup } from './editor/live-group.svelte.ts';
 import { EditorEdits } from './editor/edits.svelte.ts';
 
 export type { GraphEdge, GraphNode };
-export { isLinkKey, LINK_PREFIX, LiveGroup, PROMPT_PREFIX, type PathEntry, type Side } from './editor/view.svelte.ts';
+export { isLinkKey, LINK_PREFIX, PROMPT_PREFIX, type PathEntry, type Side } from './editor/view.svelte.ts';
+export { LiveGroup } from './editor/live-group.svelte.ts';
 export { type FrameEntry } from './editor/layout.svelte.ts';
 export { REROUTE_SIZE } from './editor/edits.svelte.ts';
 
@@ -89,37 +92,68 @@ export class GraphDoc {
 		// Each group shown before keeps its live form, its nodes and links replaced, so Svelte
 		// Flow updates the nodes and links it draws rather than drawing them all again: undoing
 		// a move of 1,000 nodes took 2.5 s (QA-154).
+		// A node that went into a group or came out of one (undoing Ctrl+G) keeps its size too.
+		// They stay in `live` meanwhile, as taking them out and back would have everything that
+		// looks one up work itself out again.
 		this.kept = new Map(this.live);
-		this.live.clear();
+		this.drawn = new Map([...this.live.values()].flatMap((g) => g.nodes.map((n): [string, GraphNode] => [n.id, n])));
 		this.groups = groups;
 		this.rootId = rootId;
 		this.liveGroup(rootId);
-		for (const v of this.views) v.path = this.validPath(v.path);
+		for (const v of this.views) {
+			const path = this.validPath(v.path);
+			if (path.length !== v.path.length || path.some((p, i) => p.group !== v.path[i].group || p.instance !== v.path[i].instance)) v.path = path;
+		}
+		// Those not made again aren't live.
+		for (const id of this.kept.keys()) this.live.delete(id);
 		this.kept.clear();
+		this.drawn.clear();
 	}
 
+	/** Nodes drawn before, by id, whose sizes `liveGroup` may give the nodes it makes. */
+	private drawn = new Map<string, GraphNode>();
+
 	/** The live form of a group, made from its JSON the first time. Call from event
-	    handlers and setup, not while rendering: it may change state. */
-	liveGroup(id: string): LiveGroup {
-		const have = this.live.get(id);
-		if (have) return have;
+	    handlers and setup, not while rendering: it may change state. `drawn`: nodes drawn
+	    before, elsewhere, whose sizes its nodes may take (the nodes Ctrl+G moved into it). */
+	liveGroup(id: string, drawn?: GraphNode[]): LiveGroup {
+		// One kept by `replace` is made again, the first time it's asked for.
 		const was = this.kept.get(id);
+		if (was) this.kept.delete(id);
+		else {
+			const have = this.live.get(id);
+			if (have) return have;
+		}
 		const live = was ?? unowned(() => new LiveGroup());
 		const { nodes, edges, iface, missing } = groupToCanvas(this.groups[id], this.scale);
-		live.iface = iface;
+		// The same interface isn't set again, which would have every node's sockets resolved again.
+		if (!was || JSON.stringify($state.snapshot(was.iface)) !== JSON.stringify(iface)) live.iface = iface;
 		// A node drawn before keeps its size until it's measured again, as an edit's does, when
 		// nothing that sizes it changed: its type, group, properties, item lists and ui (but its
-		// colour). One off screen isn't measured again, so a stale size would stay.
+		// colour). One off screen isn't measured again, so a stale size would stay. Without one,
+		// Svelte Flow hides a node until it's measured, and showing it restyles everything in
+		// it: twice over every node for 1,000 nodes (QA-154).
+		// And one whose data is the same keeps its data, so what's drawn from that isn't worked
+		// out again: undoing a move of 1,000 nodes resolved every node's and link's sockets.
+		const before = drawn ? new Map(drawn.map((n) => [n.id, n])) : this.drawn;
+		// No item lists is the same as empty ones: the document leaves empty ones out.
+		const items = (n: GraphNode) => (n.data.items && Object.keys(n.data.items).length ? n.data.items : null);
 		const shape = (n: GraphNode) => {
 			const { colour: _, ...ui } = n.data.ui ?? {};
-			return JSON.stringify([n.data.type, n.data.group, n.data.properties, n.data.items, ui]);
+			return JSON.stringify([n.data.type, n.data.group, n.data.properties, items(n), ui]);
 		};
+		const same = (a: GraphNode, b: GraphNode) => JSON.stringify({ ...a.data, items: items(a) }) === JSON.stringify({ ...b.data, items: items(b) });
 		const sized = (n: GraphNode) => {
-			const old = was?.byId.get(n.id);
-			return old?.measured && shape(old) === shape(n) ? { ...n, measured: old.measured } : n;
+			const old = was?.byId.get(n.id) ?? before.get(n.id);
+			if (!old) return n;
+			const data = same(old, n) ? old.data : n.data;
+			return old.measured && shape(old) === shape(n) ? { ...n, data, measured: old.measured } : { ...n, data };
 		};
-		live.nodes = was ? nodes.map(sized) : nodes;
-		live.edges = edges;
+		live.nodes = was || before.size ? nodes.map(sized) : nodes;
+		// The same links aren't set again either, which would have every link work out its zone,
+		// field and place again.
+		const unchanged = was && was.edges.length === edges.length && was.edges.every((e, i) => JSON.stringify(e) === JSON.stringify(edges[i]));
+		if (!unchanged) live.edges = edges;
 		live.annotations = this.groups[id]?.annotations ?? [];
 		this.live.set(id, live);
 		// Interfaces of nested groups may have changed since this group was last shown.
@@ -238,8 +272,9 @@ export class GraphDoc {
 		for (const view of this.views) void view.path;
 	}
 
-	/** Interface of a group definition (the live one if it's shown). */
-	groupIface = (id: string): GroupInterface | undefined => this.live.get(id)?.iface ?? this.groups[id]?.interface;
+	/** Interface of a group definition (the live one if it's shown; one `replace` has yet to
+	    make again holds the version before, so the definition's). */
+	groupIface = (id: string): GroupInterface | undefined => (this.kept.has(id) ? undefined : this.live.get(id)?.iface) ?? this.groups[id]?.interface;
 
 	/** Instances of `defId` in a group, by node id. */
 	private instancesIn(gid: string, defId: string): string[] {

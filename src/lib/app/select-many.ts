@@ -159,6 +159,8 @@ export function boxSelect(attribute: string, get: () => string[], set: (keys: st
     nearest before. */
 export function nextAfter(order: string[], gone: string[]): string | null {
 	const out = new Set(gone);
-	const i = Math.max(-1, ...gone.map((k) => order.indexOf(k)));
+	// One walk of the list, not a search of it for each gone: thousands go at once.
+	let i = -1;
+	for (let j = 0; j < order.length; j++) if (out.has(order[j])) i = j;
 	return order.slice(i + 1).find((k) => !out.has(k)) ?? order.slice(0, Math.max(0, i)).reverse().find((k) => !out.has(k)) ?? null;
 }

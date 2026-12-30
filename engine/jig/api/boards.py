@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
@@ -37,6 +37,16 @@ class FieldRename(BaseModel):
     new: str = Field(alias="to")
     # The editor's unsaved layouts, by key (their parameters, components and pages), renamed too.
     drafts: dict[str, dict[str, Any]] = Field(default_factory=dict)
+
+
+class PostFieldRename(BaseModel):
+    # A Web Template's parameter, by id or name, its new name, and the name the posts' fields
+    # were written for when it isn't the parameter's now.
+    parameter: str
+    to: str
+    old: str = Field(default="", alias="from")
+    # Only these posts, for undoing a rename; by id, each with the field to write.
+    posts: list[str] | dict[str, str] | None = None
 
 
 class DashboardPicture(BaseModel):
@@ -144,8 +154,8 @@ def add(app: FastAPI, e: Engine) -> None:
         return op(ops.create_layout, body)
 
     @app.patch("/api/layouts/{layout_id}")
-    def update_layout(layout_id: str, body: dict[str, Any]) -> dict:
-        return op(ops.update_layout, layout_id, body)
+    def update_layout(layout_id: str, body: dict[str, Any], expect: str | None = None) -> dict:
+        return op(ops.update_layout, layout_id, body, expect=expect)
 
     @app.delete("/api/layouts/{layout_id}")
     def delete_layout(layout_id: str) -> dict:
@@ -162,6 +172,21 @@ def add(app: FastAPI, e: Engine) -> None:
             body.old,
             body.new,
             drafts=body.drafts,
+        )
+
+    @app.get("/api/layouts/{layout_id}/post-fields/rename")
+    async def post_field_renames(
+        layout_id: str, parameter: str, to: str, old: str = Query(default="", alias="from")
+    ) -> dict:
+        """What renaming a Web Template's parameter would rename in its posts
+        (docs/editors/sites/list-and-sidebar.md#renaming-a-parameter)."""
+        return await aop(ops.post_field_renames, layout_id, parameter, to, old)
+
+    @app.post("/api/layouts/{layout_id}/post-fields/rename")
+    async def rename_post_field(layout_id: str, body: PostFieldRename) -> dict:
+        """A Web Template's parameter renamed, and its field in every post drawn in it."""
+        return await aop(
+            ops.rename_post_field, layout_id, body.parameter, body.to, body.old, body.posts
         )
 
     @app.post("/api/layouts/{layout_id}/render")

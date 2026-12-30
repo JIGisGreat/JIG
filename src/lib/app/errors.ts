@@ -1,7 +1,7 @@
 /** The engine's refusals, read the same way by every request. */
 
 import { locale, rpt, t } from '#lib/i18n/i18n.svelte.ts';
-import type { Key } from '#lib/i18n/translate.ts';
+import { shown, type Key } from '#lib/i18n/translate.ts';
 import { listOf } from '#lib/utils/list.ts';
 import { dateTimeOf, timeOf } from './time-of-day.ts';
 
@@ -32,9 +32,10 @@ export interface EngineList {
 }
 
 /** A message's value: text, or words of the engine's own (a message, a list of them), or a day
-    and time on the clock (`{date: '2026-11-03T09:00'}`), or a time of day (`{time: '08:00'}`), each shown in the language
+    and time on the clock (`{date: '2026-11-03T09:00'}`), a time of day (`{time: '08:00'}`), or a
+    number to format (`{number: 50001}`), each shown in the language
     (docs/architecture/i18n/engine.md#the-engines-messages). */
-export type EngineValue = string | number | EngineMessage | EngineList | { date: string } | { time: string };
+export type EngineValue = string | number | EngineMessage | EngineList | { date: string } | { time: string } | { number: number };
 
 /** How a message is looked up: a refusal's `rpt.engine`, or `t.engine` for the interface's. */
 type EngineCall = (id: Key, values?: Record<string, string>, context?: string | null) => string;
@@ -42,6 +43,7 @@ type EngineCall = (id: Key, values?: Record<string, string>, context?: string | 
 function valueText(v: unknown, call: EngineCall): string {
 	if (v && typeof v === 'object') {
 		const o = v as Record<string, unknown>;
+		if (typeof o.number === 'number') return shown(o.number, locale());
 		if (Array.isArray(o.list)) return listOf(o.list.map((x) => valueText(x, call)), !!o.or);
 		if (typeof o.date === 'string') {
 			const d = new Date(o.date);

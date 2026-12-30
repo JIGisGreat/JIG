@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from .forms import FormOps
 from .page_looks import PageLookOps
+from .post_field_renames import PostFieldRenameOps
 from .post_keys import PostFieldOps
 from .post_lists import PostListOps
 from .post_pictures import PostPictureOps
@@ -27,6 +28,7 @@ class SitePartOps(
     SiteOps,
     PostWatchOps,
     PostFieldOps,
+    PostFieldRenameOps,
     PostListOps,
     PostPictureOps,
     PostTypeOps,

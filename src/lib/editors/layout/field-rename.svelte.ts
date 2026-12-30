@@ -12,7 +12,7 @@ import { findDraft, unsavedDrafts, type Draft } from '#lib/app/drafts.svelte.ts'
 import { engineCall } from '#lib/app/engine.svelte.ts';
 import { history, type Step } from '#lib/app/undo.svelte.ts';
 import { renamedField, renamedItemBindings } from '#lib/graph/list-items.ts';
-import type { LayoutDoc } from './draft.svelte.ts';
+import { rewriting, type LayoutDoc } from './draft.svelte.ts';
 import { findLayout, LAYOUT_PREFIX, loadLayoutDoc, updateLayout, type LayoutInfo, type LayoutParameter } from './layouts.svelte.ts';
 import type { LayoutComponent, LayoutPage } from './layout-types.ts';
 
@@ -44,9 +44,11 @@ const otherDrafts = (own: string): Draft<LayoutDoc>[] =>
 async function renamed(w: LayoutInfo, parameter: string, from: string, to: string, drafts: Draft<LayoutDoc>[] = [], sentParts?: Record<string, string>): Promise<Renamed | null> {
 	const sent = Object.fromEntries(drafts.map((d) => [d.key, copy({ parameters: d.doc.parameters, components: d.doc.components, pages: d.doc.pages })]));
 	if (sentParts) for (const d of drafts) sentParts[d.key] = serialized(d);
-	const done = await engineCall<Renamed>('POST', `/api/layouts/${w.id}/item-fields/rename`, { parameter, from, to, drafts: sent });
-	if (done) await loadLayoutDoc(w.id);
-	return done;
+	return rewriting(w.key, async () => {
+		const done = await engineCall<Renamed>('POST', `/api/layouts/${w.id}/item-fields/rename`, { parameter, from, to, drafts: sent });
+		if (done) await loadLayoutDoc(w.id);
+		return done;
+	});
 }
 
 /** The engine's rename as an undo step, into `into`, and each of `drafts` it renamed taking it
