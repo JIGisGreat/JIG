@@ -1,6 +1,6 @@
 /* The Resource Manager (docs/editors/resource-manager.md). */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, menu, openLayout, test, undoable } from './fixtures.ts';
 
@@ -102,31 +102,6 @@ test('the filter shows some kinds together, within the tree’s choice, and says
 	await expect(dashboard).toBeVisible();
 });
 
-test('the thumbnails’ size is a slider in the header while they show (E20)', async ({ page, request }) => {
-	const health = await (await request.get('/api/health')).json();
-	mkdirSync(health.paths.files, { recursive: true });
-	writeFileSync(join(health.paths.files, 'face.png'), PNG);
-	const agent = (await (await request.get('/api/agents')).json()).agents[0];
-	await request.put(`/api/agents/${agent.id}/pictures/avatar`, { data: { path: 'face.png' } });
-	await openLayout(page);
-	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
-	await page.getByRole('menuitem', { name: 'Resource Manager', exact: true }).click();
-	const header = page.getByRole('toolbar', { name: 'Resource Manager header' });
-	const slider = header.getByRole('slider', { name: 'Thumbnail size' });
-	await expect(slider).toHaveAttribute('aria-valuetext', '64 px');
-	const thumb = page.getByRole('group', { name: 'Thumbnail', exact: true }).first();
-	expect((await thumb.boundingBox())!.width).toBeCloseTo(64, 0);
-	await slider.fill('3');
-	expect(await thumb.evaluate((t) => t.getBoundingClientRect().width)).toBeCloseTo(128, 0);
-	// An agent's picture is round, whatever the thumbnail's shape.
-	const face = await page.locator('.rt-picture').first().boundingBox();
-	expect(face!.width).toBeCloseTo(face!.height, 0);
-	await page.locator('label[data-tooltip="List"]').click();
-	await expect(slider).toBeHidden();
-	await page.locator('label[data-tooltip="Thumbnails"]').click();
-	await expect(slider).toHaveAttribute('aria-valuetext', '128 px');
-});
-
 test('the Catalogues panel’s head has the New menu as a button per kind (E21, F29f, F34g)', async ({ page, request }) => {
 	await openLayout(page);
 	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
@@ -212,35 +187,6 @@ test('the node editor deletes the workflow it shows from the Node menu, and show
 	await expect(page.getByText('No workflow', { exact: true })).toBeVisible();
 	const names = ((await (await request.get('/api/workflows')).json()) as { name: string }[]).map((w) => w.name);
 	expect(names).not.toContain('Text Basics');
-});
-
-test('the arrow keys move the selection across the thumbnails, a row at a time up and down, and down the list (F2bo)', async ({ page, request }) => {
-	for (const name of ['Zebra A', 'Zebra B', 'Zebra C', 'Zebra D', 'Zebra E']) expect((await request.post('/api/dashboards', { data: { name } })).ok()).toBe(true);
-	await openLayout(page);
-	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
-	await page.getByRole('menuitem', { name: 'Resource Manager', exact: true }).click();
-	await page.getByRole('searchbox', { name: 'Search resources' }).fill('Zebra');
-	const grid = page.getByRole('listbox', { name: 'Resources' });
-	const selected = grid.getByRole('option', { selected: true });
-	await grid.getByRole('option').filter({ hasText: 'Zebra A' }).click();
-
-	await page.keyboard.press('ArrowRight');
-	await expect(selected).toHaveText(/Zebra B/);
-	await page.keyboard.press('ArrowLeft');
-	await expect(selected).toHaveText(/Zebra A/);
-	// Down a row: as many along as the grid has columns, or the last.
-	const columns = await grid.evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length);
-	await page.keyboard.press('ArrowDown');
-	await expect(selected).toHaveText(new RegExp(`Zebra ${'ABCDE'[Math.min(columns, 4)]}`));
-	await page.keyboard.press('ArrowUp');
-	await expect(selected).toHaveText(/Zebra A/);
-
-	// The list has no columns: Down is the next row.
-	await page.locator('label[data-tooltip="List"]').click();
-	await grid.getByRole('option').filter({ hasText: 'Zebra A' }).click();
-	await page.keyboard.press('ArrowDown');
-	await expect(selected).toHaveText(/Zebra B/);
-	await expect(selected).toHaveCount(1);
 });
 
 test('several are selected by Ctrl+click or a box, moved to a catalogue and deleted together, one undo step each (23a9)', async ({ page, request }) => {

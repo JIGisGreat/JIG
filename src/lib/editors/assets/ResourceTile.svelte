@@ -33,7 +33,7 @@
 
 </script>
 
-<div class="rt" class:is-selected={selected} class:is-small={small} {...attrs}>
+<div class="rt" class:is-selected={selected} class:is-small={small} class:has-sub={sub !== undefined} {...attrs}>
     <div class="rt-thumb" role="group" aria-label={t('Thumbnail')}>
         {#if picture && failed !== picture}
             <img class="rt-picture" class:is-whole={whole} src={picture} alt="" loading="lazy" draggable="false" onerror={() => (failed = picture)} />
@@ -63,7 +63,17 @@
         font-size:      var(--font-size-xs);
         text-align:     center;
         min-width:      0;
+        /* Drawn only near the view: a long grid's tiles out of it skip style and layout, so a
+           change of tile size restyles only what's seen (H187). Skipped, a tile is as tall as
+           a drawn one, its content box worked out from its parts (the text's line height set
+           for it), so the scrollbar and the last tile stay put. */
+        --rt-lines:                    1;
+        content-visibility:            auto;
+        contain-intrinsic-inline-size: var(--thumb);
+        contain-intrinsic-block-size:  calc(0.75 * var(--thumb) + var(--space-3xs) + var(--rt-lines) * var(--font-leading-tight) * 1em);
     }
+
+    .rt.has-sub { --rt-lines: 2; }
 
     .rt[draggable='true']        { cursor: grab; }
     .rt[draggable='true']:active { cursor: grabbing; }
@@ -117,6 +127,7 @@
         flex-direction: column;
         width:          100%;
         min-width:      0;
+        line-height:    var(--font-leading-tight);
     }
 
     .rt-name,
@@ -135,6 +146,7 @@
         gap:            var(--space-xs);
         padding:        var(--space-3xs) var(--space-xs);
         text-align:     start;
+        contain-intrinsic-block-size: max(var(--thumb), var(--rt-lines) * var(--font-leading-tight) * 1em);
     }
 
     .is-small .rt-thumb {

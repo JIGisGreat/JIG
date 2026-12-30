@@ -13,7 +13,12 @@ export async function images({ page }) {
 	for (const [i, size] of [[4, 256], [2, 64], [0, 16], [2, 64]]) {
 		await act(page, `image tiles at ${size} px (500 images)`, () => slider.fill(String(i)));
 	}
-	await act(page, 'scroll to the last tile', () => list.evaluate((el) => (el.scrollTop = el.scrollHeight)));
+	// By the body's scrollbar, the list's scrolling parent: tiles out of view are drawn as they come into it (H187).
+	await act(page, 'scroll to the last tile', () => list.evaluate((el) => {
+		let s = el.parentElement;
+		while (s && !/(auto|scroll)/.test(getComputedStyle(s).overflowY)) s = s.parentElement;
+		s.scrollTop = s.scrollHeight;
+	}));
 	await act(page, 'select a tile', () => list.getByRole('option').filter({ hasText: 'Image 7' }).first().click());
 	await act(page, 'arrow key to the next tile', () => page.keyboard.press('ArrowRight'));
 	await act(page, 'switch area to Tasks', () => switchArea(page, 'Resource Manager', 'Tasks'));

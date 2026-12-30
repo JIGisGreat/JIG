@@ -19,10 +19,28 @@
 
     let { rv }: Props = $props();
 
+    // Tiles out of view skip their contents (`content-visibility: auto`, ResourceTile.svelte), and
+    // the browser keeps each one's size from when it was last drawn, which a change of tile size
+    // makes wrong: the scrollbar would jump and the last tile move as they're drawn again. So a
+    // drawn tile that leaves the view is hidden for a frame, which drops what it kept, and it
+    // takes its size from the tile's own, right at any size (H187). Its contents aren't touched.
+    const watch = (grid: HTMLElement) => {
+        const drawn = new WeakSet<Element>();
+        const changed = (e: Event) => {
+            const tile = e.target as HTMLElement;
+            if (!(e as ContentVisibilityAutoStateChangeEvent).skipped) return void drawn.add(tile);
+            if (!drawn.delete(tile)) return;
+            tile.style.contentVisibility = 'hidden';
+            requestAnimationFrame(() => requestAnimationFrame(() => (tile.style.contentVisibility = '')));
+        };
+        grid.addEventListener('contentvisibilityautostatechange', changed, true);
+        return () => grid.removeEventListener('contentvisibilityautostatechange', changed, true);
+    };
+
 </script>
 
 <div class="rm-grid" class:is-small={rv.small} style:--thumb="{rv.thumb / 16}rem" role="listbox" aria-label={t('Resources')} aria-multiselectable="true" bind:this={rv.grid}
-    {@attach oneTabStop(() => ({ items: '.rt[tabindex="0"]', chosen: '.rt.is-selected[tabindex="0"]', arrows: 'grid' }))}>
+    {@attach watch} {@attach oneTabStop(() => ({ items: '.rt[tabindex="0"]', chosen: '.rt.is-selected[tabindex="0"]', arrows: 'grid' }))}>
     {#each rv.shown as r (r.key)}
         {#snippet marks()}
             {#if r.asset && r.kind !== 'skill' && r.kind !== 'prompt'}
