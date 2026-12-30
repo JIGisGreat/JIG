@@ -6,6 +6,7 @@ import { bigWidgetLabel } from './layout.mjs';
 import { DENSE_ACTIONS } from './dense.mjs';
 import { posted, thousand } from './imports.mjs';
 import { siteView, sitesShown } from './sites.mjs';
+import { changed, made } from './tasks.mjs';
 import { bigGraphShown, browse, centre, openBigGraph, switchArea, visibleNode } from './app.mjs';
 
 /** Each action: what it needs seeded, getting ready, and the action itself. */
@@ -170,6 +171,20 @@ export const ACTIONS = {
 		}
 	},
 	tasks: { seeds: ['tasks'], ready: async () => {}, act: (page) => switchArea(page, 'Node Editor', 'Tasks') },
+	/** A task renamed among 10,000 by another window, the Tasks editor following it (H190). */
+	taskrename: {
+		seeds: ['tasks'],
+		ready: async (page) => {
+			await switchArea(page, 'Node Editor', 'Tasks');
+			await made(page, 9500, 10000);
+			page.__task = await page.evaluate(async () => (await (await fetch('/api/tasks')).json()).lists[0].tasks[5].id);
+			await page.waitForTimeout(1000);
+		},
+		act: async (page) => {
+			await changed(page, [{ id: page.__task, title: 'Renamed' }]);
+			await page.getByText('Renamed', { exact: true }).first().waitFor();
+		}
+	},
 	/** The Sites editor's Pages to Posts, with 300 Pages and 500 posts (E136). */
 	sites: { seeds: ['sites'], ready: (page) => sitesShown(page), act: (page) => siteView(page, 'Posts') },
 	/** Back to a workspace showing Big Graph. */

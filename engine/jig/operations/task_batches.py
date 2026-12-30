@@ -238,14 +238,25 @@ class TaskBatchOps(OperationsBase):
         cause: Cause | None,
         action: str,
         ids: list[str],
+        gone: dict[str, str] | None = None,
     ) -> None:
+        """Logged, and announced per list changed, with what a view needs to follow it without
+        reading the lists again: the tasks changed in place, or the ids deleted (`gone`, each
+        task's list), when that's all that changed in a list."""
         one = lists.head(next(iter(into))) if len(into) == 1 else None
         where = {"task_list": {"id": one.id, "name": one.name}} if one else {}
         self._done(message, cause, **where)
         by = describe(cause or user())
         which = {"id": ids[0]} if len(ids) == 1 else {"ids": ids}
         for list_id in lists.changed():
-            self._changed("tasks", list=list_id, action=action, by=by, **which)
+            lst = self.tasks.lists[list_id]
+            if gone is not None:
+                how = self._removed(lst, [x for x, there in gone.items() if there == list_id])
+            elif list_id in lists.reordered:
+                how = {"order": True}
+            else:  # changed in place: the tasks, for a view to put in place of its own
+                how = self._patched(lst, [lists.task(x) for x in ids if lists.has(list_id, x)])
+            self._changed("tasks", list=list_id, action=action, by=by, **which, **how)
 
     def complete_task(
         self, task_id: str, note: str = "", cause: Cause | None = None
@@ -264,7 +275,7 @@ class TaskBatchOps(OperationsBase):
         """Delete tasks and their subtasks, each list written once. A task that went with one
         given before it is passed over. Returns the ids of every task deleted."""
         lists = Batch(self.tasks)
-        gone: dict[str, None] = {}  # in order
+        gone: dict[str, str] = {}  # in order, each one's list
         roots: list[tuple[str, Task]] = []
         for raw in ids:
             task_id = str(raw).strip()
@@ -275,7 +286,7 @@ class TaskBatchOps(OperationsBase):
                 raise NotFound("no task {task_id}", task_id=repr(task_id))
             lst, t = found
             # The lists are left as they were until every task is found.
-            gone.update((x, None) for x in lists.subtree(lst.id, t.id) if x not in gone)
+            gone.update((x, lst.id) for x in lists.subtree(lst.id, t.id) if x not in gone)
             roots.append((lst.id, t))
         for list_id in dict.fromkeys(x[0] for x in roots):
             lists.put(list_id, [x for x in lists.tasks(list_id) if x.id not in gone])
@@ -287,7 +298,7 @@ class TaskBatchOps(OperationsBase):
         what = f"the task “{roots[0][1].title}”" if len(roots) == 1 else f"{len(roots)} tasks"
         into = {x[0] for x in roots}
         ids_out = [t.id for _, t in roots]
-        self._logged(lists, into, f"Deleted {what}{more}", cause, "deleted", ids_out)
+        self._logged(lists, into, f"Deleted {what}{more}", cause, "deleted", ids_out, gone)
         self._forget(*(f"task:{t}" for t in gone), cause=cause)
         return list(gone)
 

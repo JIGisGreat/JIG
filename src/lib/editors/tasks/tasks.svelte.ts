@@ -3,12 +3,14 @@
    once. Changes made here are undo steps (docs/editors/window/saving-and-undo.md#undo); undoing a
    delete brings the task back with its id, subtasks, place and history. */
 
-import { engineCall, onDataChange, report } from '#lib/app/engine.svelte.ts';
+import { engineCall, report } from '#lib/app/engine.svelte.ts';
 import { history } from '#lib/app/undo.svelte.ts';
 import { engineText, errorText, message, type EngineMessage, type KeptError } from '#lib/app/errors.ts';
 import { rpt, t } from '#lib/i18n/i18n.svelte.ts';
 import type { Binding, TargetInfo } from '#lib/graph/WorkflowTarget.svelte';
 import { isOpen, placeOf, taskIndex } from './rows.ts';
+import { drop, findList, findTask, loadTasks, put, tasks } from './held.svelte.ts';
+export { findList, findTask, loadTasks, tasks } from './held.svelte.ts';
 import { finished, type Category, type TaskStatus } from './status-sets.ts';
 export { setSection, showTask, taskShown, taskSpace, type TaskSpace } from './task-space.ts';
 
@@ -117,27 +119,11 @@ export const INBOX = 'inbox';
 /** The Tasks editor showing every list. */
 export const ALL_LISTS = 'all';
 
-export const tasks = $state<{
-	lists: TaskListInfo[];
-	broken: ({ id: string } & KeptError)[];
-	/** What a task's workflow can take from the task. */
-	events: { id: string; name: string; description: string }[];
-	/** The default set, for the status editor's Copy From. */
-	default_statuses: TaskStatus[];
-	loaded: boolean;
-}>({ lists: [], broken: [], events: [], default_statuses: [], loaded: false });
-
-export const findList = (id: string | null | undefined) => tasks.lists.find((l) => l.id === id);
 
 /** A list's icon: its own, or the Inbox's, a chat's or any list's. */
 export const listIcon = (l: Pick<TaskListInfo, 'id' | 'chat' | 'icon'>): string =>
 	l.icon || (l.id === INBOX ? 'lucide:inbox' : l.chat ? 'lucide:message-square' : 'lucide:list');
 
-export function findTask(id: string | null | undefined): Task | undefined {
-	if (!id) return undefined;
-	for (const l of tasks.lists) for (const tk of l.tasks) if (tk.id === id) return tk;
-	return undefined;
-}
 /** A task as it's sent back to the engine: what the engine works out left out. */
 export function docOf(tk: Task): Record<string, unknown> {
 	const { target: _t, list: _l, status_name: _n, category: _c, not_synced: _s, ...doc } = $state.snapshot(tk) as Task;
@@ -148,50 +134,12 @@ export function docOf(tk: Task): Record<string, unknown> {
     engine carries it if the status was deleted meanwhile. */
 const backDoc = (tk: Task): Record<string, unknown> => ({ ...docOf(tk), status_name: tk.status_name, category: tk.category });
 
-// ── Loading ──────────────────────────────────────────────────────────────────
-
-let loading: Promise<void> | null = null;
-
-export function loadTasks(): Promise<void> {
-	loading ??= (async () => {
-		try {
-			const res = await fetch('/api/tasks');
-			if (!res.ok) throw new Error(`engine responded ${res.status}`);
-			const body = await res.json();
-			tasks.lists = body.lists;
-			tasks.broken = body.broken;
-			tasks.events = body.events;
-			tasks.default_statuses = body.default_statuses ?? [];
-		} catch (e) {
-			report('error', rpt("Couldn't load the tasks: {error}", { error: message(e) }));
-		} finally {
-			tasks.loaded = true;
-			loading = null;
-		}
-	})();
-	return loading;
-}
 
 /** A request to the engine, its error reported unless `quiet` (an undo step's, which rethrows). */
 export async function call<T>(method: string, path: string, body?: unknown, quiet = false): Promise<T | null> {
 	return engineCall<T>(method, path, body, { quiet, rethrow: quiet, record: 'tasks' });
 }
 
-/** Changed tasks, shown at once; anything that moved reloads. */
-function put(changed: Task[]): void {
-	const places = new Map<string, Map<string, number>>();
-	for (const tk of changed) {
-		const list = findList(tk.list);
-		if (list && !places.has(list.id)) places.set(list.id, new Map(list.tasks.map((x, i) => [x.id, i])));
-		const i = list && places.get(list.id)!.get(tk.id);
-		if (list && i !== undefined) list.tasks[i] = tk;
-		else void loadTasks();
-	}
-	for (const id of places.keys()) {
-		const list = findList(id)!;
-		list.open = list.tasks.filter(isOpen).length;
-	}
-}
 
 const taskUrl = (id: string) => `/api/tasks/${encodeURIComponent(id)}`;
 export const listUrl = (id: string) => `/api/task-lists/${encodeURIComponent(id)}`;
@@ -304,10 +252,13 @@ export async function deleteTasks(ids: string[], going?: () => void): Promise<vo
 	if (!gone.length) return;
 	if (!(await history.mayDelete(gone.length > 1 ? gone.length : (findTask(gone[0].id)?.title || 1)))) return;
 	going?.();
-	const remove = async (quiet: boolean) => !!(await call('DELETE', '/api/tasks', gone.map((g) => g.id), quiet));
-	const done = await remove(false);
-	await loadTasks();
-	if (!done) return;
+	const remove = async (quiet: boolean) => {
+		const res = await call<{ ids: string[] }>('DELETE', '/api/tasks', gone.map((g) => g.id), quiet);
+		if (res) drop(res.ids);
+		else await loadTasks();
+		return !!res;
+	};
+	if (!(await remove(false))) return;
 	const restore = async () => {
 		const back = new Set<string>();
 		const docs: Record<string, unknown>[] = [];
@@ -324,10 +275,7 @@ export async function deleteTasks(ids: string[], going?: () => void): Promise<vo
 		name: gone.length > 1 || gone[0].saved.length > 1 ? t('Delete Tasks') : t('Delete Task'),
 		deletes: true,
 		undo: restore,
-		redo: async () => {
-			await remove(true);
-			await loadTasks();
-		}
+		redo: async () => void (await remove(true))
 	}, into);
 }
 
@@ -341,16 +289,6 @@ export async function runTask(id: string): Promise<void> {
 	if (res && !res.run) report('error', rpt("“{name}” couldn't run: {error}", { name: tk?.title ?? id, error: errorText(res, rpt.engine) }));
 }
 
-// ── Following changes ────────────────────────────────────────────────────────
-
-let pending: ReturnType<typeof setTimeout> | undefined;
-
-onDataChange((c) => {
-	if (!tasks.loaded || (c.what !== 'tasks' && c.what !== '*' && c.what !== 'workflow')) return;
-	// A workflow saved or deleted changes what a task's Run button runs.
-	clearTimeout(pending);
-	pending = setTimeout(() => void loadTasks(), 150);
-});
 
 /** Drags of tasks, between rows, lists and board columns. */
 export const TASK_DRAG_TYPE = 'application/x-jig-task';

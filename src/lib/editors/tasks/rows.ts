@@ -14,7 +14,9 @@ export function childrenOf(list: TaskListInfo): Map<string, Task[]> {
 	const out = new Map<string, Task[]>();
 	for (const tk of list.tasks) {
 		const p = tk.parent && ids.has(tk.parent) ? tk.parent : '';
-		out.set(p, [...(out.get(p) ?? []), tk]);
+		const under = out.get(p);
+		if (under) under.push(tk);
+		else out.set(p, [tk]);
 	}
 	return out;
 }

@@ -5,6 +5,7 @@
 import type { Cause } from './engine.svelte.ts';
 import type { EngineMessage, KeptError } from './errors.ts';
 import type { InstallProgress } from '#lib/editors/preferences/runtimes.svelte.ts';
+import type { Task } from '#lib/editors/tasks/tasks.svelte.ts';
 
 /** A change to the user's data, announced by the engine. `what: '*'` after reconnecting: anything
     may have changed while the editor wasn't listening. */
@@ -85,6 +86,16 @@ export interface DataChange {
 	id?: string;
 	/** `tasks`: the list it's in. */
 	list?: string;
+	/** `tasks`: whether the list's order or set of tasks changed (a task made, moved or deleted);
+	    the tasks changed in place, as `GET /api/tasks` gives them, when that's all that changed,
+	    or the ids of those deleted (subtasks too), `removed`, with the list's counts. Neither for
+	    a change to many, to the list itself or by a sync: the lists are read again. */
+	order?: boolean;
+	tasks?: Task[];
+	removed?: string[];
+	open?: number;
+	count?: number;
+	unsent?: number;
 	/** `calendar_events`: the calendar it's in. */
 	calendar?: string;
 	/** `contacts`: the address book they're in. */

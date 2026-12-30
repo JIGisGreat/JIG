@@ -131,6 +131,8 @@ Their nodes suggest task ids (`tasks`), lists (`task_lists`), and statuses (`tas
 
 Many tasks are created, changed or deleted in one operation. Each change is made in order to the lists in memory. Then each list it touched is written once, and one entry is logged. A change that's refused refuses them all. The editor's selection and its undo use these, so changing 200 tasks is one request. Each change costs what its task and subtasks do, not the list's length: moving 2,000 tasks in a list of 10,000 takes under a second, and changing one about 40 ms, most of it writing the file, in which only the tasks changed are made into text again.
 
+Each list changed is announced (`tasks`) with what a view needs to follow it without reading every list again ([architecture/operations/how-it-works.md](../architecture/operations/how-it-works.md#keeping-views-current)): `order`, whether a task was made, moved or deleted there; with the tasks themselves when they changed in place, or the ids deleted, subtasks too (`removed`), up to 100, and the list's counts. A run's entry in a task's history is announced with the task. A task made or moved, more than 100, and a change to a list itself (made, renamed, synced, imported, its statuses) say only which list, and the lists are read again.
+
 Default workflows built from these nodes are to be the **task tools** agents get ([ai/agents/agents.md](../ai/agents/agents.md#tasks-for-agents)).
 
 ## Recurring tasks

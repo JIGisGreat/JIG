@@ -9419,7 +9419,7 @@
 	},
 	"Couldn't load the tasks: {error}": {
 		"used": [
-			"src/lib/editors/tasks/tasks.svelte.ts"
+			"src/lib/editors/tasks/held.svelte.ts"
 		]
 	},
 	"Couldn't load the variables: {error}": {

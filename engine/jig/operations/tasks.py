@@ -15,6 +15,14 @@ from ..task_statuses import Status, Statuses
 from ..tasks import Task, TaskList
 from .base import TASK_MESSAGE, Cause, Invalid, NotFound, OperationsBase, describe, user
 
+# The most tasks a `tasks` announcement carries; a change to more is read again whole.
+PATCHED_MOST = 100
+
+
+def _open(lst: TaskList) -> int:
+    own = lst.set
+    return sum(own.category(t.status) in task_statuses.UNFINISHED for t in lst.tasks)
+
 
 class TaskOps(OperationsBase):
     # ── Tasks (docs/automation/tasks.md) ──────────────────────────────────────
@@ -90,12 +98,40 @@ class TaskOps(OperationsBase):
             "icon_colour": lst.icon_colour,
             "statuses": [s.dump() for s in own.items],
             "own_statuses": lst.statuses is not None,
-            "open": sum(own.category(t.status) in task_statuses.UNFINISHED for t in lst.tasks),
+            "open": _open(lst),
             "count": len(lst.tasks),
             **self._list_link(lst),
         }
         if with_tasks:
             out["tasks"] = [self.task_info(lst, t, own) for t in lst.tasks]
+        return out
+
+    def _patched(self, lst: TaskList, changed: list[Task]) -> dict[str, Any]:
+        """What a `tasks` announcement carries when only `changed`, tasks of `lst` as it's saved,
+        changed where they are, so a view can put them in place of its own rather than read the
+        lists again (docs/architecture/operations/how-it-works.md#keeping-views-current): `order`
+        false, the tasks as `task_info` gives them, and the list's counts. Only `order` when there
+        are more than `PATCHED_MOST`: the view reads them all."""
+        if len(changed) > PATCHED_MOST:
+            return {"order": False}
+        own = lst.set
+        return {
+            "order": False,
+            "tasks": [self.task_info(lst, t, own) for t in changed],
+            **self._counts(lst),
+        }
+
+    def _removed(self, lst: TaskList, gone: list[str]) -> dict[str, Any]:
+        """What a `tasks` announcement carries when only `gone` were deleted from `lst`: their
+        ids and the list's counts, for a view to take them out of its own."""
+        if len(gone) > PATCHED_MOST:
+            return {"order": True}
+        return {"order": True, "removed": gone, **self._counts(lst)}
+
+    def _counts(self, lst: TaskList) -> dict[str, Any]:
+        out: dict[str, Any] = {"open": _open(lst), "count": len(lst.tasks)}
+        if lst.sync is not None:
+            out["unsent"] = self._list_link(lst)["unsent"]
         return out
 
     def _list_link(self, lst: TaskList) -> dict[str, Any]:
