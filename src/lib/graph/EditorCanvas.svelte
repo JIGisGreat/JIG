@@ -24,12 +24,14 @@
     import { onSave } from '#lib/app/saving.svelte.ts';
     import { useEditor, useWorkflow } from './context.ts';
     import { NODE_DRAG_TYPE } from './editor.svelte.ts';
+    import { MOVING_HANDLE } from './editor/layout.svelte.ts';
     import { registry } from './registry.svelte.ts';
     import GraphNode from './GraphNode.svelte';
     import RerouteNode from './RerouteNode.svelte';
     import FrameNode from './FrameNode.svelte';
     import HandleRefresh from './HandleRefresh.svelte';
     import ZoneRegions from './ZoneRegions.svelte';
+    import MovingLinks from './MovingLinks.svelte';
     import NoodleLine from './NoodleLine.svelte';
     import SocketEdge from './SocketEdge.svelte';
     import AddMenu from './AddMenu.svelte';
@@ -97,6 +99,13 @@
     // A link names itself, by its nodes' names (`SocketEdge.svelte`): Svelte Flow names none when
     // its label is null, which its type leaves out.
     const edge_defaults = { type: 'socket', ariaLabel: null as unknown as string };
+
+    /** Svelte Flow's warnings, as it gives them while developing, but for a moving link's
+        stand-in, whose socket isn't there on purpose (`editor.flowEdges`). */
+    const flow_error = (id: string, message: string) => {
+        if (id === '008' && message.includes(`"${MOVING_HANDLE}"`)) return;
+        if (import.meta.env.DEV) console.warn(`[Svelte Flow]: ${message}`);
+    };
 
     let root: HTMLDivElement | undefined = $state();
     let pointer: Point = { x: 0, y: 0 };
@@ -231,7 +240,7 @@
 >
     <SvelteFlow
         bind:nodes={editor.nodes}
-        bind:edges={editor.edges}
+        bind:edges={() => editor.flowEdges, (v) => (editor.flowEdges = v)}
         nodeTypes={node_types}
         edgeTypes={edge_types}
         defaultEdgeOptions={edge_defaults}
@@ -261,9 +270,11 @@
         minZoom={0.1 * zoom.settled}
         maxZoom={3 * zoom.settled}
         onlyRenderVisibleElements
+        onflowerror={flow_error}
     >
         <HandleRefresh />
         <ZoneRegions />
+        <MovingLinks />
         {#if viewFor(area).grid}<GridBackground gap={grid} />{/if}
         <Controls showLock={false} />
         {#if viewFor(area).minimap}<MiniMap pannable zoomable ariaLabel={t('Minimap')} />{/if}
@@ -337,6 +348,11 @@
         cursor:   move;
     }
     .editor--draw :global(.svelte-flow__pane), .editor--draw :global(.svelte-flow__node) { cursor: crosshair; }
+
+    /* A dragged node keeps its cursor: Svelte Flow's closed hand is inherited by everything in
+       the node, so as a drag of 1,000 nodes began and ended every element in them was styled
+       again, 0.7 s each time (H188). Blender's cursor doesn't change either. */
+    .editor :global(.svelte-flow__node.draggable.dragging) { cursor: grab; }
 
     .editor > :global(.svelte-flow) {
         position: absolute;

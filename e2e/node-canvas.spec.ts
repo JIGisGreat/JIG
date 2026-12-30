@@ -107,6 +107,38 @@ test('G moves the selection with the pointer: Esc puts it back, a click keeps it
 	await expect.poll(async () => Math.round((await box()).y - before.y)).toBe(0);
 });
 
+test('a moved node’s links follow it as they’re drawn once it’s put down (H188)', async ({ page }) => {
+	await openLayout(page);
+	// Each piece of a path, its numbers rounded, and the stroke it's drawn with.
+	const pieces = (d: string) => d.split('M').filter(Boolean).map((p) => 'M' + p.trim().replace(/-?\d+(\.\d+)?/g, (n) => String(Math.round(Number(n)))));
+	const links = () =>
+		page.locator('.svelte-flow__edge').evaluateAll((els) =>
+			els.filter((e) => e.querySelector('.svelte-flow__edge-interaction')?.getAttribute('aria-label')?.includes('Change Case'))
+				.map((e) => { const p = e.querySelector('path')!; return { d: p.getAttribute('d')!, stroke: getComputedStyle(p).stroke }; }));
+	const moving = () =>
+		page.locator('svg.ml path').evaluateAll((els) => els.map((p) => ({ d: p.getAttribute('d')!, stroke: getComputedStyle(p).stroke })));
+	const before = await links();
+	expect(before.length).toBeGreaterThan(0);
+
+	await node(page, 'case').locator('.gn-title, .gn-header').first().click();
+	await overCanvas(page, 300, 200);
+	await page.keyboard.press('g');
+	await overCanvas(page, 380, 240);
+	// While it moves, its links are drawn over the canvas, and not by Svelte Flow.
+	await expect.poll(async () => (await moving()).length).toBeGreaterThan(0);
+	await expect.poll(async () => (await links()).length).toBe(0);
+	const during = await moving();
+	await page.mouse.down();
+	await page.mouse.up();
+	const after = await links();
+	expect(after).toHaveLength(before.length);
+	await expect(page.locator('svg.ml')).toHaveCount(0);
+	// Where they were drawn as it moved is where they are now, in the same colours.
+	expect(during.flatMap((m) => pieces(m.d)).sort()).toEqual(after.flatMap((l) => pieces(l.d)).sort());
+	expect(new Set(during.map((m) => m.stroke))).toEqual(new Set(after.map((l) => l.stroke)));
+	expect(after.map((l) => l.d)).not.toEqual(before.map((l) => l.d));
+});
+
 test('Shift+D grabs the copies, and Ctrl+V pastes centred on the pointer (5a0a)', async ({ page }) => {
 	await openLayout(page);
 	const nodes = page.locator('.svelte-flow__node');

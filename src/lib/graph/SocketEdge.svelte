@@ -15,9 +15,8 @@
 
     import type { EdgeProps } from '@xyflow/svelte';
     import { useEditor, useWorkflow } from './context.ts';
-    import { slotPx } from './multi-input.ts';
-    import { socketId } from './registry.svelte.ts';
     import { noodlePath } from './noodle.ts';
+    import { linkBlend, linkColour, linkInvalid, linkSkipped, slotOffset } from './link-look.ts';
     import { t } from '#lib/i18n/i18n.svelte.ts';
 
     const editor = useEditor();
@@ -38,38 +37,23 @@
     const out_socket = $derived(editor.socketOf(from, sourceHandleId));
     const in_socket  = $derived(editor.socketOf(to, targetHandleId));
 
-    // Into a multi-input socket, each link ends at the middle of its own slot of the pill
-    // (docs/editors/node-editor/nodes-and-links.md#multi-input-sockets); the handle's middle is the
-    // pill's. Apart from `targetY`, so a move only adds it.
-    const slot_offset = $derived.by(() => {
-        if (!targetHandleId || to?.data.ui.collapsed || !in_socket?.input?.multi) return 0;
-        const links = editor.linksInto(target, targetHandleId);
-        const k = links.findIndex((e) => e.id === id);
-        return k < 0 ? 0 : (k - (links.length - 1) / 2) * slotPx();
-    });
+    // Into a multi-input socket, its own slot of the pill. Apart from `targetY`, so a move only
+    // adds it.
+    const slot_offset = $derived(slotOffset(editor, id, target, targetHandleId, to?.data, in_socket));
     const end_y = $derived(targetY + slot_offset);
 
     const path = $derived(noodlePath({ sourceX, sourceY, targetX, targetY: end_y, sourcePosition, targetPosition }));
 
-    const skipped = $derived(
-        run.skipped.has(editor.prefix + source) || run.skipped.has(editor.prefix + target) ||
-        run.skipped.has(`${editor.prefix}${source}:${socketId(sourceHandleId)}`)
-    );
-
-    // Out of a zone's body, or a field where one can't go (docs/graph/fields.md#where-a-field-goes).
-    const invalid = $derived(editor.zones.leaves(source, target) || editor.fields.refused.has(id));
+    const skipped = $derived(linkSkipped(run, editor.prefix, source, target, sourceHandleId));
+    const invalid = $derived(linkInvalid(editor, id, source, target));
 
     const out_type = $derived(out_socket?.type);
     const in_type = $derived(in_socket?.type);
-    const colour = $derived(out_type?.colour ?? 'var(--colour-text-secondary)');
+    const colour = $derived(linkColour(out_type));
 
-    // Into an input that converts the value (an Integer into a Float), a gradient from one colour
-    // to the other along the link, as in Blender. Any takes a value as it is, so it doesn't blend.
-    // The gradient's id is this link's own, as another area can show the same link.
-    const blend = $derived(
-        out_type && in_type && out_type.id !== in_type.id && out_type.id !== 'any' && in_type.id !== 'any' &&
-        in_type.colour !== colour ? in_type.colour : null
-    );
+    // Into an input that converts the value, a gradient from one colour to the other along the
+    // link. Its id is this link's own, as another area can show the same link.
+    const blend = $derived(linkBlend(out_type, in_type));
     const gradient = `se-blend-${made++}`;
 
     // What a screen reader calls the link, by its nodes' names, in the language shown: Svelte Flow
