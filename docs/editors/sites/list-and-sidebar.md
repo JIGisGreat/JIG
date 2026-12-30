@@ -105,16 +105,23 @@ Under a post's Summary, headed by the template's name, is a field for each param
 - **Parameter Only** renames the parameter alone, as before;
 - **Cancel** renames nothing.
 
-A template with unsaved changes takes the rename in its draft in the same step, so saving it keeps it. Only a parameter the saved template has is offered; one added since has no posts' values yet.
+A template with unsaved changes takes the rename in its draft in the same step, so saving it keeps it. Only a parameter the saved template has is offered; one added since has no posts' values yet. The question says how many posts it will rename, and how many keep their own field. When every post keeping the value would be skipped, it says so and asks whether to rename the parameter anyway.
+
+**A name another parameter has is refused**, by the Layout Editor and by the rename itself, as one field would give both.
+
+**Another window's save** can't bring the old name back unseen: a Web Template's draft is saved expecting the version it was made on, so one whose template has been saved since asks Overwrite or Reload ([whole-document writes](../../architecture/operations/how-it-works.md#whole-document-writes)).
 
 **Which posts change.** A post is renamed when it's drawn in the template now (its own, its tags', its post type's or its site's) and the field that gives the parameter is matched by name. Its new field is the one the sidebar writes for the new name: **Strapline** as `strapline`.
 
 - A post whose field is the parameter's id needs nothing: the id still matches.
 - A field JIG reads (`title`, `summary` and the rest) stays as it is.
 - A post that has a field of the new name already keeps both as they are, and is **skipped**, as it is when another of the template's parameters has the new name, or the new name is a field JIG reads.
-- A post published and unchanged since stays unchanged: it holds what it held, by another name.
+- A post published and unchanged since stays unchanged: it holds what it held, by another name. Published posts' list items are given the new name, and the pages that list them are drawn again.
+- Renames of a template's parameters take turns, each reading the posts as the one before left them.
 
-It's **Rename Post Field** (`POST /api/layouts/<id>/post-fields/rename`, and its node in Sites): the template, the parameter by id or name, its new name, and From, the name the posts' fields were written for, which by default is the parameter's own. From mends posts of a parameter renamed before, the template saved with its new name already. It gives the posts renamed and those skipped, and each renamed post's field before and after (`fields`); the editor says how many of each. The Layout Editor asks first with `GET` on the same address, which changes nothing and gives the counts. Undo gives the posts it renamed back the fields they had (`Sub_Title` stays `Sub_Title`), passing `posts` as each post's field to write, and redo the fields it gave them.
+It's **Rename Post Field** (`POST /api/layouts/<id>/post-fields/rename`, and its node in Sites): the template, the parameter by id or name, its new name, and From, the name the posts' fields were written for, which by default is the parameter's own. From mends posts of a parameter renamed before, the template saved with its new name already. It gives the posts renamed and those skipped, and each renamed post's field before and after (`fields`); the editor says how many of each. The Layout Editor asks first with `GET` on the same address, which changes nothing and gives the counts.
+
+Undo gives the posts it renamed back the fields they had (`Sub_Title` stays `Sub_Title`), passing `posts` as each post's field to write and `from` as the name it renamed them to, and redo the fields it gave them. So both find the posts by name even if the template has been given another since. A post written with the new field after the rename keeps it, as only those renamed are taken back.
 
 **At scale:** with 300 posts drawn in the template, counting them takes about 0.06 s and renaming them about 0.35 s.
 

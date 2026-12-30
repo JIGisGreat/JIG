@@ -342,3 +342,34 @@ def test_a_contact_too_big_is_fetched_again_only_once_changed(tmp_path, server, 
         server.put("/card/main/mid.vcf", None)
         assert sync(c, main["id"])["added"] == 1
         assert state(c).ops.address_books.items[main["id"]].too_big == {}
+
+
+def test_a_change_to_a_contact_too_big_on_the_server_waits_and_says_so(
+    tmp_path, server, monkeypatch
+):
+    monkeypatch.setattr(vcard, "MOST_CARD", 2000)
+    server.put("/card/main/ana.vcf", card("ana", "Ana"))
+    with connected(tmp_path) as c:
+        setup(c)
+        main = books(c)["Main"]
+        ana = c.get("/api/contacts").json()["contacts"][0]["id"]
+        grown = card("ana", "Ana", "3.0", "NOTE:" + "m" * 3000)
+        server.put("/card/main/ana.vcf", grown)
+
+        def said() -> list[str]:
+            return [x["message"] for x in state(c).log.entries if "too big" in x["message"]]
+
+        # Changed before any sync has seen it grow, and after one has.
+        for job in ("Cook", "Chef"):
+            assert c.patch(f"/api/contacts/{ana}", json={"title": job}).status_code == 200
+            sync(c, main["id"])
+            sync(c, main["id"])
+        assert len([m for m in said() if "kept in JIG, not synced" in m]) == 2
+        assert not [x for x in state(c).log.entries if "copy was kept" in x["message"]]
+        got = c.get(f"/api/contacts/{ana}").json()
+        assert got["title"] == "Chef" and got["not_synced"]
+
+        assert c.delete(f"/api/contacts/{ana}").status_code == 200
+        sync(c, main["id"])
+        assert [m for m in said() if "wasn't deleted there, only in JIG" in m]
+        assert not [x for x in state(c).log.entries if "copy was kept" in x["message"]]

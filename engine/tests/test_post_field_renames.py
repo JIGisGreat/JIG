@@ -3,6 +3,8 @@ parameter renamed, and its field in every post drawn in it, across sites and pos
 
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 from fastapi.testclient import TestClient
 from helpers import state
@@ -130,14 +132,82 @@ def test_posts_written_for_an_old_name_follow_one_renamed_before(tmp_path):
         assert done["renamed"] == [rid] and record(c, rid)["strapline"] == "Hot"
 
 
-def test_a_new_name_another_parameter_has_or_jig_reads_renames_nothing(tmp_path):
+def test_a_new_name_jig_reads_renames_no_posts_and_another_parameters_is_refused(tmp_path):
     with client(tmp_path) as c:
         ops, template, one, _, _, add = kitchen(c)
         rid = add(one["posts"], subtitle="Hot")
-        for to in ("Cover", "Summary"):
-            done = call(c, ops.rename_post_field, template, "s", to, "Subtitle")
-            assert done["renamed"] == [] and done["skipped"] == [rid]
+        done = call(c, ops.rename_post_field, template, "s", "Summary", "Subtitle")
+        assert done["renamed"] == [] and done["skipped"] == [rid]
+        url = f"/api/layouts/{template.split(':')[1]}/post-fields/rename"
+        for to in ("Cover", "co_ver"):
+            said = c.post(url, json={"parameter": "s", "to": to})
+            assert said.status_code == 400 and "already" in said.json()["detail"]
+            assert c.get(url, params={"parameter": "s", "to": to}).status_code == 400
         assert record(c, rid)["subtitle"] == "Hot"
+        assert ops.layouts.get(template).parameters[1].name == "Summary"
+
+
+def test_two_renames_at_once_take_turns(tmp_path):
+    with client(tmp_path) as c:
+        ops, template, one, _, _, add = kitchen(c)
+        ids = [add(one["posts"], subtitle=f"Hot {i}") for i in range(20)]
+
+        async def both():
+            return await asyncio.gather(
+                ops.rename_post_field(template, "s", "Alpha"),
+                ops.rename_post_field(template, "s", "Beta"),
+            )
+
+        assert c.portal is not None
+        first, second = c.portal.call(both)
+        assert len(first["renamed"]) == len(second["renamed"]) == 20
+        assert ops.layouts.get(template).parameters[1].name == "Beta"
+        for rid in ids:
+            got = record(c, rid)
+            assert got["beta"].startswith("Hot") and "alpha" not in got and "subtitle" not in got
+
+
+def test_a_save_of_the_old_name_is_refused_and_undo_finds_posts_by_the_new_one(tmp_path):
+    with client(tmp_path) as c:
+        ops, template, one, _, _, add = kitchen(c)
+        rid = add(one["posts"], subtitle="Hot")
+        url = f"/api/layouts/{template.split(':')[1]}"
+        before = c.get(url).json()
+        done = call(c, ops.rename_post_field, template, "s", "Strapline")
+
+        # Another window's save, of the parameters as it read them.
+        stale = c.patch(
+            url, params={"expect": before["revision"]}, json={"parameters": before["parameters"]}
+        )
+        assert stale.status_code == 409 and stale.json()["detail"]["code"] == "changed"
+        assert ops.layouts.get(template).parameters[1].name == "Strapline"
+        current = c.get(url).json()["revision"]
+        ok = c.patch(url, params={"expect": current}, json={"description": "Fresh"})
+        assert ok.status_code == 200 and ok.json()["revision"] != current
+
+        # Overwritten all the same (no `expect`), undo still finds the posts by the new name.
+        assert c.patch(url, json={"parameters": before["parameters"]}).status_code == 200
+        was = {r: f["from"] for r, f in done["fields"].items()}
+        back = call(c, ops.rename_post_field, template, "s", "Subtitle", "Strapline", was)
+        assert back["renamed"] == [rid] and record(c, rid)["subtitle"] == "Hot"
+        assert "strapline" not in record(c, rid)
+
+
+def test_published_lists_are_given_the_new_name(tmp_path):
+    with client(tmp_path) as c:
+        ops, template, one, _, _, add = kitchen(c)
+        rid = add(one["posts"], subtitle="Hot")
+        edited = add(one["posts"], subtitle="Cold")
+        for r in (rid, edited):
+            call(c, ops.publish_post, one["key"], r)
+        call(c, ops.update_record, edited, {"body": "Changed"})
+        sid = one["key"].split(":", 1)[1]
+        assert c.portal is not None
+        c.portal.call(ops.spread_settled, sid)
+        call(c, ops.rename_post_field, template, "s", "Strapline")
+        c.portal.call(ops.spread_settled, sid)
+        pages = [p for p in ops.sites.get(sid).pages if p.post]
+        assert [sorted(p.fields) for p in pages] == [["Strapline"], ["Strapline"]]
 
 
 def test_what_isnt_a_web_templates_parameter_is_refused(tmp_path):

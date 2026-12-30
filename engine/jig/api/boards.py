@@ -154,8 +154,8 @@ def add(app: FastAPI, e: Engine) -> None:
         return op(ops.create_layout, body)
 
     @app.patch("/api/layouts/{layout_id}")
-    def update_layout(layout_id: str, body: dict[str, Any]) -> dict:
-        return op(ops.update_layout, layout_id, body)
+    def update_layout(layout_id: str, body: dict[str, Any], expect: str | None = None) -> dict:
+        return op(ops.update_layout, layout_id, body, expect=expect)
 
     @app.delete("/api/layouts/{layout_id}")
     def delete_layout(layout_id: str) -> dict:

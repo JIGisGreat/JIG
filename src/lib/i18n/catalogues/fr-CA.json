@@ -8961,7 +8961,7 @@
 	"engine\u0004The calendar “{cid}” can't be read: {message}": "Le calendrier « {cid} » ne peut pas être lu : {message}",
 	"engine\u0004The cells go past the sheet's end, XFD1048576": "Les cellules dépassent la fin de la feuille, XFD1048576",
 	"engine\u0004The connection to {name} dropped mid-reply ({type}). Try again.": "La connexion à {name} a été coupée au milieu de la réponse ({type}). Réessayez.",
-	"engine\u0004The contact {uid} can't be read: {error}": "Le contact {uid} ne peut pas être lu : {error}",
+	"engine\u0004The contact {name} can't be read: {error}": "Le contact {name} ne peut pas être lu : {error}",
 	"engine\u0004The context it was trained for, for YaRN; read from the model unless set": "Le contexte pour lequel il a été entraîné, pour YaRN; lu dans le modèle sauf s'il est réglé",
 	"engine\u0004The context's precision: q8_0 takes half the memory of f16 and is close to the same, q4_0 a quarter and worse": "La précision du contexte : q8_0 prend la moitié de la mémoire de f16 et est presque pareil, q4_0 le quart et moins bien",
 	"engine\u0004The converter failed: {error}": "Le convertisseur a échoué : {error}",
@@ -17898,7 +17898,33 @@
 	"Contacts within limits": "Des contacts dans les limites",
 	"Importing contacts takes a file of up to 256 MB with up to 50,000 contacts, each up to 8 MB; a bigger one is refused, saying which limit it passed, and nothing in it is imported. Syncing an address book leaves out a contact over 8 MB on the server and says so in Info, and the rest still sync.": "L’importation de contacts accepte un fichier d’au plus 256 Mo contenant au plus 50 000 contacts, chacun d’au plus 8 Mo ; un fichier plus gros est refusé, en disant quelle limite il dépasse, et rien de ce qu’il contient n’est importé. La synchronisation d’un carnet d’adresses laisse de côté un contact de plus de 8 Mo sur le serveur et le signale dans Info, et les autres se synchronisent quand même.",
 	"engine\u0004It has {n} contacts, more than the {most} a file can import": "Il contient {n} contacts, plus que les {most} qu’un fichier peut importer",
-	"engine\u0004The contact {uid} is {size} MB, more than the {most} MB a contact can be": "Le contact {uid} fait {size} Mo, plus que les {most} Mo que peut faire un contact",
+	"engine\u0004The contact {name} is {size} MB, more than the {most} MB a contact can be": "Le contact {name} fait {size} Mo, plus que les {most} Mo que peut faire un contact",
 	"engine\u0004The vCard text is {size} MB, more than the {most} MB that can be imported": "Le texte vCard fait {size} Mo, plus que les {most} Mo qui peuvent être importés",
-	"engine\u0004“{name}” is {size} MB, more than the {most} MB a contacts file can be": "« {name} » fait {size} Mo, plus que les {most} Mo que peut faire un fichier de contacts"
+	"engine\u0004“{name}” is {size} MB, more than the {most} MB a contacts file can be": "« {name} » fait {size} Mo, plus que les {most} Mo que peut faire un fichier de contacts",
+	"Imported: {added}, {updated}.": "Importation : {added}, {updated}.",
+	"No contacts were added or changed": "Aucun contact n’a été ajouté ni modifié",
+	"Rename the parameter anyway?": "Renommer le paramètre quand même?",
+	"Renamed the field in {n} post.": {
+		"one": "Champ renommé dans {n} billet.",
+		"other": "Champ renommé dans {n} billets."
+	},
+	"Save “{template}” first: its saved copy still has a parameter named “{name}”": "Enregistrez d’abord « {template} » : sa version enregistrée a encore un paramètre nommé « {name} »",
+	"engine\u0004“{layout}” has a parameter {name} already": "« {layout} » a déjà un paramètre {name}",
+	"{n} contact added": {
+		"one": "{n} contact ajouté",
+		"other": "{n} contacts ajoutés"
+	},
+	"{n} other has a field of the new name already and keeps its own.": {
+		"one": "{n} autre a déjà un champ du nouveau nom et garde le sien.",
+		"other": "{n} autres ont déjà un champ du nouveau nom et gardent le leur."
+	},
+	"{n} post drawn in “{template}” keeps its value under the field “{from}”, and can’t take the name “{to}”: it’s a field JIG reads, or the post has one of that name already. Renaming the parameter leaves that value undrawn.": {
+		"one": "{n} billet dessiné dans « {template} » garde sa valeur sous le champ « {from} » et ne peut pas prendre le nom « {to} » : c’est un champ que JIG lit, ou le billet en a déjà un de ce nom. Si vous renommez le paramètre, cette valeur ne sera plus affichée.",
+		"other": "{n} billets dessinés dans « {template} » gardent leurs valeurs sous le champ « {from} » et ne peuvent pas prendre le nom « {to} » : c’est un champ que JIG lit, ou les billets en ont déjà un de ce nom. Si vous renommez le paramètre, ces valeurs ne seront plus affichées."
+	},
+	"{n} updated": {
+		"one": "{n} mis à jour",
+		"other": "{n} mis à jour"
+	},
+	"“{template}” has a parameter named “{name}” already": "« {template} » a déjà un paramètre nommé « {name} »"
 }

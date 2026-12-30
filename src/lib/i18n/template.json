@@ -4560,6 +4560,7 @@
 	},
 	"Another tab, an agent or a node saved “{name}” since you opened it. Overwrite replaces that version with yours; Reload shows that version and discards your unsaved changes.": {
 		"used": [
+			"src/lib/editors/layout/draft.svelte.ts",
 			"src/lib/graph/workflow/saving.ts"
 		]
 	},
@@ -16396,6 +16397,11 @@
 			"src/lib/app/sharing.svelte.ts"
 		]
 	},
+	"Imported: {added}, {updated}.": {
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
 	"Importing contacts takes a file of up to 256 MB with up to 50,000 contacts, each up to 8 MB; a bigger one is refused, saying which limit it passed, and nothing in it is imported. Syncing an address book leaves out a contact over 8 MB on the server and says so in Info, and the rest still sync.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -22696,6 +22702,11 @@
 			"src/lib/editors/contacts/ContactRows.svelte"
 		]
 	},
+	"No contacts were added or changed": {
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
 	"No contacts yet. New makes one; Import… reads a .vcf file.": {
 		"used": [
 			"src/lib/editors/contacts/ContactRows.svelte"
@@ -25971,6 +25982,7 @@
 	},
 	"Overwrite": {
 		"used": [
+			"src/lib/editors/layout/draft.svelte.ts",
 			"src/lib/graph/workflow/saving.ts"
 		]
 	},
@@ -28614,6 +28626,7 @@
 	},
 	"Reload": {
 		"used": [
+			"src/lib/editors/layout/draft.svelte.ts",
 			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
 			"src/lib/editors/text/TextBody.svelte",
 			"src/lib/editors/text/TextEditor.svelte",
@@ -29422,6 +29435,11 @@
 			"src/lib/app/editors.ts"
 		]
 	},
+	"Rename the parameter anyway?": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"Rename the saved workspace; tabs added from it keep their names": {
 		"used": [
 			"src/lib/app/saved-workspaces.svelte.ts"
@@ -29449,6 +29467,12 @@
 	},
 	"Renamed the field in {n} post": {
 		"plural": "Renamed the field in {n} posts",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
+	"Renamed the field in {n} post.": {
+		"plural": "Renamed the field in {n} posts.",
 		"used": [
 			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
@@ -31213,6 +31237,11 @@
 	"Save “{name}” first: the saved version is exported.": {
 		"used": [
 			"src/lib/app/exports.svelte.ts"
+		]
+	},
+	"Save “{template}” first: its saved copy still has a parameter named “{name}”": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"Saved": {
@@ -47092,12 +47121,12 @@
 			"engine/jig/providers/base.py"
 		]
 	},
-	"engine\u0004The contact {uid} can't be read: {error}": {
+	"engine\u0004The contact {name} can't be read: {error}": {
 		"used": [
 			"engine/jig/operations/address_books.py"
 		]
 	},
-	"engine\u0004The contact {uid} is {size} MB, more than the {most} MB a contact can be": {
+	"engine\u0004The contact {name} is {size} MB, more than the {most} MB a contact can be": {
 		"used": [
 			"engine/jig/operations/address_books.py"
 		]
@@ -54413,6 +54442,11 @@
 	"engine\u0004“{lang}” isn't a language: give one such as en, or with a country, en-CA": {
 		"used": [
 			"engine/jig/search.py"
+		]
+	},
+	"engine\u0004“{layout}” has a parameter {name} already": {
+		"used": [
+			"engine/jig/operations/post_field_renames.py"
 		]
 	},
 	"engine\u0004“{layout}” has no parameter {name}": {
@@ -95590,6 +95624,12 @@
 			"src/lib/editors/contacts/contacts-view.svelte.ts"
 		]
 	},
+	"{n} contact added": {
+		"plural": "{n} contacts added",
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
 	"{n} container": {
 		"plural": "{n} containers",
 		"used": [
@@ -95927,6 +95967,12 @@
 			"src/lib/editors/layout/WidgetControl.svelte"
 		]
 	},
+	"{n} other has a field of the new name already and keeps its own.": {
+		"plural": "{n} others have a field of the new name already and keep their own.",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
+		]
+	},
 	"{n} out of {max} stars": {
 		"used": [
 			"src/lib/components/RatingDisplay.svelte",
@@ -95972,6 +96018,12 @@
 		"plural": "{n} points",
 		"used": [
 			"src/lib/graph/preview-summary.ts"
+		]
+	},
+	"{n} post drawn in “{template}” keeps its value under the field “{from}”, and can’t take the name “{to}”: it’s a field JIG reads, or the post has one of that name already. Renaming the parameter leaves that value undrawn.": {
+		"plural": "{n} posts drawn in “{template}” keep their values under the field “{from}”, and can’t take the name “{to}”: it’s a field JIG reads, or the posts have one of that name already. Renaming the parameter leaves those values undrawn.",
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"{n} post drawn in “{template}” keeps its value under the field “{from}”. Rename the field there too, so the post keeps showing it?": {
@@ -96185,6 +96237,12 @@
 		"plural": "{n} tracked changes",
 		"used": [
 			"src/lib/editors/document/as-markdown.ts"
+		]
+	},
+	"{n} updated": {
+		"plural": "{n} updated",
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
 		]
 	},
 	"{n} waiting": {
@@ -96813,6 +96871,7 @@
 	},
 	"“{name}” changed elsewhere": {
 		"used": [
+			"src/lib/editors/layout/draft.svelte.ts",
 			"src/lib/graph/workflow/saving.ts"
 		]
 	},
@@ -97048,6 +97107,7 @@
 	},
 	"“{name}” was changed elsewhere, so it wasn't saved. Save it to choose between that version and yours.": {
 		"used": [
+			"src/lib/editors/layout/draft.svelte.ts",
 			"src/lib/graph/workflow/saving.ts"
 		]
 	},
@@ -97139,6 +97199,11 @@
 	"“{site}”’s {type}": {
 		"used": [
 			"src/lib/editors/sites/site-uses.ts"
+		]
+	},
+	"“{template}” has a parameter named “{name}” already": {
+		"used": [
+			"src/lib/editors/layout/parameter-rename.svelte.ts"
 		]
 	},
 	"“{text}” isn’t a number, so the value stays {value}": {

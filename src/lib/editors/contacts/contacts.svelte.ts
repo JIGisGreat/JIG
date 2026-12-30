@@ -11,6 +11,7 @@ import { message, type EngineMessage } from '#lib/app/errors.ts';
 import { history } from '#lib/app/undo.svelte.ts';
 import { deleteSyncedFirst } from '#lib/app/unsent.svelte.ts';
 import { newName, rpt, t } from '#lib/i18n/i18n.svelte.ts';
+import { toast } from '#lib/state/toast.svelte.ts';
 
 export interface AddressBookInfo {
 	id: string;
@@ -198,8 +199,11 @@ export async function deleteBook(id: string): Promise<void> {
 		name: t('Delete Address Book'),
 		deletes: true,
 		undo: async () => {
-			await call('POST', '/api/address-books', { id, name, colour, icon, kind, url, refresh, account }, true);
-			if (vcf.includes('BEGIN:VCARD')) await call('POST', `${bookUrl(id)}/import`, { text: vcf }, true);
+			// The engine brings a local book's contacts back with it; only when it no longer has them
+			// (it has restarted since) are they imported from the file read before, within the
+			// limits an import has. Either way, a failure is said.
+			const made = await call<AddressBookInfo>('POST', '/api/address-books', { id, name, colour, icon, kind, url, refresh, account });
+			if (made && !made.contacts && vcf.includes('BEGIN:VCARD')) await call('POST', `${bookUrl(id)}/import`, { text: vcf });
 			await loadBooks();
 		},
 		redo: async () => {
@@ -221,7 +225,13 @@ type Imported = { added: number; changed: number; made: string[]; previous: { id
 export async function importContacts(id: string, path: string): Promise<Imported | null> {
 	const got = await call<Imported>('POST', `${bookUrl(id)}/import`, { path });
 	if (!got) return null;
-	if (!got.added && !got.changed) return got;
+	if (!got.added && !got.changed) {
+		toast.info(rpt('No contacts were added or changed'));
+		return got;
+	}
+	const added = rpt(['{n} contact added', '{n} contacts added'], { n: got.added });
+	const updated = rpt(['{n} updated', '{n} updated'], { n: got.changed });
+	toast.success(rpt('Imported: {added}, {updated}.', { added, updated }));
 	await loadBooks();
 	history.push({
 		name: t('Import Contacts'),

@@ -236,6 +236,12 @@ def megabytes(n: int) -> str:
     return f"{math.ceil(n * 10 / 1048576) / 10:g}"
 
 
+def named(card: Card, uid: str) -> str:
+    """A contact as a message names it: its name, or its UID when it has none."""
+    found = card.first("FN")
+    return (found.text().strip() if found else "") or uid
+
+
 def size(text: str) -> int:
     """Bytes `text` takes as UTF-8."""
     return len(text) if text.isascii() else len(text.encode())

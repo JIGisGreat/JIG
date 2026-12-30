@@ -74,3 +74,20 @@ test('undo inside a group keeps the links outside to the output it brings back',
 	await expect(inside).toHaveCount(0);
 	await expect(edges).toHaveCount(6);
 });
+
+test('redoing Ctrl+G goes back into the group it made', async ({ page }) => {
+	await openLayout(page);
+	await expect(page.locator('.svelte-flow__edge')).toHaveCount(6);
+	await page.locator('.svelte-flow__node[data-id="join"]').click();
+	await overCanvas(page);
+	await page.keyboard.press('Control+g');
+	const exit = page.getByText('Exit group');
+	await expect(exit).toBeVisible();
+	await undoable(page, 'Make Group');
+	await overCanvas(page);
+	await page.keyboard.press('Control+z');
+	await expect(exit).toHaveCount(0);
+	await page.keyboard.press('Control+Shift+z');
+	await expect(exit).toBeVisible();
+	await expect(page.locator('.svelte-flow__node[data-id="join"]')).toBeVisible();
+});

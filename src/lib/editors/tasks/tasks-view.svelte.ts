@@ -14,7 +14,7 @@ import type TaskListsPanel from './TaskListsPanel.svelte';
 import type TaskRows from './TaskRows.svelte';
 import {
 	ALL_LISTS, createTask, deleteTask, deleteTasks, findList, findTask, INBOX, isOpen, matches, placeOf, rowsOf, siblingBefore, statusesOf,
-	statusFor, statusKey, subtreeOf, tasks, treeOf, updateTask, updateTasks,
+	statusFor, statusKey, subtreeOf, taskIndex, tasks, treeOf, updateTask, updateTasks,
 	type StatusView, type Task, type TaskFilter, type TaskListInfo, type TaskRow
 } from './tasks.svelte.ts';
 
@@ -319,9 +319,10 @@ export class TasksView {
 
 	removeMany(): void {
 		const { roots } = this;
+		const index = taskIndex();
 		const gone = roots.flatMap((tk) => {
-			const list = findList(tk.list);
-			return list ? subtreeOf(list, tk.id).map((x) => x.id) : [tk.id];
+			const under = index.subtree(tk.id);
+			return under.length ? under.map((x) => x.id) : [tk.id];
 		});
 		const next = nextAfter(this.ids, gone);
 		void deleteTasks(roots.map((tk) => tk.id), () => {

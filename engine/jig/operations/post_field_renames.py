@@ -5,10 +5,12 @@ written as Update Record writes it (`_post_changed`)."""
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
-from .. import database, layouts
+from .. import database, layouts, revisions, sites
 from ..layout_interface import Parameter
+from ..messages import quoted
 from ..sites import posts, spans
 from .base import Cause, Invalid, NotFound, OperationsBase
 from .post_keys import post_keys
@@ -67,6 +69,53 @@ class PostFieldRenameOps(OperationsBase):
             raise NotFound("“{layout}” has no parameter {name}", layout=w.name, name=repr(want))
         return w, p
 
+    def _refuse_taken_name(self, w: layouts.Layout, p: Parameter, to: str) -> None:
+        """Refuse a name another of `w`'s parameters has: both would be matched by one field."""
+        other = next(
+            (q for q in w.parameters if q.id != p.id and spans.plain(q.name) == spans.plain(to)),
+            None,
+        )
+        if other is not None and spans.plain(to) != spans.plain(p.name):
+            raise Invalid(
+                "“{layout}” has a parameter {name} already",
+                layout=w.name,
+                name=quoted(other.name),
+            )
+
+    def _rename_lock(self, key: str) -> asyncio.Lock:
+        """One rename of a template's parameters at a time: each reads its posts as the one
+        before left them."""
+        locks: dict[str, asyncio.Lock] = self.__dict__.setdefault("_rename_locks", {})
+        return locks.setdefault(key, asyncio.Lock())
+
+    def _listed_under(
+        self, s: sites.Site, w: layouts.Layout, was: str, new: str, done: dict[str, Any]
+    ) -> bool:
+        """Each published post drawn in `w` given in lists under the new name (`done`, the
+        posts renamed: each one's hash before and after), so what's drawn from the lists finds
+        it; whether any page changed."""
+        item = {spans.plain(n) for n in (*spans.ITEM, *posts.EDITED, *posts.KEPT_APART)}
+        changed = False
+        for page in list(s.pages):
+            if not page.post:
+                continue
+            changes: dict[str, Any] = {}
+            hashes = done.get(page.post)
+            # Unchanged since it was published: it holds what it held, by another name.
+            if hashes is not None and page.hash == hashes[0]:
+                changes["hash"] = hashes[1]
+            if page.layout == w.key and spans.plain(was) != spans.plain(new):
+                old = next((k for k in page.fields if spans.plain(k) == spans.plain(was)), None)
+                if old is not None:
+                    fields = {k: v for k, v in page.fields.items() if k != old}
+                    if spans.plain(new) not in item:
+                        fields[new] = page.fields[old]
+                    changes["fields"] = fields
+            if changes:
+                s.replace(page, **changes)
+                changed = True
+        return changed
+
     async def _post_moves(
         self, w: layouts.Layout, p: Parameter, old: str, to: str, only: dict[str, str] | None
     ) -> tuple[list[Move], list[str], dict[str, str]]:
@@ -123,7 +172,9 @@ class PostFieldRenameOps(OperationsBase):
         """What Rename Post Field would do, changing nothing: how many posts would have the field
         renamed, and how many keep it as it is because their new field isn't free."""
         w, p = self._post_parameter(layout, parameter)
-        moves, skipped, _ = await self._post_moves(w, p, old or p.name, str(to or "").strip(), None)
+        new = str(to or "").strip()
+        self._refuse_taken_name(w, p, new)
+        moves, skipped, _ = await self._post_moves(w, p, old or p.name, new, None)
         return {"layout": w.key, "parameter": p.id, "renamed": len(moves), "skipped": len(skipped)}
 
     async def rename_post_field(
@@ -141,14 +192,40 @@ class PostFieldRenameOps(OperationsBase):
         already) becomes the one the Sites editor's sidebar writes for the new name. A post whose
         field is keyed by the parameter's id needs nothing, and one that has a field of the new
         name already, or where another parameter has it, keeps its own (`skipped`). A published
-        post that was unchanged since stays so. `posts_only` keeps to those posts, and by id
-        gives each the field to write, for undoing it exactly. Gives the posts renamed and skipped,
-        each renamed one's field before and after, and the names before and after."""
-        w, p = self._post_parameter(layout, parameter)
+        post that was unchanged since stays so, its lists' items are given the new name and the
+        pages that list them drawn again. A name another parameter has is refused. `posts_only`
+        keeps to those posts, and by id gives each the field to write, for undoing it exactly.
+        Gives the posts renamed and skipped, each renamed one's field before and after, and the
+        names before and after."""
+        key = self._post_parameter(layout, parameter)[0].key
+        async with self._rename_lock(key):
+            return await self._renamed_posts(layout, parameter, to, old, posts_only, cause)
+
+    async def _renamed_posts(
+        self,
+        layout: str,
+        parameter: str,
+        to: str,
+        old: str,
+        posts_only: list[str] | dict[str, str] | None,
+        cause: Cause | None,
+    ) -> dict[str, Any]:
+        """`rename_post_field`, under the template's lock."""
         new = str(to or "").strip()
         if not new:
             raise Invalid("A parameter needs a name")
-        was = str(old or "").strip() or p.name
+        # The template takes its new name first, read and written together as a save is: one
+        # saving the old name from here on expects a revision that's gone.
+        with revisions.held:
+            w, p = self._post_parameter(layout, parameter)
+            self._refuse_taken_name(w, p, new)
+            was = str(old or "").strip() or p.name
+            if p.name != new:
+                params = [
+                    {**q.model_dump(mode="json"), **({"name": new} if q.id == p.id else {})}
+                    for q in w.parameters
+                ]
+                self.update_layout(w.key, {"parameters": params}, cause)
         only = (
             None
             if posts_only is None
@@ -157,12 +234,6 @@ class PostFieldRenameOps(OperationsBase):
             else dict.fromkeys(posts_only, "")
         )
         moves, skipped, site_of = await self._post_moves(w, p, was, new, only)
-        if p.name != new:
-            params = [
-                {**q.model_dump(mode="json"), **({"name": new} if q.id == p.id else {})}
-                for q in w.parameters
-            ]
-            self.update_layout(w.key, {"parameters": params}, cause)
         renamed: list[str] = []
         fields: dict[str, tuple[str, str]] = {}
         follows: dict[str, dict[str, tuple[str, str]]] = {}
@@ -173,20 +244,13 @@ class PostFieldRenameOps(OperationsBase):
             renamed.append(rid)
             fields[rid] = (key, field)
             follows.setdefault(site_of[rid], {})[rid] = (before, posts.post_hash(r))
-        for sid, hashes in follows.items():
+        for sid in [x.id for x in self.sites.list()]:
             async with self._site_lock(sid):
                 s = self.sites.get(sid)
-                if s is None:
+                if s is None or not self._listed_under(s, w, was, new, follows.get(sid, {})):
                     continue
-                changed = False
-                for rid, (before, after) in hashes.items():
-                    page = s.post_page(rid)
-                    # Unchanged since it was published: it holds what it held, by another name.
-                    if page is not None and page.hash == before:
-                        s.replace(page, hash=after)
-                        changed = True
-                if changed:
-                    self.sites.put(s)
+                self.sites.put(s)
+            self._spread_soon(sid)  # the pages whose lists changed drawn again
         n = len(renamed)
         # Nothing to say when it was named so already and no post had the field to rename.
         if n or p.name != new:

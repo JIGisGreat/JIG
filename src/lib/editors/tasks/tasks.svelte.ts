@@ -8,12 +8,12 @@ import { history } from '#lib/app/undo.svelte.ts';
 import { engineText, errorText, message, type EngineMessage, type KeptError } from '#lib/app/errors.ts';
 import { rpt, t } from '#lib/i18n/i18n.svelte.ts';
 import type { Binding, TargetInfo } from '#lib/graph/WorkflowTarget.svelte';
-import { isOpen, placeOf, subtreeOf } from './rows.ts';
+import { isOpen, placeOf, taskIndex } from './rows.ts';
 import { finished, type Category, type TaskStatus } from './status-sets.ts';
 export { setSection, showTask, taskShown, taskSpace, type TaskSpace } from './task-space.ts';
 
 export {
-	allTags, assigneeText, childrenOf, dueAt, dueBucket, dueText, isOpen, matches, placeOf, rowsOf, siblingBefore, subtreeOf, treeOf,
+	allTags, assigneeText, childrenOf, dueAt, dueBucket, dueText, isOpen, matches, placeOf, rowsOf, siblingBefore, subtreeOf, taskIndex, treeOf,
 	type TaskFilter, type TaskRow
 } from './rows.ts';
 export {
@@ -177,14 +177,20 @@ export async function call<T>(method: string, path: string, body?: unknown, quie
 	return engineCall<T>(method, path, body, { quiet, rethrow: quiet, record: 'tasks' });
 }
 
-/** A changed task, shown at once; anything that moved reloads. */
-function put(tk: Task): void {
-	const list = findList(tk.list);
-	const i = list?.tasks.findIndex((x) => x.id === tk.id) ?? -1;
-	if (list && i >= 0) {
-		list.tasks[i] = tk;
+/** Changed tasks, shown at once; anything that moved reloads. */
+function put(changed: Task[]): void {
+	const places = new Map<string, Map<string, number>>();
+	for (const tk of changed) {
+		const list = findList(tk.list);
+		if (list && !places.has(list.id)) places.set(list.id, new Map(list.tasks.map((x, i) => [x.id, i])));
+		const i = list && places.get(list.id)!.get(tk.id);
+		if (list && i !== undefined) list.tasks[i] = tk;
+		else void loadTasks();
+	}
+	for (const id of places.keys()) {
+		const list = findList(id)!;
 		list.open = list.tasks.filter(isOpen).length;
-	} else void loadTasks();
+	}
 }
 
 const taskUrl = (id: string) => `/api/tasks/${encodeURIComponent(id)}`;
@@ -236,14 +242,15 @@ export async function updateTasks(ids: string[], changes: TaskChanges | ((tk: Ta
 	const into = history.into;
 	const was = new Map<string, Record<string, unknown>>();
 	const want = new Map<string, TaskChanges>();
+	const index = taskIndex();
 	for (const id of ids) {
-		const tk = findTask(id);
+		const tk = index.find(id);
 		if (!tk) continue;
 		const c = typeof changes === 'function' ? changes(tk) : changes;
 		const before = docOf(tk);
 		const w: Record<string, unknown> = {};
 		for (const k of Object.keys(c)) if (!MOVES.includes(k as (typeof MOVES)[number])) w[k] = before[k];
-		was.set(id, MOVES.some((k) => k in c) ? { ...w, ...placeOf(id) } : w);
+		was.set(id, MOVES.some((k) => k in c) ? { ...w, ...index.place(id) } : w);
 		want.set(id, c);
 	}
 	const moving = [...want.values()].some((c) => MOVES.some((k) => k in c));
@@ -252,7 +259,7 @@ export async function updateTasks(ids: string[], changes: TaskChanges | ((tk: Ta
 		const res = await call<Task[]>('PATCH', '/api/tasks', each, quiet);
 		if (!res) return [];
 		if (moving) await loadTasks();
-		else for (const tk of res) put(tk);
+		else put(res);
 		return res.map((tk) => tk.id);
 	};
 	const done = await apply([...want].map(([id, c]) => ({ ...c, id })), false);
@@ -285,11 +292,14 @@ export const deleteTask = (id: string, going?: () => void) => deleteTasks([id], 
 export async function deleteTasks(ids: string[], going?: () => void): Promise<void> {
 	const into = history.into;
 	const gone: { id: string; list: string; saved: Record<string, unknown>[]; before: string | null }[] = [];
+	const index = taskIndex();
+	const covered = new Set<string>();
 	for (const id of ids) {
-		const tk = findTask(id);
-		const list = tk && findList(tk.list);
-		if (gone.some((g) => g.saved.some((d) => d.id === id))) continue; // goes with one before it
-		if (tk && list) gone.push({ id, list: list.id, saved: subtreeOf(list, id).map(backDoc), before: placeOf(id)?.before ?? null });
+		const tk = index.find(id);
+		if (!tk || covered.has(id)) continue; // goes with one before it
+		const under = index.subtree(id);
+		for (const x of under) covered.add(x.id);
+		gone.push({ id, list: tk.list, saved: under.map(backDoc), before: index.place(id)?.before ?? null });
 	}
 	if (!gone.length) return;
 	if (!(await history.mayDelete(gone.length > 1 ? gone.length : (findTask(gone[0].id)?.title || 1)))) return;
@@ -301,8 +311,9 @@ export async function deleteTasks(ids: string[], going?: () => void): Promise<vo
 	const restore = async () => {
 		const back = new Set<string>();
 		const docs: Record<string, unknown>[] = [];
+		const there = taskIndex();
 		for (const g of [...gone].reverse()) {
-			const anchor = g.before && (findTask(g.before) || back.has(g.before)) ? g.before : null;
+			const anchor = g.before && (there.find(g.before) || back.has(g.before)) ? g.before : null;
 			for (const doc of g.saved) docs.push({ ...doc, list: g.list, before: anchor });
 			back.add(g.id);
 		}

@@ -14,13 +14,13 @@ import time
 from typing import Any
 
 from .. import accounts, change_history
-from ..accounts import caldav
 from ..accounts.syncing import Adapter, Conflict, Dav, Unfinished
 from ..contacts import AddressBook, CardError, vcard
 from ..contacts.records import HISTORY_KEPT, content_aside
 from ..messages import Message, message_of
-from .base import Cause, Invalid, OperationsBase
+from .base import Cause, Invalid
 from .caldav import FIND_EVERY
+from .carddav_big import CardDavBigOps
 from .looping import step
 
 
@@ -28,7 +28,7 @@ def _key(book: str) -> str:
     return f"addressbook:{book}"
 
 
-class CardDavOps(OperationsBase):
+class CardDavOps(CardDavBigOps):
     # ── Changes in JIG, marked to send ───────────────────────────────────────
 
     def _contact_outgoing(
@@ -198,7 +198,11 @@ class CardDavOps(OperationsBase):
                     sent += 1
                 except Conflict:
                     conflicts += 1
-                    self._contact_conflict(b, gone.get("name") or "", "deleted")
+                    name = gone.get("name") or ""
+                    if await self._too_big_there(server, url, gone["href"]):
+                        self._say_too_big_to_delete(b, name)
+                    else:
+                        self._contact_conflict(b, name, "deleted")
                 done.append(gone["href"])
         finally:
             # Read again, as the calendars' are: what changed meanwhile stays.
@@ -212,12 +216,19 @@ class CardDavOps(OperationsBase):
             href = row.get("href") or server.new_href(url, row["uid"])
             etag = row.get("etag") if row.get("href") else None
             unfinished = None
+            # Left out for its size: a change can't be made over it, and waits, said once.
+            if row.get("href") in b.too_big:
+                self._say_too_big_to_change(b, row)
+                continue
             try:
                 href, etag = await server.put(url, href, row["vcf"], etag)
                 sent += 1
                 history = None
             except Conflict:
                 conflicts += 1
+                if await self._too_big_there(server, url, href):
+                    self._say_too_big_to_change(b, row)  # still to send: Not Synced
+                    continue
                 etag = row.get("etag")
                 history = self._contact_conflict(b, row, "changed")
             except Unfinished as e:  # kept where it was made, the rest sent next time
@@ -302,20 +313,6 @@ class CardDavOps(OperationsBase):
             self._contacts_changed(b.id, None, "synced")
         counts["changed"] -= len(kept)
         return {**counts, "removed": len(gone) - len(stayed)}
-
-    def _contact_too_big(self, b: AddressBook, href: str, size: str | None) -> None:
-        """A contact on the server too big to take in (`vcard.MOST_CARD`), said in Info: left
-        out, as one that can't be read is, and the rest synced. Without its `size`, it was past
-        what an answer is read to."""
-        name = href.rstrip("/").rsplit("/", 1)[-1]
-        big = f"{size} MB" if size else f"over {vcard.megabytes(caldav.MOST_ANSWER)} MB"
-        most = vcard.megabytes(vcard.MOST_CARD)
-        self.log.warning(
-            f"“{name}” in the address book “{b.name}” is {big}, more than the {most} MB a "
-            "contact can be, so it wasn't taken in",
-            source="jig",
-            address_book={"id": b.id, "name": b.name},
-        )
 
     async def _contacts_taken(
         self, b: AddressBook, fetched: dict[str, tuple[str | None, str]], by_href: dict[str, dict]

@@ -389,9 +389,10 @@ def test_an_import_too_big_is_refused_and_says_why(tmp_path, monkeypatch):
         assert res.status_code == 400 and "The vCard text is 0.1 MB" in res.text
         res = c.post(url, json={"text": card("a") + card("b") + card("c")})
         assert res.status_code == 400 and "It has 3 contacts, more than the 2" in res.text
+        assert res.json()["message"]["values"] == {"n": {"number": 3}, "most": {"number": 2}}
         res = c.post(url, json={"text": card("a") + card("b", "NOTE:" + "x" * 1600 + "\r\n")})
         assert res.status_code == 400
-        assert "The contact 'b' is 0.1 MB, more than the 0.1 MB" in res.text
+        assert "The contact “b” is 0.1 MB, more than the 0.1 MB" in res.text
         assert c.get("/api/contacts").json()["contacts"] == []
         got = c.post(url, json={"text": card("a") + card("b")}).json()
         assert got["added"] == 2

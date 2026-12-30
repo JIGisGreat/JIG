@@ -315,6 +315,10 @@ class LayoutStore:
     def __init__(self, folder: Path):
         self.folder = folder
 
+    def path(self, wid: str) -> Path:
+        """Where the layout `wid` is kept, there or not."""
+        return self._path(layout_id(wid))
+
     def _path(self, wid: str) -> Path:
         if not ID_PATTERN.fullmatch(wid):
             raise ValueError(f"invalid layout id {wid!r}")

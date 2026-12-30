@@ -52,8 +52,9 @@ Contacts are records, saved as they change. Each change is an undo step in the w
 
 - Update Contact's `previous` puts a contact back.
 - A delete is undone from the vCard it returned.
+- Deleting a local address book is undone by making it again with its id, which brings its contacts back ([communication/contacts.md](../communication/contacts.md#operations-and-nodes)); if the engine has restarted since, they're imported from its `.vcf` read before, within the import limits, and a failure is said.
 - A group's change is undone by Group Contacts' `previous`.
-- An import is undone by deleting what it made and putting back what it changed.
+- An import says how many contacts it added and updated, and is undone by deleting what it made and putting back what it changed.
 
 **Groups** are vCard's CATEGORIES, kept by the contacts in them, so a group with no contacts is gone. **New Group** names one for the contacts selected (from the panel, its right-click, or Add to Group › New Group…), and the name is typed in the panel.
 
