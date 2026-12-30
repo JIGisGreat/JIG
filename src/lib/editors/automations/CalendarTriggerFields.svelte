@@ -1,4 +1,4 @@
-<!-- A Calendar event trigger's fields (docs/communication/calendar.md#the-event-trigger): the
+<!-- A Calendar event trigger's fields (docs/communication/calendar/reminders.md#the-event-trigger): the
      calendars it takes (any when none are chosen), text its events' titles hold, how many minutes
      before or after their start or end it fires, and what happens when it's missed. -->
 <script lang="ts">

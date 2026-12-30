@@ -33,7 +33,7 @@ A trigger that should fire on its own, with nobody looking, is an automation's. 
 | **Timer** | Every interval while a dashboard or widget is shown | Workflow forms, widgets' data sources | Implemented |
 | **Control event** | A control is used (a button pressed, a value changed) | Widgets' controls | Implemented |
 | **Chat message** | A message is sent | Chats | Implemented |
-| **Calendar event** | At a time from an event's start or end ([communication/calendar.md](../communication/calendar.md#the-event-trigger)) | Automations | Implemented (v0.2) |
+| **Calendar event** | At a time from an event's start or end ([communication/calendar/reminders.md](../communication/calendar/reminders.md#the-event-trigger)) | Automations | Implemented (v0.2) |
 | **Mail received** | A new message in a folder, from senders or domains and with a subject chosen ([communication/mail/changing-and-sending.md](../communication/mail/changing-and-sending.md#the-new-mail-trigger)) | Automations | Implemented (v0.2) |
 | **File changed** | A file created, changed or deleted in a folder, matching a pattern ([architecture/file-watching.md](../architecture/file-watching.md#the-trigger)) | Automations | Implemented (v0.2) |
 | **Marker** | Playback passes a marker that names a workflow, in a Timeline or Video Sequencer; run only when this JIG set it ([editors/timeline.md](../editors/timeline.md#markers-that-run-workflows)) | Sequences' markers | Implemented |

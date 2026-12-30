@@ -1,4 +1,4 @@
-"""Accounts' calendars over CalDAV (docs/communication/calendar.md#syncing): found on the
+"""Accounts' calendars over CalDAV (docs/communication/calendar/syncing.md): found on the
 account's server and added, each synced every five minutes (its Refresh), when it's opened in
 the Calendar editor and with Sync Calendar, and a change made in JIG sent at once.
 

@@ -41,7 +41,7 @@
     const { space } = cv;
 
     // Opened, its accounts' calendars shown are synced, quietly: what goes wrong is on the
-    // calendar's row (docs/communication/calendar.md#syncing).
+    // calendar's row (docs/communication/calendar/syncing.md).
     void loadCalendars().then(() => {
         for (const c of cv.scoped) if (c.kind === 'account' && !space.hidden.includes(c.id)) void syncCalendar(c.id, true);
     });

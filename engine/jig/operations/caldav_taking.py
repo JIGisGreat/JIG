@@ -1,4 +1,4 @@
-"""An account's calendar taking its server's changes (docs/communication/calendar.md#syncing):
+"""An account's calendar taking its server's changes (docs/communication/calendar/syncing.md):
 what changed since its sync token, else every event's ETag compared, fetched many to a request,
 those too big to take in left out (`caldav_big.py`). An event changed there keeps JIG's links and
 history and says so in it; one still to send is a conflict, the server's copy kept. Sending is

@@ -1,5 +1,5 @@
 """How big text brought in is, as the limits on contacts and calendars count it and say it
-(docs/communication/contacts.md#address-books, docs/communication/calendar.md#limits): its
+(docs/communication/contacts.md#address-books, docs/communication/calendar/syncing.md#limits): its
 size in bytes, a size as a message shows it, and how many items a vCard or iCalendar file
 holds, counted before it's read."""
 

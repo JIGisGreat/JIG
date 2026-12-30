@@ -1,4 +1,4 @@
-"""Reminders and Calendar event triggers (docs/communication/calendar.md#reminders,
+"""Reminders and Calendar event triggers (docs/communication/calendar/reminders.md#reminders,
 #the-event-trigger), fired in the engine whether or not a window is open.
 
 The loop plans what's due in the next hour (`calendar.moments`), from the events and occurrences

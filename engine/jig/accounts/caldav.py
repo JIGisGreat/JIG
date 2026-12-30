@@ -1,4 +1,4 @@
-"""Syncing a CalDAV calendar's contents (RFC 4791, docs/communication/calendar.md#syncing), or a
+"""Syncing a CalDAV calendar's contents (RFC 4791, docs/communication/calendar/syncing.md), or a
 CardDAV address book's (RFC 6352, `protocol="carddav"`, the same requests but its multiget): what
 changed since a sync token (RFC 6578's sync-collection), or every resource's ETag where the
 server has no tokens or has forgotten one; the changed ones' iCalendar, many to a request

@@ -1,7 +1,8 @@
-"""When something happens because of an event (docs/communication/calendar.md#reminders): its
-reminders, minutes before it starts, and the Calendar event triggers it matches, at a time from
-its start or end. Plain functions over events and occurrences as the API gives them, tested
-without the engine; the reminder loop (`operations/reminders.py`) fires what's due."""
+"""When something happens because of an event
+(docs/communication/calendar/reminders.md#reminders): its reminders, minutes before it starts, and
+the Calendar event triggers it matches, at a time from its start or end. Plain functions over events
+and occurrences as the API gives them, tested without the engine; the reminder loop
+(`operations/reminders.py`) fires what's due."""
 
 from __future__ import annotations
 

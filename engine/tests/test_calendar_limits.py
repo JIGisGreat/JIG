@@ -1,4 +1,4 @@
-"""The limits on what a calendar takes in (docs/communication/calendar.md#limits): an `.ics`
+"""The limits on what a calendar takes in (docs/communication/calendar/syncing.md#limits): an `.ics`
 import's size, its events and each event's size, a subscribed calendar's the same; and a local
 calendar's deletion undone, every event back whatever those limits."""
 

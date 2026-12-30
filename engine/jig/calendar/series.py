@@ -1,5 +1,5 @@
 """Changing or deleting an occurrence of a repeating event, as Google Calendar asks
-(docs/communication/calendar.md#events): **This event** (a RECURRENCE-ID of its own, or an
+(docs/communication/calendar/events.md): **This event** (a RECURRENCE-ID of its own, or an
 EXDATE), **This and following events** (the rule split in two at it) or **All events** (the
 event itself, a time moved by as much as the occurrence was)."""
 

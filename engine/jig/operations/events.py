@@ -1,5 +1,5 @@
 """Events: making, changing and deleting them, one occurrence, some or all of a repeating one's
-(docs/communication/calendar.md#events). Reading them is `event_lists.py`'s."""
+(docs/communication/calendar/events.md). Reading them is `event_lists.py`'s."""
 
 from __future__ import annotations
 

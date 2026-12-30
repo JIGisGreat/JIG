@@ -1,4 +1,4 @@
-"""Task lists synced over CalDAV (docs/communication/calendar.md#tasks-over-caldav): an account's
+"""Task lists synced over CalDAV (docs/communication/calendar/tasks-over-caldav.md): an account's
 calendars of tasks found as task lists, their VTODOs read and written by category, changes sent
 with their ETags, the server's copy kept in a conflict, and lists left out. `test_caldav`'s server
 stands in, with a calendar of both events and tasks besides."""

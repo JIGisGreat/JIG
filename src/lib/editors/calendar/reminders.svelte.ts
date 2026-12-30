@@ -1,4 +1,4 @@
-/* Calendar reminders as the window shows them (docs/communication/calendar.md#reminders): the
+/* Calendar reminders as the window shows them (docs/communication/calendar/reminders.md#reminders): the
    engine fires each one, whether or not a window is open, and every open window shows it as a
    toast with Open under the tray, which lists it too (`app/tray/`), and as a desktop notification
    when Preferences turns them on. Open shows the

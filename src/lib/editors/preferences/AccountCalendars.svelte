@@ -1,5 +1,5 @@
 <!-- An account's calendars in its card in Preferences › Connections › Accounts
-     (docs/communication/calendar.md#syncing): those found on its server, each with a switch that
+     (docs/communication/calendar/syncing.md): those found on its server, each with a switch that
      shows it in JIG or leaves it out. Off is Remove from JIG, an undo step: kept on the server and
      not added again; on adds it back, synced from the server. Its calendars of tasks are task
      lists, switched the same way (#tasks-over-caldav); one of events too starts switched off. -->

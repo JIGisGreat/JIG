@@ -43,7 +43,7 @@
     let { task: tk, onselect, full = true }: Props = $props();
 
     // In a list its server lets only be read, only what stays in JIG can change
-    // (docs/communication/calendar.md#tasks-over-caldav).
+    // (docs/communication/calendar/tasks-over-caldav.md).
     const locked = $derived(!!tk && !!findList(tk.list)?.read_only);
 
     void loadAgents();

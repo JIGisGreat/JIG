@@ -2,7 +2,7 @@
 
 > Status: **Implemented** (v0.2, `src/lib/editors/calendar/EventEditor.svelte`, editor type `event`).
 
-The Event editor shows one event, with what the [Calendar editor](calendar.md)'s sidebar can't show. The model, sync and nodes are in [communication/calendar.md](../communication/calendar.md). Blender has no calendar, so this follows **Google Calendar**'s event page, as the Calendar editor follows Google Calendar ([window/editor-types.md](window/editor-types.md)).
+The Event editor shows one event, with what the [Calendar editor](calendar.md)'s sidebar can't show. The model, sync and nodes are in [communication/calendar/](../communication/calendar/README.md). Blender has no calendar, so this follows **Google Calendar**'s event page, as the Calendar editor follows Google Calendar ([window/editor-types.md](window/editor-types.md)).
 
 ## The idea
 
@@ -31,7 +31,7 @@ It shows the **active event**, as the Task editor shows the active task. The act
   - **Description,** shown formatted: Markdown, or the HTML Outlook and Google send. HTML is shown as the engine's sandboxed page in a frame, as the Mail editor shows a message ([mail.md](mail.md)): nothing in it runs, its links open in a new tab, and **Load Pictures** loads those from the web. **Edit** (or a double-click, or Event › Edit Description) turns it into a text field, HTML as it came. Clicking away or Ctrl+Enter saves it as one undo step, and Esc puts it back.
   - **Attendees,** as received: the organizer, then each attendee with their answer (accepted, tentative, declined, delegated, not yet). One whose address is a contact's is named as the contact is, and **Open the contact** beside it shows it in a [Contact editor](contact.md#opening-it).
   - **Occurrences,** for a repeating event: the next eight from today, within the year. Cancelled and moved ones are marked, and so is the one shown. Each shows that occurrence here.
-  - **Links and runs:** its links (tasks, chats, workflows, files), each opening in a suitable editor. Then the runs its automations' Calendar event triggers started ([communication/calendar.md](../communication/calendar.md#the-event-trigger)), with how they ended, the day of the occurrence each was for when the series is shown, and what each node did. The automation's name opens it.
+  - **Links and runs:** its links (tasks, chats, workflows, files), each opening in a suitable editor. Then the runs its automations' Calendar event triggers started ([communication/calendar/reminders.md](../communication/calendar/reminders.md#the-event-trigger)), with how they ended, the day of the occurrence each was for when the series is shown, and what each node did. The automation's name opens it.
   - **History:** every change it keeps, who made it and when.
 - **Sidebar (N):** the Calendar editor's event fields without the description, attendees and history, which the body shows.
 

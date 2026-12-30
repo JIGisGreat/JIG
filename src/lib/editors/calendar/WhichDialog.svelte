@@ -1,5 +1,5 @@
 <!-- Which of a repeating event's occurrences a change or a delete is for, as Google Calendar asks
-     (docs/communication/calendar.md#events): This Event, This and Following Events, All Events. -->
+     (docs/communication/calendar/events.md): This Event, This and Following Events, All Events. -->
 <script lang="ts">
 
     import { t } from '#lib/i18n/i18n.svelte.ts';

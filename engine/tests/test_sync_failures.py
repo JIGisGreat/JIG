@@ -1,4 +1,4 @@
-"""What an account's sync survives (docs/communication/calendar.md#syncing): an event its server
+"""What an account's sync survives (docs/communication/calendar/syncing.md): an event its server
 gives that can't be read, an address that can't be sent to, a step that fails unexpectedly, and
 changes made in JIG while a sync is under way. The server is test_caldav's."""
 

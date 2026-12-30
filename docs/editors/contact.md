@@ -48,7 +48,7 @@ Every change is one of the contact operations, so it has a node. Each is an undo
 Activity is read through operations too, each with its node, so an agent can ask what JIG has of a person:
 
 - Find Messages' **Address** ([mail/changing-and-sending.md](../communication/mail/changing-and-sending.md#operations-and-nodes)): messages from, to or copied to one of its addresses, whole.
-- List Events' **Attendee** ([calendar.md](../communication/calendar.md#operations-and-nodes)): events with one as organizer or attendee.
+- List Events' **Attendee** ([calendar/operations.md](../communication/calendar/operations.md)): events with one as organizer or attendee.
 
 Find Messages' From and To weren't enough. They look for text in names and addresses, each on its own, where Activity needs either side, exactly.
 

@@ -1,4 +1,4 @@
-"""Tasks as iCalendar's VTODO (docs/communication/calendar.md#tasks-over-caldav), for task lists
+"""Tasks as iCalendar's VTODO (docs/communication/calendar/tasks-over-caldav.md), for task lists
 synced over CalDAV. `read` gives what JIG keeps of a VTODO; `written` gives a task's VTODO, made
 over the copy last read so that what JIG has no place for (alarms, repeats, another app's own
 properties) goes back as it came, and only what changed is set.

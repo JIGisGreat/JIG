@@ -1,4 +1,4 @@
-/* Calendars and their events (docs/communication/calendar.md), as the engine has them: shared by
+/* Calendars and their events (docs/communication/calendar/README.md), as the engine has them: shared by
    every Calendar editor, and followed through `changed` announcements, so a workflow, an agent or
    another tab changing one shows at once. Changes made here are undo steps
    (docs/editors/window/saving-and-undo.md#undo): an event's change is undone by putting its

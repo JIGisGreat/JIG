@@ -1,6 +1,6 @@
 """An account's event too big to take in (`calendar.limits.MOST_EVENT`): left out of a sync,
 and a change made in JIG to one whose server copy has grown past it waits, said in Info
-(docs/communication/calendar.md#limits). Contacts' are `carddav_big.py`'s."""
+(docs/communication/calendar/syncing.md#limits). Contacts' are `carddav_big.py`'s."""
 
 from __future__ import annotations
 

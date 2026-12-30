@@ -6,7 +6,7 @@ Contacts are for the user, for agents asked to write to someone, and for mail, w
 
 ## Address books
 
-Address books are kept as [calendars](calendar.md#calendars) are. Each is a file, `data/contacts/<id>.json`, key `addressbook:<id>`, with a name, colour and icon. Its contacts are records in `system`'s `contact` table, since there can be thousands and they're found by search.
+Address books are kept as [calendars](calendar/calendars.md) are. Each is a file, `data/contacts/<id>.json`, key `addressbook:<id>`, with a name, colour and icon. Its contacts are records in `system`'s `contact` table, since there can be thousands and they're found by search.
 
 - An address book is **local**, kept only in JIG, or an **account's**.
 - Address books can be in projects, and backups carry them ([library/sharing/importing.md](../library/sharing/importing.md#what-only-a-backup-carries)).
@@ -18,7 +18,7 @@ Address books are kept as [calendars](calendar.md#calendars) are. Each is a file
 - One whose account is removed goes with it.
 - One the server lets only be read can't be changed in JIG.
 
-**Syncing** is the calendars' ([calendar.md](calendar.md#syncing)), by the same loop: every fifteen minutes (its Refresh), with Sync Address Book, and a change made in JIG sent at once.
+**Syncing** is the calendars' ([calendar/syncing.md](calendar/syncing.md)), by the same loop: every fifteen minutes (its Refresh), with Sync Address Book, and a change made in JIG sent at once.
 
 - JIG's changes go first, each PUT or DELETE with the ETag it was read at.
 - Then the server's come in: those since the sync token, else by every contact's ETag compared, fetched with `addressbook-multiget`, a hundred to a request.
@@ -57,7 +57,7 @@ The logic is the engine's (`engine/jig/contacts/`, `operations/address_books.py`
 
 The nodes:
 
-- **List Address Books** (each with how many contacts and its groups), **Create Address Book**, **Update Address Book**, **Delete Address Book** and **Sync Address Book**. Deleting an account's address book only leaves it out of JIG, after its changes are sent, or with Discard Unsent without them, as Delete Calendar's does ([calendar.md](calendar.md#syncing)).
+- **List Address Books** (each with how many contacts and its groups), **Create Address Book**, **Update Address Book**, **Delete Address Book** and **Sync Address Book**. Deleting an account's address book only leaves it out of JIG, after its changes are sent, or with Discard Unsent without them, as Delete Calendar's does ([calendar/syncing.md](calendar/syncing.md)).
   - A deleted local book's contacts are kept until the engine stops. Create Address Book with its id brings them all back with their history, however many there are: only what JIG deleted comes back so, so the import limits below stand.
 - **Find Contacts** matches text against names, email addresses, phone numbers (their digits too) and organizations, closest first: the name itself, then a name starting with it, then a word that does. It also filters by a group and by address books. With the text empty, it gives every contact by name, accents and case aside, so Élise is among the E's; matches as close as each other are ordered by name too. Photos are left out of what it gives, each contact marked `has_photo` when it has one. They come with **Get Contact**, or from `/api/contact-photos/{id}`, which the Contacts editor's rows and cards show.
 - **Group Contacts** adds contacts to a group, takes them out of one, or both; its `previous` puts each one's groups back. **Rename Group**: renamed into a group of that name already, they join it. **Delete Group**: the contacts stay. Each works over the address books given, or all.

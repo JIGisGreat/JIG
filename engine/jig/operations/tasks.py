@@ -239,7 +239,7 @@ class TaskOps(OperationsBase):
     def create_task_list(self, data: dict[str, Any], cause: Cause | None = None) -> dict[str, Any]:
         """A new list. Undo brings a deleted one back with its `id` and `tasks`. With `account`
         and `url`, it's linked to a calendar of tasks on the account's server and synced
-        (docs/communication/calendar.md#tasks-over-caldav), its tasks the server's."""
+        (docs/communication/calendar/tasks-over-caldav.md), its tasks the server's."""
         data = names.named({k: v for k, v in data.items() if k != "sync"})
         if data.get("account"):
             data = self._linked_list(data)

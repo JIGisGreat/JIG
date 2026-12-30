@@ -1,5 +1,5 @@
 """Agenda: everything dated in a range, as the Calendar editor shows it
-(docs/communication/calendar.md#operations-and-nodes): events, tasks due, automations' upcoming
+(docs/communication/calendar/operations.md): events, tasks due, automations' upcoming
 runs and contacts' birthdays, so an agent asked what's on today gets the user's day in one
 call."""
 

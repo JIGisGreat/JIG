@@ -1,4 +1,4 @@
-"""Events and the agenda (docs/communication/calendar.md#operations-and-nodes), through the same
+"""Events and the agenda (docs/communication/calendar/operations.md), through the same
 operations as the Calendar editor. An event is named by its id, an occurrence of a repeating one
 by its id and when it was planned (`<id>@2026-11-09T09:00`), as List Events gives them."""
 

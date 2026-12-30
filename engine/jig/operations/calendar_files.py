@@ -1,4 +1,4 @@
-"""iCalendar files (docs/communication/calendar.md#syncing): an `.ics` file or text imported into
+"""iCalendar files (docs/communication/calendar/syncing.md): an `.ics` file or text imported into
 a calendar, a subscribed calendar's taken in as it's fetched, within the limits an import keeps
 to (`calendar/limits.py`: `MOST_FILE`, `MOST_EVENTS`, `MOST_EVENT`), and a calendar exported."""
 

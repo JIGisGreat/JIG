@@ -19,7 +19,7 @@ export interface DataChange {
 		| 'terminals'
 		| 'automations'
 		| 'tasks'
-		/** Calendars, and their events (docs/communication/calendar.md#operations-and-nodes). */
+		/** Calendars, and their events (docs/communication/calendar/operations.md). */
 		| 'calendars'
 		| 'calendar_events'
 		/** Address books, and their contacts (docs/communication/contacts.md#operations-and-nodes). */

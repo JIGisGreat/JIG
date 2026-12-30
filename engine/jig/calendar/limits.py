@@ -1,4 +1,4 @@
-"""The limits on what a calendar takes in (docs/communication/calendar.md#limits): an `.ics`
+"""The limits on what a calendar takes in (docs/communication/calendar/syncing.md#limits): an `.ics`
 file imported, a subscribed calendar fetched, and an account's events synced. Read when they're
 needed, so tests lower them."""
 

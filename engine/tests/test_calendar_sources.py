@@ -1,5 +1,6 @@
 """Subscribed calendars, iCalendar files, the agenda and the calendar nodes
-(docs/communication/calendar.md#syncing, #operations-and-nodes)."""
+(docs/communication/calendar/syncing.md,
+docs/communication/calendar/operations.md)."""
 
 from __future__ import annotations
 

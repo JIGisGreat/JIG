@@ -1,4 +1,4 @@
-"""Calendars (docs/communication/calendar.md#operations-and-nodes), through the same operations as
+"""Calendars (docs/communication/calendar/operations.md), through the same operations as
 the Calendar editor: local, accounts' and subscribed calendars, syncing one, and iCalendar
 files."""
 

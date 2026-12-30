@@ -57,7 +57,7 @@ class Link(BaseModel):
 
 class Remote(BaseModel):
     """Where a task of a synced list is on its server
-    (docs/communication/calendar.md#tasks-over-caldav): its UID when that isn't its id, its
+    (docs/communication/calendar/tasks-over-caldav.md): its UID when that isn't its id, its
     resource and the ETag it was read at, its VTODO as last read or sent (so what JIG doesn't use
     goes back as it came), and whether a change in JIG is still to send."""
 

@@ -1,6 +1,6 @@
 # Accounts
 
-> Status: **Implemented** (v0.2): accounts saved beside the model connections; their servers found from an email address; passwords and client secrets as environment variables; OAuth with PKCE for Google and Microsoft; Test Account over CalDAV, CardDAV, IMAP and SMTP; Preferences › Connections › Accounts; and the account nodes. Calendars ([calendar.md](calendar.md#syncing)), contacts ([contacts.md](contacts.md#address-books)) and mail ([mail/servers-and-syncing.md](mail/servers-and-syncing.md#accounts-and-servers)) use them: mail's IMAP and SMTP addresses are found from the email address, Google and Microsoft sign in to them with XOAUTH2, and Test Account tries both. Microsoft Graph ([below](#microsoft-graph)) reaches a Microsoft account's calendars, contacts and To Do lists, with an access token per resource and Test Account over Graph, behind an adapter the sync loop chooses by the account.
+> Status: **Implemented** (v0.2): accounts saved beside the model connections; their servers found from an email address; passwords and client secrets as environment variables; OAuth with PKCE for Google and Microsoft; Test Account over CalDAV, CardDAV, IMAP and SMTP; Preferences › Connections › Accounts; and the account nodes. Calendars ([calendar/syncing.md](calendar/syncing.md)), contacts ([contacts.md](contacts.md#address-books)) and mail ([mail/servers-and-syncing.md](mail/servers-and-syncing.md#accounts-and-servers)) use them: mail's IMAP and SMTP addresses are found from the email address, Google and Microsoft sign in to them with XOAUTH2, and Test Account tries both. Microsoft Graph ([below](#microsoft-graph)) reaches a Microsoft account's calendars, contacts and To Do lists, with an access token per resource and Test Account over Graph, behind an adapter the sync loop chooses by the account.
 
 An **account** is how JIG reaches the user's calendars, contacts and mail on another service. It's one place for a service's addresses and sign-in, used by every protocol the service speaks. Accounts are built as model connections are ([ai/models/connections.md](../ai/models/connections.md)), with the same saved list, cards, keys as variables and Test. They're listed apart because they aren't models.
 
@@ -66,8 +66,8 @@ There's a card for each account, as Connections has. Its header shows the name, 
 - Username, Password Variable and Password, or Client ID and Client Secret;
 - **Sign In** (*Sign In Again* once signed in);
 - **Test Account**, which says what it found or what went wrong;
-- **Calendars in JIG**: those found on its server, with a switch each ([calendar.md](calendar.md#syncing));
-- **Task lists in JIG**: its calendars of tasks, the same way ([calendar.md](calendar.md#tasks-over-caldav));
+- **Calendars in JIG**: those found on its server, with a switch each ([calendar/syncing.md](calendar/syncing.md));
+- **Task lists in JIG**: its calendars of tasks, the same way ([calendar/tasks-over-caldav.md](calendar/tasks-over-caldav.md));
 - planned, **Folders in JIG** ([mail/servers-and-syncing.md](mail/servers-and-syncing.md#folders));
 - **Remove**.
 
@@ -92,7 +92,7 @@ Consent is the user's to give, in a browser, so an agent can ask for it but not 
 
 Outlook's and Microsoft 365's calendars, contacts and tasks aren't served over CalDAV or CardDAV. So a Microsoft account reaches them through Microsoft Graph's REST API (`https://graph.microsoft.com/v1.0`). Its mail stays on IMAP and SMTP.
 
-Graph is an adapter behind the loop that calendars, address books and task lists already share ([calendar.md](calendar.md#syncing)). It answers the loop's questions as CalDAV does: what changed, these items, write this one, delete that one. A Graph item's id stands where CalDAV has an href, and its etag where CalDAV has an ETag. What JIG keeps doesn't change: an event's record holds iCalendar and a contact its vCard, made from Graph's JSON and turned back. So the editors, nodes, triggers and backups work as they do.
+Graph is an adapter behind the loop that calendars, address books and task lists already share ([calendar/syncing.md](calendar/syncing.md)). It answers the loop's questions as CalDAV does: what changed, these items, write this one, delete that one. A Graph item's id stands where CalDAV has an href, and its etag where CalDAV has an ETag. What JIG keeps doesn't change: an event's record holds iCalendar and a contact its vCard, made from Graph's JSON and turned back. So the editors, nodes, triggers and backups work as they do.
 
 - **Signing in.** Calendars and contacts are uses of the Microsoft kind. They ask for Graph's scopes ([OAuth](#oauth)) beside mail's; tasks come with calendars, as CalDAV's do. Microsoft gives an access token for one resource at a time. So the code is redeemed for the first use's resource, and the refresh token is exchanged for one token per resource, each asking for that resource's scopes alone: `outlook.office.com` for IMAP and SMTP, `graph.microsoft.com` for Graph. Each is kept in memory and renewed as Google's is. A use added signs the account out. Its token goes to Graph only: the account takes no CalDAV or CardDAV address, and one typed before is dropped when the accounts load.
 - **Requests** read a collection whole by `@odata.nextLink`, followed only while it stays on `graph.microsoft.com`.

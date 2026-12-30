@@ -1,6 +1,6 @@
 """The limits on what an account's calendar takes in over CalDAV
-(docs/communication/calendar.md#limits): every answer read only so far, a multiget past it asked
-again in halves, an event too big left out and remembered by its ETag, and a change over one
+(docs/communication/calendar/syncing.md#limits): every answer read only so far, a multiget past it
+asked again in halves, an event too big left out and remembered by its ETag, and a change over one
 that's grown too big on the server kept in JIG."""
 
 from __future__ import annotations

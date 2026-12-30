@@ -1,4 +1,4 @@
-"""Events as records in JIG's database (docs/communication/calendar.md#calendars), in `system`'s
+"""Events as records in JIG's database (docs/communication/calendar/calendars.md), in `system`'s
 `event` table, indexed by calendar and by when they happen: a synced calendar brings years of
 them, found by date.
 

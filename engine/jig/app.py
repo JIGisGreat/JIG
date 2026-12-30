@@ -242,7 +242,7 @@ def create_app(
         watching = asyncio.create_task(watch_account())
         # Chats are embedded for search as they're saved, and the rest while nothing runs.
         embedding = asyncio.create_task(ops.embed_chats())
-        # Subscribed calendars are fetched when they're due (docs/communication/calendar.md).
+        # Subscribed calendars are fetched when they're due (docs/communication/calendar/README.md).
         refreshing = asyncio.create_task(ops.refresh_calendars())
         # Reminders and Calendar event triggers fire as they come, missed ones found first.
         reminding = asyncio.create_task(ops.watch_calendars())

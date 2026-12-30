@@ -103,7 +103,7 @@ export interface TaskListInfo {
 	open: number;
 	count: number;
 	tasks: Task[];
-	/** Synced with a calendar of tasks on this account's server (docs/communication/calendar.md#tasks-over-caldav),
+	/** Synced with a calendar of tasks on this account's server (docs/communication/calendar/tasks-over-caldav.md),
 	    null for a list kept only in JIG: its address, whether the server lets it only be read,
 	    what went wrong when it was last synced, and how many changes are still to send. */
 	account?: string | null;

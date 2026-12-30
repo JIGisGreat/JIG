@@ -1,4 +1,4 @@
-"""Reminders and the Calendar event trigger (docs/communication/calendar.md#reminders,
+"""Reminders and the Calendar event trigger (docs/communication/calendar/reminders.md#reminders,
 #the-event-trigger), fired by the engine's loop on a clock the tests move."""
 
 from __future__ import annotations

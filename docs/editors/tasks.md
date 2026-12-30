@@ -74,7 +74,7 @@ The task chosen becomes the window's active task, which [Task editors](task.md) 
 
 ## Synced lists
 
-An account's calendars of tasks are lists synced with its server ([communication/calendar.md](../communication/calendar.md#tasks-over-caldav)). They're synced as they're shown. Their row marks what went wrong (its tooltip), changes not yet sent, or a lock when the server lets them only be read. Right-clicking one offers Sync Now, and Remove from JIG in place of Delete: its tasks stay on the server, and Preferences › Connections › Accounts brings it back.
+An account's calendars of tasks are lists synced with its server ([communication/calendar/tasks-over-caldav.md](../communication/calendar/tasks-over-caldav.md)). They're synced as they're shown. Their row marks what went wrong (its tooltip), changes not yet sent, or a lock when the server lets them only be read. Right-clicking one offers Sync Now, and Remove from JIG in place of Delete: its tasks stay on the server, and Preferences › Connections › Accounts brings it back.
 
 ## On a phone
 

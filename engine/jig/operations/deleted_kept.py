@@ -1,7 +1,7 @@
 """A deleted local address book's contacts, or a local calendar's events, kept in memory until the
 engine stops, so undoing its deletion brings back every one as it was, its history and links
 too, however many they are (docs/communication/contacts.md#operations-and-nodes,
-docs/communication/calendar.md#operations-and-nodes). Only what JIG itself deleted comes back this
+docs/communication/calendar/operations.md). Only what JIG itself deleted comes back this
 way, so the limits an import has (`vcard.MOST_CARDS`, `ical.MOST_EVENTS` and the rest) aren't
 passed round."""
 

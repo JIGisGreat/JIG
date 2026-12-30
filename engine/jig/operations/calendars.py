@@ -1,6 +1,6 @@
-"""Calendars: local, accounts' and subscribed ones, and fetching (docs/communication/calendar.md).
-Their events' operations are `events.py`'s, iCalendar files `calendar_files.py`'s, and syncing an
-account's calendar is `caldav.py`'s."""
+"""Calendars: local, accounts' and subscribed ones, and fetching
+(docs/communication/calendar/README.md). Their events' operations are `events.py`'s, iCalendar files
+`calendar_files.py`'s, and syncing an account's calendar is `caldav.py`'s."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ class CalendarOps(CalendarFileOps, DeletedKeptOps):
     def events(self) -> EventStore:
         return EventStore(self.database)
 
-    # ── Calendars (docs/communication/calendar.md#calendars) ─────────────────
+    # ── Calendars (docs/communication/calendar/calendars.md) ─────────────────
 
     def _calendar(self, ref: str | None) -> Calendar:
         """A calendar by id, key or name."""

@@ -1,5 +1,5 @@
 /* Removing an account's calendar, address book or task list while it has changes its server
-   hasn't taken (docs/communication/calendar.md#syncing): the engine sends them first and
+   hasn't taken (docs/communication/calendar/syncing.md): the engine sends them first and
    refuses with `unsent` when it can't, so the window asks (`UnsentDialog.svelte`, mounted once)
    and, told to, deletes it with `discard`, losing them. */
 
