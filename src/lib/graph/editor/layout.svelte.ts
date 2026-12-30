@@ -160,10 +160,6 @@ export class EditorLayout extends EditorNodes {
 		return this.#flowEdges;
 	}
 	set flowEdges(v: GraphEdge[]) {
-		if (!this.moving) {
-			this.edges = v;
-			return;
-		}
 		let byId: Map<string, GraphEdge> | null = null;
 		const original = (e: GraphEdge): GraphEdge => {
 			const o = this.#originals.get(e);

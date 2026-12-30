@@ -157,3 +157,33 @@ test("Ctrl+Z in Groups with nothing typed undoes the group added, never the fiel
 	await page.waitForTimeout(500);
 	expect((await contact(page, ana.id)).groups).toEqual([]);
 });
+
+test('contacts still being asked for when a search changes are asked for again', async ({ page, request }) => {
+	const book = await (await request.post('/api/address-books', { data: { name: 'Friends' } })).json();
+	for (const name of ['Ana', 'Bo']) await request.post('/api/contacts', { data: { address_book: book.id, name: `${name} Person`, emails: [`${name.toLowerCase()}@x.ca`] } });
+	const area = await openContacts(page);
+	await expect(area.getByText('ana@x.ca')).toBeVisible();
+
+	// The first search's contacts are held until the second search's order has come.
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	let first = true;
+	await page.route('**/api/contacts-by-id?*', async (route) => {
+		if (!first) return route.continue();
+		first = false;
+		await held;
+		await route.continue();
+	});
+	const search = page.getByRole('searchbox', { name: 'Search contacts' });
+	const asked = page.waitForRequest(/\/api\/contacts-by-id/);
+	await search.fill('person');
+	await asked;
+	const ordered = page.waitForResponse(/\/api\/contact-order.*search=perso(&|$)/);
+	await search.fill('perso');
+	await ordered;
+	await expect(area.locator('[data-contact]')).toHaveCount(2);
+	await expect(area.getByText('ana@x.ca')).toBeHidden();
+	release();
+	await expect(area.getByText('ana@x.ca')).toBeVisible();
+	await expect(area.getByText('bo@x.ca')).toBeVisible();
+});

@@ -224,9 +224,17 @@ export async function deleteCalendar(id: string): Promise<void> {
 		undo: async () => {
 			// The engine brings a local calendar's events back with it; only when it no longer has
 			// them (it has restarted since) are they imported from the text read before, within the
-			// limits an import has, without their links and history. Either way, a failure is said.
-			const made = await call<{ events?: number }>('POST', '/api/calendars', { id, name, colour, icon, kind, url, refresh, reminders, remind_here, account });
-			if (made && !made.events && ics.includes('BEGIN:VEVENT')) await call('POST', `${calendarUrl(id)}/import`, { text: ics });
+			// limits an import has, without their links and history. Either way, a failure fails the undo, which says it.
+			const made = await call<{ events?: number }>('POST', '/api/calendars', { id, name, colour, icon, kind, url, refresh, reminders, remind_here, account }, true);
+			if (made && !made.events && ics.includes('BEGIN:VEVENT')) {
+				try {
+					await call('POST', `${calendarUrl(id)}/import`, { text: ics }, true);
+				} catch (e) {
+					// Gone again, so the step can be undone another time.
+					await call('DELETE', calendarUrl(id), undefined, true);
+					throw e;
+				}
+			}
 			await loadCalendars();
 		},
 		redo: async () => {

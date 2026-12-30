@@ -231,3 +231,29 @@ test('undoing a calendar’s deletion brings its events back with their links', 
 	const [back] = (await events(page, TODAY, TODAY)) as unknown as { links: unknown[] }[];
 	expect(back.links).toEqual(links);
 });
+
+test('an undo the engine refuses says so and can be undone again', async ({ page, request }) => {
+	const made = await (await request.post('/api/calendars', { data: { name: 'Home' } })).json();
+	const area = await openCalendar(page);
+	const row = page.locator(`[data-calendar="${made.id}"]`);
+	if (!(await row.isVisible())) await page.getByRole('button', { name: 'Calendars', exact: true }).click();
+	await row.click({ button: 'right' });
+	await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+	const ask = page.getByRole('dialog');
+	if (await ask.isVisible().catch(() => false)) await ask.getByRole('button', { name: 'Delete', exact: true }).click();
+	await expect(row).toHaveCount(0);
+
+	await page.route('**/api/calendars', (route) =>
+		route.request().method() === 'POST' ? route.fulfill({ status: 422, json: { detail: 'Refused for the test' } }) : route.continue()
+	);
+	await area.hover({ position: { x: 8, y: 8 } });
+	await page.keyboard.press('Control+z');
+	await expect(page.getByText(/Couldn't undo .Delete Calendar.: Refused for the test/).first()).toBeVisible();
+	await expect(row).toHaveCount(0);
+
+	// Still the step to undo.
+	await page.unroute('**/api/calendars');
+	await area.hover({ position: { x: 8, y: 8 } });
+	await page.keyboard.press('Control+z');
+	await expect(row).toBeVisible();
+});

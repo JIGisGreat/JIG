@@ -15,7 +15,7 @@
     import ContactCards from './ContactCards.svelte';
     import ContactSectionHeading from './ContactSectionHeading.svelte';
     import { showContactPage } from './contact-space.ts';
-    import type { Listed } from './contacts.svelte.ts';
+    import type { Listed } from './contact-listing.ts';
     import { contactContext } from './contacts-menus.ts';
     import type { ContactsView } from './contacts-view.svelte.ts';
     import type { Entry } from './contact-sections.ts';

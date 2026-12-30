@@ -9,7 +9,7 @@
     import Icon from '#lib/components/Icon.svelte';
     import ContactAvatar from './ContactAvatar.svelte';
     import { showContactPage } from './contact-space.ts';
-    import type { Listed } from './contacts.svelte.ts';
+    import type { Listed } from './contact-listing.ts';
     import { contactContext } from './contacts-menus.ts';
     import type { ContactsView } from './contacts-view.svelte.ts';
 

@@ -134,30 +134,6 @@ export async function findContacts(search: string, group: string, ids: string[],
 	return (await engineCall<{ contacts: Contact[] }>('GET', `/api/contacts?${q}`, undefined, { quiet: true }))?.contacts ?? null;
 }
 
-/** A contact as the Contacts editor lists it before it's asked for: what its order and sections
-    need (docs/editors/contacts.md#at-scale). */
-export type Listed = Pick<Contact, 'id' | 'name' | 'organization' | 'address_book'>;
-
-/** What `findContacts` gives with no limit, in its order, each only as `Listed`. */
-export async function contactOrder(search: string, group: string, ids: string[]): Promise<Listed[] | null> {
-	const q = new URLSearchParams({ search, group, address_books: ids.join(',') });
-	const got = await engineCall<{ order: [string, string, string, string][] }>('GET', `/api/contact-order?${q}`, undefined, { quiet: true });
-	return got?.order.map(([id, name, organization, address_book]) => ({ id, name: name ?? '', organization: organization ?? '', address_book })) ?? null;
-}
-
-/** These contacts, as `findContacts` gives them; those not found left out. */
-export async function contactsById(ids: string[]): Promise<Contact[] | null> {
-	if (!ids.length) return [];
-	const q = new URLSearchParams(ids.map((id) => ['ids', id]));
-	return (await engineCall<{ contacts: Contact[] }>('GET', `/api/contacts-by-id?${q}`, undefined, { quiet: true }))?.contacts ?? null;
-}
-
-/** A contact listed and not yet asked for, drawn with what's known of it. */
-export const listedContact = (c: Listed): Contact => ({
-	...c, uid: '', given: '', family: '', emails: [], phones: [], addresses: [], title: '', birthday: '', anniversary: '', websites: [], notes: '', groups: [],
-	has_photo: false, not_synced: false, history: []
-});
-
 /** One contact with its photo. */
 export const getContact = (id: string) => engineCall<Contact>('GET', contactUrl(id), undefined, { quiet: true });
 
@@ -225,9 +201,17 @@ export async function deleteBook(id: string): Promise<void> {
 		undo: async () => {
 			// The engine brings a local book's contacts back with it; only when it no longer has them
 			// (it has restarted since) are they imported from the file read before, within the
-			// limits an import has. Either way, a failure is said.
-			const made = await call<AddressBookInfo>('POST', '/api/address-books', { id, name, colour, icon, kind, url, refresh, account });
-			if (made && !made.contacts && vcf.includes('BEGIN:VCARD')) await call('POST', `${bookUrl(id)}/import`, { text: vcf });
+			// limits an import has. Either way, a failure fails the undo, which says it.
+			const made = await call<AddressBookInfo>('POST', '/api/address-books', { id, name, colour, icon, kind, url, refresh, account }, true);
+			if (made && !made.contacts && vcf.includes('BEGIN:VCARD')) {
+				try {
+					await call('POST', `${bookUrl(id)}/import`, { text: vcf }, true);
+				} catch (e) {
+					// Gone again, so the step can be undone another time.
+					await call('DELETE', bookUrl(id), undefined, true);
+					throw e;
+				}
+			}
 			await loadBooks();
 		},
 		redo: async () => {

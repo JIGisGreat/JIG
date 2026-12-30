@@ -15,12 +15,13 @@ import { shows } from '#lib/app/project.svelte.ts';
 import { history } from '#lib/app/undo.svelte.ts';
 import { dragLabel } from '#lib/utils/drag_image.ts';
 import {
-	books, CONTACT_DRAG_TYPE, contactOrder, contactsById, createContact, deleteContacts, findBook, findContacts, getContact, groupContacts, listedContact, moveContacts, onContactsChange,
-	updateContact, writableBooks, FIELDS, type Contact, type ContactFields, type Listed
+	books, CONTACT_DRAG_TYPE, createContact, deleteContacts, findBook, findContacts, getContact, groupContacts, moveContacts, onContactsChange,
+	updateContact, writableBooks, FIELDS, type Contact, type ContactFields
 } from './contacts.svelte.ts';
+import { contactOrder, contactsById, listedContact, type Listed } from './contact-listing.ts';
 import { entriesOf, orderOf, rowStep, sectionsOf, type GroupBy } from './contact-sections.ts';
 
-/** Contacts asked for at once, and how many entries past those in view are asked for too. */
+/** Contacts asked for at once, and how many past those in view are asked for too. */
 const PAGE = 100;
 const AHEAD = 30;
 
@@ -167,20 +168,22 @@ export class ContactsView {
 		this.#fill();
 	}
 
-	/** The ids of the contacts in view, and a little past it. */
+	/** The ids of the contacts in view, then a few past it and before it: counted in contacts,
+	    so a Cards row's many don't multiply them. */
 	#inView(): string[] {
-		const out: string[] = [];
-		for (const e of this.entries.slice(Math.max(0, this.#first - AHEAD), this.#end + AHEAD)) {
-			if (e.row) out.push(e.row.id);
-			for (const c of e.cards ?? []) out.push(c.id);
-		}
-		return out;
+		const ids = (from: number, to: number) => this.entries.slice(from, to).flatMap((e) => (e.row ? [e.row.id] : (e.cards ?? []).map((c) => c.id)));
+		const first = Math.max(0, this.#first);
+		const before = ids(Math.max(0, first - AHEAD), first).slice(-AHEAD);
+		return [...ids(first, this.#end), ...ids(this.#end, this.#end + AHEAD).slice(0, AHEAD), ...before];
 	}
 
 	/** Ask for the contacts in view not yet asked for, a page at a time. */
 	#fill(): void {
-		const want = this.#inView().filter((id) => !this.#got.has(id) && !this.#asking.has(id));
-		for (let i = 0; i < want.length; i += PAGE) void this.#ask(want.slice(i, i + PAGE));
+		this.#askFor(this.#inView().filter((id) => !this.#got.has(id) && !this.#asking.has(id)));
+	}
+
+	#askFor(ids: string[]): void {
+		for (let i = 0; i < ids.length; i += PAGE) void this.#ask(ids.slice(i, i + PAGE));
 	}
 
 	async #ask(ids: string[]): Promise<void> {
@@ -191,6 +194,9 @@ export class ContactsView {
 			if (n === this.#asked) for (const c of got ?? []) this.#got.set(c.id, c);
 		} finally {
 			for (const id of ids) this.#asking.delete(id);
+			// An answer for what was shown before is thrown away, and what's shown now skipped
+			// these while they were being asked for: ask for them again.
+			if (n !== this.#asked) this.#fill();
 		}
 	}
 
@@ -199,10 +205,7 @@ export class ContactsView {
 		const ids = this.#inView();
 		const keep = new Set(ids);
 		for (const id of [...this.#got.keys()]) if (!keep.has(id)) this.#got.delete(id);
-		const n = this.#asked;
-		void contactsById(ids).then((got) => {
-			if (n === this.#asked) for (const c of got ?? []) this.#got.set(c.id, c);
-		});
+		this.#askFor(ids);
 	}
 
 	/** The selected contact, with its photo, for the sidebar. */
