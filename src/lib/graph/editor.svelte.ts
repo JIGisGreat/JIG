@@ -129,19 +129,18 @@ export class GraphDoc {
 		// The same interface isn't set again, which would have every node's sockets resolved again.
 		if (!was || JSON.stringify($state.snapshot(was.iface)) !== JSON.stringify(iface)) live.iface = iface;
 		// A node drawn before keeps its size until it's measured again, as an edit's does, when
-		// nothing that sizes it changed: its type, group, properties, item lists and ui (but its
-		// colour). One off screen isn't measured again, so a stale size would stay. Without one,
-		// Svelte Flow hides a node until it's measured, and showing it restyles everything in
-		// it: twice over every node for 1,000 nodes (QA-154).
+		// nothing that lays out its sockets changed: its type, group, properties and item lists.
+		// One whose ui changed keeps it too, as Ctrl+H, H, Shift+H, a panel or a width does: that
+		// changes its size, which Svelte Flow measures again, handles and all, when it's next drawn,
+		// and one drawn now asks for its handles itself. Without one, Svelte Flow hides a node until
+		// it's measured, and showing it restyles everything in it, and draws its links again:
+		// twice over every node for 1,000 nodes (QA-154), and undoing Ctrl+H on them 3.0 s (H189).
 		// And one whose data is the same keeps its data, so what's drawn from that isn't worked
 		// out again: undoing a move of 1,000 nodes resolved every node's and link's sockets.
 		const before = drawn ? new Map(drawn.map((n) => [n.id, n])) : this.drawn;
 		// No item lists is the same as empty ones: the document leaves empty ones out.
 		const items = (n: GraphNode) => (n.data.items && Object.keys(n.data.items).length ? n.data.items : null);
-		const shape = (n: GraphNode) => {
-			const { colour: _, ...ui } = n.data.ui ?? {};
-			return JSON.stringify([n.data.type, n.data.group, n.data.properties, items(n), ui]);
-		};
+		const shape = (n: GraphNode) => JSON.stringify([n.data.type, n.data.group, n.data.properties, items(n)]);
 		const same = (a: GraphNode, b: GraphNode) => JSON.stringify({ ...a.data, items: items(a) }) === JSON.stringify({ ...b.data, items: items(b) });
 		const sized = (n: GraphNode) => {
 			const old = was?.byId.get(n.id) ?? before.get(n.id);

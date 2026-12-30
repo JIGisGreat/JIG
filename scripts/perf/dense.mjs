@@ -1,8 +1,9 @@
 /* `npm run perf -- dense`: Dense Graph (QA-154), 1,000 nodes and 1,800 links, 600 of them into
    one Join Strings: opening it, panning, every node in view (Home) and panning, Select All,
-   muting every node and back, moving them all (G), undoing that, saving, and grouping them
-   (Ctrl+G) and undoing it, with each step of G and of a drag with the mouse timed on its own
-   before saving (H188). Its profile actions are here too (`--profile denseopen` and the rest). */
+   muting every node and back and undoing both, Ctrl+H and undoing it (H189), moving them all
+   (G), undoing that, saving, and grouping them (Ctrl+G) and undoing it, with each step of G and
+   of a drag with the mouse timed on its own before saving (H188). Its profile actions are here
+   too (`--profile denseopen` and the rest). */
 
 import { act, fps, frames } from './timing.mjs';
 import { browse, centre, visibleNode } from './app.mjs';
@@ -64,6 +65,9 @@ const until = (page, what, fn, arg) =>
 const firstAt = (page) =>
 	page.evaluate(() => document.querySelector('.svelte-flow__node')?.getBoundingClientRect().x ?? 0);
 
+/** How many sockets are drawn. */
+const handles = (page) => page.evaluate(() => document.querySelectorAll('.svelte-flow__handle').length);
+
 const moveAll = async (page) => {
 	const { x, y } = await centre(page);
 	await page.mouse.move(x, y);
@@ -123,10 +127,37 @@ export async function dense({ page }) {
 		await page.keyboard.press('m');
 		await until(page, 'muting', () => document.querySelectorAll('.svelte-flow__node').length > 0 && [...document.querySelectorAll('.svelte-flow__node')].every((n) => n.querySelector('.gn--muted') || n.classList.contains('gn--muted')));
 	});
+	await page.waitForTimeout(600); // a step of its own, to undo below
 	await act(page, 'unmute all (M)', async () => {
 		await page.keyboard.press('m');
 		await until(page, 'unmuting', () => !document.querySelector('.gn--muted'));
 	});
+	// Each undone (H189): the unmute, back to muted, then the mute. Undo leaves none selected.
+	await page.waitForTimeout(600); // longer than an edit takes to become an undo step
+	await act(page, 'undo the unmute (Ctrl+Z)', async () => {
+		await page.keyboard.press('Control+z');
+		await until(page, 'undoing the unmute', () => !!document.querySelector('.gn--muted'));
+	});
+	await act(page, 'undo the mute (Ctrl+Z)', async () => {
+		await page.keyboard.press('Control+z');
+		await until(page, 'undoing the mute', () => !document.querySelector('.gn--muted'));
+	});
+	// Ctrl+H on every node and its undo (H189): fewer sockets drawn, then as many again.
+	await selectAll(page);
+	await until(page, 'select all', () => document.querySelectorAll('.gn--selected').length > 100);
+	await quiet(page);
+	const sockets = await handles(page);
+	await act(page, 'hide unused sockets (Ctrl+H)', async () => {
+		await page.keyboard.press('Control+h');
+		await until(page, 'hiding sockets', (n) => document.querySelectorAll('.svelte-flow__handle').length < n, sockets);
+	});
+	await page.waitForTimeout(600);
+	await act(page, 'undo the hiding (Ctrl+Z)', async () => {
+		await page.keyboard.press('Control+z');
+		await until(page, 'undoing the hiding', (n) => document.querySelectorAll('.svelte-flow__handle').length >= n, sockets);
+	});
+	await selectAll(page);
+	await until(page, 'select all', () => document.querySelectorAll('.gn--selected').length > 100);
 	await act(page, 'move all (G) 10 steps and confirm', () => moveAll(page));
 	await page.waitForTimeout(600); // longer than an edit takes to become an undo step
 	await act(page, 'undo the move (Ctrl+Z)', async () => {
@@ -233,6 +264,37 @@ export const DENSE_ACTIONS = {
 			await page.waitForTimeout(1000);
 		},
 		act: (page) => page.keyboard.press('m')
+	},
+	densemuteundo: {
+		seeds: ['dense'],
+		ready: async (page) => {
+			await viewAll(page);
+			await selectAll(page);
+			await page.waitForTimeout(1000);
+			await page.keyboard.press('m');
+			await page.waitForTimeout(2000);
+		},
+		act: (page) => page.keyboard.press('Control+z')
+	},
+	densehide: {
+		seeds: ['dense'],
+		ready: async (page) => {
+			await viewAll(page);
+			await selectAll(page);
+			await page.waitForTimeout(1000);
+		},
+		act: (page) => page.keyboard.press('Control+h')
+	},
+	densehideundo: {
+		seeds: ['dense'],
+		ready: async (page) => {
+			await viewAll(page);
+			await selectAll(page);
+			await page.waitForTimeout(1000);
+			await page.keyboard.press('Control+h');
+			await page.waitForTimeout(2000);
+		},
+		act: (page) => page.keyboard.press('Control+z')
 	},
 	denseundo: {
 		seeds: ['dense'],

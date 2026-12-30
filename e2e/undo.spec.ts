@@ -91,3 +91,48 @@ test('redoing Ctrl+G goes back into the group it made', async ({ page }) => {
 	await expect(exit).toBeVisible();
 	await expect(page.locator('.svelte-flow__node[data-id="join"]')).toBeVisible();
 });
+
+test('M and Ctrl+H are a step each, and undoing them keeps the lines and links on their sockets (H189)', async ({ page }) => {
+	await openLayout(page);
+	await expect(page.locator('.svelte-flow__edge')).toHaveCount(6);
+	const caseNode = page.locator('.svelte-flow__node[data-id="case"]');
+	const handles = caseNode.locator('.svelte-flow__handle');
+	/** How far Join's link into Change Case ends from the socket it goes into, in pixels. */
+	const gap = () =>
+		page.evaluate(() => {
+			const path = document.querySelector<SVGPathElement>('.svelte-flow__edge[data-id="l4"] path.svelte-flow__edge-path')!;
+			const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM()!);
+			const r = document.querySelector('[data-nodeid="case"][data-handleid="in:string"]')!.getBoundingClientRect();
+			return Math.hypot(end.x - (r.left + r.width / 2), end.y - (r.top + r.height / 2));
+		});
+	await expect.poll(gap).toBeLessThan(4);
+
+	await caseNode.locator('.gn-header').click();
+	await overCanvas(page);
+	await page.keyboard.press('m');
+	await expect(caseNode.locator('.gn')).toHaveClass(/gn--muted/);
+	// Its input passed through to its output, a line drawn between them.
+	await expect(caseNode.locator('.gn-wires path')).toHaveCount(1);
+	await undoable(page, 'Toggle Mute');
+	await page.keyboard.press('Control+z');
+	await expect(caseNode.locator('.gn')).not.toHaveClass(/gn--muted/);
+	await expect(caseNode.locator('.gn-wires')).toHaveCount(0);
+	await page.keyboard.press('Control+Shift+z');
+	await expect(caseNode.locator('.gn-wires path')).toHaveCount(1);
+	await page.keyboard.press('Control+z');
+	await expect(caseNode.locator('.gn-wires')).toHaveCount(0);
+
+	// Ctrl+H hides the Case menu, which moves the linked input; undoing it brings both back.
+	const all = await handles.count();
+	const size = (await caseNode.boundingBox())!;
+	await caseNode.locator('.gn-header').click();
+	await overCanvas(page);
+	await page.keyboard.press('Control+h');
+	await expect(handles).toHaveCount(all - 1);
+	await expect.poll(gap).toBeLessThan(4);
+	await undoable(page, 'Change Node');
+	await page.keyboard.press('Control+z');
+	await expect(handles).toHaveCount(all);
+	await expect.poll(gap).toBeLessThan(4);
+	await expect.poll(async () => (await caseNode.boundingBox())!.height).toBeCloseTo(size.height, 0);
+});
