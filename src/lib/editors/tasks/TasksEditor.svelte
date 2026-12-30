@@ -174,7 +174,7 @@
                 {/if}
             </div>
         {:else}
-            <TaskBoard columns={tv.columns} marked={tv.pk.marked} all={tv.all} now={tv.now} onselect={choose} onstatus={(s) => tv.statusMany(s)} onopen={(id) => void showTask(id)} oncontext={(tk, e) => taskContext(tv, tk, e)} />
+            <TaskBoard columns={tv.columns} selected={space.selected} marked={tv.pk.marked} all={tv.all} now={tv.now} onselect={choose} onstatus={(s) => tv.statusMany(s)} onopen={(id) => void showTask(id)} oncontext={(tk, e) => taskContext(tv, tk, e)} />
         {/if}
     </div>
     {#if space.sidebar}

@@ -2,8 +2,11 @@
      list's statuses, or in All Lists for each name (docs/editors/tasks.md#statuses), every status
      shown whatever the filter's status says. Drag a card to another column to change its
      status; its place in its list stays, and a selected card takes every one selected. Subtasks
-     are cards of their own, saying whose they are. -->
+     are cards of their own, saying whose they are. A column draws only the cards in view of its
+     scroll, and the selected card is scrolled into view. -->
 <script lang="ts">
+    import { untrack } from 'svelte';
+
     import { missingText } from '#lib/app/errors.ts';
 
     import { t, tip } from '#lib/i18n/i18n.svelte.ts';
@@ -18,6 +21,8 @@
     interface Props {
         /** Each status and the tasks in it that pass the filter. */
         columns:   { status: StatusView; cards: Task[] }[];
+        /** The task shown, brought into view. */
+        selected:  string | null;
         /** Every task selected, the one shown among them. */
         marked:    ReadonlySet<string>;
         all:       boolean;
@@ -30,7 +35,7 @@
         oncontext: (tk: Task, e: MouseEvent) => void;
     }
 
-    let { columns, marked, all, now, onselect, onstatus, onopen, oncontext }: Props = $props();
+    let { columns, selected, marked, all, now, onselect, onstatus, onopen, oncontext }: Props = $props();
 
     function context(tk: Task): string | undefined {
         const parent = tk.parent ? findTask(tk.parent) : undefined;
@@ -38,6 +43,30 @@
         if (parent) return list ? t('In “{parent}” · {list}', { parent: parent.title, list }) : t('In “{parent}”', { parent: parent.title });
         return list;
     }
+
+    const shown: Record<string, KanbanColumn<Task> | undefined> = $state({});
+
+    /** Where the selected task is: its column and its place there. */
+    function placeOf(id: string | null): { key: string; index: number } | null {
+        if (!id) return null;
+        for (const c of columns) {
+            const index = c.cards.findIndex((tk) => tk.id === id);
+            if (index >= 0) return { key: c.status.key, index };
+        }
+        return null;
+    }
+
+    // The selected task is brought into view (Up and Down, a new one, or a link to it from
+    // elsewhere): when it's chosen, or once it's on the board, not each time the board changes.
+    const there = $derived(!!placeOf(selected));
+    $effect(() => {
+        const id = selected;
+        if (!there) return;
+        untrack(() => {
+            const at = placeOf(id);
+            if (at) shown[at.key]?.reveal(at.index);
+        });
+    });
 
     /** A card dropped on a column takes its own list's status of the column's name. */
     function dropped(status: StatusView, id: string) {
@@ -50,8 +79,8 @@
 
 <div class="tb nowheel">
     {#each columns as { status: s, cards } (s.key)}
-        <KanbanColumn compact title={s.label} count={cards.length} colour={s.colour} drag_type={TASK_DRAG_TYPE} ondrop={(id) => dropped(s, id)}>
-            {#each cards as tk (tk.id)}
+        <KanbanColumn bind:this={shown[s.key]} compact title={s.label} count={cards.length} colour={s.colour} drag_type={TASK_DRAG_TYPE} ondrop={(id) => dropped(s, id)} items={cards} key={(tk) => tk.id}>
+            {#snippet card(tk)}
                 {@const due = tk.due && isOpen(tk) ? dueBucket(tk, now) : 'none'}
                 <KanbanCard
                     compact
@@ -93,7 +122,7 @@
                         {/if}
                     {/snippet}
                 </KanbanCard>
-            {/each}
+            {/snippet}
         </KanbanColumn>
     {/each}
 </div>

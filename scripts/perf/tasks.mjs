@@ -1,6 +1,7 @@
 /* `npm run perf -- tasks`: the Tasks editor with 500 tasks, then 3,000 and 10,000, made in one
    request each, and a task renamed among 10,000 (QA-155), then 50 and 500 renamed at once, one moved and one
-   deleted (H190). */
+   deleted (H190); then the board of the 10,000, its longest column scrolled to its end, and a card
+   dragged to another column from its top and from its end (H193). */
 
 import { act } from './timing.mjs';
 import { switchArea } from './app.mjs';
@@ -55,5 +56,69 @@ export async function tasks({ page }) {
 			if (!r.ok) throw new Error(`DELETE /api/tasks: ${r.status}`);
 		}, ids[20]).then(() => page.getByText('Many 20', { exact: true }).waitFor({ state: 'detached' }))
 	);
+	await board(page);
 	await act(page, 'switch area back to Node Editor', () => switchArea(page, 'Tasks', 'Node Editor'));
 }
+
+/** The longest column's cards (To Do's) scrolled to `to` (a fraction of the way down). */
+export const scrollColumn = (page, to) =>
+	page.evaluate((to) => {
+		const cards = [...document.querySelectorAll('.kk-cards')].sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
+		cards.scrollTop = (cards.scrollHeight - cards.clientHeight) * to;
+		cards.dispatchEvent(new Event('scroll'));
+	}, to);
+
+/** The board of the 10,000 (H193): shown, its longest column scrolled, and cards dragged to Doing. */
+async function board(page) {
+	const header = page.getByRole('toolbar', { name: 'Tasks header' });
+	await act(page, 'show the board (10,000 tasks)', async () => {
+		await header.getByText('Board', { exact: true }).click();
+		await page.locator('.kc-root').first().waitFor();
+	});
+	console.log(`  cards drawn: ${await page.locator('.kc-root').count()}`);
+	const doing = page.getByRole('list', { name: 'Doing' });
+	const todo = page.getByRole('list', { name: 'To Do' });
+	await act(page, 'drag the top card to Doing', async () => {
+		await todo.locator('.kc-root').first().dragTo(doing);
+		await doing.locator('.kc-root').first().waitFor();
+	});
+	await act(page, 'scroll a column halfway', () => scrollColumn(page, 0.5));
+	await act(page, 'scroll a column to its end', () => scrollColumn(page, 1));
+	await act(page, 'drag its last card to Doing', async () => {
+		await todo.locator('.kc-root').last().dragTo(doing);
+		await doing.locator('.kc-root').nth(1).waitFor();
+	});
+	await act(page, 'show the list again', () => header.locator('label.sc-item', { hasText: 'List' }).click());
+}
+
+/** The Tasks editor's actions to profile (`profile.mjs`). */
+export const TASK_ACTIONS = {
+	tasks: { seeds: ['tasks'], ready: async () => {}, act: (page) => switchArea(page, 'Node Editor', 'Tasks') },
+	/** A task renamed among 10,000 by another window, the Tasks editor following it (H190). */
+	taskrename: {
+		seeds: ['tasks'],
+		ready: async (page) => {
+			await switchArea(page, 'Node Editor', 'Tasks');
+			await made(page, 9500, 10000);
+			page.__task = await page.evaluate(async () => (await (await fetch('/api/tasks')).json()).lists[0].tasks[5].id);
+			await page.waitForTimeout(1000);
+		},
+		act: async (page) => {
+			await changed(page, [{ id: page.__task, title: 'Renamed' }]);
+			await page.getByText('Renamed', { exact: true }).first().waitFor();
+		}
+	},
+	/** The Tasks board shown with 10,000 tasks (H193). */
+	taskboard: {
+		seeds: ['tasks'],
+		ready: async (page) => {
+			await switchArea(page, 'Node Editor', 'Tasks');
+			await made(page, 9500, 10000);
+			await page.waitForTimeout(1000);
+		},
+		act: async (page) => {
+			await page.getByRole('toolbar', { name: 'Tasks header' }).getByText('Board', { exact: true }).click();
+			await page.locator('.kc-root').first().waitFor();
+		}
+	}
+};
