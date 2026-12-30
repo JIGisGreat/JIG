@@ -22,7 +22,7 @@ Address books are kept as [calendars](calendar.md#calendars) are. Each is a file
 
 - JIG's changes go first, each PUT or DELETE with the ETag it was read at.
 - Then the server's come in: those since the sync token, else by every contact's ETag compared, fetched with `addressbook-multiget`, a hundred to a request.
-- A contact is at most 8 MB (`vcard.MOST_CARD`), room for a photo well over the 2 MB one shown and everything else. One bigger is left out and said in Info, with its file's name on the server, and the rest are synced. A multiget's answer is read as it comes, up to 64 MB (`caldav.MOST_ANSWER`): one past it is stopped there and asked again in halves, so a contact alone past it is the one too big. So nothing on the server can fill JIG's memory, and nothing is cut short.
+- A contact is at most 8 MB (`vcard.MOST_CARD`), room for a photo well over the 2 MB one shown and everything else. One bigger is left out and said in Info, with its file's name on the server, and the rest are synced. A CardDAV server's answers listing the contacts and giving them are read as they come, up to 64 MB (`caldav.MOST_ANSWER`). A multiget past it is stopped there and asked again in halves, so a contact alone past it is the one too big. A list of what's in the address book past it fails the sync, saying so, and nothing is cut short. A contact left out for its size is remembered with its ETag, and isn't fetched or said again until it changes.
 - When both changed, the server's copy is kept, and JIG's change is said in Info and the contact's history.
 - A contact changed in JIG is *Not Synced* (`not_synced`) until it's sent.
 - New contacts go to `<uid>.vcf`, written in the vCard version the address book's server sent its own in.

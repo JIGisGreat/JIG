@@ -61,6 +61,12 @@ def test_renaming_a_parameter_renames_its_field_in_every_post_drawn_in_it(tmp_pa
             params={"parameter": "s", "to": "Strapline"},
         ).json()
         assert (asked["renamed"], asked["skipped"]) == (2, 1)
+        # The name the posts were written for is `from`, as the rename and its node have it.
+        asked = c.get(
+            f"/api/layouts/{template.split(':')[1]}/post-fields/rename",
+            params={"parameter": "s", "to": "Strapline", "from": "Nothing"},
+        ).json()
+        assert (asked["renamed"], asked["skipped"]) == (0, 0)
 
         done = c.post(
             f"/api/layouts/{template.split(':')[1]}/post-fields/rename",
@@ -160,3 +166,19 @@ def test_three_hundred_posts_are_renamed_quickly(tmp_path):
         took = time.perf_counter() - began - counted
         print(f"counted in {counted:.2f}s, renamed in {took:.2f}s")
         assert asked["renamed"] == 300 and len(done["renamed"]) == 300
+
+
+def test_a_rename_that_changes_nothing_isnt_logged(tmp_path):
+    with client(tmp_path) as c:
+        ops, template, one, _, _, add = kitchen(c)
+        add(one["posts"], subtitle="Hot")
+
+        def said() -> int:
+            return sum("Renamed the field" in x["message"] for x in ops.log.entries)
+
+        call(c, ops.rename_post_field, template, "s", "Subtitle")
+        assert said() == 0
+        call(c, ops.rename_post_field, template, "s", "Strapline")
+        assert said() == 1
+        call(c, ops.rename_post_field, template, "s", "Strapline")
+        assert said() == 1

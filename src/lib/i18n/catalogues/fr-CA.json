@@ -10366,6 +10366,7 @@
 	"engine\u0004{url} answered with XML that couldn't be read": "{url} a répondu avec du XML qui n'a pas pu être lu",
 	"engine\u0004{url} answered {status_code}, not as a CalDAV or CardDAV server": "{url} a répondu {status_code}, pas comme un serveur CalDAV ou CardDAV",
 	"engine\u0004{url} answered {status} {reason}": "{url} a répondu {status} {reason}",
+	"engine\u0004{url}'s list of contacts is over {most} MB, more than JIG reads": "La liste des contacts de {url} dépasse {most} Mo, plus que ce que JIG lit",
 	"engine\u0004{url} didn't say whose it is (no current-user-principal)": "{url} n'a pas dit à qui il appartient (pas de current-user-principal)",
 	"engine\u0004{url} has no identity to send as": "{url} n'a pas d'identité sous laquelle envoyer",
 	"engine\u0004{url} has no mail account for you": "{url} n'a pas de compte courriel pour vous",

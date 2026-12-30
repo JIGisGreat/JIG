@@ -132,6 +132,14 @@ test('renaming a template’s parameter offers to rename its posts’ fields, on
 	await rename('Subtitle', 'Strapline');
 	const dialog = page.getByRole('dialog');
 	await expect(dialog.getByText('2 posts drawn in “Recipe” keep their values under the field “Subtitle”.', { exact: false })).toBeVisible();
+	// One the engine refuses renames nothing, and the field shows the old name again.
+	const refuse = /\/post-fields\/rename$/;
+	await page.route(refuse, (route) => route.fulfill({ status: 409, json: { detail: 'Not now' } }));
+	await dialog.getByRole('button', { name: 'Rename in Posts' }).click();
+	await expect(page.locator('.wp-param').getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Subtitle');
+	expect(await saved()).toBe('Subtitle');
+	await page.unroute(refuse);
+	await rename('Subtitle', 'Strapline');
 	await dialog.getByRole('button', { name: 'Rename in Posts' }).click();
 	await expect.poll(async () => (await record(soup)).strapline).toBe('Hot');
 	expect('subtitle' in (await record(soup))).toBe(false);

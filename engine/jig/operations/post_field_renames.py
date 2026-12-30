@@ -188,12 +188,14 @@ class PostFieldRenameOps(OperationsBase):
                 if changed:
                     self.sites.put(s)
         n = len(renamed)
-        self._done(
-            f"Renamed the field “{was}” to “{new}” in {n} post{'s' if n != 1 else ''} drawn in "
-            f"“{w.name}”",
-            cause,
-            layout={"key": w.key, "name": w.name},
-        )
+        # Nothing to say when it was named so already and no post had the field to rename.
+        if n or p.name != new:
+            self._done(
+                f"Renamed the field “{was}” to “{new}” in {n} post{'s' if n != 1 else ''} drawn "
+                f"in “{w.name}”",
+                cause,
+                layout={"key": w.key, "name": w.name},
+            )
         return {
             "layout": w.key,
             "parameter": p.id,

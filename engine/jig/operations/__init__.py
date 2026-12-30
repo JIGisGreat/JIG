@@ -167,6 +167,7 @@ from .synth import SynthOps
 from .system import SystemOps
 from .targets import TargetOps
 from .task_batches import TaskBatchOps
+from .task_notes import TaskNoteOps
 from .task_sync import TaskSyncOps
 from .task_taking import TaskTakingOps
 from .tasks import TaskOps
@@ -200,6 +201,7 @@ class Operations(
     AutomationOps,
     TaskOps,
     TaskBatchOps,
+    TaskNoteOps,
     TaskSyncOps,
     TaskTakingOps,
     PackageOps,

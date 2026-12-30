@@ -262,10 +262,24 @@ class CardDavOps(OperationsBase):
             gone = [h for h, r in by_href.items() if h not in got.etags and not r.get("pending")]
         else:
             gone = [h for h in got.removed if h in by_href]
-        wanted = [h for h, e in got.etags.items() if by_href.get(h, {}).get("etag") != e]
+        # Those left out for their size before, while they're on the server as they were.
+        big = {
+            h: e
+            for h, e in b.too_big.items()
+            if h not in got.removed and got.etags.get(h, None if got.full else e) == e
+        }
+        wanted = [
+            h for h, e in got.etags.items() if by_href.get(h, {}).get("etag") != e and h not in big
+        ]
         fetched = await server.fetch(url, wanted) if wanted else {}
-        for href in sorted(server.too_big) if isinstance(server, Dav) else []:
+        for href in sorted(server.too_big & set(wanted)) if isinstance(server, Dav) else []:
             self._contact_too_big(b, href, None)
+            big[href] = got.etags[href]
+        for href, (_, text) in list(fetched.items()):
+            if (n := vcard.size(text)) > vcard.MOST_CARD:
+                self._contact_too_big(b, href, vcard.megabytes(n))
+                big[href] = got.etags[href]
+                del fetched[href]
         writes, counts = await self._contacts_taken(b, fetched, by_href)
         for h in gone:
             if by_href[h].get("pending"):
@@ -278,6 +292,7 @@ class CardDavOps(OperationsBase):
         skipped = kept | stayed
         # One changed in JIG meanwhile waits for the next sync, as an event does (`caldav.py`).
         update: dict[str, Any] = {} if skipped else {"sync_token": got.token}
+        update["too_big"] = big
         if writes and not b.fetched:
             # Its new contacts are written in the version its server's are.
             versions = [w["version"] for w in writes]
@@ -307,10 +322,6 @@ class CardDavOps(OperationsBase):
     ) -> tuple[list[dict[str, Any]], dict[str, int]]:
         """Records for the contacts fetched: a new one's id its UID where that's free, one
         changed keeping JIG's history, with what came from the server in it."""
-        for href, (_, text) in list(fetched.items()):
-            if (n := vcard.size(text)) > vcard.MOST_CARD:
-                self._contact_too_big(b, href, vcard.megabytes(n))
-                del fetched[href]
         uids: dict[str, str] = {}
         for href, (_, text) in fetched.items():
             if href not in by_href:

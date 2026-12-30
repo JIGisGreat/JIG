@@ -282,3 +282,63 @@ def test_an_answer_without_end_is_read_only_so_far(monkeypatch):
         caldav.fetch("https://card.test/b/", ["/b/a.vcf"], Auth(), "carddav", too_big)
     )
     assert got == {} and too_big == {"/b/a.vcf"} and read <= 72 * 1024
+
+
+@pytest.mark.parametrize("tokens", [True, False])
+def test_a_list_of_contacts_too_long_to_read_fails_the_sync(tmp_path, server, monkeypatch, tokens):
+    """What's in an address book (sync-collection, or every ETag) is read only so far too:
+    part of a list can't be synced, so the sync fails and says so."""
+    server.tokens = tokens
+    server.put("/card/main/ana.vcf", card("ana", "Ana"))
+    with connected(tmp_path) as c:
+        setup(c)
+        main = books(c)["Main"]
+        for i in range(40):
+            server.put(f"/card/main/{i}.vcf", card(f"c{i}", f"C{i}"))
+        state(c).ops.address_books.save(
+            state(c).ops.address_books.items[main["id"]].model_copy(update={"sync_token": None})
+        )
+        with monkeypatch.context() as m:
+            m.setattr(caldav, "MOST_ANSWER", 2000)
+            refused = c.post(f"/api/address-books/{main['id']}/sync")
+        assert refused.status_code >= 400
+        assert "list of contacts is over" in refused.json()["detail"]
+        assert "list of contacts is over" in books(c)["Main"]["error"]
+        assert sorted(people(c, main["id"])) == ["Ana"]
+        assert sync(c, main["id"])["added"] == 40 and not books(c)["Main"].get("error")
+
+
+def test_a_contact_too_big_is_fetched_again_only_once_changed(tmp_path, server, monkeypatch):
+    """Without sync tokens every contact is compared each sync: one left out for its size is
+    remembered with its ETag, and not fetched or said again until it changes."""
+    monkeypatch.setattr(vcard, "MOST_CARD", 2000)
+    monkeypatch.setattr(caldav, "MOST_ANSWER", 6000)
+    server.tokens = False
+    server.put("/card/main/mid.vcf", card("mid", "Mid", "3.0", "NOTE:" + "m" * 3000))
+    server.put("/card/main/huge.vcf", card("huge", "Huge", "3.0", "NOTE:" + "h" * 7000))
+    with connected(tmp_path) as c:
+        setup(c)
+        main = books(c)["Main"]
+        assert "too_big" not in main
+
+        def multigets() -> list[httpx.Request]:
+            return [r for r in sent(server, "REPORT") if b"addressbook-multiget" in r.content]
+
+        def said() -> list[str]:
+            messages = (x["message"] for x in state(c).log.entries)
+            return [m for m in messages if "a contact can be" in m]
+
+        fetches = len(multigets())
+        assert len(said()) == 2
+        sync(c, main["id"])
+        sync(c, main["id"])
+        assert len(multigets()) == fetches and len(said()) == 2
+        # Changed and still too big: tried again, and said again.
+        server.put("/card/main/huge.vcf", card("huge", "Huge", "3.0", "NOTE:" + "i" * 7000))
+        sync(c, main["id"])
+        assert len(multigets()) == fetches + 1 and len(said()) == 3
+        # Made small enough, it comes in; one gone from the server is forgotten.
+        server.put("/card/main/huge.vcf", card("huge", "Huge"))
+        server.put("/card/main/mid.vcf", None)
+        assert sync(c, main["id"])["added"] == 1
+        assert state(c).ops.address_books.items[main["id"]].too_big == {}

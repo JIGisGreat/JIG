@@ -38,6 +38,9 @@ class AddressBook(BaseModel):
     writable: bool = True
     sync_token: str | None = None
     deleted: list[dict[str, Any]] = Field(default_factory=list)
+    # Contacts on the server left out for their size, each href's ETag then: not fetched again
+    # until it changes.
+    too_big: dict[str, str] = Field(default_factory=dict)
     # The vCard version its new contacts are written in: the one its server's contacts have.
     version: str = "3.0"
     # Its last sync: when, and what went wrong.

@@ -62,7 +62,7 @@ class Dav:
         return caldav.new_href(url, uid, ".vcf" if self.protocol == "carddav" else ".ics")
 
     async def changes(self, url: str, token: str | None) -> Changes:
-        return await caldav.changes(url, token, self.auth)
+        return await caldav.changes(url, token, self.auth, self.protocol)
 
     async def fetch(self, url: str, hrefs: list[str]) -> dict[str, tuple[str | None, str]]:
         return await caldav.fetch(url, hrefs, self.auth, self.protocol, self.too_big)

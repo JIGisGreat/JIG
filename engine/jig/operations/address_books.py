@@ -81,6 +81,7 @@ class AddressBookOps(OperationsBase):
             out["unsent"] = len(b.deleted)
         out.pop("deleted", None)
         out.pop("sync_token", None)
+        out.pop("too_big", None)
         return out
 
     async def _book_counts(self) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
@@ -163,7 +164,8 @@ class AddressBookOps(OperationsBase):
         if any(x.get("url") == b.url and x.get("what") == "contacts" for x in a.left_out):
             self.accounts.leave_out(a.id, b.url, b.name, out=False, what="contacts")
             self._changed("accounts", id=a.id)
-        return b.model_copy(update={"deleted": [], "sync_token": None, "fetched": None})
+        fresh = {"deleted": [], "too_big": {}, "sync_token": None, "fetched": None}
+        return b.model_copy(update=fresh)
 
     async def update_address_book(
         self, ref: str, changes: dict[str, Any], cause: Cause | None = None

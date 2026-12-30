@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
@@ -175,7 +175,9 @@ def add(app: FastAPI, e: Engine) -> None:
         )
 
     @app.get("/api/layouts/{layout_id}/post-fields/rename")
-    async def post_field_renames(layout_id: str, parameter: str, to: str, old: str = "") -> dict:
+    async def post_field_renames(
+        layout_id: str, parameter: str, to: str, old: str = Query(default="", alias="from")
+    ) -> dict:
         """What renaming a Web Template's parameter would rename in its posts
         (docs/editors/sites/list-and-sidebar.md#renaming-a-parameter)."""
         return await aop(ops.post_field_renames, layout_id, parameter, to, old)

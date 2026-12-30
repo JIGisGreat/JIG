@@ -38,10 +38,10 @@ async function renamed(w: LayoutInfo, parameter: string, to: string, posts?: Rec
 }
 
 /** The engine's rename as an undo step, into `into`; undo gives the same posts back the fields
-    they had, and redo the ones it gave them. */
-async function renameStep(w: LayoutInfo, parameter: string, to: string, name: string, into: Step[] | null): Promise<void> {
+    they had, and redo the ones it gave them. False when the engine didn't rename. */
+async function renameStep(w: LayoutInfo, parameter: string, to: string, name: string, into: Step[] | null): Promise<boolean> {
 	const done = await renamed(w, parameter, to);
-	if (!done) return;
+	if (!done) return false;
 	const side = (k: 'from' | 'to') => Object.fromEntries(Object.entries(done.fields).map(([id, f]) => [id, f[k]]));
 	const was = side('from');
 	const now = side('to');
@@ -57,11 +57,12 @@ async function renameStep(w: LayoutInfo, parameter: string, to: string, name: st
 	const said = rpt(['Renamed the field in {n} post', 'Renamed the field in {n} posts'], { n });
 	const skipped = done.skipped.length;
 	toast.success(skipped ? `${said} ${rpt(['{n} kept its own: it has a field of the new name.', '{n} kept their own: they have a field of the new name.'], { n: skipped })}` : said);
+	return true;
 }
 
 /** Rename `w`'s parameter `p` to `to`, offering to rename its field in the posts drawn in it when
     `w` is a Web Template whose saved copy has `p` and some post keeps its value by name. False
-    when the question is cancelled, and nothing is renamed. */
+    when the question is cancelled or the engine's rename fails, and nothing is renamed. */
 export async function renameParameter(w: LayoutInfo, p: LayoutParameter, to: string): Promise<boolean> {
 	const name = t('Rename Parameter');
 	const saved = w.type === 'web_template' ? findLayout(w.key)?.parameters.find((x) => x.id === p.id) : undefined;
@@ -90,11 +91,17 @@ export async function renameParameter(w: LayoutInfo, p: LayoutParameter, to: str
 		await updateParameter(w, p.id, { name: to }, name);
 		return true;
 	}
-	if (!findDraft<LayoutDoc>(w.key)?.dirty) {
-		await renameStep(w, p.id, to, name, history.into);
-		return true;
-	}
-	// Unsaved changes stay unsaved: the draft takes the rename too, in the same step.
-	await history.together(name, () => Promise.all([updateParameter(w, p.id, { name: to }, name), renameStep(w, p.id, to, name, history.into)]));
-	return true;
+	if (!findDraft<LayoutDoc>(w.key)?.dirty) return renameStep(w, p.id, to, name, history.into);
+	// Unsaved changes stay unsaved: the draft takes the rename too, in the same step, once the
+	// engine has made it, and as the draft is by then.
+	let done = false;
+	await history.together(name, async () => {
+		const into = history.into;
+		done = await renameStep(w, p.id, to, name, into);
+		const draft = findDraft<LayoutDoc>(w.key);
+		if (!done || !draft) return;
+		const parameters = $state.snapshot(draft.doc.parameters).map((x) => (x.id === p.id ? { ...x, name: to } : x));
+		history.within(into, () => draft.change({ parameters }, name));
+	});
+	return done;
 }

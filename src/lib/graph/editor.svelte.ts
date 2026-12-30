@@ -272,8 +272,9 @@ export class GraphDoc {
 		for (const view of this.views) void view.path;
 	}
 
-	/** Interface of a group definition (the live one if it's shown). */
-	groupIface = (id: string): GroupInterface | undefined => this.live.get(id)?.iface ?? this.groups[id]?.interface;
+	/** Interface of a group definition (the live one if it's shown; one `replace` has yet to
+	    make again holds the version before, so the definition's). */
+	groupIface = (id: string): GroupInterface | undefined => (this.kept.has(id) ? undefined : this.live.get(id)?.iface) ?? this.groups[id]?.interface;
 
 	/** Instances of `defId` in a group, by node id. */
 	private instancesIn(gid: string, defId: string): string[] {

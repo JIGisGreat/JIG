@@ -54183,6 +54183,11 @@
 			"engine/jig/mail/session.py"
 		]
 	},
+	"engine\u0004{url}'s list of contacts is over {most} MB, more than JIG reads": {
+		"used": [
+			"engine/jig/accounts/caldav.py"
+		]
+	},
 	"engine\u0004{user} isn't a user's name: letters, digits, dots, _ and -, not starting with -": {
 		"used": [
 			"engine/jig/ssh/authorized.py"
