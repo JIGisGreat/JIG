@@ -21,7 +21,8 @@ Address books are kept as [calendars](calendar.md#calendars) are. Each is a file
 **Syncing** is the calendars' ([calendar.md](calendar.md#syncing)), by the same loop: every fifteen minutes (its Refresh), with Sync Address Book, and a change made in JIG sent at once.
 
 - JIG's changes go first, each PUT or DELETE with the ETag it was read at.
-- Then the server's come in: those since the sync token, else by every contact's ETag compared, fetched with `addressbook-multiget`.
+- Then the server's come in: those since the sync token, else by every contact's ETag compared, fetched with `addressbook-multiget`, a hundred to a request.
+- A contact is at most 8 MB (`vcard.MOST_CARD`), room for a photo well over the 2 MB one shown and everything else. One bigger is left out and said in Info, with its file's name on the server, and the rest are synced. A multiget's answer is read as it comes, up to 64 MB (`caldav.MOST_ANSWER`): one past it is stopped there and asked again in halves, so a contact alone past it is the one too big. So nothing on the server can fill JIG's memory, and nothing is cut short.
 - When both changed, the server's copy is kept, and JIG's change is said in Info and the contact's history.
 - A contact changed in JIG is *Not Synced* (`not_synced`) until it's sent.
 - New contacts go to `<uid>.vcf`, written in the vCard version the address book's server sent its own in.
@@ -60,6 +61,7 @@ The nodes:
 - **Group Contacts** adds contacts to a group, takes them out of one, or both; its `previous` puts each one's groups back. **Rename Group**: renamed into a group of that name already, they join it. **Delete Group**: the contacts stay. Each works over the address books given, or all.
 - **Create Contact**; **Update Contact** (fields, or `address_book` to move it), which returns `previous`, whose `vcf` puts the contact back, as Update Event's does; and **Delete Contact**, which returns the `vcf`, which Create Contact takes with the id to put it back.
 - **Import Contacts** and **Export Contacts**, as `.vcf` files. An import matches contacts by UID, so importing again updates rather than doubles. For undo, it says what it `made` and each changed contact's `previous` vCard. An export writes an address book, or only the contacts given, wherever they are.
+  - An import is at most 256 MB, as much as the engine takes in one request, and 50,000 contacts, more than an account on a service keeps, each at most 8 MB as a synced one is (`vcard.MOST_FILE`, `MOST_CARDS`, `MOST_CARD`). A file's size is checked before it's read, and its contacts are counted before they're read. One past any of them is refused, saying which and by how much, and nothing in it is taken in.
 
 At scale, with 2,000 contacts: a first sync takes 0.7 s, listing them all 0.3 s, a search 0.04 s, 50 changes on the server 0.06 s, and importing them as a file 0.75 s.
 

@@ -207,11 +207,9 @@ class TaskOps(OperationsBase):
         (docs/automation/tasks.md#chats-and-runs)."""
         source = (cause or {}).get("source") or {}
         chat = source.get("id") if source.get("kind") == "chat" else None
-        if chat and not any(x.kind == "chat" and x.target == chat for x in t.links):
-            return t.model_copy(
-                update={"links": [*t.links, tasks.Link(kind="chat", target=str(chat))]}
-            )
-        return t
+        if not chat or any(x.kind == "chat" and x.target == chat for x in t.links):
+            return t
+        return t.model_copy(update={"links": [*t.links, tasks.Link(kind="chat", target=str(chat))]})
 
     def _task_chat(self, task_id: str, run_id: str, chat_id: str) -> None:
         """The chat an agent's reply to a task went to: among the task's links, and in its

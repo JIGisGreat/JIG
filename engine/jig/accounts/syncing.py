@@ -12,7 +12,7 @@ is so it's kept there, still to send."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from . import caldav
@@ -50,10 +50,13 @@ class Adapter(Protocol):
 
 @dataclass(frozen=True)
 class Dav:
-    """CalDAV's calendars and task lists, or CardDAV's address books (`protocol` "carddav")."""
+    """CalDAV's calendars and task lists, or CardDAV's address books (`protocol` "carddav").
+    `too_big`: the contacts its fetches left out for being past what an answer is read to
+    (`caldav.MOST_ANSWER`), for the sync to say."""
 
     auth: Auth
     protocol: DavProtocol = "caldav"
+    too_big: set[str] = field(default_factory=set, compare=False)
 
     def new_href(self, url: str, uid: str) -> str:
         return caldav.new_href(url, uid, ".vcf" if self.protocol == "carddav" else ".ics")
@@ -62,7 +65,7 @@ class Dav:
         return await caldav.changes(url, token, self.auth)
 
     async def fetch(self, url: str, hrefs: list[str]) -> dict[str, tuple[str | None, str]]:
-        return await caldav.fetch(url, hrefs, self.auth, self.protocol)
+        return await caldav.fetch(url, hrefs, self.auth, self.protocol, self.too_big)
 
     async def put(self, url: str, href: str, text: str, etag: str | None) -> tuple[str, str | None]:
         return href, await caldav.put(url, href, text, etag, self.auth, self.protocol)

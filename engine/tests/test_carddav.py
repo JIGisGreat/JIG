@@ -14,7 +14,9 @@ import pytest
 from helpers import state
 from test_caldav import CalDav, connected, passes, setup
 
-from jig.accounts import http
+from jig.accounts import caldav, http
+from jig.accounts.dav import Auth
+from jig.contacts import vcard
 from jig.operations.caldav import CalDavOps
 
 
@@ -233,3 +235,50 @@ def test_an_address_book_with_changes_not_sent_is_removed_only_when_discarded(tm
         gone = c.delete(f"/api/address-books/{main['id']}", params={"discard": True})
         assert gone.json()["contacts"] == 1
         assert not any("Lost" in t for _, t in server.cals["/card/main/"].values())
+
+
+def test_contacts_too_big_are_left_out_and_the_rest_synced(tmp_path, server, monkeypatch):
+    """An answer is read only so far, a batch past it asked again in halves; a contact past it
+    alone, or past a contact's own limit, is left out and said in Info, the sync going on."""
+    monkeypatch.setattr(vcard, "MOST_CARD", 2000)
+    monkeypatch.setattr(caldav, "MOST_ANSWER", 6000)
+    server.put("/card/main/ana.vcf", card("ana", "Ana"))
+    server.put("/card/main/mid.vcf", card("mid", "Mid", "3.0", "NOTE:" + "m" * 3000))
+    server.put("/card/main/huge.vcf", card("huge", "Huge", "3.0", "NOTE:" + "h" * 7000))
+    with connected(tmp_path) as c:
+        setup(c)
+        main = books(c)["Main"]
+        assert sorted(people(c, main["id"])) == ["Ana"] and not main.get("error")
+        gets = [r for r in sent(server, "REPORT") if b"addressbook-multiget" in r.content]
+        assert [r.content.count(b"href>") // 2 for r in gets] == [3, 1, 2, 1, 1]
+        said = [x["message"] for x in state(c).log.entries if "a contact can be" in x["message"]]
+        assert sorted(x.split("”")[0] for x in said) == ["“huge.vcf", "“mid.vcf"]
+        assert all(x.endswith("so it wasn't taken in") for x in said)
+        # Made small enough on the server, it comes in with the next sync.
+        server.put("/card/main/mid.vcf", card("mid", "Mid"))
+        assert sync(c, main["id"])["added"] == 1
+        assert sorted(people(c, main["id"])) == ["Ana", "Mid"]
+
+
+def test_an_answer_without_end_is_read_only_so_far(monkeypatch):
+    """One sent in chunks without saying its length, and without end, is stopped at the limit:
+    the contact alone in it is too big, never held whole."""
+    monkeypatch.setattr(caldav, "MOST_ANSWER", 64 * 1024)
+    read = 0
+
+    class Endless(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            nonlocal read
+            while True:
+                read += 4096
+                yield b"x" * 4096
+
+    def answer(r: httpx.Request) -> httpx.Response:
+        return httpx.Response(207, stream=Endless())
+
+    monkeypatch.setattr(http, "TRANSPORT", httpx.MockTransport(answer))
+    too_big: set[str] = set()
+    got = asyncio.run(
+        caldav.fetch("https://card.test/b/", ["/b/a.vcf"], Auth(), "carddav", too_big)
+    )
+    assert got == {} and too_big == {"/b/a.vcf"} and read <= 72 * 1024

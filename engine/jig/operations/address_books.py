@@ -225,7 +225,14 @@ class AddressBookOps(OperationsBase):
 
     async def _take_in_cards(self, b: AddressBook, text: str, cause: Cause | None) -> dict:
         """Put a `.vcf` file's contacts in an address book, by UID, so what's there is updated
-        rather than doubled."""
+        rather than doubled. One too big (`vcard.MOST_FILE`), with too many contacts
+        (`MOST_CARDS`) or one contact too big (`MOST_CARD`) is refused, nothing taken in."""
+        if (n := vcard.counted(text)) > vcard.MOST_CARDS:
+            raise Invalid(
+                "It has {n} contacts, more than the {most} a file can import",
+                n=n,
+                most=vcard.MOST_CARDS,
+            )
         try:
             big = len(text) >= BIG_CARD  # read in a thread, so it doesn't hold up the engine
             cards = await asyncio.to_thread(vcard.parse, text) if big else vcard.parse(text)
@@ -247,6 +254,13 @@ class AddressBookOps(OperationsBase):
                 if not card.first("UID"):
                     card.lines.append(vcard.Line("UID", vcard.escaped(uid)))
                 text_of = card.text()
+                if (n := vcard.size(text_of)) > vcard.MOST_CARD:
+                    raise Invalid(
+                        "The contact {uid} is {size} MB, more than the {most} MB a contact can be",
+                        uid=repr(uid),
+                        size=vcard.megabytes(n),
+                        most=vcard.megabytes(vcard.MOST_CARD),
+                    )
                 row = had.get(uid)
                 try:
                     if row is None:
@@ -289,7 +303,11 @@ class AddressBookOps(OperationsBase):
         if not text.strip():
             if not str(path).strip():
                 raise Invalid("give the file to import, or vCard text")
+            found = self.file_info(path, cause)
+            self._not_too_big(found.get("size") or 0, found.get("name") or str(path))
             text = self.read_text_file(path, cause=cause).text
+        else:
+            self._not_too_big(vcard.size(text), "")
         counts = await self._take_in_cards(b, text, cause)
         where = f" from {self.path(path).name}" if str(path).strip() else ""
         self._done(
@@ -298,6 +316,24 @@ class AddressBookOps(OperationsBase):
             address_book={"id": b.id, "name": b.name},
         )
         return {"address_book": b.id, **counts}
+
+    @staticmethod
+    def _not_too_big(n: int, name: str) -> None:
+        if n <= vcard.MOST_FILE:
+            return
+        size, most = vcard.megabytes(n), vcard.megabytes(vcard.MOST_FILE)
+        if name:
+            raise Invalid(
+                "“{name}” is {size} MB, more than the {most} MB a contacts file can be",
+                name=name,
+                size=size,
+                most=most,
+            )
+        raise Invalid(
+            "The vCard text is {size} MB, more than the {most} MB that can be imported",
+            size=size,
+            most=most,
+        )
 
     async def contacts_text(self, ref: str, contacts: Any = None) -> str:
         """An address book's contacts as one `.vcf` text, by name; or the contacts named, by

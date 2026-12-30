@@ -2,8 +2,9 @@
 CardDAV address book's (RFC 6352, `protocol="carddav"`, the same requests but its multiget): what
 changed since a sync token (RFC 6578's sync-collection), or every resource's ETag where the
 server has no tokens or has forgotten one; the changed ones' iCalendar, many to a request
-(calendar-multiget); and PUT and DELETE, each with the ETag it was read at, so a change made on
-the server meanwhile is a `Conflict` rather than lost.
+(calendar-multiget; an address book's read only so far, `MOST_ANSWER`); and PUT and DELETE,
+each with the ETag it was read at, so a change made on the server meanwhile is a `Conflict`
+rather than lost.
 
 A resource is named by its `href`, its path on the server, unquoted, as `changes` gives it."""
 
@@ -22,6 +23,10 @@ from .dav import CALDAV, CARDDAV, DAV, Auth, DavError, Protocol, _q
 
 # Resources fetched in one calendar-multiget.
 BATCH = 100
+# The most an address book's multiget answer is read to, in bytes (`fetch`): past it the read
+# stops, and the contacts asked for are asked again in halves; one alone past it is too big.
+# Well over a contact's own limit (`contacts.vcard.MOST_CARD`), so one within it always fits.
+MOST_ANSWER = 64 * 1024 * 1024
 # Each protocol's multiget, the property its resources' text is in, and the text's type.
 MULTIGET = {
     "caldav": (CALDAV, "calendar-multiget", "calendar-data", "text/calendar; charset=utf-8"),
@@ -85,22 +90,52 @@ async def _send(
         res = await c.request(method, url, content=body, headers=named)
     except http.FAILED as e:
         raise DavError(http.unreachable(url, e)) from e
+    _signed_in(res, method, url)
+    return res
+
+
+def _signed_in(res: httpx.Response, method: str, url: str) -> None:
     if res.status_code == 401 or (res.status_code == 403 and method == "PROPFIND"):
         raise DavError(
             "{url} refused the sign-in ({status_code})", url=url, status_code=res.status_code
         )
-    return res
+
+
+async def _report_within(
+    c: httpx.AsyncClient, url: str, body: bytes, most: int
+) -> ET.Element | None:
+    """A REPORT's answer read as it comes, as `web.request` reads one: None once it's past
+    `most` bytes, said or read, the rest left unread."""
+    headers = {"depth": "1", "content-type": "application/xml"}
+    try:
+        async with c.stream("REPORT", url, content=body, headers=headers) as res:
+            _signed_in(res, "REPORT", url)
+            declared = res.headers.get("content-length", "")
+            if declared.isdigit() and int(declared) > most:
+                return None
+            data = bytearray()
+            async for chunk in res.aiter_bytes():
+                data += chunk
+                if len(data) > most:
+                    return None
+    except http.FAILED as e:
+        raise DavError(http.unreachable(url, e)) from e
+    return _tree(res.status_code, bytes(data), url)
 
 
 def _responses(res: httpx.Response, url: str) -> ET.Element:
-    if res.status_code != 207:
+    return _tree(res.status_code, res.content, url)
+
+
+def _tree(status_code: int, content: bytes, url: str) -> ET.Element:
+    if status_code != 207:
         raise DavError(
             "{url} answered {status_code}, not as a CalDAV or CardDAV server",
             url=url,
-            status_code=res.status_code,
+            status_code=status_code,
         )
     try:
-        return ET.fromstring(res.content)
+        return ET.fromstring(content)
     except ET.ParseError as e:
         raise DavError("{url} answered with XML that couldn't be read", url=url) from e
 
@@ -176,24 +211,43 @@ async def _every_etag(c: httpx.AsyncClient, url: str, collection: str) -> Change
 
 
 async def fetch(
-    url: str, hrefs: list[str], auth: Auth, protocol: Protocol = "caldav"
+    url: str,
+    hrefs: list[str],
+    auth: Auth,
+    protocol: Protocol = "caldav",
+    too_big: set[str] | None = None,
 ) -> dict[str, tuple[str | None, str]]:
     """The iCalendar (or vCard) of each resource named, with its ETag, by href; one the server
-    no longer has is left out."""
+    no longer has is left out. An address book's answers are read up to `MOST_ANSWER`, a batch
+    past it asked again in halves; a contact alone past it is left out and added to `too_big`."""
     ns, report, data_tag, _ = MULTIGET[protocol]
     out: dict[str, tuple[str | None, str]] = {}
+    # An explicit stack of batches, the first on top.
+    asked = [hrefs[i : i + BATCH] for i in range(0, len(hrefs), BATCH)][::-1]
     async with _client(auth) as c:
-        for i in range(0, len(hrefs), BATCH):
+        while asked:
+            batch = asked.pop()
             root = ET.Element(_q(ns, report))
             prop = ET.SubElement(root, _q(DAV, "prop"))
             ET.SubElement(prop, _q(DAV, "getetag"))
             ET.SubElement(prop, _q(ns, data_tag))
-            for h in hrefs[i : i + BATCH]:
+            for h in batch:
                 ET.SubElement(root, _q(DAV, "href")).text = quote(h, safe=SAFE)
-            res = await _send(
-                c, "REPORT", url, _xml(root), depth="1", content_type="application/xml"
-            )
-            for r in _responses(res, url).findall(_q(DAV, "response")):
+            if protocol == "carddav":
+                tree = await _report_within(c, url, _xml(root), MOST_ANSWER)
+                if tree is None:
+                    half = len(batch) // 2
+                    if half:
+                        asked += [batch[half:], batch[:half]]
+                    elif too_big is not None:
+                        too_big.add(batch[0])
+                    continue
+            else:
+                res = await _send(
+                    c, "REPORT", url, _xml(root), depth="1", content_type="application/xml"
+                )
+                tree = _responses(res, url)
+            for r in tree.findall(_q(DAV, "response")):
                 href = r.find(_q(DAV, "href"))
                 data = r.find(f".//{_q(ns, data_tag)}")
                 if href is None or not href.text or data is None or not data.text:

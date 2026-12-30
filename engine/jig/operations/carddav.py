@@ -14,7 +14,8 @@ import time
 from typing import Any
 
 from .. import accounts, change_history
-from ..accounts.syncing import Adapter, Conflict, Unfinished
+from ..accounts import caldav
+from ..accounts.syncing import Adapter, Conflict, Dav, Unfinished
 from ..contacts import AddressBook, CardError, vcard
 from ..contacts.records import HISTORY_KEPT, content_aside
 from ..messages import Message, message_of
@@ -263,6 +264,8 @@ class CardDavOps(OperationsBase):
             gone = [h for h in got.removed if h in by_href]
         wanted = [h for h, e in got.etags.items() if by_href.get(h, {}).get("etag") != e]
         fetched = await server.fetch(url, wanted) if wanted else {}
+        for href in sorted(server.too_big) if isinstance(server, Dav) else []:
+            self._contact_too_big(b, href, None)
         writes, counts = await self._contacts_taken(b, fetched, by_href)
         for h in gone:
             if by_href[h].get("pending"):
@@ -285,11 +288,29 @@ class CardDavOps(OperationsBase):
         counts["changed"] -= len(kept)
         return {**counts, "removed": len(gone) - len(stayed)}
 
+    def _contact_too_big(self, b: AddressBook, href: str, size: str | None) -> None:
+        """A contact on the server too big to take in (`vcard.MOST_CARD`), said in Info: left
+        out, as one that can't be read is, and the rest synced. Without its `size`, it was past
+        what an answer is read to."""
+        name = href.rstrip("/").rsplit("/", 1)[-1]
+        big = f"{size} MB" if size else f"over {vcard.megabytes(caldav.MOST_ANSWER)} MB"
+        most = vcard.megabytes(vcard.MOST_CARD)
+        self.log.warning(
+            f"“{name}” in the address book “{b.name}” is {big}, more than the {most} MB a "
+            "contact can be, so it wasn't taken in",
+            source="jig",
+            address_book={"id": b.id, "name": b.name},
+        )
+
     async def _contacts_taken(
         self, b: AddressBook, fetched: dict[str, tuple[str | None, str]], by_href: dict[str, dict]
     ) -> tuple[list[dict[str, Any]], dict[str, int]]:
         """Records for the contacts fetched: a new one's id its UID where that's free, one
         changed keeping JIG's history, with what came from the server in it."""
+        for href, (_, text) in list(fetched.items()):
+            if (n := vcard.size(text)) > vcard.MOST_CARD:
+                self._contact_too_big(b, href, vcard.megabytes(n))
+                del fetched[href]
         uids: dict[str, str] = {}
         for href, (_, text) in fetched.items():
             if href not in by_href:

@@ -8746,6 +8746,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Contacts within limits": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Contacts, and an editor for each event and contact": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -16389,6 +16394,11 @@
 	"Imported {what} from “{file}”.": {
 		"used": [
 			"src/lib/app/sharing.svelte.ts"
+		]
+	},
+	"Importing contacts takes a file of up to 256 MB with up to 50,000 contacts, each up to 8 MB; a bigger one is refused, saying which limit it passed, and nothing in it is imported. Syncing an address book leaves out a contact over 8 MB on the server and says so in Info, and the rest still sync.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"Imports": {
@@ -44678,6 +44688,11 @@
 			"engine/jig/operations/updates.py"
 		]
 	},
+	"engine\u0004It has {n} contacts, more than the {most} a file can import": {
+		"used": [
+			"engine/jig/operations/address_books.py"
+		]
+	},
 	"engine\u0004It isn't YuNet, the only ONNX face detector JIG runs": {
 		"used": [
 			"engine/jig/runtimes/pytorch/face_parts.py"
@@ -47082,6 +47097,11 @@
 			"engine/jig/operations/address_books.py"
 		]
 	},
+	"engine\u0004The contact {uid} is {size} MB, more than the {most} MB a contact can be": {
+		"used": [
+			"engine/jig/operations/address_books.py"
+		]
+	},
 	"engine\u0004The context it was trained for, for YaRN; read from the model unless set": {
 		"used": [
 			"engine/jig/runtimes/offered.py"
@@ -47614,6 +47634,11 @@
 	"engine\u0004The username or password is wrong": {
 		"used": [
 			"engine/jig/account/account.py"
+		]
+	},
+	"engine\u0004The vCard text is {size} MB, more than the {most} MB that can be imported": {
+		"used": [
+			"engine/jig/operations/address_books.py"
 		]
 	},
 	"engine\u0004The values' precision, in place of KV Cache Type's": {
@@ -54635,6 +54660,11 @@
 	"engine\u0004“{name}” is subscribed, so its events can't be changed in JIG": {
 		"used": [
 			"engine/jig/operations/events.py"
+		]
+	},
+	"engine\u0004“{name}” is {size} MB, more than the {most} MB a contacts file can be": {
+		"used": [
+			"engine/jig/operations/address_books.py"
 		]
 	},
 	"engine\u0004“{name}” isn't a List: only a List's items have fields": {

@@ -367,3 +367,31 @@ def test_folded_and_quoted_printable_lines_are_joined_as_vobject_joins_them():
     )
     want = list(vobject.base.getLogicalLines(io.StringIO(text), allowQP=True))
     assert list(vcard.logical_lines(text)) == want
+
+
+def test_an_import_too_big_is_refused_and_says_why(tmp_path, monkeypatch):
+    """A file past `MOST_FILE`, one with more than `MOST_CARDS` contacts or one contact past
+    `MOST_CARD` is refused, before anything is taken in."""
+    monkeypatch.setattr(vcard, "MOST_FILE", 2000)
+    monkeypatch.setattr(vcard, "MOST_CARDS", 2)
+    monkeypatch.setattr(vcard, "MOST_CARD", 1500)
+    with client(tmp_path) as c:
+        people = book(c)
+        url = f"/api/address-books/{people['id']}/import"
+
+        def card(uid: str, note: str = "") -> str:
+            return f"BEGIN:VCARD\r\nVERSION:4.0\r\nUID:{uid}\r\nFN:{uid}\r\n{note}END:VCARD\r\n"
+
+        (tmp_path / "files" / "big.vcf").write_text(card("a", "NOTE:" + "x" * 2100 + "\r\n"))
+        res = c.post(url, json={"path": "big.vcf"})
+        assert res.status_code == 400 and "“big.vcf” is 0.1 MB, more than the 0.1 MB" in res.text
+        res = c.post(url, json={"text": card("a", "NOTE:" + "x" * 2100 + "\r\n")})
+        assert res.status_code == 400 and "The vCard text is 0.1 MB" in res.text
+        res = c.post(url, json={"text": card("a") + card("b") + card("c")})
+        assert res.status_code == 400 and "It has 3 contacts, more than the 2" in res.text
+        res = c.post(url, json={"text": card("a") + card("b", "NOTE:" + "x" * 1600 + "\r\n")})
+        assert res.status_code == 400
+        assert "The contact 'b' is 0.1 MB, more than the 0.1 MB" in res.text
+        assert c.get("/api/contacts").json()["contacts"] == []
+        got = c.post(url, json={"text": card("a") + card("b")}).json()
+        assert got["added"] == 2
