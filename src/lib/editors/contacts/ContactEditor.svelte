@@ -36,9 +36,10 @@
     import ContactDetails from './ContactDetails.svelte';
     import ContactForm from './ContactForm.svelte';
     import ContactNotes from './ContactNotes.svelte';
+    import { deleteContacts } from './contact-batches.ts';
     import { contactShown, contactSpace, setContactSection } from './contact-space.ts';
     import {
-        books, bookColour, createContact, deleteContacts, findBook, findContacts, getContact, loadBooks, onContactsChange, updateContact, writableBooks, newContact as makeContact,
+        books, bookColour, createContact, findBook, findContacts, getContact, loadBooks, onContactsChange, updateContact, writableBooks, newContact as makeContact,
         FIELDS, type Contact, type ContactFields
     } from './contacts.svelte.ts';
     import { exportTo } from './contacts-menus.ts';

@@ -12,6 +12,7 @@ from test_calendar_sources import FEED
 from test_calendar_sources import feed_server as feed_server  # noqa: F401  (the `feed` fixture)
 
 from jig.calendar import limits
+from jig.database import batches
 
 
 @pytest.fixture(autouse=True)
@@ -92,6 +93,19 @@ def test_a_subscribed_calendar_leaves_out_an_event_too_big_and_refuses_too_many(
         res = c.post(f"/api/calendars/{sub['id']}/sync")
         assert res.status_code == 400 and "It has 4 events, more than the 3" in res.text
         assert len(listed(c, "2026-11-11", "2026-11-11")) == 1
+
+
+def test_a_big_calendar_is_deleted_in_batches_and_brought_back(tmp_path, monkeypatch):
+    monkeypatch.setattr(batches, "DELETED", 2)
+    with client(tmp_path) as c:
+        work = calendar(c)
+        text = wrapped(*(vevent(f"e{i}") for i in range(5)))
+        c.post(f"/api/calendars/{work['id']}/import", json={"text": text})
+        gone = c.delete(f"/api/calendars/{work['id']}")
+        assert gone.status_code == 200 and gone.json()["events"] == 5
+        assert listed(c, "2026-11-11", "2026-11-11") == []
+        made = c.post("/api/calendars", json={"id": work["id"], "name": work["name"]}).json()
+        assert made["events"] == 5
 
 
 def test_an_undone_deletion_brings_every_event_back_past_the_imports_limits(tmp_path, monkeypatch):

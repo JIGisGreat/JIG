@@ -14,16 +14,20 @@ import { Picking } from '#lib/app/picking.svelte.ts';
 import { shows } from '#lib/app/project.svelte.ts';
 import { history } from '#lib/app/undo.svelte.ts';
 import { dragLabel } from '#lib/utils/drag_image.ts';
+import { mapLimited } from '#lib/utils/map-limited.ts';
 import {
-	books, CONTACT_DRAG_TYPE, createContact, deleteContacts, findBook, findContacts, getContact, groupContacts, moveContacts, onContactsChange,
+	books, CONTACT_DRAG_TYPE, createContact, findBook, findContacts, getContact, groupContacts, onContactsChange,
 	updateContact, writableBooks, FIELDS, type Contact, type ContactFields
 } from './contacts.svelte.ts';
+import { deleteContacts, moveContacts } from './contact-batches.ts';
 import { contactOrder, contactsById, listedContact, type Listed } from './contact-listing.ts';
 import { entriesOf, orderOf, rowStep, sectionsOf, type GroupBy } from './contact-sections.ts';
 
 /** Contacts asked for at once, and how many past those in view are asked for too. */
 const PAGE = 100;
 const AHEAD = 30;
+/** The most requests Duplicate makes at once. */
+const AT_ONCE = 6;
 
 export interface ContactsSpace extends Record<string, unknown> {
 	/** The address book shown, by id; empty for All Contacts. */
@@ -291,14 +295,18 @@ export class ContactsView {
 
 	/** Copies of what's selected, each beside it in its address book. */
 	async duplicate(list: Contact[] = this.chosen): Promise<void> {
-		const full = await Promise.all(list.map(async (c) => (await getContact(c.id)) ?? c));
+		const full = await mapLimited(list, AT_ONCE, async (c) => (await getContact(c.id)) ?? c);
 		const made: Contact[] = [];
 		const copy = (c: Contact) => {
 			const fields = Object.fromEntries(FIELDS.map((k) => [k, c[k]])) as ContactFields;
 			const book = findBook(c.address_book)?.read_only ? this.home : c.address_book;
 			return createContact({ ...fields, address_book: book }, t('Duplicate Contact')).then((m) => m && made.push(m));
 		};
-		await history.together(t('Duplicate Contacts'), () => Promise.all(full.map(copy)));
+		// A few at a time: a browser refuses thousands of requests made at once.
+		await history.together(t('Duplicate Contacts'), () => {
+			const into = history.into;
+			return mapLimited(full, AT_ONCE, (c) => history.within(into, () => copy(c)));
+		});
 		if (!made.length) return;
 		await this.load();
 		this.pk.choose(made.map((m) => m.id), made[0].id);

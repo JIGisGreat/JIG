@@ -920,6 +920,9 @@ PARITY: tuple[Capability, ...] = (
             "GET /api/contact-photos/{contact_id:path}",
             "PATCH /api/contacts/{contact_id:path}",
             "DELETE /api/contacts/{contact_id:path}",
+            "POST /api/contacts/delete",
+            "POST /api/contacts/move",
+            "POST /api/contacts/restore",
         ),
         (
             "communication.find_contacts",
@@ -927,6 +930,9 @@ PARITY: tuple[Capability, ...] = (
             "communication.create_contact",
             "communication.update_contact",
             "communication.delete_contact",
+            "communication.delete_contacts",
+            "communication.move_contacts",
+            "communication.restore_contacts",
         ),
     ),
     Capability(

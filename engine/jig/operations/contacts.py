@@ -210,6 +210,26 @@ class ContactOps(OperationsBase):
         dest = b
         if book := changes.pop("address_book", None):
             dest = self._writable_book(self._address_book(book))
+        new = self._rewritten(row, b, dest, changes, cause)
+        new = self._contact_outgoing(dest, new, row)
+        with self._db():
+            saved = await self.contacts.put(new)
+        if dest.id != b.id:
+            self._contacts_changed(b.id, cause, "deleted", id=row["ref"])
+        self._contact_done(saved, "Changed the contact “{name}”", cause, "updated")
+        was = {"id": row["ref"], "address_book": row["book"], "vcf": row["vcf"]}
+        return {**contact_json(saved, photo=True), "previous": was}
+
+    def _rewritten(
+        self,
+        row: dict[str, Any],
+        b: AddressBook,
+        dest: AddressBook,
+        changes: dict[str, Any],
+        cause: Cause | None,
+    ) -> dict[str, Any]:
+        """The record of `row`, in `b`, with `changes` made and in `dest`, its history saying
+        so; not written."""
         before = contact_json(row, photo=True)
         try:
             if put_back := str(changes.pop("vcf", None) or "").strip():
@@ -243,14 +263,7 @@ class ContactOps(OperationsBase):
         if words:
             change = entry(clock.time(), self._by(cause), words)
             new["history"] = [change, *new["history"]][:HISTORY_KEPT]
-        new = self._contact_outgoing(dest, new, row)
-        with self._db():
-            saved = await self.contacts.put(new)
-        if dest.id != b.id:
-            self._contacts_changed(b.id, cause, "deleted", id=row["ref"])
-        self._contact_done(saved, "Changed the contact “{name}”", cause, "updated")
-        was = {"id": row["ref"], "address_book": row["book"], "vcf": row["vcf"]}
-        return {**contact_json(saved, photo=True), "previous": was}
+        return new
 
     async def delete_contact(self, ref: str, cause: Cause | None = None) -> dict[str, Any]:
         """Delete a contact. Returns it with its `vcf`, so Create Contact can put it back."""

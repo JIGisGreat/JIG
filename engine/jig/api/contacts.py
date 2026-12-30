@@ -10,8 +10,9 @@ from typing import Annotated, Any
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import RedirectResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from ..operations.contacts import MOST_BY_ID
 from .calendars import CalendarExport, CalendarImport
 from .common import Engine, aop
 from .files import SAFE_IMAGES
@@ -29,6 +30,20 @@ class ChosenExport(CalendarExport):
     """Some contacts, by their ids, wherever they are."""
 
     contacts: list[str]
+
+
+class Chosen(BaseModel):
+    """Contacts to delete together, by their ids."""
+
+    contacts: list[str] = Field(max_length=MOST_BY_ID)
+
+
+class Moving(Chosen):
+    address_book: str
+
+
+class Restoring(BaseModel):
+    previous: list[dict[str, str]] = Field(max_length=MOST_BY_ID)
 
 
 class Grouping(BaseModel):
@@ -109,6 +124,19 @@ def add(app: FastAPI, e: Engine) -> None:
             body.contacts,
         )
         return {"path": path}
+
+    # Many contacts in one request: a browser refuses thousands of them made at once.
+    @app.post("/api/contacts/delete")
+    async def delete_contacts(body: Chosen) -> dict:
+        return await aop(ops.delete_contacts, body.contacts)
+
+    @app.post("/api/contacts/move")
+    async def move_contacts(body: Moving) -> dict:
+        return await aop(ops.move_contacts, body.contacts, body.address_book)
+
+    @app.post("/api/contacts/restore")
+    async def restore_contacts(body: Restoring) -> dict:
+        return await aop(ops.restore_contacts, body.previous)
 
     @app.post("/api/contact-groups")
     async def group_contacts(body: Grouping) -> dict:

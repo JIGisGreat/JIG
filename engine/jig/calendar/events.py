@@ -16,7 +16,7 @@ from typing import Any
 
 import icalendar
 
-from ..database import Database, Kept, plain, writes
+from ..database import Database, Kept, delete_all, plain, writes
 from . import ical, occurrences, times
 
 DEFINE = """
@@ -374,12 +374,7 @@ class EventStore:
         await self._run("DELETE type::record('event', $key)", {"key": ref})
 
     async def delete_calendar(self, calendar: str, kept: list[dict[str, Any]] | None = None) -> int:
-        """Delete a calendar's events; how many. With `kept`, they're added to it as they were."""
-        gone = await self._run(
-            "DELETE event WHERE calendar = $calendar RETURN BEFORE", {"calendar": calendar}
-        )
-        for r in gone or []:
-            self._parsed.pop(r.get("ref"), None)
-        if kept is not None:
-            kept += gone or []
-        return len(gone or [])
+        """Delete a calendar's events (`delete_all`); how many. With `kept`, they're added to it
+        as they were."""
+        self._parsed.clear()
+        return await delete_all(self._run, "event", "calendar", calendar, self.put_many, kept)

@@ -48,17 +48,27 @@ class CardDavOps(CardDavBigOps):
         return row
 
     def _delete_contact_on_server(self, row: dict[str, Any]) -> None:
-        b = self.address_books.items.get(row["book"])
-        if b is None or b.kind != "account" or not row.get("href"):
-            return
-        gone = {
-            "href": row["href"],
-            "etag": row.get("etag"),
-            "name": row["data"]["name"],
-            "ref": row["ref"],
-        }
-        self.address_books.save(b.model_copy(update={"deleted": [*b.deleted, gone]}))
-        self._send_book_soon(b.id)
+        self._delete_contacts_on_server([row])
+
+    def _delete_contacts_on_server(self, rows: list[dict[str, Any]]) -> None:
+        """The deletions of these still to send, each account's address book saved once."""
+        gone: dict[str, list[dict[str, Any]]] = {}
+        for row in rows:
+            b = self.address_books.items.get(row["book"])
+            if b is None or b.kind != "account" or not row.get("href"):
+                continue
+            gone.setdefault(b.id, []).append(
+                {
+                    "href": row["href"],
+                    "etag": row.get("etag"),
+                    "name": row["data"]["name"],
+                    "ref": row["ref"],
+                }
+            )
+        for book, deleted in gone.items():
+            b = self.address_books.items[book]
+            self.address_books.save(b.model_copy(update={"deleted": [*b.deleted, *deleted]}))
+            self._send_book_soon(book)
 
     def _put_back_contact_on_server(self, b: AddressBook, row: dict[str, Any]) -> None:
         """A contact put back (undo) where it was deleted from: not deleted there after all,

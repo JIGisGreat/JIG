@@ -44,10 +44,10 @@
                 {/if}
             </div>
             <div class="cc-line cc-detail" translate="no">
-                {#if c.emails[0]}<Icon icon="lucide:mail" size="0.8rem" colour="currentColor" />{c.emails[0].value}{/if}
+                {#if c.emails[0]}<Icon icon="lucide:mail" size="0.8rem" colour="currentColor" /><span dir="ltr">{c.emails[0].value}</span>{/if}
             </div>
             <div class="cc-line cc-detail" translate="no">
-                {#if c.phones[0]}<Icon icon="lucide:phone" size="0.8rem" colour="currentColor" />{c.phones[0].value}{/if}
+                {#if c.phones[0]}<Icon icon="lucide:phone" size="0.8rem" colour="currentColor" /><span dir="ltr">{c.phones[0].value}</span>{/if}
             </div>
             <div class="cc-actions">
                 <Button size="xs" compact variant="ghost" icon="lucide:square-user" tooltip={tip('Show it in a Contact editor')} onclick={(e: MouseEvent) => { e.stopPropagation(); void showContactPage(c.id); }}>{t('Open')}</Button>

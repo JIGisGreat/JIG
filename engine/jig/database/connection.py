@@ -27,65 +27,9 @@ from .names import (
     failed,
     message,
 )
+from .session import _Session
 
 # ── The connection ─────────────────────────────────────────────────────────────
-
-
-class _Session:
-    """The one connection and who it's signed in as: it changes who it's signed in as for each
-    call (`Database.run`), which runs them one at a time."""
-
-    def __init__(self, conn: Any, server: bool, root: tuple[str, str] | None):
-        self.conn = conn
-        self.server = server
-        # A server's user and password; None for a server without authentication, where being
-        # signed out is having every permission.
-        self.root = root
-        self.tokens: dict[str, str | None] = {"root": None, "writer": None, "reader": None}
-        self.passwords: dict[str, str] = {}
-        self.who: str | None = None
-        self.database: str | None = None
-
-    async def signin(self, which: str) -> None:
-        """Sign in afresh (at connect, and when a token has run out)."""
-        if which == "root":
-            if self.root is None:
-                await self.conn.invalidate()
-            else:
-                user, password = self.root
-                tokens = await self.conn.signin({"username": user, "password": password})
-                self.tokens["root"] = tokens.access
-        else:
-            name = WRITER if which == "writer" else READER
-            tokens = await self.conn.signin(
-                {
-                    "namespace": NAMESPACE,
-                    "database": USER,
-                    "username": name,
-                    "password": self.passwords[name],
-                }
-            )
-            self.tokens[which] = tokens.access
-        self.who, self.database = which, None
-
-    async def become(self, which: str) -> None:
-        if self.who != which:
-            token = self.tokens[which]
-            if which == "root" and self.root is None:
-                await self.conn.invalidate()
-            elif token is None:
-                await self.signin(which)
-            else:
-                await self.conn.authenticate(token)
-            self.who = which
-        database = SYSTEM if which == "root" else USER
-        if self.database != database:
-            await self.conn.use(NAMESPACE, database)
-            self.database = database
-
-    async def close(self) -> None:
-        with contextlib.suppress(Exception):
-            await self.conn.close()
 
 
 # Seconds a cancelled call is waited for, then its connection is closed.

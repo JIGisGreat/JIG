@@ -109,3 +109,26 @@ test('the arrow keys move the selection across the thumbnails, a row at a time u
 	await expect(selected).toHaveText(/Zebra B/);
 	await expect(selected).toHaveCount(1);
 });
+
+test('right to left, a tile’s name is cut at its end (QA-11)', async ({ page, request }) => {
+	await request.post('/api/dashboards', { data: { name: 'A name far too long for a tile of this size' } });
+	await openLayout(page);
+	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
+	await page.getByRole('menuitem', { name: 'Resource Manager', exact: true }).click();
+	const name = page.locator('.rt-name', { hasText: 'A name far too long' });
+	await expect(name).toBeVisible();
+	await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+	// Where its first and last letters are: the first in the box, the last cut off.
+	const shown = await name.evaluate((el) => {
+		const box = el.getBoundingClientRect();
+		const letter = (at: number) => {
+			const range = document.createRange();
+			range.setStart(el.firstChild!, at);
+			range.setEnd(el.firstChild!, at + 1);
+			return range.getBoundingClientRect();
+		};
+		const inside = (r: DOMRect) => r.left >= box.left - 1 && r.right <= box.right + 1;
+		return { first: inside(letter(0)), last: inside(letter(el.textContent!.length - 1)) };
+	});
+	expect(shown).toEqual({ first: true, last: false });
+});

@@ -43,7 +43,8 @@
         {#if !small}{@render marks?.()}{/if}
     </div>
     <div class="rt-text">
-        <div class="rt-name">{name}</div>
+        <!-- Its own direction, so a long name is cut at its end right to left too (QA-11). -->
+        <div class="rt-name" dir="auto">{name}</div>
         {#if sub !== undefined}<div class="rt-sub">{sub}</div>{/if}
     </div>
     {#if small}{@render marks?.()}{/if}
@@ -139,6 +140,9 @@
     }
 
     .rt-sub { color: var(--colour-text-tertiary); }
+
+    /* In a row right to left, a name read left to right still starts at the row's start. */
+    .rt.is-small:dir(rtl) .rt-name { text-align: right; } /* physical: the name is left to right in a row right to left */
 
     /* A row: the picture beside the name, its marks after. */
     .rt.is-small {

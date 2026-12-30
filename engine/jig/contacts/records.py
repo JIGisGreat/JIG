@@ -18,7 +18,7 @@ import re
 import time
 from typing import Any
 
-from ..database import Database, Kept, plain, writes
+from ..database import Database, Kept, delete_all, plain, writes
 from . import fields, vcard
 from .listing import COUNTED, LISTED, OMITTED, OUTLINE, RANK, filtered, ordered
 
@@ -377,8 +377,6 @@ class ContactStore:
         await self._run("DELETE type::record('contact', $key)", {"key": ref})
 
     async def delete_book(self, book: str, kept: list[dict[str, Any]] | None = None) -> int:
-        """Delete a book's contacts; how many. With `kept`, they're added to it as they were."""
-        gone = await self._run("DELETE contact WHERE book = $book RETURN BEFORE", {"book": book})
-        if kept is not None:
-            kept += gone or []
-        return len(gone or [])
+        """Delete a book's contacts (`delete_all`); how many. With `kept`, they're added to it
+        as they were."""
+        return await delete_all(self._run, "contact", "book", book, self.put_many, kept)
