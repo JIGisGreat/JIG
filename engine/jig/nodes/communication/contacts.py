@@ -104,6 +104,9 @@ class FindContacts(Node):
         description="A list of address books' ids or names, from List Address Books; [] for all",
     )
     limit = Input(int, default=50, min=0, description="The most to give; 0 for all")
+    offset = Input(
+        int, default=0, min=0, description="How many to skip first: the next page starts at Limit"
+    )
     contacts = Output("json", description=CONTACT_FIELDS)
     count = Output(int)
 
@@ -111,8 +114,12 @@ class FindContacts(Node):
     def outside(cls, values: dict[str, Any], outputs: dict[str, Any] | None) -> list[dict]:
         return checked((outputs or {}).get("contacts"))
 
-    async def run(self, search: str, group: str, address_books: Any, limit: int) -> dict:
-        found = await self.ctx.ops.find_contacts(search, group, address_books or None, limit)
+    async def run(
+        self, search: str, group: str, address_books: Any, limit: int, offset: int
+    ) -> dict:
+        found = await self.ctx.ops.find_contacts(
+            search, group, address_books or None, limit, offset
+        )
         return {"contacts": found, "count": len(found)}
 
 

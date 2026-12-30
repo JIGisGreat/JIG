@@ -9,13 +9,13 @@
     import Icon from '#lib/components/Icon.svelte';
     import ContactAvatar from './ContactAvatar.svelte';
     import { showContactPage } from './contact-space.ts';
-    import type { Contact } from './contacts.svelte.ts';
+    import type { Listed } from './contacts.svelte.ts';
     import { contactContext } from './contacts-menus.ts';
     import type { ContactsView } from './contacts-view.svelte.ts';
 
     interface Props {
         cv:    ContactsView;
-        cards: Contact[];
+        cards: Listed[];
     }
 
     let { cv, cards }: Props = $props();
@@ -23,7 +23,8 @@
 </script>
 
 <div class="cc" style:--across={cv.columns}>
-    {#each cards as c (c.id)}
+    {#each cards as listed (listed.id)}
+        {@const c = cv.shown(listed)}
         {@const role = [c.title, c.organization].filter((x) => x.trim()).join(' · ')}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div class="cc-card" class:has-bg={cv.card_backgrounds} class:is-selected={cv.pk.marked.has(c.id)} role="option" aria-selected={cv.pk.marked.has(c.id)} tabindex="-1"

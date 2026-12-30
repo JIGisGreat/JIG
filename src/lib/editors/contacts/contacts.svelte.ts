@@ -127,12 +127,36 @@ export function loadBooks(): Promise<void> {
 }
 
 /** Contacts in these address books (in a group, when one is named), matching `search` closest
-    first, or all by name when it's empty (the first `limit`, when one is given); their photos
-    left out. */
-export async function findContacts(search: string, group: string, ids: string[], limit = 0): Promise<Contact[] | null> {
-	const q = new URLSearchParams({ search, group, address_books: ids.join(','), limit: String(limit) });
+    first, or all by name when it's empty (the first `limit` from `offset`, when one is given);
+    their photos left out. */
+export async function findContacts(search: string, group: string, ids: string[], limit = 0, offset = 0): Promise<Contact[] | null> {
+	const q = new URLSearchParams({ search, group, address_books: ids.join(','), limit: String(limit), offset: String(offset) });
 	return (await engineCall<{ contacts: Contact[] }>('GET', `/api/contacts?${q}`, undefined, { quiet: true }))?.contacts ?? null;
 }
+
+/** A contact as the Contacts editor lists it before it's asked for: what its order and sections
+    need (docs/editors/contacts.md#at-scale). */
+export type Listed = Pick<Contact, 'id' | 'name' | 'organization' | 'address_book'>;
+
+/** What `findContacts` gives with no limit, in its order, each only as `Listed`. */
+export async function contactOrder(search: string, group: string, ids: string[]): Promise<Listed[] | null> {
+	const q = new URLSearchParams({ search, group, address_books: ids.join(',') });
+	const got = await engineCall<{ order: [string, string, string, string][] }>('GET', `/api/contact-order?${q}`, undefined, { quiet: true });
+	return got?.order.map(([id, name, organization, address_book]) => ({ id, name: name ?? '', organization: organization ?? '', address_book })) ?? null;
+}
+
+/** These contacts, as `findContacts` gives them; those not found left out. */
+export async function contactsById(ids: string[]): Promise<Contact[] | null> {
+	if (!ids.length) return [];
+	const q = new URLSearchParams(ids.map((id) => ['ids', id]));
+	return (await engineCall<{ contacts: Contact[] }>('GET', `/api/contacts-by-id?${q}`, undefined, { quiet: true }))?.contacts ?? null;
+}
+
+/** A contact listed and not yet asked for, drawn with what's known of it. */
+export const listedContact = (c: Listed): Contact => ({
+	...c, uid: '', given: '', family: '', emails: [], phones: [], addresses: [], title: '', birthday: '', anniversary: '', websites: [], notes: '', groups: [],
+	has_photo: false, not_synced: false, history: []
+});
 
 /** One contact with its photo. */
 export const getContact = (id: string) => engineCall<Contact>('GET', contactUrl(id), undefined, { quiet: true });

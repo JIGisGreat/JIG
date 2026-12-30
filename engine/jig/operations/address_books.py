@@ -87,14 +87,7 @@ class AddressBookOps(DeletedKeptOps):
 
     async def _book_counts(self) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
         with self._db():
-            counts = await self.contacts.counts()
-            rows = await self.contacts.groups()
-        groups: dict[str, dict[str, int]] = {}
-        for r in rows or []:
-            mine = groups.setdefault(r["book"], {})
-            for g in r.get("groups") or []:
-                mine[g] = mine.get(g, 0) + 1
-        return counts, groups
+            return await self.contacts.counted()
 
     async def list_address_books(self) -> list[dict[str, Any]]:
         """Every address book, local ones first, each by name, with how many contacts it has

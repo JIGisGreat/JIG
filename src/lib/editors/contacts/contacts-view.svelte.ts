@@ -1,8 +1,11 @@
 /* One Contacts editor's state (docs/editors/contacts.md): the address book and group shown,
    search, the contacts the engine gave for them, the selection and the contact in the sidebar,
    and what acts on contacts. ContactsEditor.svelte makes one per area; its menus and keys are in
-   `contacts-menus.ts`. */
+   `contacts-menus.ts`. The engine gives the order of what's shown, each contact only by its id,
+   name, organization and address book, and the contacts themselves are asked for a page at a time
+   as they come into view (docs/editors/contacts.md#at-scale). */
 
+import { SvelteMap } from 'svelte/reactivity';
 import { t } from '#lib/i18n/i18n.svelte.ts';
 import { viewFor } from '#lib/app/interface.svelte.ts';
 import { layout, space as area_space, type AreaLeaf } from '#lib/app/layout.svelte.ts';
@@ -12,10 +15,14 @@ import { shows } from '#lib/app/project.svelte.ts';
 import { history } from '#lib/app/undo.svelte.ts';
 import { dragLabel } from '#lib/utils/drag_image.ts';
 import {
-	books, CONTACT_DRAG_TYPE, createContact, deleteContacts, findBook, findContacts, getContact, groupContacts, moveContacts, onContactsChange, updateContact, writableBooks,
-	FIELDS, type Contact, type ContactFields
+	books, CONTACT_DRAG_TYPE, contactOrder, contactsById, createContact, deleteContacts, findBook, findContacts, getContact, groupContacts, listedContact, moveContacts, onContactsChange,
+	updateContact, writableBooks, FIELDS, type Contact, type ContactFields, type Listed
 } from './contacts.svelte.ts';
 import { entriesOf, orderOf, rowStep, sectionsOf, type GroupBy } from './contact-sections.ts';
+
+/** Contacts asked for at once, and how many entries past those in view are asked for too. */
+const PAGE = 100;
+const AHEAD = 30;
 
 export interface ContactsSpace extends Record<string, unknown> {
 	/** The address book shown, by id; empty for All Contacts. */
@@ -77,10 +84,16 @@ export class ContactsView {
 		return [...out].map(([name, contacts]) => ({ name, contacts })).sort((a, b) => a.name.localeCompare(b.name));
 	});
 
-	/** What the engine gave for the address books, group and search shown. */
-	rows = $state.raw<Contact[]>([]);
+	/** What's shown, in order: the engine's for the address books, group and search shown. */
+	rows = $state.raw<Listed[]>([]);
 	loaded = $state(false);
 	#asked = 0;
+	/** The contacts asked for so far, by id, and those being asked for. */
+	readonly #got = new SvelteMap<string, Contact>();
+	readonly #asking = new Set<string>();
+	/** The entries in view, from the list (`view`). */
+	#first = 0;
+	#end = 0;
 
 	/** List or Cards, and how they're grouped (the area's view options, docs/editors/contacts.md#grouped-and-as-cards):
 	    never while searching, which lists the closest first, nor by address book while one is
@@ -99,7 +112,10 @@ export class ContactsView {
 	entries = $derived(entriesOf(this.sections, this.space.closed ?? [], this.display === 'cards' ? this.columns : 0));
 	order = $derived(orderOf(this.sections, this.space.closed ?? []));
 	by_id = $derived(new Map(this.rows.map((c) => [c.id, c])));
-	chosen = $derived.by(() => this.pk.chosen.flatMap((id) => this.by_id.get(id) ?? []));
+	chosen = $derived.by(() => this.pk.chosen.flatMap((id) => { const c = this.by_id.get(id); return c ? [this.shown(c)] : []; }));
+
+	/** A contact listed, as it's drawn: itself once it's been asked for, else what's listed of it. */
+	shown = (c: Listed): Contact => this.#got.get(c.id) ?? listedContact(c);
 
 	/** The contact in the sidebar, with its photo, asked for when it's selected. */
 	detail = $state.raw<Contact | null>(null);
@@ -110,13 +126,83 @@ export class ContactsView {
 	/** The address book whose Icon dialog is open. */
 	icon_for = $state<string | null>(null);
 
-	/** Ask the engine for the contacts shown (the editor calls this when what's shown changes). */
-	async load(): Promise<void> {
+	/** Ask the engine for the contacts shown: their order, and those in view again. `fresh` when
+	    what's shown changed (the editor's call): then, unless searching (which costs the page as
+	    much as the order), the first page is asked for first and shown as soon as it comes, if
+	    the order is still to come and the page starts it (no sections, or by first letter). */
+	async load(fresh = false): Promise<void> {
 		const n = ++this.#asked;
-		const got = this.ids.length ? await findContacts(this.space.query.trim(), this.space.group, this.ids) : [];
+		const query = this.space.query.trim();
+		if (!this.ids.length) {
+			this.rows = [];
+			this.loaded = true;
+			return;
+		}
+		if (fresh) this.#got.clear();
+		const page = fresh && !query ? findContacts('', this.space.group, this.ids, PAGE) : null;
+		const order = contactOrder(query, this.space.group, this.ids);
+		if (page) {
+			let ordered = false;
+			void order.then(() => (ordered = true));
+			const got = await page;
+			if (n !== this.#asked) return;
+			for (const c of got ?? []) this.#got.set(c.id, c);
+			if (got && !ordered && (this.group_by === 'none' || this.group_by === 'letter')) {
+				this.rows = got;
+				this.loaded = true;
+			}
+		}
+		const got = await order;
 		if (n !== this.#asked || !got) return;
 		this.rows = got;
 		this.loaded = true;
+		if (!fresh) this.#again();
+		this.#fill();
+	}
+
+	/** The entries in view, as the list scrolls: their contacts are asked for. */
+	view(first: number, end: number): void {
+		this.#first = first;
+		this.#end = end;
+		this.#fill();
+	}
+
+	/** The ids of the contacts in view, and a little past it. */
+	#inView(): string[] {
+		const out: string[] = [];
+		for (const e of this.entries.slice(Math.max(0, this.#first - AHEAD), this.#end + AHEAD)) {
+			if (e.row) out.push(e.row.id);
+			for (const c of e.cards ?? []) out.push(c.id);
+		}
+		return out;
+	}
+
+	/** Ask for the contacts in view not yet asked for, a page at a time. */
+	#fill(): void {
+		const want = this.#inView().filter((id) => !this.#got.has(id) && !this.#asking.has(id));
+		for (let i = 0; i < want.length; i += PAGE) void this.#ask(want.slice(i, i + PAGE));
+	}
+
+	async #ask(ids: string[]): Promise<void> {
+		const n = this.#asked;
+		for (const id of ids) this.#asking.add(id);
+		try {
+			const got = await contactsById(ids);
+			if (n === this.#asked) for (const c of got ?? []) this.#got.set(c.id, c);
+		} finally {
+			for (const id of ids) this.#asking.delete(id);
+		}
+	}
+
+	/** After a change: those in view asked for again, the rest forgotten until they're shown. */
+	#again(): void {
+		const ids = this.#inView();
+		const keep = new Set(ids);
+		for (const id of [...this.#got.keys()]) if (!keep.has(id)) this.#got.delete(id);
+		const n = this.#asked;
+		void contactsById(ids).then((got) => {
+			if (n === this.#asked) for (const c of got ?? []) this.#got.set(c.id, c);
+		});
 	}
 
 	/** The selected contact, with its photo, for the sidebar. */

@@ -35,6 +35,7 @@ npm run perf -- --trace drag          # a Chrome trace of one action: style, lay
 | `library` | 300 prompts and 300 skills | The engine making a prompt and a skill, and listing assets |
 | `activity` | 20,000 messages, half from Ana, and a calendar of 3,000 events over three years, one in ten with her, and a daily series with her | The engine giving what a contact's Activity asks: her latest mail, and her events coming and past, each series once |
 | `find` | 2,000 each of workflows, agents, widgets, prompts, tasks, chats, events and contacts, seeded last and measured last, so they don't slow the rest | The engine's Find Anything as the command palette asks it: the first search, then a word, two, a typo, initials, one letter, a name and number, and nothing |
+| `contacts` | 50,000 contacts, the most an address book takes, imported as one file, seeded last after Find Anything's and measured last | The engine's pages of Find Contacts (the first, one halfway down, a search's and a group's), the address books with their counts, a month's Birthdays, the Contacts editor's order (all, a search, a group) and 100 of its contacts by id; then switching an area to Contacts (and when its first rows are drawn), scrolling to the end, searching, clearing it and showing a group, each until the whole order has come and the rows in view are drawn (H194) |
 | `effects` | Big Canvas, and every editor's background a stack of seven moving effects, set in the saved layout | Nothing done while each is timed (frame times, and script, style and layout a second): the Layout workspace without effects, stacked, with the window hidden and under Reduce Motion; Big Canvas with its windows stacked; then each effect alone on it |
 | `canvas` | A canvas of 50 windows of ten editors, 200 notes, 50 pictures of ten image resources and 500 strokes, made in the browser | Opening it at 100% and how many windows are drawn, panning with Space and a drag, Zoom to Fit (every window an outline) and zooming there, the minimap shown (View › Minimap) and dragged in, back to 100%, moving a window by its bar, going to a window and to a note from the command palette, drawing a stroke with D held, letting go and undoing it |
 | `wires` | Wired: a dashboard of 100 placements of a widget, each one's parameter wired to the one before's output | Switching an area to Dashboard and opening it, typing in the first until the last shows it, and clearing it |
@@ -78,6 +79,7 @@ A profile lists the functions with the most time of their own and the app's and 
 | `imports.mjs` | A large import's measurement |
 | `resources.mjs` | The library's and the Resource Manager's measurements |
 | `finding.mjs` | Find Anything's seed and measurement |
+| `contacts.mjs` | The contacts' seed and measurement |
 | `preferences.mjs` | Preferences' long lists' seed and measurement |
 | `sites.mjs` | The Sites editor's seed and measurement |
 | `activity.mjs` | The Activity's seed and measurement |

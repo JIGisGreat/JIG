@@ -51,7 +51,9 @@ Address books are kept as [calendars](calendar/calendars.md) are. Each is a file
 The logic is the engine's (`engine/jig/contacts/`, `operations/address_books.py`, `contacts.py`, `contact_groups.py` and `carddav.py`). Over it are the nodes in Communication › Contacts ([architecture/operations/README.md](../architecture/operations/README.md)) and the API:
 
 - `/api/address-books`;
-- `/api/contacts` (`/export` for some);
+- `/api/contacts` (`/export` for some), with `limit` and `offset` for a page;
+- `/api/contact-order` and `/api/contacts-by-id`: what the Contacts editor lists, in order, and its contacts by id as it shows them ([editors/contacts.md](../editors/contacts.md#at-scale));
+- `/api/contact-addresses`: every contact's email addresses, which Mail names senders and recipients by;
 - `/api/contact-groups` (`/rename`, `/delete`);
 - `/api/contact-photos/{id}`: a contact's photo as a picture (PNG, JPEG, GIF, WebP, AVIF or BMP, never SVG), sent as files' bytes are, so nothing in it runs ([deployment/access.md](../architecture/deployment/access.md#access)).
 
@@ -59,13 +61,13 @@ The nodes:
 
 - **List Address Books** (each with how many contacts and its groups), **Create Address Book**, **Update Address Book**, **Delete Address Book** and **Sync Address Book**. Deleting an account's address book only leaves it out of JIG, after its changes are sent, or with Discard Unsent without them, as Delete Calendar's does ([calendar/syncing.md](calendar/syncing.md)).
   - A deleted local book's contacts are kept until the engine stops. Create Address Book with its id brings them all back with their history, however many there are: only what JIG deleted comes back so, so the import limits below stand.
-- **Find Contacts** matches text against names, email addresses, phone numbers (their digits too) and organizations, closest first: the name itself, then a name starting with it, then a word that does. It also filters by a group and by address books. With the text empty, it gives every contact by name, accents and case aside, so Élise is among the E's; matches as close as each other are ordered by name too. Photos are left out of what it gives, each contact marked `has_photo` when it has one. They come with **Get Contact**, or from `/api/contact-photos/{id}`, which the Contacts editor's rows and cards show.
+- **Find Contacts** matches text against names, email addresses, phone numbers (their digits too) and organizations, closest first: the name itself, then a name starting with it, then a word that does. It also filters by a group and by address books, and gives a page: Limit (50 unless told, 0 for all) from Offset. With the text empty, it gives every contact by name, accents and case aside, so Élise is among the E's; matches as close as each other are ordered by name too. The database filters, ranks, sorts and takes the page, by what each contact keeps as it's saved: its name's order, indexed, and its name and words for a search's rank (`contacts/listing.py`). Photos are left out of what it gives, each contact marked `has_photo` when it has one. They come with **Get Contact**, or from `/api/contact-photos/{id}`, which the Contacts editor's rows and cards show.
 - **Group Contacts** adds contacts to a group, takes them out of one, or both; its `previous` puts each one's groups back. **Rename Group**: renamed into a group of that name already, they join it. **Delete Group**: the contacts stay. Each works over the address books given, or all.
 - **Create Contact**; **Update Contact** (fields, or `address_book` to move it), which returns `previous`, whose `vcf` puts the contact back, as Update Event's does; and **Delete Contact**, which returns the `vcf`, which Create Contact takes with the id to put it back.
 - **Import Contacts** and **Export Contacts**, as `.vcf` files. An import matches contacts by UID, so importing again updates rather than doubles. For undo, it says what it `made` and each changed contact's `previous` vCard. An export writes an address book, or only the contacts given, wherever they are.
   - An import is at most 256 MB, as much as the engine takes in one request, and 50,000 contacts, more than an account on a service keeps, each at most 8 MB as a synced one is (`vcard.MOST_FILE`, `MOST_CARDS`, `MOST_CARD`). A file's size is checked before it's read, and its contacts are counted before they're read. One past any of them is refused, saying which and by how much, and nothing in it is taken in. A contact is named by its name, or its UID when it has none.
 
-At scale, with 2,000 contacts: a first sync takes 0.7 s, listing them all 0.3 s, a search 0.04 s, 50 changes on the server 0.06 s, and importing them as a file 0.75 s.
+At scale, with 2,000 contacts: a first sync takes 0.7 s, a search 0.04 s, 50 changes on the server 0.06 s, and importing them as a file 0.75 s. With 50,000, the most an import takes: a page of Find Contacts takes 7 ms (one halfway down 0.2 s), a search 0.4 s, as it reads every contact, a group's first page 12 ms, the address books with their counts 5 ms, a month's birthdays 54 ms, and the Contacts editor's whole order 0.7 s. Each address book's contacts and its groups' are counted by the database as they change (`contact_count`), so listing address books doesn't count them.
 
 ## Open questions
 

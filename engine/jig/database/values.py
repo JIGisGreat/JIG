@@ -149,8 +149,14 @@ def _is_set(v: Any) -> bool:
     return isinstance(v, SurrealSet)
 
 
+# Values JSON holds as they are.
+_AS_IS = frozenset((str, int, bool))
+
+
 def plain(v: Any) -> Any:
     """A database value as JSON: NULL as null, as NONE is, and a set as a list."""
+    if v is None or type(v) in _AS_IS:  # most of a listing's values, quickly (H194)
+        return v
     if _is_null(v):
         return None
     if isinstance(v, dict):

@@ -6,35 +6,41 @@ A record keeps the contact's vCard (`vcf`, `vcard.py`), what JIG shows of it wor
 it's saved (`data`, its photo apart as `photo`, being large), the text a search matches
 (`search`), its birthday's month and day (`bday`, for the Birthdays calendar), and JIG's own: who
 made it and its history. An account's address book's contact keeps where it is on the server too
-(`href`, `etag`), and `pending` while a change made in JIG is still to send."""
+(`href`, `etag`), and `pending` while a change made in JIG is still to send.
+
+A listing is the database's (`listing.py`), by what's kept for it (`ordered`); contacts saved
+before that was kept are given it once."""
 
 from __future__ import annotations
 
 import asyncio
 import re
 import time
-import unicodedata
 from typing import Any
 
 from ..database import Database, Kept, plain, writes
 from . import fields, vcard
+from .listing import COUNTED, LISTED, OMITTED, OUTLINE, RANK, filtered, ordered
 
-DEFINE = """
+DEFINE = (
+    """
 DEFINE TABLE IF NOT EXISTS contact SCHEMALESS;
 DEFINE INDEX IF NOT EXISTS contact_book ON contact FIELDS book;
 DEFINE INDEX IF NOT EXISTS contact_uid ON contact FIELDS book, uid;
 DEFINE INDEX IF NOT EXISTS contact_ref ON contact FIELDS ref;
 DEFINE INDEX IF NOT EXISTS contact_href ON contact FIELDS book, href;
 DEFINE INDEX IF NOT EXISTS contact_bday ON contact FIELDS bday;
+DEFINE INDEX IF NOT EXISTS contact_name ON contact FIELDS name_key;
+DEFINE INDEX IF NOT EXISTS contact_book_name ON contact FIELDS book, name_key;
 """
+    + COUNTED
+)
 # A vCard this long, in characters, is read in a thread (`content_aside`).
 BIG_CARD = 256 * 1024
 # Changes kept in each contact's history, as an event's.
 HISTORY_KEPT = 30
 # Records written in one call.
 BATCH = 250
-# The most records a search looks through to rank.
-CANDIDATES = 2000
 
 
 async def content_aside(text: str, ref: str, book: str, **kw: Any) -> dict[str, Any]:
@@ -69,6 +75,7 @@ def content(
         "data": data,
         "photo": photo or None,
         "search": search_text(data),
+        **ordered(data, search_text(data)),
         "groups": data["groups"],
         "bday": bday,
         "history": (history or [])[:HISTORY_KEPT],
@@ -94,10 +101,6 @@ def search_text(data: dict[str, Any]) -> str:
     return " ".join(w for w in words if w).lower()
 
 
-# Whether a contact has a photo, for a listing that leaves the photo out (its cards show it).
-HAS_PHOTO = "(photo != NONE AND photo != NULL AND photo != '') AS has_photo"
-
-
 def contact_json(row: dict[str, Any], photo: bool = False) -> dict[str, Any]:
     """A contact as the API and nodes give it; its photo only when asked for."""
     out = {
@@ -117,28 +120,6 @@ def contact_json(row: dict[str, Any], photo: bool = False) -> dict[str, Any]:
     return out
 
 
-def name_order(name: str) -> tuple[str, str, str]:
-    """Where a name goes in a list by name: its letters without their accents and case first, so
-    "Élise" is among the E's, then with its accents and case, then as written, so names that
-    differ only by those keep one order."""
-    folded = name.strip().casefold()
-    base = "".join(c for c in unicodedata.normalize("NFKD", folded) if not unicodedata.combining(c))
-    return base, folded, name
-
-
-def rank(row: dict[str, Any], text: str) -> int:
-    """How closely a contact matches a search, lowest first: its name is it, starts with it, has
-    a word starting with it; then anything else with it."""
-    name = row["data"]["name"].lower()
-    if name == text:
-        return 0
-    if name.startswith(text):
-        return 1
-    if any(w.startswith(text) for w in re.split(r"[\s,.@-]+", row["search"])):
-        return 2
-    return 3
-
-
 class ContactStore:
     def __init__(self, db: Database):
         self.db = db
@@ -154,11 +135,36 @@ class ContactStore:
         if self._defined != self.db.generation or self.db.generation == 0:
             await self.db.one("root", DEFINE)
             self._defined = self.db.generation
+            await self._fill_order()
         try:
             return plain(await self.db.one("root", text, variables))
         finally:
             if writes(text):
                 self._named.changed()
+
+    async def _fill_order(self) -> None:
+        """Contacts saved before what they're listed by was kept (`ordered`) are given it, once,
+        leaving `updated` as it was, so a sync doesn't take them for changed."""
+        if plain(await self.db.one("root", "RETURN record::exists(contact_count:ordered)")):
+            return
+        rows = plain(
+            await self.db.one(
+                "root",
+                "SELECT ref, data.name AS name, search FROM contact WHERE name_key = NONE",
+            )
+        )
+        for i in range(0, len(rows or []), BATCH):
+            given = [
+                {"ref": r["ref"], **ordered({"name": r.get("name") or ""}, r.get("search") or "")}
+                for r in rows[i : i + BATCH]
+            ]
+            await self.db.one(
+                "root",
+                "FOR $r IN $rows { UPDATE type::record('contact', $r.ref) SET "
+                "name_key = $r.name_key, name_lower = $r.name_lower, words = $r.words; }",
+                {"rows": given},
+            )
+        await self.db.one("root", "UPSERT contact_count:ordered")
 
     async def get(self, ref: str) -> dict[str, Any] | None:
         rows = await self._run("SELECT * FROM type::record('contact', $key)", {"key": ref})
@@ -176,15 +182,51 @@ class ContactStore:
             {"books": books, "group": group},
         )
 
-    async def listed(self, books: list[str], group: str = "") -> list[dict[str, Any]]:
-        """The contacts in these address books (in a group, when one is named), by name; their
-        photos left out."""
-        where = "book IN $books" + (" AND $group IN groups" if group else "")
-        rows = await self._run(
-            f"SELECT *, {HAS_PHOTO} OMIT vcf, photo FROM contact WHERE {where}",
-            {"books": books, "group": group},
+    async def listed(
+        self,
+        books: list[str],
+        group: str = "",
+        text: str = "",
+        limit: int = 0,
+        offset: int = 0,
+        emails: bool = False,
+    ) -> list[dict[str, Any]]:
+        """The contacts in these address books (in a group, when one is named; with `text`, a
+        lowercase search, in their names, email addresses, phone numbers or organization; with
+        `emails`, those with an email address), by name, or closest first for a search, each with
+        its `rank`; their photos left out. The page from `offset`, `limit` long (0 for the rest)."""
+        where, variables = filtered(books, group, text)
+        if emails:
+            where += " AND array::len(data.emails ?? []) > 0"
+        page = (" LIMIT $limit" if limit > 0 else "") + (" START $offset" if offset > 0 else "")
+        rank, by = (f", {RANK}", "rank, name_key") if text else ("", "name_key")
+        return await self._run(
+            f"SELECT {LISTED}{rank} {OMITTED} FROM contact WHERE {where} ORDER BY {by}{page}",
+            {**variables, "limit": limit, "offset": offset},
         )
-        return sorted(rows or [], key=lambda r: name_order(r["data"]["name"]))
+
+    async def order(self, books: list[str], group: str = "", text: str = "") -> list[list[str]]:
+        """What `listed` gives, in its order, as `[id, name, organization, address book]` each:
+        what the Contacts editor lists, whose contacts it asks for as it shows them."""
+        where, variables = filtered(books, group, text)
+        if not text:
+            return await self._run(
+                f"SELECT VALUE {OUTLINE} FROM contact WHERE {where} ORDER BY name_key", variables
+            )
+        return await self._run(
+            f"SELECT VALUE {OUTLINE} FROM (SELECT ref, data, book, name_key, {RANK} "
+            f"FROM contact WHERE {where} ORDER BY rank, name_key)",
+            variables,
+        )
+
+    async def of_ids(self, refs: list[str]) -> list[dict[str, Any]]:
+        """These contacts, as `listed` gives them, in this order; those not found left out."""
+        rows = await self._run(
+            f"SELECT {LISTED} {OMITTED} FROM array::map($refs, |$k| type::record('contact', $k))",
+            {"refs": refs},
+        )
+        found = {r["ref"]: r for r in rows or [] if r.get("ref")}
+        return [found[r] for r in dict.fromkeys(refs) if r in found]
 
     async def named(self) -> list[dict[str, Any]]:
         """Every contact's name and organization, for Find Anything (`operations/finding.py`),
@@ -196,26 +238,38 @@ class ContactStore:
             )
         )
 
-    async def matching(self, books: list[str], text: str, group: str = "") -> list[dict]:
-        """Contacts with `text` in their names, email addresses, phone numbers or organization,
-        closest first."""
-        where = "book IN $books AND string::contains(search, $text)"
-        where += " AND $group IN groups" if group else ""
-        rows = await self._run(
-            f"SELECT *, {HAS_PHOTO} OMIT vcf, photo FROM contact WHERE {where} LIMIT {CANDIDATES}",
-            {"books": books, "text": text, "group": group},
-        )
-        return sorted(rows or [], key=lambda r: (rank(r, text), name_order(r["data"]["name"])))
-
-    async def groups(self) -> list[dict[str, Any]]:
-        """Each address book's contacts' groups, as `{book, groups}` rows."""
-        return await self._run("SELECT book, groups FROM contact WHERE array::len(groups) > 0")
-
-    async def with_birthdays(self, books: list[str]) -> list[dict[str, Any]]:
+    async def addressed(self) -> list[dict[str, Any]]:
+        """Every contact with an email address: its id, name and addresses, as `{ref, name,
+        emails}`."""
         return await self._run(
-            "SELECT ref, book, data FROM contact WHERE book IN $books AND bday != NONE "
-            "AND bday != NULL",
-            {"books": books},
+            "SELECT ref, data.name AS name, data.emails.value AS emails, name_key FROM contact "
+            "WHERE array::len(data.emails ?? []) > 0 ORDER BY name_key"
+        )
+
+    async def counted(self) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
+        """How many contacts each address book has, and each of its groups."""
+        rows = await self._run(
+            "SELECT book, name, n FROM contact_count WHERE book != NONE AND n > 0"
+        )
+        counts: dict[str, int] = {}
+        groups: dict[str, dict[str, int]] = {}
+        for r in rows or []:
+            if r["name"]:
+                groups.setdefault(r["book"], {})[r["name"]] = r["n"]
+            else:
+                counts[r["book"]] = r["n"]
+        return counts, groups
+
+    async def with_birthdays(
+        self, books: list[str], days: list[str] | None = None
+    ) -> list[dict[str, Any]]:
+        """Contacts with birthdays, on these days (`MM-DD`) when they're given: `{ref, book,
+        name, birthday}` each."""
+        on = "bday IN $days" if days is not None else "bday != NONE AND bday != NULL"
+        return await self._run(
+            "SELECT ref, book, data.name AS name, data.birthday AS birthday FROM contact "
+            f"WHERE {on} AND book IN $books",
+            {"books": books, "days": days},
         )
 
     async def at_hrefs(self, book: str, hrefs: list[str]) -> list[dict[str, Any]]:
@@ -263,10 +317,6 @@ class ContactStore:
     async def existing(self, refs: list[str]) -> set[str]:
         found = await self._run("SELECT VALUE ref FROM contact WHERE ref IN $refs", {"refs": refs})
         return set(found or [])
-
-    async def counts(self) -> dict[str, int]:
-        rows = await self._run("SELECT book, count() AS n FROM contact GROUP BY book")
-        return {r["book"]: r["n"] for r in rows or []}
 
     async def put(self, row: dict[str, Any]) -> dict[str, Any]:
         rows = await self._run(

@@ -48,6 +48,17 @@ A card has a background of the design system's surface colour, so it reads over 
 
 Display, Group By and Card Backgrounds are the area's [view options](window/toolbar-and-sidebar.md#view-options) (`display`, `group`, `backgrounds`). List and Cards both draw only what's in view, the cards a row at a time, so thousands stay quick (`contact-sections.ts`).
 
+## At scale
+
+An address book can hold 50,000 contacts, so the editor never asks for them all:
+
+- **The order:** for what's shown (the address books, group and search), the engine gives every contact's id, name, organization and address book, in the order listed (`/api/contact-order`). The sections, selection, Up and Down and Select All work from it.
+- **The contacts themselves** are asked for by id, a hundred at a time, as their rows or cards come into view (`/api/contacts-by-id`). Until then a row shows the name and organization.
+- **The first page** of a new view is asked for before the order and drawn as soon as it comes, when the order starts with it (no sections, or by first letter). A search asks only for its order.
+- **After a change** the order is asked for again, and the contacts in view with it; the rest are asked for again as they're shown.
+
+At 50,000 contacts, the editor draws its first rows in 0.2 s and has the whole order in 0.9 s. A search takes 0.7 s, a group 0.5 s, and scrolling to the end 0.3 s (`npm run perf -- contacts`).
+
 Contacts are records, saved as they change. Each change is an undo step in the window's history ([window/saving-and-undo.md](window/saving-and-undo.md#undo)):
 
 - Update Contact's `previous` puts a contact back.

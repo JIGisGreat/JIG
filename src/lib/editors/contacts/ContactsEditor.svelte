@@ -46,7 +46,7 @@
     const ids_key = $derived(cv.ids.join(','));
     $effect(() => {
         void [ids_key, space.group, space.query];
-        const tk = setTimeout(() => untrack(() => void cv.load()), space.query.trim() ? 200 : 0);
+        const tk = setTimeout(() => untrack(() => void cv.load(true)), space.query.trim() ? 200 : 0);
         return () => clearTimeout(tk);
     });
     $effect(() => cv.follow());

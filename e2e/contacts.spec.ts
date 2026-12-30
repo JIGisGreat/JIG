@@ -51,7 +51,7 @@ test('contacts are changed in the sidebar, undone, grouped by dragging and searc
 	await expect(area.locator(`[data-contact="${bo.id}"]`)).toBeVisible();
 });
 
-test('thousands of contacts are listed, drawing only those in view', async ({ page, request }) => {
+test('thousands of contacts are listed, drawing and asking for only those in view', async ({ page, request }) => {
 	const book = await (await request.post('/api/address-books', { data: { name: 'Many' } })).json();
 	const cards = Array.from({ length: 2000 }, (_, i) => `BEGIN:VCARD\r\nVERSION:3.0\r\nUID:p${i}\r\nFN:Person ${String(i).padStart(4, '0')}\r\nEMAIL:p${i}@x.ca\r\nEND:VCARD\r\n`).join('');
 	await request.post(`/api/address-books/${book.id}/import`, { data: { text: cards } });
@@ -63,6 +63,14 @@ test('thousands of contacts are listed, drawing only those in view', async ({ pa
 	const drawn = await area.locator('[data-contact]').count();
 	expect(drawn).toBeGreaterThan(5);
 	expect(drawn).toBeLessThan(200);
+	// Only what's in view is asked for: scrolled to the end, the last contacts come, with their
+	// email addresses (H194).
+	await area.locator('.cr').evaluate((el) => (el.scrollTop = el.scrollHeight));
+	await expect(area.getByText('p1999@x.ca', { exact: true })).toBeVisible();
+	// A search lists every match, closest first.
+	await page.getByRole('searchbox', { name: 'Search contacts' }).fill('person 1999');
+	await expect(area.locator('[data-contact]')).toHaveCount(1);
+	await expect(area.getByText('p1999@x.ca', { exact: true })).toBeVisible();
 });
 
 test('contacts are grouped by letter, organization or address book, and shown as cards (33e2)', async ({ page, request }) => {

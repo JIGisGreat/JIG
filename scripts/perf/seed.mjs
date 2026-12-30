@@ -5,6 +5,7 @@ import { authorization, engineCall as call } from '../scratch-env.mjs';
 import { activitySeed as activity } from './activity.mjs';
 import { agentsSeed as agents } from './agents.mjs';
 import { findSeed as find } from './finding.mjs';
+import { contactsSeed as contacts } from './contacts.mjs';
 import { prefsSeed as prefs } from './preferences.mjs';
 import { sitesSeed as sites } from './sites.mjs';
 import { stateSeed as state } from './state.mjs';
@@ -207,4 +208,4 @@ async function images(engine) {
 }
 
 /** In the order they're made: `chat` after `chats` (run.mjs). */
-export const SEEDS = { graph, dense, agents, chats, chat, tasks, table, library, workflows, files, images, viewer, video, activity, state, prefs, sites, find };
+export const SEEDS = { graph, dense, agents, chats, chat, tasks, table, library, workflows, files, images, viewer, video, activity, state, prefs, sites, find, contacts };
