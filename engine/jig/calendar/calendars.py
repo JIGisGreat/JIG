@@ -73,6 +73,9 @@ class Calendar(BaseModel):
     writable: bool = True
     sync_token: str | None = None
     deleted: list[dict[str, Any]] = Field(default_factory=list)
+    # Events on the server left out for their size, each href's ETag then: not fetched again
+    # until it changes.
+    too_big: dict[str, str] = Field(default_factory=dict)
     # Its new events' reminders, minutes before they start, and whether JIG gives them
     # (docs/communication/calendar.md#reminders).
     reminders: list[int] = Field(default_factory=lambda: list(REMINDERS))

@@ -14,21 +14,21 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from .. import files
+from .. import files, sizes
 from ..calendar.calendars import message
 from ..change_history import entry
 from ..contacts import KINDS, AddressBook, AddressBookStore, CardError, ContactStore, vcard
 from ..contacts.records import BIG_CARD, HISTORY_KEPT, content_aside
 from ..messages import Message, Numbered, quoted
 from .base import Cause, Invalid, NotFound, Unsent, describe, user
-from .deleted_books import DeletedBookOps
+from .deleted_kept import DeletedKeptOps
 from .errors import UNSENT
 
 # What an address book's settings may be changed to; its kind and address stay.
 CHANGEABLE = ("name", "colour", "icon", "refresh")
 
 
-class AddressBookOps(DeletedBookOps):
+class AddressBookOps(DeletedKeptOps):
     # ── The stores ───────────────────────────────────────────────────────────
 
     @cached_property
@@ -143,7 +143,7 @@ class AddressBookOps(DeletedBookOps):
             b = self.address_books.items[b.id]
         else:
             self.address_books.save(b)
-            if await self._bring_back(b):
+            if await self._bring_back(b.key, self.contacts):
                 self._contacts_changed(b.id, cause, "imported")
         self._book_changed(b, f"Created the address book “{b.name}”", cause, "created")
         self._join_made(cause, keys=[b.key])
@@ -203,9 +203,11 @@ class AddressBookOps(DeletedBookOps):
             with contextlib.suppress(LookupError):
                 self.accounts.leave_out(b.account, b.url, b.name, what="contacts")
                 self._changed("accounts", id=b.account)
-        await self._keep_deleted(b)
+        kept: list[dict[str, Any]] = []
         with self._db():
-            n = await self.contacts.delete_book(b.id)
+            n = await self.contacts.delete_book(b.id, kept)
+        if b.kind == "local":  # an account's come back from its server
+            self._keep_deleted(b.key, kept)
         self.address_books.delete(b.id)
         self._book_changed(
             b, f"Deleted the address book “{b.name}” and its {n} contacts", cause, "deleted"
@@ -233,7 +235,7 @@ class AddressBookOps(DeletedBookOps):
         """Put a `.vcf` file's contacts in an address book, by UID, so what's there is updated
         rather than doubled. One too big (`vcard.MOST_FILE`), with too many contacts
         (`MOST_CARDS`) or one contact too big (`MOST_CARD`) is refused, nothing taken in."""
-        if (n := vcard.counted(text)) > vcard.MOST_CARDS:
+        if (n := sizes.counted(text, "VCARD")) > vcard.MOST_CARDS:
             raise Invalid(
                 "It has {n} contacts, more than the {most} a file can import",
                 n=Numbered(n),
@@ -260,12 +262,12 @@ class AddressBookOps(DeletedBookOps):
                 if not card.first("UID"):
                     card.lines.append(vcard.Line("UID", vcard.escaped(uid)))
                 text_of = card.text()
-                if (n := vcard.size(text_of)) > vcard.MOST_CARD:
+                if (n := sizes.size(text_of)) > vcard.MOST_CARD:
                     raise Invalid(
                         "The contact {name} is {size} MB, more than the {most} MB a contact can be",
                         name=quoted(vcard.named(card, uid)),
-                        size=Numbered(vcard.megabytes(n)),
-                        most=Numbered(vcard.megabytes(vcard.MOST_CARD)),
+                        size=Numbered(sizes.megabytes(n)),
+                        most=Numbered(sizes.megabytes(vcard.MOST_CARD)),
                     )
                 row = had.get(uid)
                 try:
@@ -315,7 +317,7 @@ class AddressBookOps(DeletedBookOps):
             self._not_too_big(found.get("size") or 0, found.get("name") or str(path))
             text = self.read_text_file(path, cause=cause).text
         else:
-            self._not_too_big(vcard.size(text), "")
+            self._not_too_big(sizes.size(text), "")
         counts = await self._take_in_cards(b, text, cause)
         where = f" from {self.path(path).name}" if str(path).strip() else ""
         self._done(
@@ -329,7 +331,7 @@ class AddressBookOps(DeletedBookOps):
     def _not_too_big(n: int, name: str) -> None:
         if n <= vcard.MOST_FILE:
             return
-        size, most = vcard.megabytes(n), vcard.megabytes(vcard.MOST_FILE)
+        size, most = sizes.megabytes(n), sizes.megabytes(vcard.MOST_FILE)
         if name:
             raise Invalid(
                 "“{name}” is {size} MB, more than the {most} MB a contacts file can be",

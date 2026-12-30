@@ -207,9 +207,9 @@ export async function updateCalendar(id: string, changes: CalendarFields, name: 
 }
 
 /** Delete a calendar and its events; an account's is only left out of JIG. Undoing makes it again
-    with its id, and a local one's events from its iCalendar, read before it went, so they come
-    back without their links and history; a subscribed or an account's one's are fetched again.
-    An account's changes not yet sent go first, or it asks before they're lost. */
+    with its id: a local one's events come back with it, with their links and history; a
+    subscribed or an account's one's are fetched again. An account's changes not yet sent go
+    first, or it asks before they're lost. */
 export async function deleteCalendar(id: string): Promise<void> {
 	const c = findCalendar(id);
 	if (!c || !(await history.mayDelete(c.name))) return;
@@ -222,8 +222,11 @@ export async function deleteCalendar(id: string): Promise<void> {
 		name: t('Delete Calendar'),
 		deletes: true,
 		undo: async () => {
-			await call('POST', '/api/calendars', { id, name, colour, icon, kind, url, refresh, reminders, remind_here, account }, true);
-			if (ics.includes('BEGIN:VEVENT')) await call('POST', `${calendarUrl(id)}/import`, { text: ics }, true);
+			// The engine brings a local calendar's events back with it; only when it no longer has
+			// them (it has restarted since) are they imported from the text read before, within the
+			// limits an import has, without their links and history. Either way, a failure is said.
+			const made = await call<{ events?: number }>('POST', '/api/calendars', { id, name, colour, icon, kind, url, refresh, reminders, remind_here, account });
+			if (made && !made.events && ics.includes('BEGIN:VEVENT')) await call('POST', `${calendarUrl(id)}/import`, { text: ics });
 			await loadCalendars();
 		},
 		redo: async () => {

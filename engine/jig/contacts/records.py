@@ -326,6 +326,9 @@ class ContactStore:
     async def delete(self, ref: str) -> None:
         await self._run("DELETE type::record('contact', $key)", {"key": ref})
 
-    async def delete_book(self, book: str) -> int:
+    async def delete_book(self, book: str, kept: list[dict[str, Any]] | None = None) -> int:
+        """Delete a book's contacts; how many. With `kept`, they're added to it as they were."""
         gone = await self._run("DELETE contact WHERE book = $book RETURN BEFORE", {"book": book})
+        if kept is not None:
+            kept += gone or []
         return len(gone or [])

@@ -1,6 +1,7 @@
 /* The Calendar editor (docs/editors/calendar.md): events, tasks due and automations' runs shown
-   in its views; made by dragging, moved, undone; searched; years of events stepped through; and
-   a reminder's toast, whose Open shows its event in an Event editor. */
+   in its views; made by dragging, moved, undone; searched; years of events stepped through;
+   a reminder's toast, whose Open shows its event in an Event editor; and a deleted calendar
+   brought back by undo, its events whole. */
 
 import type { Page } from '@playwright/test';
 import { expect, openLayout, test } from './fixtures.ts';
@@ -206,4 +207,27 @@ test("Go to a Day's calendar zooms out to months and years, by the pointer and b
 	await expect(picker.getByRole('button', { name: /choose a month$/ })).toContainText('July');
 	await page.keyboard.press('Escape');
 	await expect(picker).toBeHidden();
+});
+
+test('undoing a calendar’s deletion brings its events back with their links', async ({ page, request }) => {
+	const made = await (await request.post('/api/calendars', { data: { name: 'Home' } })).json();
+	const links = [{ kind: 'url', target: 'https://example.com/', label: 'Site' }];
+	await request.post('/api/calendar-events', { data: { calendar: made.id, title: 'Dentist', start: `${TODAY}T09:00`, links } });
+	const area = await openCalendar(page);
+	// The calendars' list, shown by the header's toggle when it's closed.
+	const row = page.locator(`[data-calendar="${made.id}"]`);
+	if (!(await row.isVisible())) await page.getByRole('button', { name: 'Calendars', exact: true }).click();
+	await row.click({ button: 'right' });
+	await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+	const ask = page.getByRole('dialog');
+	if (await ask.isVisible().catch(() => false)) await ask.getByRole('button', { name: 'Delete', exact: true }).click();
+	await expect(row).toHaveCount(0);
+	expect(await events(page, TODAY, TODAY)).toEqual([]);
+
+	await area.hover({ position: { x: 8, y: 8 } });
+	await page.keyboard.press('Control+z');
+	await expect(row).toBeVisible();
+	await expect.poll(async () => (await events(page, TODAY, TODAY)).map((e) => e.title)).toEqual(['Dentist']);
+	const [back] = (await events(page, TODAY, TODAY)) as unknown as { links: unknown[] }[];
+	expect(back.links).toEqual(links);
 });

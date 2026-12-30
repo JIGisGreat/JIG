@@ -1,5 +1,5 @@
-"""Calendars: local, accounts' and subscribed ones, fetching, and iCalendar files
-(docs/communication/calendar.md). Their events' operations are `events.py`'s, and syncing an
+"""Calendars: local, accounts' and subscribed ones, and fetching (docs/communication/calendar.md).
+Their events' operations are `events.py`'s, iCalendar files `calendar_files.py`'s, and syncing an
 account's calendar is `caldav.py`'s."""
 
 from __future__ import annotations
@@ -7,20 +7,18 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import time
-import uuid
 from functools import cached_property
-from pathlib import Path
 from typing import Any
 
 from pydantic import ValidationError
 
-from .. import files, web
-from ..calendar import KINDS, Calendar, CalendarStore, EventError, EventStore, ical
+from .. import web
+from ..calendar import KINDS, Calendar, CalendarStore, EventStore
 from ..calendar.calendars import message
-from ..calendar.events import HISTORY_KEPT, content
-from ..change_history import entry
-from ..messages import Message, message_of
-from .base import Cause, Invalid, NotFound, OperationsBase, Unsent, describe, user
+from ..messages import message_of
+from .base import Cause, Invalid, NotFound, Unsent, describe, user
+from .calendar_files import CalendarFileOps
+from .deleted_kept import DeletedKeptOps
 from .errors import UNSENT
 from .looping import step
 
@@ -30,7 +28,7 @@ REFRESH_CHECK = 60.0
 CHANGEABLE = ("name", "colour", "icon", "url", "refresh", "reminders", "remind_here")
 
 
-class CalendarOps(OperationsBase):
+class CalendarOps(CalendarFileOps, DeletedKeptOps):
     # ── The stores ───────────────────────────────────────────────────────────
 
     @cached_property
@@ -78,6 +76,7 @@ class CalendarOps(OperationsBase):
             out["unsent"] = len(c.deleted)
             out.pop("deleted", None)
             out.pop("sync_token", None)
+        out.pop("too_big", None)
         return out
 
     def list_calendars(self) -> list[dict[str, Any]]:
@@ -106,7 +105,8 @@ class CalendarOps(OperationsBase):
     ) -> dict[str, Any]:
         """A new calendar: local, subscribed to an iCalendar address (`url`), or one of an
         account's (`account` and its `url` on the server); the last two fetched first, so one
-        that can't be read isn't added. An `id` brings one back with it (undo)."""
+        that can't be read isn't added. An `id` brings one back with it (undo), a local one with
+        its events, kept since it was deleted. Returns it, with how many events it has."""
         data = {k: v for k, v in data.items() if v is not None}
         if data.get("id") and self.calendars.find(str(data["id"])) is not None:
             raise Invalid("there's already a calendar {id}", id=repr(data["id"]))
@@ -130,9 +130,13 @@ class CalendarOps(OperationsBase):
             c = self.calendars.items[c.id]
         else:
             self.calendars.save(c)
+            if await self._bring_back(c.key, self.events):
+                self._events_changed(c.id, cause, "imported")
         self._calendar_changed(c, f"Created the calendar “{c.name}”", cause, "created")
         self._join_made(cause, keys=[c.key])
-        return self.calendar_info(c)
+        with self._db():
+            n = (await self.events.counts()).get(c.id, 0)
+        return {**self.calendar_info(c), "events": n}
 
     async def update_calendar(
         self, ref: str, changes: dict[str, Any], cause: Cause | None = None
@@ -177,8 +181,11 @@ class CalendarOps(OperationsBase):
             with contextlib.suppress(LookupError):
                 self.accounts.leave_out(c.account, c.url, c.name)
                 self._changed("accounts", id=c.account)
+        kept: list[dict[str, Any]] = []
         with self._db():
-            n = await self.events.delete_calendar(c.id)
+            n = await self.events.delete_calendar(c.id, kept)
+        if c.kind == "local":  # a subscribed or an account's one's come back from its server
+            self._keep_deleted(c.key, kept)
         self.calendars.delete(c.id)
         done = f"Deleted the calendar “{c.name}” and its {n} events"
         self._calendar_changed(c, done, cause, "deleted")
@@ -207,7 +214,8 @@ class CalendarOps(OperationsBase):
         if any(x.get("url") == c.url and not x.get("what") for x in a.left_out):
             self.accounts.leave_out(a.id, c.url, c.name, out=False)
             self._changed("accounts", id=a.id)
-        return c.model_copy(update={"deleted": [], "sync_token": None, "fetched": None})
+        fresh = {"deleted": [], "too_big": {}, "sync_token": None, "fetched": None}
+        return c.model_copy(update=fresh)
 
     # ── Subscribed calendars ─────────────────────────────────────────────────
 
@@ -267,134 +275,3 @@ class CalendarOps(OperationsBase):
                     with step(self.log, f"Fetching the calendar “{c.name}”"):
                         await self._fetch(c, None)
             await asyncio.sleep(REFRESH_CHECK)
-
-    # ── iCalendar files (docs/communication/calendar.md#syncing) ─────────────
-
-    async def _take_in(
-        self, c: Calendar, text: str, cause: Cause | None, replace: bool = False
-    ) -> dict[str, Any]:
-        """Put iCalendar text's events in a calendar, by UID, so what's there is updated rather
-        than doubled; with `replace`, those it doesn't have go (a subscribed calendar)."""
-        try:
-            given = ical.grouped(ical.parse(text))
-        except EventError as e:
-            raise Invalid(str(e)) from e
-        by = self._by(cause)
-        writes: list[dict[str, Any]] = []
-        added = changed = 0
-        with self._db():
-            had = {r["uid"]: r for r in await self.events.of_calendar(c.id)}
-            fresh = [uid for uid in given if uid not in had]
-            taken = {r["ref"] for r in had.values()} | await self.events.existing(fresh)
-            for uid, cal in given.items():
-                row = had.get(uid)
-                try:
-                    if row is None:
-                        ref = self._free_ref(uid, taken)
-                        new = self._outgoing(c, content(cal, ref, c.id, by=by), None)
-                        if not c.read_only:
-                            new["history"] = [entry(time.time(), by, Message("Imported"))]
-                        added += 1
-                    elif row["ics"] != ical.text_of(cal):
-                        new = content(
-                            cal, row["ref"], c.id, links=row.get("links"), by=row.get("by")
-                        )
-                        new = self._outgoing(c, new, row)
-                        new["created"] = row.get("created") or new["created"]
-                        new["history"] = row.get("history") or []
-                        if not c.read_only:
-                            change = entry(time.time(), by, Message("Changed by an import"))
-                            new["history"] = [change, *new["history"]][:HISTORY_KEPT]
-                        changed += 1
-                    else:
-                        continue
-                except EventError as e:
-                    why = Invalid("The event {uid} can't be read: {error}", uid=repr(uid), error=e)
-                    if not replace:
-                        raise why from e
-                    self.log.warning(str(why), source="jig")  # a feed: the rest still come
-                    continue
-                taken.add(new["ref"])
-                writes.append(new)
-            await self.events.put_many(writes)
-            gone = [r["ref"] for uid, r in had.items() if uid not in given] if replace else []
-            await self.events.delete_many(gone)
-        removed = len(gone)
-        if added or changed or removed:
-            self._events_changed(c.id, cause, "imported")
-        return {"added": added, "changed": changed, "removed": removed}
-
-    @staticmethod
-    def _free_ref(uid: str, taken: set[str]) -> str:
-        """An event's id: its UID, unless that's an event's already (in another calendar, a file
-        imported into two), when it's one of its own."""
-        ok = 0 < len(uid) <= 255 and not any(ch.isspace() for ch in uid)
-        if ok and uid not in taken:
-            return uid
-        return uuid.uuid4().hex
-
-    async def import_calendar(
-        self, ref: str, path: str | Path = "", text: str = "", cause: Cause | None = None
-    ) -> dict[str, Any]:
-        """Read an `.ics` file, or iCalendar text, into a calendar. Events already there by UID
-        are updated rather than doubled. Returns how many were added and changed."""
-        c = self._calendar(ref)
-        if c.read_only:
-            raise Invalid(
-                "“{name}” can't be changed in JIG, so nothing can be imported into it", name=c.name
-            )
-        if not text.strip():
-            if not str(path).strip():
-                raise Invalid("give the file to import, or iCalendar text")
-            text = self.read_text_file(path, cause=cause).text
-        counts = await self._take_in(c, text, cause)
-        where = f" from {self.path(path).name}" if str(path).strip() else ""
-        self._done(
-            f"Imported {counts['added'] + counts['changed']} events into “{c.name}”{where}",
-            cause,
-            calendar={"id": c.id, "name": c.name},
-        )
-        return {"calendar": c.id, "added": counts["added"], "changed": counts["changed"]}
-
-    async def calendar_text(self, ref: str) -> str:
-        """A calendar's events as one iCalendar text, with the time zones they name."""
-        c = self._calendar(ref)
-        with self._db():
-            rows = await self.events.of_calendar(c.id)
-        try:
-            return ical.joined([self.events.parsed(r) for r in rows], c.name)
-        except EventError as e:
-            raise Invalid(str(e)) from e
-
-    async def export_calendar(
-        self,
-        ref: str,
-        path: str | Path,
-        cause: Cause | None = None,
-        if_exists: str = "overwrite",
-        padding: int = 3,
-        delimiter: str = ".",
-    ) -> str:
-        """Write a calendar to an `.ics` file. If the file is there, `if_exists` overwrites it,
-        numbers the new one's name or stops (`overwrite`, `number`, `error`). Returns where."""
-        if if_exists not in ("overwrite", "number", "error"):
-            raise Invalid(
-                "If Exists is overwrite, number or error, not {if_exists}",
-                if_exists=repr(if_exists),
-            )
-        c = self._calendar(ref)
-        target = self.path(path)
-        self._keep_out(cause, target)
-        text = await self.calendar_text(c.id)
-        with self._fs():
-            if if_exists == "number":
-                target = files.numbered(target, padding, delimiter)
-            elif if_exists == "error" and target.exists():
-                raise FileExistsError(f"{target} exists and If Exists is Error")
-        made = self._made(target)
-        with self._fs():
-            files.write_text(target, text)
-        self._files_changed(
-            f"Exported the calendar “{c.name}” to {target}", cause, target, made=made
-        )
-        return str(target)

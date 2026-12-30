@@ -26,8 +26,8 @@ def toronto(monkeypatch):
     monkeypatch.setenv("TZ", "America/Toronto")
 
 
-@pytest.fixture
-def feed(monkeypatch):
+@pytest.fixture(name="feed")
+def feed_server(monkeypatch):
     """A calendar's address: its text, and the ETag it answers with."""
     served = {"text": FEED.format(more=""), "etag": '"1"', "asked": []}
 

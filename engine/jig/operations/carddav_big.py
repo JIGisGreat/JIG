@@ -6,8 +6,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from .. import sizes
 from ..accounts import caldav
-from ..accounts.syncing import Adapter, Dav
+from ..accounts.syncing import Adapter, too_big_there
 from ..contacts import AddressBook, vcard
 from .base import OperationsBase
 
@@ -18,8 +19,8 @@ class CardDavBigOps(OperationsBase):
         out, as one that can't be read is, and the rest synced. Without its `size`, it was past
         what an answer is read to."""
         name = href.rstrip("/").rsplit("/", 1)[-1]
-        big = f"{size} MB" if size else f"over {vcard.megabytes(caldav.MOST_ANSWER)} MB"
-        most = vcard.megabytes(vcard.MOST_CARD)
+        big = f"{size} MB" if size else f"over {sizes.megabytes(caldav.MOST_ANSWER)} MB"
+        most = sizes.megabytes(vcard.MOST_CARD)
         self.log.warning(
             f"“{name}” in the address book “{b.name}” is {big}, more than the {most} MB a "
             "contact can be, so it wasn't taken in",
@@ -30,10 +31,7 @@ class CardDavBigOps(OperationsBase):
     async def _too_big_there(self, server: Adapter, url: str, href: str) -> bool:
         """Whether the server's copy of a contact is past what JIG takes in (`vcard.MOST_CARD`),
         so it can't be kept in place of JIG's."""
-        fetched = await server.fetch(url, [href])
-        if isinstance(server, Dav) and href in server.too_big:
-            return True
-        return href in fetched and vcard.size(fetched[href][1]) > vcard.MOST_CARD
+        return await too_big_there(server, url, href, vcard.MOST_CARD)
 
     def _say_too_big_to_change(self, b: AddressBook, row: dict[str, Any]) -> None:
         """Said once for each change that waits because the server's copy is too big."""

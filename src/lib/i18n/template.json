@@ -6180,6 +6180,11 @@
 			"src/lib/editors/preferences/AccountCalendars.svelte"
 		]
 	},
+	"Calendars within limits": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Call": {
 		"used": [
 			"src/lib/editors/contacts/ContactEditor.svelte"
@@ -16400,6 +16405,11 @@
 	"Imported: {added}, {updated}.": {
 		"used": [
 			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
+	"Importing a calendar takes a file of up to 256 MB with up to 50,000 events, each up to 8 MB; a bigger one is refused, saying which limit it passed, and nothing in it is imported. Syncing a calendar, or fetching a subscribed one, leaves out an event over 8 MB and says so in Info, and the rest still come in. Undoing a local calendar’s deletion brings back all its events, with their links and history.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"Importing contacts takes a file of up to 256 MB with up to 50,000 contacts, each up to 8 MB; a bigger one is refused, saying which limit it passed, and nothing in it is imported. Syncing an address book leaves out a contact over 8 MB on the server and says so in Info, and the rest still sync.": {
@@ -43533,12 +43543,12 @@
 	"engine\u0004Changed by an import": {
 		"used": [
 			"engine/jig/operations/address_books.py",
-			"engine/jig/operations/calendars.py"
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004Changed on the server": {
 		"used": [
-			"engine/jig/operations/caldav.py",
+			"engine/jig/operations/caldav_taking.py",
 			"engine/jig/operations/carddav.py"
 		]
 	},
@@ -44615,7 +44625,7 @@
 	"engine\u0004If Exists is overwrite, number or error, not {if_exists}": {
 		"used": [
 			"engine/jig/operations/address_books.py",
-			"engine/jig/operations/calendars.py",
+			"engine/jig/operations/calendar_files.py",
 			"engine/jig/operations/database.py"
 		]
 	},
@@ -44637,7 +44647,7 @@
 	"engine\u0004Imported": {
 		"used": [
 			"engine/jig/operations/address_books.py",
-			"engine/jig/operations/calendars.py"
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004Imported {date}": {
@@ -44720,6 +44730,11 @@
 	"engine\u0004It has {n} contacts, more than the {most} a file can import": {
 		"used": [
 			"engine/jig/operations/address_books.py"
+		]
+	},
+	"engine\u0004It has {n} events, more than the {most} that can be taken in at once": {
+		"used": [
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004It isn't YuNet, the only ONNX face detector JIG runs": {
@@ -47226,9 +47241,14 @@
 			"engine/jig/accounts/graph_calendars.py"
 		]
 	},
+	"engine\u0004The event {name} is {size} MB, more than the {most} MB an event can be": {
+		"used": [
+			"engine/jig/operations/calendar_files.py"
+		]
+	},
 	"engine\u0004The event {uid} can't be read: {error}": {
 		"used": [
-			"engine/jig/operations/calendars.py"
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004The experts in its first so many layers kept in system memory, so a model bigger than the GPU runs with its attention there; All for every layer": {
@@ -47315,6 +47335,11 @@
 		"used": [
 			"engine/jig/spreadsheet_editing.py",
 			"engine/jig/spreadsheet_writing.py"
+		]
+	},
+	"engine\u0004The iCalendar text is {size} MB, more than the {most} MB that can be imported": {
+		"used": [
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004The image has no colour channels: R, G and B, or Y": {
@@ -49336,7 +49361,7 @@
 	},
 	"engine\u0004give the file to import, or iCalendar text": {
 		"used": [
-			"engine/jig/operations/calendars.py"
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004give the file to import, or vCard text": {
@@ -54217,6 +54242,11 @@
 			"engine/jig/accounts/caldav.py"
 		]
 	},
+	"engine\u0004{url}'s list of events and tasks is over {most} MB, more than JIG reads": {
+		"used": [
+			"engine/jig/accounts/caldav.py"
+		]
+	},
 	"engine\u0004{user} isn't a user's name: letters, digits, dots, _ and -, not starting with -": {
 		"used": [
 			"engine/jig/ssh/authorized.py"
@@ -54462,7 +54492,7 @@
 	},
 	"engine\u0004“{name}” can't be changed in JIG, so nothing can be imported into it": {
 		"used": [
-			"engine/jig/operations/calendars.py"
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004“{name}” can't be drawn in “{parent}”: it has no slot to be drawn in": {
@@ -54699,6 +54729,11 @@
 	"engine\u0004“{name}” is subscribed, so its events can't be changed in JIG": {
 		"used": [
 			"engine/jig/operations/events.py"
+		]
+	},
+	"engine\u0004“{name}” is {size} MB, more than the {most} MB a calendar file can be": {
+		"used": [
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004“{name}” is {size} MB, more than the {most} MB a contacts file can be": {

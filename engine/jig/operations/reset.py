@@ -151,7 +151,7 @@ class ResetOps(OperationsBase):
         self.tasks.load()
         self.calendars.load()
         self.address_books.load()
-        self._deleted_books().clear()
+        self._deleted_kept().clear()
         self.automations.load()
         self.seed_defaults(first_start=True)
         self.automations.start()

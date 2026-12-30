@@ -17926,5 +17926,12 @@
 		"one": "{n} mis à jour",
 		"other": "{n} mis à jour"
 	},
-	"“{template}” has a parameter named “{name}” already": "« {template} » a déjà un paramètre nommé « {name} »"
+	"“{template}” has a parameter named “{name}” already": "« {template} » a déjà un paramètre nommé « {name} »",
+	"Calendars within limits": "Des calendriers dans les limites",
+	"Importing a calendar takes a file of up to 256 MB with up to 50,000 events, each up to 8 MB; a bigger one is refused, saying which limit it passed, and nothing in it is imported. Syncing a calendar, or fetching a subscribed one, leaves out an event over 8 MB and says so in Info, and the rest still come in. Undoing a local calendar’s deletion brings back all its events, with their links and history.": "L’importation d’un calendrier accepte un fichier d’au plus 256 Mo contenant au plus 50 000 événements, chacun d’au plus 8 Mo ; un fichier plus gros est refusé, en disant quelle limite il dépasse, et rien de ce qu’il contient n’est importé. La synchronisation d’un calendrier, ou la récupération d’un calendrier abonné, laisse de côté un événement de plus de 8 Mo et le signale dans Info, et les autres arrivent quand même. Annuler la suppression d’un calendrier local ramène tous ses événements, avec leurs liens et leur historique.",
+	"engine\u0004It has {n} events, more than the {most} that can be taken in at once": "Il contient {n} événements, plus que les {most} qui peuvent être pris en une fois",
+	"engine\u0004The event {name} is {size} MB, more than the {most} MB an event can be": "L’événement {name} fait {size} Mo, plus que les {most} Mo que peut faire un événement",
+	"engine\u0004The iCalendar text is {size} MB, more than the {most} MB that can be imported": "Le texte iCalendar fait {size} Mo, plus que les {most} Mo qui peuvent être importés",
+	"engine\u0004{url}'s list of events and tasks is over {most} MB, more than JIG reads": "La liste des événements et des tâches de {url} dépasse {most} Mo, plus que ce que JIG lit",
+	"engine\u0004“{name}” is {size} MB, more than the {most} MB a calendar file can be": "« {name} » fait {size} Mo, plus que les {most} Mo que peut faire un fichier de calendrier"
 }
