@@ -11,10 +11,11 @@
     import { t, tip } from '#lib/i18n/i18n.svelte.ts';
     import Button from '#lib/components/Button.svelte';
     import Icon from '#lib/components/Icon.svelte';
+    import Spinner from '#lib/components/Spinner.svelte';
     import TextField from '#lib/components/TextField.svelte';
     import TreeArrow from '#lib/components/TreeArrow.svelte';
     import ProjectFilter from '#lib/app/ProjectFilter.svelte';
-    import { bookColour, CONTACT_DRAG_TYPE, renameGroup, updateBook, type AddressBookInfo } from './contacts.svelte.ts';
+    import { bookColour, books, CONTACT_DRAG_TYPE, renameGroup, updateBook, type AddressBookInfo } from './contacts.svelte.ts';
     import { bookContext, groupContext, newBook, newGroup } from './contacts-menus.ts';
     import type { ContactsView } from './contacts-view.svelte.ts';
 
@@ -127,21 +128,24 @@
 
 {#snippet book_row(b: AddressBookInfo)}
     {@const target = `book:${b.id}`}
-    <div class="ab-row" class:is-selected={cv.space.book === b.id && !cv.space.group} class:is-over={over === target} role="button" tabindex="0" data-book={b.id}
-        onclick={() => cv.show(b.id)}
-        ondblclick={() => (cv.renaming = target)}
-        onkeydown={(e) => keys(e, () => cv.show(b.id), () => (cv.renaming = target))}
-        oncontextmenu={(e) => bookContext(cv, b, e)}
-        ondragover={(e) => !b.read_only && dragover(e, target)}
+    <!-- A big address book's deletion takes seconds: it's shown going, and left alone, until it's done. -->
+    {@const going = books.deleting.includes(b.id)}
+    <div class="ab-row" class:is-selected={cv.space.book === b.id && !cv.space.group} class:is-over={over === target} class:is-deleting={going} aria-busy={going} role="button" tabindex="0" data-book={b.id}
+        onclick={() => !going && cv.show(b.id)}
+        ondblclick={() => !going && (cv.renaming = target)}
+        onkeydown={(e) => !going && keys(e, () => cv.show(b.id), () => (cv.renaming = target))}
+        oncontextmenu={(e) => (going ? e.preventDefault() : bookContext(cv, b, e))}
+        ondragover={(e) => !going && !b.read_only && dragover(e, target)}
         ondragleave={() => (over = over === target ? null : over)}
         ondrop={(e) => drop(e, target)}
-        data-tooltip={b.error ? tip('Couldn’t sync it last time: {error}', { error: errorText(b) }) : b.unsent ? tip('Deletions not yet sent to its server') : undefined}>
+        data-tooltip={going ? tip('Deleting…') : b.error ? tip('Couldn’t sync it last time: {error}', { error: errorText(b) }) : b.unsent ? tip('Deletions not yet sent to its server') : undefined}>
         <Icon icon={b.icon || 'lucide:book-user'} size="0.9rem" colour={bookColour(b)} />
         {#if cv.renaming === target}
             {@render rename_field(b.name, t('Address book name'), finish)}
         {:else}
             <div class="ab-name" translate="no">{b.name}</div>
         {/if}
+        {#if going}<Spinner size="0.7rem" />{/if}
         {#if b.error}<Icon icon="lucide:triangle-alert" size="0.8rem" colour="var(--colour-feedback-warning)" />
         {:else if b.read_only}<span class="ab-mark" role="img" aria-label={t('Only read')} data-tooltip={tip('Its server lets this address book only be read')}><Icon icon="lucide:lock" size="0.75rem" colour="currentColor" /></span>{/if}
         <div class="ab-count">{b.contacts || ''}</div>
@@ -234,6 +238,7 @@
     }
 
     .ab-row:hover { background: var(--colour-state-hover); }
+    .ab-row.is-deleting { opacity: 0.6; }
     .ab-row:focus-visible { box-shadow: var(--shadow-focus-ring); }
 
     .ab-row.is-selected {

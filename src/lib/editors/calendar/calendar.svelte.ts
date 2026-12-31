@@ -10,7 +10,7 @@ import { message, type EngineMessage } from '#lib/app/errors.ts';
 import { space } from '#lib/app/layout.svelte.ts';
 import { editorAreas } from '#lib/app/open-editor.svelte.ts';
 import { history } from '#lib/app/undo.svelte.ts';
-import { deleteSyncedFirst } from '#lib/app/unsent.svelte.ts';
+import { deleteSyncedFirst, whileDeleting } from '#lib/app/unsent.svelte.ts';
 import { newName, rpt, t } from '#lib/i18n/i18n.svelte.ts';
 import type { TaskLink } from '#lib/editors/tasks/tasks.svelte.ts';
 import { iso_day } from '#lib/utils/calendar.ts';
@@ -107,7 +107,8 @@ export interface EventRun {
 	automation: { id: string; name: string };
 }
 
-export const calendars = $state<{ list: CalendarInfo[]; loaded: boolean }>({ list: [], loaded: false });
+/** `deleting`: the calendars whose deletion is under way, shown as going until it's done. */
+export const calendars = $state<{ list: CalendarInfo[]; loaded: boolean; deleting: string[] }>({ list: [], loaded: false, deleting: [] });
 
 export const findCalendar = (id: string | null | undefined) => calendars.list.find((c) => c.id === id);
 
@@ -207,38 +208,30 @@ export async function updateCalendar(id: string, changes: CalendarFields, name: 
 }
 
 /** Delete a calendar and its events; an account's is only left out of JIG. Undoing makes it again
-    with its id: a local one's events come back with it, with their links and history; a
-    subscribed or an account's one's are fetched again. An account's changes not yet sent go
-    first, or it asks before they're lost. */
+    with its id: a local one's events come back with it, with their links and history (the engine
+    keeps them, after a restart too); a subscribed or an account's one's are fetched again. An
+    account's changes not yet sent go first, or it asks before they're lost. A big one takes
+    seconds, so it's shown going meanwhile. */
 export async function deleteCalendar(id: string): Promise<void> {
 	const c = findCalendar(id);
 	if (!c || !(await history.mayDelete(c.name))) return;
-	// An account's calendar comes back from its server, as a subscribed one's from its address.
-	const ics = c.kind !== 'local' ? '' : await (await fetch(`${calendarUrl(id)}/ics`)).text().catch(() => '');
 	const { name, colour, icon, kind, url, refresh, reminders, remind_here, account } = $state.snapshot(c) as CalendarInfo;
-	if (!(await deleteSyncedFirst(calendarUrl(id), name, 'calendars'))) return;
+	const gone = await whileDeleting(calendars, id, () => deleteSyncedFirst<{ events: number }>(calendarUrl(id), name, 'calendars'));
+	if (!gone) return;
+	// How many events the engine keeps to bring back: undoing fails if its copy of them is gone.
+	let kept = kind === 'local' ? gone.events : 0;
 	await loadCalendars();
 	history.push({
 		name: t('Delete Calendar'),
 		deletes: true,
 		undo: async () => {
-			// The engine brings a local calendar's events back with it; only when it no longer has
-			// them (it has restarted since) are they imported from the text read before, within the
-			// limits an import has, without their links and history. Either way, a failure fails the undo, which says it.
-			const made = await call<{ events?: number }>('POST', '/api/calendars', { id, name, colour, icon, kind, url, refresh, reminders, remind_here, account }, true);
-			if (made && !made.events && ics.includes('BEGIN:VEVENT')) {
-				try {
-					await call('POST', `${calendarUrl(id)}/import`, { text: ics }, true);
-				} catch (e) {
-					// Gone again, so the step can be undone another time.
-					await call('DELETE', calendarUrl(id), undefined, true);
-					throw e;
-				}
-			}
+			// A failure fails the undo, which says it.
+			await call('POST', '/api/calendars', { id, name, colour, icon, kind, url, refresh, reminders, remind_here, account, kept }, true);
 			await loadCalendars();
 		},
 		redo: async () => {
-			await call('DELETE', calendarUrl(id), undefined, true);
+			const again = await whileDeleting(calendars, id, () => call<{ events: number }>('DELETE', calendarUrl(id), undefined, true));
+			if (kind === 'local') kept = again?.events ?? 0;
 			await loadCalendars();
 		}
 	});

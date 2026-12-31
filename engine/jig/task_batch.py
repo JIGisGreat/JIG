@@ -24,6 +24,9 @@ class Batch:
         self._read = False
         # The lists whose order or set of tasks the batch changed: a task made, moved or gone.
         self.reordered: set[str] = set()
+        # The tasks made or moved into each list, and moved out of it, for its announcement.
+        self.placed: dict[str, dict[str, None]] = {}
+        self.left: dict[str, dict[str, None]] = {}
 
     def _index(self) -> None:
         if not self._read:
@@ -102,6 +105,7 @@ class Batch:
         at = order.index(before) if before and self.has(list_id, before) else len(order)
         order.insert(at, task.id)
         self.reordered.add(list_id)
+        self.placed.setdefault(list_id, {})[task.id] = None
         self._task[task.id], self._where[task.id] = task, list_id
         self._adopt(task.id, None, task.parent)
 
@@ -136,6 +140,8 @@ class Batch:
         at = into.index(before) if before and self.has(dest, before) else len(into)
         into[at:at] = ids
         self.reordered.update((src, dest))
+        self.left.setdefault(src, {}).update(dict.fromkeys(ids))
+        self.placed.setdefault(dest, {}).update(dict.fromkeys(ids))
         self._adopt(root, self._task[root].parent, next(t for t in moved if t.id == root).parent)
         for t in moved:
             self._task[t.id], self._where[t.id] = t, dest

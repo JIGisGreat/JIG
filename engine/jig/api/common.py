@@ -19,6 +19,7 @@ from ..log import EngineLog
 from ..messages import message_of
 from ..operations import (
     Changed,
+    ForGood,
     HostKeyChanged,
     Invalid,
     Locked,
@@ -99,6 +100,8 @@ def refusal(e: Exception) -> APIError:
         # With the revision found, so the editor can tell the same refusal from a new one.
         found = {"path": str(e.path), "revision": revisions.of_file(e.path)}
         return Refused(409, {"message": str(e), "code": "changed", **found}, message)
+    if isinstance(e, ForGood):
+        return Refused(400, {"message": str(e), "code": "for_good"}, message)
     if isinstance(e, Unsent):
         return Refused(409, {"message": str(e), "code": "unsent", "unsent": e.count}, message)
     if isinstance(e, Unconfirmed):

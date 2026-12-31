@@ -24,6 +24,7 @@ from ..change_history import changed, entry, then
 from ..messages import Message, msg
 from ..tasks import Link
 from .base import Cause, Invalid, NotFound
+from .errors import ForGood
 from .event_lists import EventListOps
 
 # How a change reads in an event's history.
@@ -105,7 +106,7 @@ class EventOps(EventListOps):
         given = {"reminders": c.reminders if timed else [], "busy": timed, **data}
         with self._db():
             if await self.events.get(ref) is not None:
-                raise Invalid("there's already an event {ref}", ref=repr(ref))
+                raise ForGood("there's already an event {ref}", ref=repr(ref))
             try:
                 ical.apply(e, given, str(data.get("zone") or ""))
                 cal = ical.wrapped([e], [])
@@ -129,7 +130,7 @@ class EventOps(EventListOps):
             raise Invalid(str(err)) from err
         with self._db():
             if await self.events.get(ref) is not None:
-                raise Invalid("there's already an event {ref}", ref=repr(ref))
+                raise ForGood("there's already an event {ref}", ref=repr(ref))
             self._put_back_on_server(c, row)
             row = await self.events.put(self._outgoing(c, row, None))
         self._event_done(row, f"Put back the event “{{title}}” in “{c.name}”", cause, "created")

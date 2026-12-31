@@ -19,7 +19,7 @@ npm run perf -- --trace drag          # a Chrome trace of one action: style, lay
 | `organize` | Big Graph, Framed Graph, Zoned Graph, and 300 prompts | The Add menu with the prompts in two of its headings, showing 3D and Resources (the prompts' domain), opening it again on Resources, and searching; opening Framed Graph, View › Go to Frame and the sidebar's View tab with 80 frames, going to a frame from each, dragging a framed node; Shift+H on every node and back; opening Zoned Graph (Big Graph with each copy in a For Each zone) and dragging a node in a zone; opening the toolbar with the prompts in two of its sections |
 | `chat` | Long chat: 500 messages of Markdown | Switching an area to Chat and opening it, scrolling it with the messages' boxes solid and see-through, and turning them see-through |
 | `chats` | 500 chats: 20 pinned, 100 in 10 folders | Switching an area to Chat, with its Chats list (T) showing them, and the list on and off (switching to the Chats editor, timed before v0.7, went with it, E96) |
-| `tasks` | 500 tasks | Switching an area to Tasks, making 2,500 more in one request, and selecting a task of the 3,000 and another; then 7,000 more, selecting a task of the 10,000 and another, and renaming one until the list shows it (QA-155); then, as another window's requests, 50 and 500 renamed at once, one moved to the top and one deleted (H190); then the board of the 10,000, To Do scrolled and its first and last cards dragged to Doing (H193) |
+| `tasks` | 500 tasks | Switching an area to Tasks, making 2,500 more in one request, and selecting a task of the 3,000 and another; then 7,000 more, selecting a task of the 10,000 and another, and renaming one until the list shows it (QA-155); then, as another window's requests, 50 and 500 renamed at once, one moved to the top and one deleted (H190), and one made at the top (H196); then the board of the 10,000, To Do scrolled and its first and last cards dragged to Doing (H193) |
 | `dense` | Dense Graph: 600 String nodes into one Join Strings and 400 Replace Strings, 1,001 nodes and 1,798 links | Opening it, panning, every node in view (Home) and panning, Select All, muting every node and back and undoing both, Ctrl+H on every node and undoing it (H189), moving them all (G), undoing that, each step of G and of a drag with the mouse on its own and letting go (H188), saving, and grouping them (Ctrl+G) and undoing it (QA-154) |
 | `agents` | 200 agents | The engine's list of them, its size and time, and switching an area to Agents (QA-158) |
 | `table` | The database's `big` table: 5,000 rows | Opening it in the Database editor |
@@ -46,6 +46,8 @@ npm run perf -- --trace drag          # a Chrome trace of one action: style, lay
 | `preferences` | 300 known hosts, and 300 LoRA files in the models folder | Opening Preferences › Connections › SSH Keys and AI › Models, the rows and cards drawn, scrolling each to its end, and searching Preferences for a word every host says, for the last host and for the LoRAs (E115) |
 | `imports` | | A package of 1,000 workflows imported from the window, updated to a newer version that changes them all, and its import removed: the engine's time, then the window's until it's quiet (no request and no announcement for half a second), with the requests it made and the announcements it heard (H133) |
 | `building` | | A workflow of 500 nodes written as an agent writes one, without positions: Check Workflow, Save Workflow making it (every node placed) and saving over it with its positions kept, and Find Node Types, each run as an agent's tool runs it (its own time); then opening it |
+| `calendar` | | `.ics` imports of 10,000 events and of 50,000, the most an import takes, each into a calendar of its own, and the 50,000 again (nothing added), with `/api/health` asked every 100 ms: each import's time and the longest wait for an answer, during it and in the five seconds after; the calendars are then deleted (H197) |
+| `deletes` | | A calendar of 50,000 events and an address book of 50,000 contacts, each deleted, the deletion undone, redone and undone again as the editor asks, with `/api/health` asked every 100 ms: each one's time and the longest wait for an answer (H198) |
 
 Each browser measurement starts from the Layout workspace's top area showing a Node Editor, and prints how long the page took to settle (no requests, two frames drawn), the long tasks during it, and how much of the main thread went to script, style and layout; dragging and panning print frame times instead.
 
@@ -77,6 +79,7 @@ A profile lists the functions with the most time of their own and the app's and 
 | `state.mjs` | The State zone's seed and measurement |
 | `building.mjs` | Building workflows' measurement |
 | `imports.mjs` | A large import's measurement |
+| `calendar.mjs` | Big calendar imports' measurement |
 | `resources.mjs` | The library's and the Resource Manager's measurements |
 | `finding.mjs` | Find Anything's seed and measurement |
 | `contacts.mjs` | The contacts' seed and measurement |

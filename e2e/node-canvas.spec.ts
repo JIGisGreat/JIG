@@ -220,6 +220,28 @@ test('a reroute moves when taken just outside its dot', async ({ page }) => {
 	expect(a.y - b.y).toBeGreaterThan(30);
 });
 
+test('a node dragged with the mouse isn’t marked dragging, and no node is drawn again (H195)', async ({ page }) => {
+	await openLayout(page);
+	const nodes = page.locator('.svelte-flow__nodes');
+	// Svelte Flow lists a node marked dragging with those in view, so letting go of a big drag
+	// moved the out-of-view nodes its links keep drawn, and every element in them was styled again.
+	await nodes.evaluate((el) => {
+		const w = window as unknown as { added: number };
+		w.added = 0;
+		new MutationObserver((records) => { for (const r of records) w.added += r.addedNodes.length; }).observe(el, { childList: true });
+	});
+	const box = async () => (await node(page, 'case').boundingBox())!;
+	const b = await box();
+	await page.mouse.move(b.x + b.width / 2, b.y + 10);
+	await page.mouse.down();
+	await page.mouse.move(b.x + b.width / 2 + 60, b.y + 50, { steps: 8 });
+	await expect.poll(async () => Math.round((await box()).x - b.x)).toBeGreaterThan(40);
+	await expect(page.locator('.svelte-flow__node.dragging')).toHaveCount(0);
+	await page.mouse.up();
+	await expect(page.locator('svg.ml')).toHaveCount(0);
+	expect(await page.evaluate(() => (window as unknown as { added: number }).added)).toBe(0);
+});
+
 /** Drags from one point to another with the left button. */
 async function dragBy(page: Page, x: number, y: number, dx: number) {
 	await page.mouse.move(x, y);

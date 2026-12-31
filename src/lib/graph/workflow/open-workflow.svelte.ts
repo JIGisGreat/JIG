@@ -15,6 +15,9 @@ import type { DocGroup, WorkflowDoc } from '../types.ts';
 import { changeKey, reachable, reentry, stepName } from './steps.ts';
 import { runKey, sameRun, type RunShape } from './run-shape.ts';
 import { saveWorkflow } from './saving.ts';
+import { holding, onOperator } from './hands.ts';
+
+export { holdSteps } from './hands.ts';
 
 export const ROOT_GROUP = 'root';
 
@@ -45,20 +48,6 @@ const SETTLE_MS = 100;
  * (docs/graph/execution/caching-and-live-runs.md#live-while-dragging). */
 const DRAG_MS = 50;
 
-/** Whether a pointer button is held: a drag becomes one undo step when it ends. */
-let pressed = false;
-if (typeof window !== 'undefined') {
-	window.addEventListener('pointerdown', () => (pressed = true), true);
-	window.addEventListener('pointerup', () => (pressed = false), true);
-	window.addEventListener('pointercancel', () => (pressed = false), true);
-}
-
-/** Whether a move with no button held is under way (G): it becomes one undo step when it ends. */
-let held = false;
-export function holdSteps(on: boolean): void {
-	held = on;
-}
-
 export class Workflow {
 	id = $state('');
 	name = $state(newName('Untitled'));
@@ -80,6 +69,7 @@ export class Workflow {
 	private committedDoc: WorkflowDoc | null = null;
 	private stepTimer: ReturnType<typeof setTimeout> | undefined;
 	private stopTracking: () => void;
+	private stopOperators: () => void;
 
 	// ── Changes ──
 	/** The document as compared for changes (`changeKey`) the last time edits settled, and the
@@ -115,7 +105,10 @@ export class Workflow {
 			(seeds) => this.writeSeeds(seeds)
 		);
 		// Edits become steps once they settle: a drag when the pointer is let go, typing after a
-		// pause.
+		// pause, an operator as the next starts.
+		this.stopOperators = onOperator(() => {
+			if (this.pending || this.key !== this.committed) this.commitStep(undefined, true);
+		});
 		this.stopTracking = $effect.root(() => {
 			// A run begun before a reload is picked up again from the engine's queue.
 			$effect(() => {
@@ -130,7 +123,7 @@ export class Workflow {
 					this.pending = true;
 					clearTimeout(this.settleTimer);
 					this.settleTimer = setTimeout(() => this.settle(), SETTLE_MS);
-					if (this.liveWatchers && (pressed || held)) this.dragLive();
+					if (this.liveWatchers && holding()) this.dragLive();
 				});
 			});
 			$effect(() => {
@@ -166,7 +159,7 @@ export class Workflow {
 
 	private settleLive(): void {
 		clearTimeout(this.liveTimer);
-		if (pressed || held) {
+		if (holding()) {
 			this.liveTimer = setTimeout(() => this.settleLive(), 100);
 			return;
 		}
@@ -187,7 +180,7 @@ export class Workflow {
 		if (this.dragTimer) return;
 		this.dragTimer = setTimeout(() => {
 			this.dragTimer = undefined;
-			if (!pressed && !held) return;
+			if (!holding()) return;
 			// A move changes no node's data: nothing to make.
 			const shape = this.runShape();
 			if (sameRun(this.liveShape, shape)) return;
@@ -212,7 +205,7 @@ export class Workflow {
 	    given. `now` doesn't wait for a held button or move to end. */
 	private commitStep(name?: string, now = false): void {
 		clearTimeout(this.stepTimer);
-		if (!now && (pressed || held)) {
+		if (!now && holding()) {
 			this.stepTimer = setTimeout(() => this.commitStep(), 100);
 			return;
 		}
@@ -220,10 +213,17 @@ export class Workflow {
 		const before = this.committedDoc;
 		const after = this.latest!;
 		const key = this.key;
-		if (!before || key === this.committed) return;
+		const was = this.committed;
+		if (!before || key === was) return;
 		this.committed = key;
 		this.committedDoc = after;
-		const what = name === undefined ? stepName(before, after) : { name, deletes: false };
+		const what = name === undefined ? stepName(before, after) : { name, deletes: false, fitted: false };
+		// Frames fitted round their nodes as they're measured: no step, and opening leaves the
+		// workflow saved.
+		if (what.fitted) {
+			if (this.baseline === was) this.baseline = key;
+			return;
+		}
 		const enter = reentry(this.doc, before);
 		history.push({
 			name: what.name,
@@ -242,7 +242,7 @@ export class Workflow {
 	    the engine moved, as a step of their own, Move Seeds, apart from the edits before the
 	    run. During a drag they join its step instead. */
 	private writeSeeds(seeds: MovedSeed[]): void {
-		const own = !pressed && !held;
+		const own = !holding();
 		if (own) this.commitStep(undefined, true);
 		// One pass over each group's nodes, however many seeds it has.
 		const byGroup = new Map<string, Map<string, MovedSeed>>();
@@ -301,6 +301,7 @@ export class Workflow {
 		clearTimeout(this.liveTimer);
 		clearTimeout(this.dragTimer);
 		this.stopTracking();
+		this.stopOperators();
 		history.forget(this.id);
 	}
 

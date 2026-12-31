@@ -455,6 +455,11 @@
 			"src/lib/graph/InterfacePanel.svelte"
 		]
 	},
+	"A big calendar or address book is dimmed with a spinner while it goes, and undoing its deletion brings everything back, even after JIG has restarted, for up to a week.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A birthday, from your contacts": {
 		"used": [
 			"src/lib/editors/calendar/EventSidebar.svelte"
@@ -5693,6 +5698,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Big task lists and imports": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Bind properties and data source inputs to them with Parameter.": {
 		"used": [
 			"src/lib/editors/layout/LayoutPanel.svelte"
@@ -6625,7 +6635,8 @@
 		"used": [
 			"src/lib/editors/sequencer/SequencerSidebar.svelte",
 			"src/lib/editors/timeline/TimelineSidebar.svelte",
-			"src/lib/editors/timeline/timeline-menus.ts"
+			"src/lib/editors/timeline/timeline-menus.ts",
+			"src/lib/graph/workflow/steps.ts"
 		]
 	},
 	"Change Cross-dissolve": {
@@ -8320,11 +8331,6 @@
 			"src/lib/editors/preferences/DefaultsPage.svelte"
 		]
 	},
-	"Collapse": {
-		"used": [
-			"src/lib/graph/canvas/node-menu.ts"
-		]
-	},
 	"Collapse node": {
 		"used": [
 			"src/lib/graph/GraphNodeHeader.svelte"
@@ -9877,6 +9883,11 @@
 			"src/lib/graph/GraphNodePreview.svelte"
 		]
 	},
+	"Ctrl+Z and Ctrl+Shift+Z pressed while an undo or redo is still running now wait and run in order, so three presses undo three steps. The status bar says how many are waiting.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Cursors": {
 		"used": [
 			"src/lib/components/icon-tabs.ts"
@@ -11226,9 +11237,20 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Deleting big calendars and address books": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Deleting what a site uses asks first": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Deleting…": {
+		"used": [
+			"src/lib/editors/calendar/CalendarsPanel.svelte",
+			"src/lib/editors/contacts/AddressBooksPanel.svelte"
 		]
 	},
 	"Deletions not yet sent to its server": {
@@ -12489,6 +12511,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Each thing you do to nodes, such as muting then hiding unused sockets, is its own undo step, however quickly you do them. And opening a workflow no longer adds a step or marks it unsaved when its frames are fitted round their nodes.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Each time": {
 		"used": [
 			"src/lib/app/NotificationsPanel.svelte",
@@ -13601,11 +13628,6 @@
 	"Exited with {code}": {
 		"used": [
 			"src/lib/editors/containers/RunPanel.svelte"
-		]
-	},
-	"Expand": {
-		"used": [
-			"src/lib/graph/canvas/node-menu.ts"
 		]
 	},
 	"Expand node": {
@@ -17324,6 +17346,11 @@
 	"It's already there. It's replaced with the new archive. This can't be undone.": {
 		"used": [
 			"src/lib/editors/files/file-ops.ts"
+		]
+	},
+	"It's been taken out of the undo history.": {
+		"used": [
+			"src/lib/app/undo.svelte.ts"
 		]
 	},
 	"It's converted to {markdown} beside it and opened in the Text Editor. Markdown keeps its headings, lists, quotes, tables, links and pictures, but not:": {
@@ -21408,8 +21435,7 @@
 			"src/lib/editors/sequencer/SequencerSidebar.svelte",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
 			"src/lib/editors/video/Transport.svelte",
-			"src/lib/editors/video/video-menus.ts",
-			"src/lib/graph/canvas/node-menu.ts"
+			"src/lib/editors/video/video-menus.ts"
 		]
 	},
 	"Mute / unmute the strips selected": {
@@ -24905,6 +24931,11 @@
 	"One under another, or side by side as a menu": {
 		"used": [
 			"src/lib/editors/layout/display.ts"
+		]
+	},
+	"One undo step for each action": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"One web address a line": {
@@ -28510,6 +28541,11 @@
 			"src/lib/app/undo.svelte.ts"
 		]
 	},
+	"Redoing {step}…": {
+		"used": [
+			"src/lib/app/undo.svelte.ts"
+		]
+	},
 	"Reduce Motion": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts",
@@ -29306,6 +29342,11 @@
 		"used": [
 			"src/lib/editors/timeline/TimelineBody.svelte",
 			"src/lib/editors/timeline/TimelineSidebar.svelte"
+		]
+	},
+	"Rename Node": {
+		"used": [
+			"src/lib/graph/workflow/steps.ts"
 		]
 	},
 	"Rename Output": {
@@ -35562,6 +35603,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Tasks you add or move now appear in place at once, even in a very long list, and importing a big calendar no longer leaves the rest of JIG waiting.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Tasks, calendar & mail": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -37654,6 +37700,18 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"The undo or redo pressed after it wasn't done.": {
+		"plural": "The {n} undos and redos pressed after it weren't done.",
+		"used": [
+			"src/lib/app/undo.svelte.ts"
+		]
+	},
+	"The undo or redo waiting wasn't done: a change was made meanwhile": {
+		"plural": "The {n} undos and redos waiting weren't done: a change was made meanwhile",
+		"used": [
+			"src/lib/app/undo.svelte.ts"
+		]
+	},
 	"The user database, as SurrealQL": {
 		"used": [
 			"src/lib/editors/database/database-menus.ts"
@@ -38578,7 +38636,9 @@
 	},
 	"Toggle Collapse": {
 		"used": [
-			"src/lib/graph/NodeHeader.svelte"
+			"src/lib/graph/NodeHeader.svelte",
+			"src/lib/graph/canvas/node-menu.ts",
+			"src/lib/graph/workflow/steps.ts"
 		]
 	},
 	"Toggle Full Screen Area": {
@@ -38590,6 +38650,7 @@
 	"Toggle Mute": {
 		"used": [
 			"src/lib/graph/NodeHeader.svelte",
+			"src/lib/graph/canvas/node-menu.ts",
 			"src/lib/graph/workflow/steps.ts"
 		]
 	},
@@ -38613,7 +38674,8 @@
 	"Toggle Unused Sockets": {
 		"used": [
 			"src/lib/graph/NodeHeader.svelte",
-			"src/lib/graph/canvas/node-menu.ts"
+			"src/lib/graph/canvas/node-menu.ts",
+			"src/lib/graph/workflow/steps.ts"
 		]
 	},
 	"Toggle the address books": {
@@ -39476,6 +39538,11 @@
 			"src/lib/app/editors.ts"
 		]
 	},
+	"Undo waits its turn": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Undo {step}": {
 		"used": [
 			"src/lib/app/undo-items.ts",
@@ -39484,6 +39551,11 @@
 		]
 	},
 	"Undo {step} in “{where}”": {
+		"used": [
+			"src/lib/app/undo.svelte.ts"
+		]
+	},
+	"Undoing {step}…": {
 		"used": [
 			"src/lib/app/undo.svelte.ts"
 		]
@@ -39647,8 +39719,7 @@
 			"src/lib/components/AudioPlayer.svelte",
 			"src/lib/components/VideoPlayer.svelte",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
-			"src/lib/editors/video/Transport.svelte",
-			"src/lib/graph/canvas/node-menu.ts"
+			"src/lib/editors/video/Transport.svelte"
 		]
 	},
 	"Unmute Strips": {
@@ -51169,11 +51240,6 @@
 			"engine/jig/operations/themes.py"
 		]
 	},
-	"engine\u0004there's already a calendar {id}": {
-		"used": [
-			"engine/jig/operations/calendars.py"
-		]
-	},
 	"engine\u0004there's already a contact {ref}": {
 		"used": [
 			"engine/jig/operations/contacts.py"
@@ -51198,11 +51264,6 @@
 		"used": [
 			"engine/jig/operations/task_batches.py",
 			"engine/jig/operations/tasks.py"
-		]
-	},
-	"engine\u0004there's already an address book {id}": {
-		"used": [
-			"engine/jig/operations/address_books.py"
 		]
 	},
 	"engine\u0004there's already an automation {id}": {
@@ -54496,6 +54557,16 @@
 			"engine/jig/operations/node_sources.py"
 		]
 	},
+	"engine\u0004“{name}” can't be brought back: another address book has its id": {
+		"used": [
+			"engine/jig/operations/errors.py"
+		]
+	},
+	"engine\u0004“{name}” can't be brought back: another calendar has its id": {
+		"used": [
+			"engine/jig/operations/errors.py"
+		]
+	},
 	"engine\u0004“{name}” can't be changed in JIG, so nothing can be imported into it": {
 		"used": [
 			"engine/jig/operations/calendar_files.py"
@@ -54559,6 +54630,16 @@
 	"engine\u0004“{name}” changes things ({effects}), so only a workflow can run it": {
 		"used": [
 			"engine/jig/operations/node_sources.py"
+		]
+	},
+	"engine\u0004“{name}” couldn't be brought back: the copy kept of its contacts is gone": {
+		"used": [
+			"engine/jig/operations/errors.py"
+		]
+	},
+	"engine\u0004“{name}” couldn't be brought back: the copy kept of its events is gone": {
+		"used": [
+			"engine/jig/operations/errors.py"
 		]
 	},
 	"engine\u0004“{name}” couldn't be filled: its data source “{source}” failed: {error}": {
@@ -95999,6 +96080,11 @@
 	"{n} more not shown: the graph draws at most {cap} records": {
 		"used": [
 			"src/lib/editors/database/GraphView.svelte"
+		]
+	},
+	"{n} more waiting": {
+		"used": [
+			"src/lib/app/undo.svelte.ts"
 		]
 	},
 	"{n} more: type to narrow the list": {

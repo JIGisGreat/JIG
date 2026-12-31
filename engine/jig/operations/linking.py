@@ -163,7 +163,13 @@ class LinkOps(OperationsBase):
             await self._link_events(b, "$events")
         if calendars := todo.get("calendar"):
             b.vars["calendars"] = list(calendars)
-            await self._link_events(b, "event WHERE calendar INSIDE $calendars")
+            # Only those with links or people are read; the edges of all of them are looked at
+            # in the database, so a calendar of tens of thousands isn't sent back and forth.
+            await self._link_events(
+                b,
+                "event WHERE calendar INSIDE $calendars AND (links OR people)",
+                owned="SELECT VALUE id FROM event WHERE calendar INSIDE $calendars",
+            )
         if books := todo.get("address_book"):
             b.vars["books"] = list(books)
             await self._link_contacts(b, "contact WHERE book INSIDE $books")
@@ -262,8 +268,11 @@ class LinkOps(OperationsBase):
         edges = [linking.edge(r["id"], _project(r["project"])) for r in rows if r.get("project")]
         b.add([], {"runs_in": edges})
 
-    async def _link_events(self, b: _Batch, events: str, every: bool = False) -> None:
-        """These events' `links_to`, and `attends` from the contacts of their people."""
+    async def _link_events(
+        self, b: _Batch, events: str, every: bool = False, owned: str | None = None
+    ) -> None:
+        """These events' `links_to`, and `attends` from the contacts of their people; with
+        `owned`, SurrealQL that selects the events whose edges are compared, else these."""
         rows = await self._link_read(f"SELECT id, links, people FROM {events}", b.vars)
         for r in rows:
             b.add([], {"links_to": linking.link_edges(r["id"], r.get("links") or [])})
@@ -274,7 +283,7 @@ class LinkOps(OperationsBase):
                 f"SELECT {EDGE_FIELDS} FROM links_to WHERE record::table(in) = 'event'"
             )
         else:
-            b.owners("event", list(found))
+            b.owners("event", owned or list(found))
         if any(found.values()):
             people = await self._link_read("SELECT id, data.emails.value AS emails FROM contact")
             b.add([], {"attends": linking.attends(_addresses(people), found)})

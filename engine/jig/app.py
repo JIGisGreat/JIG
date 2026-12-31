@@ -179,7 +179,7 @@ def create_app(
             try:
                 sweeps = (ops.sweep_images, ops.sweep_media, ops.sweep_mcp_audio, ops.sweep_spoken)
                 sweeps += (ops.sweep_music, ops.sweep_tensors, ops.sweep_geometry)
-                sweeps += (ops.sweep_materials,)
+                sweeps += (ops.sweep_materials, ops.sweep_deleted_kept)
                 for sweep in sweeps:
                     await sweep()
                 ops.sweep_uploads()
@@ -272,6 +272,7 @@ def create_app(
                 with contextlib.suppress(asyncio.CancelledError, Exception):
                     await task
             await ops.automations.stop()
+            await ops.deleted_kept_written()  # a deletion's copy, so it can be undone after this
             await ops.stop_file_triggers()
             await asyncio.to_thread(ops.stop_watching)
             await ops.database.close()

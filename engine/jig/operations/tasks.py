@@ -14,9 +14,11 @@ from ..runs import INTERACTIVE, Run
 from ..task_statuses import Status, Statuses
 from ..tasks import Task, TaskList
 from .base import TASK_MESSAGE, Cause, Invalid, NotFound, OperationsBase, describe, user
+from .errors import ForGood
 
-# The most tasks a `tasks` announcement carries; a change to more is read again whole.
-PATCHED_MOST = 100
+# The most tasks a `tasks` announcement carries; a change to more is read again whole. A
+# thousand tasks are about 0.5 MB, a tenth of what 10,000 read again are.
+PATCHED_MOST = 1000
 
 
 def _open(lst: TaskList) -> int:
@@ -244,14 +246,14 @@ class TaskOps(OperationsBase):
         if data.get("account"):
             data = self._linked_list(data)
         if data.get("id") and (data["id"] in self.tasks.lists or data["id"] in self.tasks.broken):
-            raise Invalid("there's already a list {id}", id=repr(data["id"]))
+            raise ForGood("there's already a list {id}", id=repr(data["id"]))
         try:
             lst = TaskList.model_validate(data)
         except ValidationError as e:
             raise Invalid(tasks.message(e)) from e
         taken = [t.id for t in lst.tasks if self.tasks.find(t.id)]
         if taken:
-            raise Invalid("there's already a task {id}", id=repr(taken[0]))
+            raise ForGood("there's already a task {id}", id=repr(taken[0]))
         self.tasks.save(lst)
         self._tasks_changed(lst, f"Created the task list “{lst.name}”", cause, "list")
         self._join_made(cause, keys=[f"task_list:{lst.id}"])

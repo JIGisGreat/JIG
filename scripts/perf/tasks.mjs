@@ -1,7 +1,7 @@
 /* `npm run perf -- tasks`: the Tasks editor with 500 tasks, then 3,000 and 10,000, made in one
    request each, and a task renamed among 10,000 (QA-155), then 50 and 500 renamed at once, one moved and one
-   deleted (H190); then the board of the 10,000, its longest column scrolled to its end, and a card
-   dragged to another column from its top and from its end (H193). */
+   deleted (H190), and one made at the top (H196); then the board of the 10,000, its longest column
+   scrolled to its end, and a card dragged to another column from its top and from its end (H193). */
 
 import { act } from './timing.mjs';
 import { switchArea } from './app.mjs';
@@ -55,6 +55,13 @@ export async function tasks({ page }) {
 			const r = await fetch('/api/tasks', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify([id]) });
 			if (!r.ok) throw new Error(`DELETE /api/tasks: ${r.status}`);
 		}, ids[20]).then(() => page.getByText('Many 20', { exact: true }).waitFor({ state: 'detached' }))
+	);
+	// One made by another window, at the top (H196).
+	await act(page, 'make a task at the top', () =>
+		page.evaluate(async (before) => {
+			const r = await fetch('/api/tasks', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Made', before }) });
+			if (!r.ok) throw new Error(`POST /api/tasks: ${r.status}`);
+		}, ids[0]).then(() => page.locator('.tr-row').first().getByText('Made', { exact: true }).waitFor())
 	);
 	await board(page);
 	await act(page, 'switch area back to Node Editor', () => switchArea(page, 'Tasks', 'Node Editor'));

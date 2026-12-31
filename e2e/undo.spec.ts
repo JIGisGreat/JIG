@@ -130,9 +130,173 @@ test('M and Ctrl+H are a step each, and undoing them keeps the lines and links o
 	await page.keyboard.press('Control+h');
 	await expect(handles).toHaveCount(all - 1);
 	await expect.poll(gap).toBeLessThan(4);
-	await undoable(page, 'Change Node');
+	await undoable(page, 'Toggle Unused Sockets');
 	await page.keyboard.press('Control+z');
 	await expect(handles).toHaveCount(all);
 	await expect.poll(gap).toBeLessThan(4);
 	await expect.poll(async () => (await caseNode.boundingBox())!.height).toBeCloseTo(size.height, 0);
+});
+
+test('M and Ctrl+H pressed quickly are a step each, named as their menu items are', async ({ page }) => {
+	await openLayout(page);
+	await expect(page.locator('.svelte-flow__edge')).toHaveCount(6);
+	const caseNode = page.locator('.svelte-flow__node[data-id="case"]');
+	const handles = caseNode.locator('.svelte-flow__handle');
+	const all = await handles.count();
+	await caseNode.locator('.gn-header').click();
+	await overCanvas(page);
+	// Well inside the time an edit takes to settle.
+	await page.keyboard.press('m');
+	await page.waitForTimeout(150);
+	await page.keyboard.press('Control+h');
+	await expect(handles).toHaveCount(all - 1);
+	await undoable(page, 'Toggle Unused Sockets');
+	await page.keyboard.press('Control+z');
+	await expect(handles).toHaveCount(all);
+	await expect(caseNode.locator('.gn')).toHaveClass(/gn--muted/);
+	await undoable(page, 'Toggle Mute');
+	await page.keyboard.press('Control+z');
+	await expect(caseNode.locator('.gn')).not.toHaveClass(/gn--muted/);
+
+	// H is named too.
+	await caseNode.locator('.gn-header').click();
+	await overCanvas(page);
+	await page.keyboard.press('h');
+	await undoable(page, 'Toggle Collapse');
+});
+
+test('opening a workflow whose frame is fitted round its nodes makes no step and leaves it saved', async ({ page, request }) => {
+	const doc = await (await request.get('/api/workflows/default-text-basics')).json();
+	const root = doc.groups[doc.root];
+	// A frame saved without a size or a place that fits: it's fitted as its nodes are measured.
+	root.nodes.push({ id: 'box', type: 'core.frame', position: [0, 0], values: {}, properties: {}, ui: { label: 'Box' } });
+	for (const n of root.nodes) if (n.id === 'case' || n.id === 'join') n.parent = 'box';
+	expect((await request.put('/api/workflows/default-text-basics', { data: doc })).ok()).toBe(true);
+
+	await openLayout(page);
+	await expect(page.locator('.svelte-flow__node[data-id="box"]')).toBeVisible();
+	// Longer than an edit takes to become a step.
+	await page.waitForTimeout(1000);
+	await page.getByRole('button', { name: 'Edit', exact: true }).click();
+	await expect(page.getByRole('menuitem', { name: /^Undo\b/ }).first()).toBeDisabled();
+	await page.keyboard.press('Escape');
+	const header = page.getByRole('toolbar', { name: 'Node Editor header' });
+	await expect(header.getByRole('img', { name: 'Unsaved changes' })).toHaveCount(0);
+
+	// An edit to a member, the frame fitted round it again, is still a step.
+	await page.locator('.svelte-flow__node[data-id="case"] .gn-header').click();
+	await overCanvas(page);
+	await page.keyboard.press('Control+h');
+	await undoable(page, 'Toggle Unused Sockets');
+});
+
+test('moving a node inside a frame is one step, Move, though the frame is fitted round it again', async ({ page, request }) => {
+	const url = '/api/workflows/default-text-basics';
+	const doc = await (await request.get(url)).json();
+	const root = doc.groups[doc.root];
+	root.nodes.push({ id: 'box', type: 'core.frame', position: [0, 0], values: {}, properties: {}, ui: { label: 'Box' } });
+	for (const n of root.nodes) if (n.id === 'case' || n.id === 'join') n.parent = 'box';
+	expect((await request.put(url, { data: doc })).ok()).toBe(true);
+
+	await openLayout(page);
+	await expect(page.locator('.svelte-flow__node[data-id="box"]')).toBeVisible();
+	await page.waitForTimeout(1000);
+	await page.locator('.svelte-flow__node[data-id="case"] .gn-header').click();
+	await overCanvas(page, 600, 100);
+	await page.keyboard.press('g');
+	await overCanvas(page, 700, 250);
+	await page.mouse.down();
+	await page.mouse.up();
+	await undoable(page, 'Move');
+});
+
+test('opening a workflow whose frame is only the wrong height fits it without a step', async ({ page, request }) => {
+	const url = '/api/workflows/default-text-basics';
+	const doc = await (await request.get(url)).json();
+	const root = doc.groups[doc.root];
+	root.nodes.push({ id: 'box', type: 'core.frame', position: [0, 0], values: {}, properties: {}, ui: { label: 'Box' } });
+	for (const n of root.nodes) if (n.id === 'case' || n.id === 'join') n.parent = 'box';
+	expect((await request.put(url, { data: doc })).ok()).toBe(true);
+
+	// Fitted as it's opened, then saved with an edit, so its place and width are right.
+	await openLayout(page);
+	await expect(page.locator('.svelte-flow__node[data-id="box"]')).toBeVisible();
+	await page.waitForTimeout(1000);
+	await page.locator('.svelte-flow__node[data-id="case"] .gn-header').click();
+	await overCanvas(page);
+	await page.keyboard.press('m');
+	await undoable(page, 'Toggle Mute');
+	await page.keyboard.press('Control+s');
+	const header = page.getByRole('toolbar', { name: 'Node Editor header' });
+	await expect(header.getByRole('img', { name: 'Unsaved changes' })).toHaveCount(0);
+	const saved = await (await request.get(url)).json();
+	const box = saved.groups[saved.root].nodes.find((n: { id: string }) => n.id === 'box');
+	expect(box.ui.height).toBeGreaterThan(0);
+	box.ui.height += 200;
+	expect((await request.put(url, { data: saved })).ok()).toBe(true);
+
+	await page.reload();
+	await expect(page.locator('.svelte-flow__node[data-id="box"]')).toBeVisible();
+	await page.waitForTimeout(1000);
+	await page.getByRole('button', { name: 'Edit', exact: true }).click();
+	await expect(page.getByRole('menuitem', { name: /^Undo\b/ }).first()).toBeDisabled();
+	await page.keyboard.press('Escape');
+	await expect(header.getByRole('img', { name: 'Unsaved changes' })).toHaveCount(0);
+});
+
+test('Ctrl+Z pressed during a slow undo waits its turn: each undoes the step before, in order', async ({ page, request }) => {
+	const made: { id: string }[] = [];
+	for (const name of ['Turn A', 'Turn B', 'Turn C']) made.push(await (await request.post('/api/calendars', { data: { name } })).json());
+	await openLayout(page);
+	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
+	await page.getByRole('menuitem', { name: 'Calendar', exact: true }).click();
+	const area = page.getByRole('region', { name: 'Calendar', exact: true });
+	const rows = made.map((c) => page.locator(`[data-calendar="${c.id}"]`));
+	if (!(await rows[0].isVisible())) await page.getByRole('button', { name: 'Calendars', exact: true }).click();
+	for (const row of rows) {
+		await row.click({ button: 'right' });
+		await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+		const ask = page.getByRole('dialog');
+		if (await ask.isVisible().catch(() => false)) await ask.getByRole('button', { name: 'Delete', exact: true }).click();
+		await expect(row).toHaveCount(0);
+	}
+
+	// Undoing a deletion makes the calendar again; each answer is held a second.
+	const order: string[] = [];
+	await page.route('**/api/calendars', async (route) => {
+		if (route.request().method() !== 'POST') return route.continue();
+		order.push(route.request().postDataJSON().id);
+		await new Promise((r) => setTimeout(r, 1000));
+		await route.continue();
+	});
+	await area.hover({ position: { x: 8, y: 8 } });
+	for (let i = 0; i < 3; i++) await page.keyboard.press('Control+z');
+	await expect(page.locator('.sb-text', { hasText: 'Undoing Delete Calendar… · 2 more waiting' })).toBeVisible();
+	await expect(page.locator('.sb-text', { hasText: 'Undoing Delete Calendar… · 1 more waiting' })).toBeVisible();
+	await expect.poll(() => order, { timeout: 10_000 }).toEqual([made[2].id, made[1].id, made[0].id]);
+	for (const row of rows) await expect(row).toBeVisible();
+	await expect(page.locator('.sb-text', { hasText: 'Undoing' })).toHaveCount(0);
+	await page.unroute('**/api/calendars');
+	// The history is where three undos leave it: Redo redoes the first deletion.
+	await menu(page, 'Edit', /^Redo Delete Calendar\b/);
+	await expect(rows[0]).toHaveCount(0);
+	await expect(rows[1]).toBeVisible();
+});
+
+test('an undo refused for good is taken out of the history, and nothing is left Not saved', async ({ page, request }) => {
+	const made = await (await request.post('/api/calendars', { data: { name: 'Going' } })).json();
+	await openLayout(page);
+	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
+	await page.getByRole('menuitem', { name: 'Calendar', exact: true }).click();
+	await page.getByText('Going', { exact: true }).click({ button: 'right' });
+	await page.getByRole('menuitem', { name: /^Delete/ }).click();
+	await expect(page.getByText('Going', { exact: true })).toHaveCount(0);
+	// Its id is taken, so the deletion can never be undone.
+	expect((await request.post('/api/calendars', { data: { id: made.id, name: 'Other' } })).ok()).toBe(true);
+
+	await menu(page, 'Edit', /^Undo Delete Calendar\b/);
+	await expect(page.getByText("“Going” can't be brought back: another calendar has its id. It's been taken out of the undo history.").first()).toBeVisible();
+	await expect(page.getByRole('toolbar', { name: 'Calendar header' }).getByText('Not saved')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Edit', exact: true }).click();
+	await expect(page.getByRole('menuitem', { name: /^Undo Delete Calendar\b/ })).toHaveCount(0);
 });

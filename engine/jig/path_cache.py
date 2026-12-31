@@ -75,3 +75,9 @@ class CachePaths:
     def tensors(self) -> Path:
         """The image nodes' conditionings and latents (docs/ai/models/generating-images.md)."""
         return self.cache / "tensors"
+
+    @property
+    def deleted_records(self) -> Path:
+        """A deleted calendar's events and address book's contacts, kept to undo the deletion
+        after a restart (docs/communication/calendar/operations.md)."""
+        return self.cache / "deleted"

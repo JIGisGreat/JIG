@@ -22,7 +22,7 @@ from ..contacts.records import BIG_CARD, HISTORY_KEPT, content_aside
 from ..messages import Message, Numbered, quoted
 from .base import Cause, Invalid, NotFound, Unsent, describe, user
 from .deleted_kept import DeletedKeptOps
-from .errors import UNSENT
+from .errors import BOOK_GONE, BOOK_TAKEN, UNSENT, ForGood
 
 # What an address book's settings may be changed to; its kind and address stay.
 CHANGEABLE = ("name", "colour", "icon", "refresh")
@@ -118,10 +118,12 @@ class AddressBookOps(DeletedKeptOps):
     ) -> dict[str, Any]:
         """A new address book: local, or one of an account's (`account` and its `url` on the
         server), synced first so one that can't be read isn't added. An `id` brings one back
-        with it (undo)."""
+        with it (undo); with `kept`, how many contacts its deletion said went, a local one is
+        refused when the copy of them is gone."""
         data = {k: v for k, v in data.items() if v is not None}
+        kept = data.pop("kept", 0)
         if data.get("id") and self.address_books.find(str(data["id"])) is not None:
-            raise Invalid("there's already an address book {id}", id=repr(data["id"]))
+            raise ForGood(BOOK_TAKEN, name=data.get("name") or data["id"])
         b = self._book_model({"colour": self.address_books.next_colour(), **data})
         if b.kind == "account":
             b = self._account_book(b)
@@ -135,6 +137,9 @@ class AddressBookOps(DeletedKeptOps):
                 raise
             b = self.address_books.items[b.id]
         else:
+            # Checked first, so no empty address book is left in its place.
+            if kept and not await self._kept_rows(b.key):
+                raise ForGood(BOOK_GONE, name=b.name)
             self.address_books.save(b)
             if await self._bring_back(b.key, self.contacts):
                 self._contacts_changed(b.id, cause, "imported")
@@ -202,9 +207,9 @@ class AddressBookOps(DeletedKeptOps):
         if b.kind == "local":  # an account's come back from its server
             self._keep_deleted(b.key, kept)
         self.address_books.delete(b.id)
-        self._book_changed(
-            b, f"Deleted the address book “{b.name}” and its {n} contacts", cause, "deleted"
-        )
+        contacts = f"{n} contact{'s' if n != 1 else ''}"
+        done = f"Deleted the address book “{b.name}” and its {contacts}"
+        self._book_changed(b, done, cause, "deleted")
         self._contacts_changed(b.id, cause, "deleted")
         self._forget(b.key, cause=cause)
         return {**info, "contacts": n}

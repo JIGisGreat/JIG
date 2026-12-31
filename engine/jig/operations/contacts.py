@@ -16,6 +16,7 @@ from ..contacts import AddressBook, CardError, contact_json, fields
 from ..contacts.records import HISTORY_KEPT, content
 from ..messages import Message, msg
 from .base import Cause, Invalid, NotFound, OperationsBase
+from .errors import ForGood
 
 # How a change reads in a contact's history.
 FIELD_WORDS = {
@@ -183,7 +184,7 @@ class ContactOps(OperationsBase):
         by = self._by(cause)
         with self._db():
             if await self.contacts.get(ref) is not None:
-                raise Invalid("there's already a contact {ref}", ref=repr(ref))
+                raise ForGood("there's already a contact {ref}", ref=repr(ref))
             try:
                 text = put_back or fields.written(given, None, ref, b.version)
                 row = content(text, ref, b.id, by=by)

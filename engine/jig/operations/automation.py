@@ -15,6 +15,7 @@ from ..messages import Message, Value, said_of, sent
 from ..names import named
 from ..runs import BACKGROUND, INTERACTIVE, Run
 from .base import Cause, Invalid, NotFound, OperationsBase, describe, user
+from .errors import ForGood
 
 # The most runs one automation may start in a minute, before it's paused
 # (docs/automation/automations.md#runs).
@@ -112,9 +113,9 @@ class AutomationOps(OperationsBase):
         self, target: automations.Target | None, before: automations.Target | None = None
     ) -> None:
         """Refuse a workflow or agent that doesn't exist as an automation's or a task's target is
-        set, with the nearest key when one is close: saved, it would only fail when it ran (a
-        model gave Create Automation `lib:default_summarize:root`). One that went missing since,
-        kept by a change of something else or brought back by undo, is left as it is."""
+        set, with the nearest key when one is close: saved, it would only fail when it ran (a model
+        gave Create Automation `lib:default_summarize:root`). One that went missing since, kept by
+        a change of something else or brought back by undo, is left as it is."""
         if target is None:
             return
         if target.agent is not None:
@@ -213,11 +214,10 @@ class AutomationOps(OperationsBase):
         return self.automation_info(a)
 
     def create_automation(self, data: dict[str, Any], cause: Cause | None = None) -> dict:
-        """A new automation from a document (docs/automation/automations.md#shape). An `id` that's
-        taken is refused; without one, it gets a new one."""
+        """A new one from a document (docs/automation/automations.md#shape); a taken `id` fails."""
         data = named(dict(data))
         if data.get("id") and self.automations.get(str(data["id"])):
-            raise Invalid("there's already an automation {id}", id=repr(data["id"]))
+            raise ForGood("there's already an automation {id}", id=repr(data["id"]))
         if "project" not in data:  # it runs in the project it's made in
             data = {**data, "project": self._place(cause or user()).get("project")}
         a = self._validate_automation(data)

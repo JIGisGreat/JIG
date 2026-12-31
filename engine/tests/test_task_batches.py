@@ -217,30 +217,46 @@ def test_announcements_carry_what_a_view_follows_them_by(tmp_path, monkeypatch):
         assert inbox["tasks"][1]["category"] == "done"
         assert (inbox["open"], inbox["count"]) == (3, 4)
 
-        # Moved: both lists' order changed, and neither carries the tasks.
+        # Moved: both lists' order changed; the one it left says so, the other carries it with
+        # its place.
         c.patch("/api/tasks", json=[{"id": b["id"], "list": work["id"]}])
         both = said()
         assert set(both) == {"inbox", work["id"]}
-        assert all(e["order"] is True and "tasks" not in e for e in both.values())
+        assert all(e["order"] is True for e in both.values())
+        assert both["inbox"]["removed"] == [b["id"]] and both["inbox"]["tasks"] == []
+        assert [t["id"] for t in both[work["id"]]["tasks"]] == [b["id"]]
+        assert both[work["id"]]["after"] == {b["id"]: None}
+        assert (both[work["id"]]["count"], both["inbox"]["count"]) == (1, 3)
         # In place in one list, moved in another: each as it is.
         changes = [{"id": a["id"], "priority": "high"}, {"id": b["id"], "parent": None}]
         c.patch("/api/tasks", json=changes)
         each = said()
         assert each["inbox"]["order"] is False and each["inbox"]["tasks"][0]["id"] == a["id"]
-        assert each[work["id"]]["order"] is True and "tasks" not in each[work["id"]]
-        # Made: the order changed. More than PATCHED_MOST changed in place: only that the order
-        # is the same, for the lists to be read again.
+        assert each[work["id"]]["order"] is True and each[work["id"]]["after"] == {b["id"]: None}
+        # Moved with its subtask, before the first: both, in their places.
+        c.patch("/api/tasks", json=[{"id": k["id"], "before": a["id"]}])
+        c.patch("/api/tasks", json=[{"id": a["id"], "before": k["id"], "title": "A"}])
+        moved = said()["inbox"]
+        assert [t["id"] for t in moved["tasks"]] == [a["id"], sub["id"]]
+        assert moved["after"] == {a["id"]: None, sub["id"]: a["id"]} and moved["removed"] == []
+        assert moved["tasks"][0]["title"] == "A"
+        # Made: the order changed, the task carried with its place, after the last.
         d = made(c, "d")[0]
-        assert said()["inbox"]["order"] is True
+        new = said()["inbox"]
+        assert new["order"] is True and new["after"] == {d["id"]: k["id"]}
+        # More than PATCHED_MOST changed in place: only that the order is the same, for the lists
+        # to be read again; and more made or moved, only that it changed.
         c.patch("/api/tasks", json=[{"id": x["id"], "notes": "n"} for x in (a, k, sub, d)])
         many = said()["inbox"]
         assert many["order"] is False and "tasks" not in many and len(many["ids"]) == 4
+        made(c, "e", "f", "g", "h")
+        assert "after" not in said()["inbox"]
 
         # Deleted with its subtask: the ids gone and the counts.
         c.delete(f"/api/tasks/{a['id']}")
         gone = said()["inbox"]
         assert gone["action"] == "deleted" and gone["removed"] == [a["id"], sub["id"]]
-        assert gone["order"] is True and (gone["count"], gone["open"]) == (2, 1)
+        assert gone["order"] is True and (gone["count"], gone["open"]) == (6, 5)
 
         # A run's entry in a task's history: the task, with it.
         state(c).ops._task_history(k["id"], {"run": "r1", "text": "Ran", "at": 1})

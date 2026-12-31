@@ -1,6 +1,6 @@
 /* The task lists as the engine has them, shared by every Tasks editor: read whole, and followed
-   through `changed` announcements, a change in place or a delete put in the lists held, anything
-   else reading them again (docs/architecture/operations/how-it-works.md#keeping-views-current). */
+   through `changed` announcements, a change in place, tasks made or moved, or a delete put in the
+   lists held, anything else reading them again (docs/architecture/operations/how-it-works.md#keeping-views-current). */
 
 import { onDataChange, report, type DataChange } from '#lib/app/engine.svelte.ts';
 import { message, type KeptError } from '#lib/app/errors.ts';
@@ -46,6 +46,7 @@ export const loadTasks = coalesced(async () => {
 		tasks.broken = body.broken;
 		tasks.events = body.events;
 		tasks.default_statuses = body.default_statuses ?? [];
+		settle();
 	} catch (e) {
 		report('error', rpt("Couldn't load the tasks: {error}", { error: message(e) }));
 	} finally {
@@ -66,6 +67,25 @@ function putIn(list: TaskListInfo, changed: Task[]): TaskListInfo | null {
 		const i = tk.list === list.id ? place(tk.id) : undefined;
 		if (i === undefined || i < 0 || order[i].parent !== tk.parent) return null;
 		order[i] = tk;
+	}
+	return { ...list, tasks: order };
+}
+
+/** A list with tasks made or moved there put in their places, as a copy: `changed` in its order,
+    each after the task `after` names (null for the first), once those `removed` from it and they
+    are taken out; null when one of those it goes after isn't there, for them to be read again. */
+function placed(list: TaskListInfo, changed: Task[], after: Record<string, string | null>, removed: string[]): TaskListInfo | null {
+	const out = new Set([...removed, ...changed.map((x) => x.id)]);
+	const order = list.tasks.filter((x) => !out.has(x.id));
+	// A run of tasks (a subtask under its task, tasks made together) each goes after the last.
+	let last = -1;
+	for (const tk of changed) {
+		const prev = after[tk.id];
+		if (prev === undefined) return null;
+		const i = prev === null ? 0 : last >= 0 && order[last].id === prev ? last + 1 : order.findIndex((x) => x.id === prev) + 1;
+		if (i === 0 && prev !== null) return null;
+		order.splice(i, 0, tk);
+		last = i;
 	}
 	return { ...list, tasks: order };
 }
@@ -108,13 +128,66 @@ export function put(changed: Task[]): void {
 function followed(c: DataChange): boolean {
 	if (c.what !== 'tasks') return false;
 	const list = findList(c.list);
-	const now = !list ? null : c.removed ? without(list, new Set(c.removed)) : c.tasks && !c.order ? putIn(list, c.tasks) : null;
+	const now = !list
+		? null
+		: c.after
+			? placed(list, c.tasks ?? [], c.after, c.removed ?? [])
+			: c.removed
+				? without(list, new Set(c.removed))
+				: c.tasks && !c.order
+					? putIn(list, c.tasks)
+					: null;
 	if (!now) return false;
 	const counts = { open: c.open ?? now.open, count: c.count ?? now.count, ...(c.unsent !== undefined ? { unsent: c.unsent } : {}) };
 	replaced([{ ...now, ...counts }]);
 	// A read under way may have been answered before this change.
 	if (loading) void loadTasks();
+	settle();
 	return true;
+}
+
+// ── Waiting for a change to be held ──────────────────────────────────────────
+
+const waiting = new Set<() => boolean>();
+
+/** Each wait whose tasks are held now ended. */
+function settle(): void {
+	for (const w of waiting) if (w()) waiting.delete(w);
+}
+
+/** Every task held, by id. */
+function heldById(): Map<string, Task> {
+	const by = new Map<string, Task>();
+	for (const l of tasks.lists) for (const tk of l.tasks) by.set(tk.id, tk);
+	return by;
+}
+
+/** Resolves once tasks as this tab's request returned them (made or moved) are held, in their
+    lists and no older, as the change's announcement puts them, so the lists needn't be read
+    again; read again if it hasn't come in a while (a change to more than an announcement
+    carries is read again anyway). */
+export function landed(want: Task[]): Promise<void> {
+	const there = () => {
+		const by = want.length > 1 ? heldById() : undefined;
+		return want.every((tk) => {
+			const h = by ? by.get(tk.id) : findTask(tk.id);
+			return !!h && h.list === tk.list && (h.updated ?? 0) >= (tk.updated ?? 0);
+		});
+	};
+	if (!want.length || there()) return Promise.resolve();
+	return new Promise((resolve) => {
+		const w = () => {
+			if (!there()) return false;
+			clearTimeout(late);
+			resolve();
+			return true;
+		};
+		const late = setTimeout(() => {
+			waiting.delete(w);
+			void loadTasks().then(resolve);
+		}, 2000);
+		waiting.add(w);
+	});
 }
 
 // ── Following changes ────────────────────────────────────────────────────────

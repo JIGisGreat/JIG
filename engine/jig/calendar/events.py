@@ -18,6 +18,7 @@ import icalendar
 
 from ..database import Database, Kept, delete_all, plain, writes
 from . import ical, occurrences, times
+from .comparing import BATCH, Compared
 
 DEFINE = """
 DEFINE TABLE IF NOT EXISTS event SCHEMALESS;
@@ -31,8 +32,9 @@ DEFINE INDEX IF NOT EXISTS event_people ON event FIELDS people;
 HISTORY_KEPT = 30
 # The most events a search without dates lists.
 SEARCHED = 200
-# Records written in one call.
-BATCH = 250
+# Records written in one call (`BATCH`); `put_many`'s new ones `PUT` at a time, quicker in fewer
+# calls, but each call's are encoded on the engine's loop, which waits.
+PUT = 1000
 # The events with one of `$who` among their people, read through `event_people`: SurrealDB uses
 # the index only when it's the whole of the condition, so the rest is matched among them. Kept in
 # a variable, as SurrealDB 3 doesn't order what it selects from a subquery of ids.
@@ -76,10 +78,11 @@ def content(
     history: list[dict[str, Any]] | None = None,
     by: dict[str, Any] | None = None,
     created: float | None = None,
+    ics: str | None = None,
 ) -> dict[str, Any]:
-    """A record for an event's iCalendar. One that can't be read raises EventError: icalendar
-    reads a property only when it's asked for, so a broken one (an RRULE of `FREQ=FOO`) raises
-    a ValueError of its own here, after parsing went well."""
+    """A record for an event's iCalendar (with `ics`, its text written already). One that can't
+    be read raises EventError: icalendar reads a property only when it's asked for, so a broken
+    one (an RRULE of `FREQ=FOO`) raises a ValueError of its own here, after parsing went well."""
     m = ical.master(cal)
     try:
         data = ical.fields(m)
@@ -95,7 +98,7 @@ def content(
         "ref": ref,
         "calendar": calendar,
         "uid": str(m.get("uid") or ref),
-        "ics": ical.text_of(cal),
+        "ics": ical.text_of(cal) if ics is None else ics,
         "data": data,
         "repeating": occurrences.repeats(cal),
         "begins": begins,
@@ -142,7 +145,7 @@ def occurrence_json(event: dict[str, Any], occ: icalendar.Component, first: time
     }
 
 
-class EventStore:
+class EventStore(Compared):
     def __init__(self, db: Database):
         self.db = db
         self._defined = -1
@@ -326,10 +329,10 @@ class EventStore:
             self._parsed.pop(r["ref"], None)
         known = [{"row": r, "was": read[r["ref"]]} for r in rows if read and r["ref"] in read]
         fresh = [r for r in rows if not read or r["ref"] not in read]
-        for i in range(0, len(fresh), BATCH):
+        for i in range(0, len(fresh), PUT):
             await self._run(
                 "FOR $r IN $rows { UPSERT type::record('event', $r.ref) CONTENT $r; }",
-                {"rows": fresh[i : i + BATCH]},
+                {"rows": fresh[i : i + PUT]},
             )
         written: set[str] = set()
         for i in range(0, len(known), BATCH):
@@ -345,6 +348,8 @@ class EventStore:
             )
             written |= set(done or [])
         return {k["row"]["ref"] for k in known} - written
+
+    restore = put_many  # an undone deletion's records, put back as they were
 
     async def delete_many(self, refs: list[str], read: dict[str, Any] | None = None) -> set[str]:
         """With `read`, as `put_many`'s: one changed since it was read stays. Returns the ids of
@@ -374,7 +379,6 @@ class EventStore:
         await self._run("DELETE type::record('event', $key)", {"key": ref})
 
     async def delete_calendar(self, calendar: str, kept: list[dict[str, Any]] | None = None) -> int:
-        """Delete a calendar's events (`delete_all`); how many. With `kept`, they're added to it
-        as they were."""
+        """Delete a calendar's events (`delete_all`), added to `kept` as they were; how many."""
         self._parsed.clear()
         return await delete_all(self._run, "event", "calendar", calendar, self.put_many, kept)

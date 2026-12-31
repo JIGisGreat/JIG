@@ -34,6 +34,18 @@ class Changed(Invalid):
         self.path = path
 
 
+class ForGood(Invalid):
+    """Refused for good, as nothing done later lets it go: the id an undo would bring back is
+    taken, or the copy it would bring back from is gone. The editor drops such an undo step
+    (docs/editors/window/saving-and-undo.md#how-it-works)."""
+
+
+# ForGood's messages for a calendar and an address book, each said by its name.
+CALENDAR_TAKEN = msg("“{name}” can't be brought back: another calendar has its id")
+CALENDAR_GONE = msg("“{name}” couldn't be brought back: the copy kept of its events is gone")
+BOOK_TAKEN = msg("“{name}” can't be brought back: another address book has its id")
+BOOK_GONE = msg("“{name}” couldn't be brought back: the copy kept of its contacts is gone")
+
 # Unsent's message.
 UNSENT = msg("“{name}” has changes its server hasn't taken, which would be lost: {error}")
 

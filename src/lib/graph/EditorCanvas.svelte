@@ -239,7 +239,7 @@
     ondrop={drop}
 >
     <SvelteFlow
-        bind:nodes={editor.nodes}
+        bind:nodes={() => editor.flowNodes, (v) => (editor.flowNodes = v)}
         bind:edges={() => editor.flowEdges, (v) => (editor.flowEdges = v)}
         nodeTypes={node_types}
         edgeTypes={edge_types}
@@ -348,11 +348,6 @@
         cursor:   move;
     }
     .editor--draw :global(.svelte-flow__pane), .editor--draw :global(.svelte-flow__node) { cursor: crosshair; }
-
-    /* A dragged node keeps its cursor: Svelte Flow's closed hand is inherited by everything in
-       the node, so as a drag of 1,000 nodes began and ended every element in them was styled
-       again, 0.7 s each time (H188). Blender's cursor doesn't change either. */
-    .editor :global(.svelte-flow__node.draggable.dragging) { cursor: grab; }
 
     .editor > :global(.svelte-flow) {
         position: absolute;

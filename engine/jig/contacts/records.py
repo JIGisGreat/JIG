@@ -20,7 +20,7 @@ from typing import Any
 
 from ..database import Database, Kept, delete_all, plain, writes
 from . import fields, vcard
-from .listing import COUNTED, LISTED, OMITTED, OUTLINE, RANK, filtered, ordered
+from .listing import COUNTED, LISTED, OMITTED, OUTLINE, RANK, filtered, ordered, uncounted
 
 DEFINE = (
     """
@@ -379,4 +379,10 @@ class ContactStore:
     async def delete_book(self, book: str, kept: list[dict[str, Any]] | None = None) -> int:
         """Delete a book's contacts (`delete_all`); how many. With `kept`, they're added to it
         as they were."""
-        return await delete_all(self._run, "contact", "book", book, self.put_many, kept)
+        async with uncounted(self._run, [book]):
+            return await delete_all(self._run, "contact", "book", book, self.put_many, kept)
+
+    async def restore(self, rows: list[dict[str, Any]]) -> None:
+        """Records put back as they were deleted (an undone deletion)."""
+        async with uncounted(self._run, sorted({str(r.get("book") or "") for r in rows})):
+            await self.put_many(rows)

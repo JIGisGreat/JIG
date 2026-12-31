@@ -23,8 +23,52 @@ from .base import Cause, Invalid, OperationsBase
 BIG_TEXT = 256 * 1024
 
 
+# Records gone through on the loop between letting other requests in.
+YIELDED = 1000
+
+
 def _read(text: str) -> dict[str, icalendar.Calendar]:
     return ical.grouped(ical.parse(text))
+
+
+def _records(
+    given: dict[str, icalendar.Calendar],
+    had: dict[str, dict[str, Any]],
+    taken: set[str],
+    calendar: str,
+    by: dict[str, Any],
+    replace: bool,
+) -> list[tuple[str, str, icalendar.Calendar, Any]]:
+    """What each event read comes to, in order, worked out in a thread: `("new" | "changed",
+    uid, cal, (record, its row))`, `("big", uid, cal, size)` past `limits.MOST_EVENT`, or
+    `("broken", uid, cal, EventError)`; one unchanged is left out. A file's first problem ends
+    it (the import is refused); a subscribed calendar's are passed over, the rest taken in."""
+    out: list[tuple[str, str, icalendar.Calendar, Any]] = []
+    for uid, cal in given.items():
+        row = had.get(uid)
+        ics = ical.text_of(cal)
+        if (n := sizes.size(ics)) > limits.MOST_EVENT:
+            out.append(("big", uid, cal, n))
+            if not replace:
+                break
+            continue
+        if row is not None and row["ics"] == ics:
+            continue
+        try:
+            if row is None:
+                ref = CalendarFileOps._free_ref(uid, taken)
+                new = content(cal, ref, calendar, by=by, ics=ics)
+            else:
+                links, made_by = row.get("links"), row.get("by")
+                new = content(cal, row["ref"], calendar, links=links, by=made_by, ics=ics)
+        except EventError as e:
+            out.append(("broken", uid, cal, e))
+            if not replace:
+                break
+            continue
+        taken.add(new["ref"])
+        out.append(("new" if row is None else "changed", uid, cal, (new, row)))
+    return out
 
 
 class CalendarFileOps(OperationsBase):
@@ -41,6 +85,11 @@ class CalendarFileOps(OperationsBase):
                 n=Numbered(n),
                 most=Numbered(limits.MOST_EVENTS),
             )
+        # What's there is read before the text is, which takes a while: what's made, changed or
+        # deleted from here on is left as it is.
+        started = time.time()
+        with self._db():
+            had = {r["uid"]: r for r in await self.events.compared(c.id)}
         try:
             # Read in a thread, so a big file doesn't hold up the engine.
             big = len(text) >= BIG_TEXT
@@ -48,60 +97,88 @@ class CalendarFileOps(OperationsBase):
         except EventError as e:
             raise Invalid(str(e)) from e
         by = self._by(cause)
-        writes: list[dict[str, Any]] = []
-        added = changed = 0
         with self._db():
-            had = {r["uid"]: r for r in await self.events.of_calendar(c.id)}
             fresh = [uid for uid in given if uid not in had]
             taken = {r["ref"] for r in had.values()} | await self.events.existing(fresh)
-            for uid, cal in given.items():
-                row = had.get(uid)
-                ics = ical.text_of(cal)
-                if self._event_too_big(c, uid, cal, ics, replace):
-                    continue
-                try:
-                    if row is None:
-                        ref = self._free_ref(uid, taken)
-                        new = self._outgoing(c, content(cal, ref, c.id, by=by), None)
-                        if not c.read_only:
-                            new["history"] = [entry(time.time(), by, Message("Imported"))]
-                        added += 1
-                    elif row["ics"] != ics:
-                        new = content(
-                            cal, row["ref"], c.id, links=row.get("links"), by=row.get("by")
-                        )
-                        new = self._outgoing(c, new, row)
-                        new["created"] = row.get("created") or new["created"]
-                        new["history"] = row.get("history") or []
-                        if not c.read_only:
-                            change = entry(time.time(), by, Message("Changed by an import"))
-                            new["history"] = [change, *new["history"]][:HISTORY_KEPT]
-                        changed += 1
-                    else:
-                        continue
-                except EventError as e:
-                    why = Invalid("The event {uid} can't be read: {error}", uid=repr(uid), error=e)
-                    if not replace:
-                        raise why from e
-                    self.log.warning(str(why), source="jig")  # a feed: the rest still come
-                    continue
-                taken.add(new["ref"])
-                writes.append(new)
-            await self.events.put_many(writes)
+        # Each event's record worked out in a thread, so a big file doesn't hold up the engine.
+        made = await asyncio.to_thread(_records, given, had, taken, c.id, by, replace)
+        writes: list[dict[str, Any]] = []
+        added = changed = 0
+        for i, (kind, uid, cal, found) in enumerate(made):
+            if i % YIELDED == YIELDED - 1:
+                await asyncio.sleep(0)  # let other requests in between
+            if kind == "big":
+                self._event_too_big(c, uid, cal, found, replace)
+                continue
+            if kind == "broken":
+                why = Invalid("The event {uid} can't be read: {error}", uid=repr(uid), error=found)
+                if not replace:
+                    raise why from found
+                self.log.warning(str(why), source="jig")  # a feed: the rest still come
+                continue
+            new, row = found
+            if row is None:
+                new = self._outgoing(c, new, None)
+                if not c.read_only:
+                    new["history"] = [entry(time.time(), by, Message("Imported"))]
+                added += 1
+            else:
+                new = self._outgoing(c, new, row)
+                new["created"] = row.get("created") or new["created"]
+                new["history"] = row.get("history") or []
+                if not c.read_only:
+                    change = entry(time.time(), by, Message("Changed by an import"))
+                    new["history"] = [change, *new["history"]][:HISTORY_KEPT]
+                changed += 1
+            writes.append(new)
+        # One changed while the calendar was being read, a page at a time, has no stamp to match.
+        read = {
+            r["ref"]: was if (was := r.get("updated")) is None or was <= started else None
+            for r in had.values()
+        }
+        with self._db():
+            writes, doubled = await self._still_new(c.id, writes, read)
+            kept = await self.events.put_many(writes, read)
             gone = [r["ref"] for uid, r in had.items() if uid not in given] if replace else []
-            await self.events.delete_many(gone)
-        removed = len(gone)
+            stayed = await self.events.delete_many(gone, read)
+        added -= doubled
+        changed -= len(kept)
+        removed = len(gone) - len(stayed)
+        if left := doubled + len(kept) + len(stayed):
+            self.log.info(
+                f"Events in “{c.name}” made, changed or deleted while they were being taken in "
+                f"were left as they are: {left}",
+                source="jig",
+                calendar={"id": c.id, "name": c.name},
+            )
         if added or changed or removed:
             self._events_changed(c.id, cause, "imported")
         return {"added": added, "changed": changed, "removed": removed}
 
+    async def _still_new(
+        self, calendar: str, writes: list[dict[str, Any]], read: dict[str, Any]
+    ) -> tuple[list[dict[str, Any]], int]:
+        """The records to write, without the new ones whose UID the calendar has been given
+        since it was read, and how many those were. A new one whose id has been taken since
+        is given one of its own."""
+        new = [r for r in writes if r["ref"] not in read]
+        had = await self.events.uids_among(calendar, [r["uid"] for r in new])
+        taken = await self.events.existing([r["ref"] for r in new if r["uid"] not in had])
+        out: list[dict[str, Any]] = []
+        for r in writes:
+            if r["ref"] not in read:
+                if r["uid"] in had:
+                    continue
+                if r["ref"] in taken:
+                    r = {**r, "ref": uuid.uuid4().hex}
+            out.append(r)
+        return out, len(writes) - len(out)
+
     def _event_too_big(
-        self, c: Calendar, uid: str, cal: icalendar.Calendar, ics: str, replace: bool
-    ) -> bool:
-        """Whether an event is past `limits.MOST_EVENT`: a file's is refused, and a subscribed
+        self, c: Calendar, uid: str, cal: icalendar.Calendar, n: int, replace: bool
+    ) -> None:
+        """An event past `limits.MOST_EVENT`, `n` bytes: a file's is refused, and a subscribed
         calendar's left out, said in Info, the rest taken in."""
-        if (n := sizes.size(ics)) <= limits.MOST_EVENT:
-            return False
         name = str(ical.master(cal).get("summary") or "").strip() or uid
         size, most = sizes.megabytes(n), sizes.megabytes(limits.MOST_EVENT)
         if not replace:
@@ -117,7 +194,6 @@ class CalendarFileOps(OperationsBase):
             source="jig",
             calendar={"id": c.id, "name": c.name},
         )
-        return True
 
     @staticmethod
     def _free_ref(uid: str, taken: set[str]) -> str:
@@ -143,7 +219,8 @@ class CalendarFileOps(OperationsBase):
                 raise Invalid("give the file to import, or iCalendar text")
             found = self.file_info(path, cause)
             self._ics_not_too_big(found.get("size") or 0, found.get("name") or str(path))
-            text = self.read_text_file(path, cause=cause).text
+            # In a thread, as it's decoded: a big file would hold up the engine.
+            text = (await asyncio.to_thread(self.read_text_file, path, cause=cause)).text
         else:
             self._ics_not_too_big(sizes.size(text), "")
         counts = await self._take_in(c, text, cause)

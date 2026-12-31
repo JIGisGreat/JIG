@@ -12,12 +12,13 @@
     import CalendarMonth from '#lib/components/CalendarMonth.svelte';
     import Checkbox from '#lib/components/Checkbox.svelte';
     import Icon from '#lib/components/Icon.svelte';
+    import Spinner from '#lib/components/Spinner.svelte';
     import TextField from '#lib/components/TextField.svelte';
     import TreeArrow from '#lib/components/TreeArrow.svelte';
     import ProjectFilter from '#lib/app/ProjectFilter.svelte';
     import { iconColour } from '#lib/app/appearance.svelte.ts';
     import { listIcon, tasks } from '#lib/editors/tasks/tasks.svelte.ts';
-    import { addDays, calendarColour, updateCalendar, type CalendarInfo } from './calendar.svelte.ts';
+    import { addDays, calendarColour, calendars, updateCalendar, type CalendarInfo } from './calendar.svelte.ts';
     import { calendarContext, newCalendar } from './calendar-menus.ts';
     import type { CalendarView } from './calendar-view.svelte.ts';
 
@@ -89,9 +90,11 @@
 {/snippet}
 
 {#snippet calendar_row(c: CalendarInfo)}
+    <!-- A big calendar's deletion takes seconds: it's shown going, and left alone, until it's done. -->
+    {@const going = calendars.deleting.includes(c.id)}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="cp-row" data-calendar={c.id} oncontextmenu={(e) => calendarContext(cv, c, e)} ondblclick={() => (cv.renaming = c.id)}
-        data-tooltip={c.error ? (c.kind === 'account' ? tip('Couldn’t sync it last time: {error}', { error: errorText(c) }) : tip('Couldn’t fetch it last time: {error}', { error: errorText(c) })) : c.unsent ? tip('Deletions not yet sent to its server') : undefined}>
+    <div class="cp-row" class:is-deleting={going} aria-busy={going} data-calendar={c.id} oncontextmenu={(e) => (going ? e.preventDefault() : calendarContext(cv, c, e))} ondblclick={() => { if (!going) cv.renaming = c.id; }}
+        data-tooltip={going ? tip('Deleting…') : c.error ? (c.kind === 'account' ? tip('Couldn’t sync it last time: {error}', { error: errorText(c) }) : tip('Couldn’t fetch it last time: {error}', { error: errorText(c) })) : c.unsent ? tip('Deletions not yet sent to its server') : undefined}>
         {@render shown_box(c.id, c.name, calendarColour(c))}
         {#if c.icon}<Icon icon={c.icon} size="0.85rem" colour={calendarColour(c)} />{/if}
         {#if cv.renaming === c.id}
@@ -101,6 +104,7 @@
         {:else}
             <div class="cp-name" translate="no">{c.name}</div>
         {/if}
+        {#if going}<Spinner size="0.7rem" />{/if}
         {#if c.error}<Icon icon="lucide:triangle-alert" size="0.8rem" colour="var(--colour-feedback-warning)" />{/if}
         {#if c.kind === 'subscribed'}<Icon icon="lucide:rss" size="0.75rem" colour="var(--colour-text-tertiary)" />
         {:else if c.read_only}<Icon icon="lucide:lock" size="0.75rem" colour="var(--colour-text-tertiary)" />{/if}
@@ -184,6 +188,7 @@
     }
 
     .cp-row:hover { background: var(--colour-state-hover); }
+    .cp-row.is-deleting { opacity: 0.6; }
     .cp-row:focus-visible { box-shadow: var(--shadow-focus-ring); }
     .cp-section { margin-top: var(--space-xs); cursor: pointer; color: var(--colour-text-primary); }
     .cp-box { display: flex; }

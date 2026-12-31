@@ -13,6 +13,7 @@
     import { nodeLabel } from '#lib/graph/registry.svelte.ts';
     import Icon from '#lib/components/Icon.svelte';
     import ProgressBar from '#lib/components/ProgressBar.svelte';
+    import Spinner from '#lib/components/Spinner.svelte';
     import { approvals } from '#lib/editors/chat/chats.svelte.ts';
     import type { MenuButtonItem } from '#lib/components/MenuButton.svelte';
     import { openContextMenu } from './context-menu.svelte.ts';
@@ -125,6 +126,9 @@
             <!-- A note the window made without a toast (a refused link, a copy, a run that wouldn't
                  start), over a run's progress too for the few seconds it's shown. -->
             <div class="sb-text" class:sb-text--failed={statusNote.error}>{statusNote.text}</div>
+        {:else if history.working}
+            <!-- An undo or redo taking a while (a big calendar's deletion), until it's done. -->
+            <div class="sb-text sb-text--undo"><Spinner size="0.6rem" /> {history.working}</div>
         {:else if running}
             <div class="sb-text" data-tooltip={running.current?.message ?? undefined}>
                 {runName(running)}
@@ -154,7 +158,7 @@
             <div class="sb-queue" data-tooltip={tip('Runs waiting in the queue')}><Icon icon="lucide:list-ordered" size="1em" colour="currentColor" /> {t(['{n} queued', '{n} queued'], { n: waiting })}</div>
         {/if}
     </button>
-    <div class="sr-only" role="status">{statusNote.text || last_text}</div>
+    <div class="sr-only" role="status">{statusNote.text || history.working || last_text}</div>
 
     <div class="sb-right">
     {#if dictation.on}

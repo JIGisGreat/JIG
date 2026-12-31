@@ -164,3 +164,21 @@ def test_birthdays_are_read_for_the_days_asked(tmp_path):
         # Across a year's end, and a range of more than a year.
         assert born("2026-12-31", "2027-01-01") == [("New Year", "2027-01-01")]
         assert len(born("2026-01-01", "2027-12-31")) == 6
+
+
+def test_a_book_left_uncounted_is_counted_again_as_the_database_opens(tmp_path):
+    """A book whose deletion stopped part way (the engine stopped) has its counts made again
+    from its contacts the next time the database is opened, and is counted as before."""
+    with client(tmp_path) as c:
+        people = book(c)
+        contact(c, name="Ana", address_book=people["id"], groups=["Family"])
+        store = state(c).ops.contacts
+        assert c.portal is not None
+        c.portal.call(
+            store._run, "UPSERT type::record('contact_uncounted', $b)", {"b": people["id"]}
+        )
+        contact(c, name="Bo", address_book=people["id"], groups=["Family"])
+        store.forget_tables()
+        contact(c, name="Cy", address_book=people["id"])
+        got = c.get("/api/address-books").json()["address_books"][0]
+        assert (got["contacts"], got["groups"][0]["contacts"]) == (3, 2)
