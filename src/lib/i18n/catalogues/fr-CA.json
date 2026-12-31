@@ -6855,6 +6855,14 @@
 	"The Theme Editor": "L’Éditeur de thèmes",
 	"The Themes skill": "La compétence Themes",
 	"The Timeline": "La Ligne de temps",
+	"The undo or redo pressed after it wasn't done.": {
+		"one": "L'annulation ou le rétablissement demandé après n'a pas été fait.",
+		"other": "Les {n} annulations et rétablissements demandés après n'ont pas été faits."
+	},
+	"The undo or redo waiting wasn't done: a change was made meanwhile": {
+		"one": "L'annulation ou le rétablissement en attente n'a pas été fait : une modification a été faite entre-temps",
+		"other": "Les {n} annulations et rétablissements en attente n'ont pas été faits : une modification a été faite entre-temps"
+	},
 	"The Video Player is now the Media Player, and in full screen its controls fade away until the pointer moves. The Image Viewer’s tools run down a column, and Frame All fits the picture in the room the toolbar and sidebar leave. In the Document Viewer, Ctrl+Alt+Space goes full screen and leaves it again, and the 3D Viewer’s navigator orbits only while you drag it and snaps to an axis when you click it.": "Le Lecteur vidéo est maintenant le Lecteur multimédia, et en plein écran ses commandes s’estompent jusqu’à ce que le pointeur bouge. Les outils de la Visionneuse d’images descendent en colonne, et Tout cadrer ajuste l’image à la place que laissent la barre d’outils et la barre latérale. Dans la Visionneuse de documents, Ctrl+Alt+Espace passe en plein écran et en ressort, et le navigateur de la Visionneuse 3D ne fait orbiter que pendant que vous le glissez et s’aligne sur un axe quand vous cliquez dessus.",
 	"The Video Sequencer": "Le Séquenceur vidéo",
 	"The Video Sequencer has its own footer with the transport and Frame, so it plays a sequence without a Timeline beside it; View › Footer hides it. Click the upper half of a cross-dissolve to choose it: the sidebar’s Strip tab shows its Length and its frames before and after the cut to change, and X or Delete removes it. The Change Transitions node does the same in a workflow.": "Le Séquenceur vidéo a son propre pied de page avec le transport et Image, donc il lit une séquence sans Ligne de temps à côté; Affichage › Pied de page le masque. Cliquez sur la moitié haute d’un fondu enchaîné pour le choisir : l’onglet Bande de la barre latérale montre sa Longueur et ses images avant et après la coupe à changer, et X ou Suppr le retire. Le nœud Modifier les transitions fait de même dans un flux de travail.",
@@ -17205,6 +17213,7 @@
 		"one": "{n} type",
 		"other": "{n} types"
 	},
+	"{n} more waiting": "{n} de plus en attente",
 	"{n} Page of its own is drawn in it": {
 		"one": "{n} page propre est dessinée dedans",
 		"other": "{n} pages propres sont dessinées dedans"

@@ -136,3 +136,42 @@ test('M and Ctrl+H are a step each, and undoing them keeps the lines and links o
 	await expect.poll(gap).toBeLessThan(4);
 	await expect.poll(async () => (await caseNode.boundingBox())!.height).toBeCloseTo(size.height, 0);
 });
+
+test('Ctrl+Z pressed during a slow undo waits its turn: each undoes the step before, in order', async ({ page, request }) => {
+	const made: { id: string }[] = [];
+	for (const name of ['Turn A', 'Turn B', 'Turn C']) made.push(await (await request.post('/api/calendars', { data: { name } })).json());
+	await openLayout(page);
+	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
+	await page.getByRole('menuitem', { name: 'Calendar', exact: true }).click();
+	const area = page.getByRole('region', { name: 'Calendar', exact: true });
+	const rows = made.map((c) => page.locator(`[data-calendar="${c.id}"]`));
+	if (!(await rows[0].isVisible())) await page.getByRole('button', { name: 'Calendars', exact: true }).click();
+	for (const row of rows) {
+		await row.click({ button: 'right' });
+		await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+		const ask = page.getByRole('dialog');
+		if (await ask.isVisible().catch(() => false)) await ask.getByRole('button', { name: 'Delete', exact: true }).click();
+		await expect(row).toHaveCount(0);
+	}
+
+	// Undoing a deletion makes the calendar again; each answer is held a second.
+	const order: string[] = [];
+	await page.route('**/api/calendars', async (route) => {
+		if (route.request().method() !== 'POST') return route.continue();
+		order.push(route.request().postDataJSON().id);
+		await new Promise((r) => setTimeout(r, 1000));
+		await route.continue();
+	});
+	await area.hover({ position: { x: 8, y: 8 } });
+	for (let i = 0; i < 3; i++) await page.keyboard.press('Control+z');
+	await expect(page.locator('.sb-text', { hasText: 'Undoing Delete Calendar… · 2 more waiting' })).toBeVisible();
+	await expect(page.locator('.sb-text', { hasText: 'Undoing Delete Calendar… · 1 more waiting' })).toBeVisible();
+	await expect.poll(() => order, { timeout: 10_000 }).toEqual([made[2].id, made[1].id, made[0].id]);
+	for (const row of rows) await expect(row).toBeVisible();
+	await expect(page.locator('.sb-text', { hasText: 'Undoing' })).toHaveCount(0);
+	await page.unroute('**/api/calendars');
+	// The history is where three undos leave it: Redo redoes the first deletion.
+	await menu(page, 'Edit', /^Redo Delete Calendar\b/);
+	await expect(rows[0]).toHaveCount(0);
+	await expect(rows[1]).toBeVisible();
+});

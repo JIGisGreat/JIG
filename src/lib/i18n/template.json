@@ -37665,6 +37665,18 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"The undo or redo pressed after it wasn't done.": {
+		"plural": "The {n} undos and redos pressed after it weren't done.",
+		"used": [
+			"src/lib/app/undo.svelte.ts"
+		]
+	},
+	"The undo or redo waiting wasn't done: a change was made meanwhile": {
+		"plural": "The {n} undos and redos waiting weren't done: a change was made meanwhile",
+		"used": [
+			"src/lib/app/undo.svelte.ts"
+		]
+	},
 	"The user database, as SurrealQL": {
 		"used": [
 			"src/lib/editors/database/database-menus.ts"
@@ -96015,6 +96027,11 @@
 	"{n} more not shown: the graph draws at most {cap} records": {
 		"used": [
 			"src/lib/editors/database/GraphView.svelte"
+		]
+	},
+	"{n} more waiting": {
+		"used": [
+			"src/lib/app/undo.svelte.ts"
 		]
 	},
 	"{n} more: type to narrow the list": {

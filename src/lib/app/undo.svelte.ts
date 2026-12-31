@@ -12,6 +12,7 @@ import { rpt } from '#lib/i18n/i18n.svelte.ts';
 import { aboutAll, forgotten, kept } from './undo-kept.ts';
 import { playInteraction } from './sounds/player.ts';
 import { typing, UNTYPED } from './typing.ts';
+import { Turns } from './undo-turns.ts';
 
 export interface Step {
 	/** Shown in the history and when undone: "Move", "Rename Catalogue". */
@@ -52,9 +53,17 @@ class History {
 	at = $state(0);
 	/** A short note in the status bar after an undo or redo. */
 	message = $state<string | null>(null);
-	/** What an undo or redo that's taking a while is doing, for the status bar until it's done. */
-	working = $state<string | null>(null);
-	private busy = false;
+	/** The undo or redo that's taking a while, for the status bar until it's done. */
+	private doing = $state<{ back: boolean; step: string } | null>(null);
+	/** How many undos and redos wait behind the one running. */
+	private waiting = $state(0);
+	/** Undo, redo and jumps, one at a time in the order asked (`undo-turns.ts`). */
+	private turns = new Turns((n) => (this.waiting = n));
+	/** Whether a step is being undone or redone: a step pushed meanwhile is held till it's done. */
+	private applying = false;
+	private held: Step[] = [];
+	/** How many waiting were dropped for a change made meanwhile, said once the step's done. */
+	private dropped = 0;
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	/** The steps of the `together` call whose `run` is starting. */
 	private gathering: Step[] | null = null;
@@ -70,9 +79,19 @@ class History {
 		return this.gathering;
 	}
 
+	/** What the status bar says while an undo or redo takes a while: "Undoing Delete
+	    Calendar… · 2 more waiting". */
+	get working(): string | null {
+		if (!this.doing) return null;
+		const said = { step: this.doing.step };
+		const what = this.doing.back ? rpt('Undoing {step}…', said) : rpt('Redoing {step}…', said);
+		return this.waiting ? `${what} · ${rpt('{n} more waiting', { n: this.waiting })}` : what;
+	}
+
 	push(step: Step, into: Step[] | null = this.gathering): void {
 		// An open workflow's edits stay its own steps, which are forgotten with it.
 		if (into && !this.ended.has(into) && !step.workflow) return void into.push(step);
+		if (this.applying) return this.hold(step);
 		if (step.deletes) playInteraction('delete', 'delete');
 		this.steps = kept([...this.steps.slice(0, this.at), step]);
 		this.at = this.steps.length;
@@ -164,73 +183,96 @@ class History {
 		this.timer = setTimeout(() => (this.message = null), 3000);
 	}
 
+	/** A change made while a step is undone or redone: pushed once that's done, so it follows
+	    the step's place in the history rather than landing where Undo then moves from. The
+	    undos and redos still waiting are dropped, since the change was made on what they'd
+	    have undone. */
+	private hold(step: Step): void {
+		this.held.push(step);
+		this.dropped += this.turns.drop();
+	}
+
+	/** Undo or redo one step, and move to its place by the step itself: whatever was pushed or
+	    forgotten meanwhile, Undo goes on from the step undone. False when it failed. */
 	private async apply(step: Step, back: boolean): Promise<boolean> {
 		const said = { step: step.name };
-		const slow = setTimeout(() => (this.working = back ? rpt('Undoing {step}…', said) : rpt('Redoing {step}…', said)), SLOW);
+		// One after another taking a while each says so at once.
+		const show = () => (this.doing = { back, step: step.name });
+		const slow = setTimeout(show, this.doing ? 0 : SLOW);
+		this.applying = true;
+		let went = false;
 		try {
 			await (back ? step.undo() : step.redo());
+			went = true;
 		} catch (e) {
 			const values = { step: step.name, error: e instanceof Error ? e.message : String(e) };
-			report('warning', back ? rpt('Couldn\'t undo “{step}”: {error}', values) : rpt('Couldn\'t redo “{step}”: {error}', values));
-			return false;
+			let text = back ? rpt('Couldn\'t undo “{step}”: {error}', values) : rpt('Couldn\'t redo “{step}”: {error}', values);
+			const more = this.turns.count;
+			if (more) text += ' ' + rpt(['The undo or redo pressed after it wasn\'t done.', 'The {n} undos and redos pressed after it weren\'t done.'], { n: more });
+			report('warning', text);
 		} finally {
 			clearTimeout(slow);
-			this.working = null;
+			this.applying = false;
+			if (!went) this.doing = null;
 		}
-		const where = step.where?.();
-		if (where) this.say(back ? rpt('Undo {step} in “{where}”', { ...said, where }) : rpt('Redo {step} in “{where}”', { ...said, where }));
-		else this.say(back ? rpt('Undo {step}', said) : rpt('Redo {step}', said));
-		return true;
+		if (went) {
+			const i = this.steps.indexOf(step);
+			if (i >= 0) this.at = back ? i : i + 1;
+			playInteraction('undo', back ? 'undo' : 'redo');
+			this.tell(step, back ? 'undo' : 'redo');
+			const where = step.where?.();
+			if (where) this.say(back ? rpt('Undo {step} in “{where}”', { ...said, where }) : rpt('Redo {step} in “{where}”', { ...said, where }));
+			else this.say(back ? rpt('Undo {step}', said) : rpt('Redo {step}', said));
+		}
+		const held = this.held;
+		this.held = [];
+		for (const s of held) this.push(s, null);
+		const n = this.dropped;
+		this.dropped = 0;
+		if (n) this.say(rpt(['The undo or redo waiting wasn\'t done: a change was made meanwhile', 'The {n} undos and redos waiting weren\'t done: a change was made meanwhile'], { n }));
+		return went;
 	}
 
-	/** Undo and redo first wait for the engine writes under way, so a change whose step is
-	    pushed when its request answers isn't passed over (B65). */
-	async undo(): Promise<void> {
-		if (this.busy) return;
-		this.busy = true;
-		try {
-			await writesLanded();
-			if (this.at === 0) return;
-			const step = this.steps[this.at - 1];
-			if (await this.apply(step, true)) {
-				this.at--;
-				playInteraction('undo', 'undo');
-				this.tell(step, 'undo');
+	/** Undo or redo the step next to `at`; true when there's none. Each first waits for the
+	    engine writes under way, so a change whose step is pushed when its request answers isn't
+	    passed over (B65). */
+	private async once(back: boolean): Promise<boolean> {
+		await writesLanded();
+		if (back ? this.at === 0 : this.at >= this.steps.length) return true;
+		return this.apply(back ? this.steps[this.at - 1] : this.steps[this.at], back);
+	}
+
+	/** Undo the latest step; pressed while one runs, it waits its turn and undoes the step
+	    before (docs/editors/window/saving-and-undo.md#how-it-works). Resolves once it's done. */
+	undo(): Promise<void> {
+		return this.turn(() => this.once(true));
+	}
+
+	redo(): Promise<void> {
+		return this.turn(() => this.once(false));
+	}
+
+	/** Run `fn` in its turn; the status bar stops saying one's under way once none wait. */
+	private turn(fn: () => Promise<boolean>): Promise<void> {
+		return this.turns.add(async () => {
+			try {
+				return await fn();
+			} finally {
+				if (!this.turns.count) this.doing = null;
 			}
-		} finally {
-			this.busy = false;
-		}
+		});
 	}
 
-	async redo(): Promise<void> {
-		if (this.busy) return;
-		this.busy = true;
-		try {
-			await writesLanded();
-			if (this.at >= this.steps.length) return;
-			const step = this.steps[this.at];
-			if (await this.apply(step, false)) {
-				this.at++;
-				playInteraction('undo', 'redo');
-				this.tell(step, 'redo');
+	/** Undo or redo until `to` steps are applied (Undo History), as one turn. */
+	jump(to: number): Promise<void> {
+		return this.turn(async () => {
+			while (this.at !== to) {
+				const at = this.at;
+				if (!(await this.once(this.at > to))) return false;
+				if (this.at === at) return true;
 			}
-		} finally {
-			this.busy = false;
-		}
-	}
-
-	/** Undo or redo until `to` steps are applied (Undo History). */
-	async jump(to: number): Promise<void> {
-		while (this.at > to) {
-			const at = this.at;
-			await this.undo();
-			if (this.at === at) return;
-		}
-		while (this.at < to) {
-			const at = this.at;
-			await this.redo();
-			if (this.at === at) return;
-		}
+			return true;
+		});
 	}
 }
 
