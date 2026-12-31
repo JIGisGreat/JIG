@@ -171,6 +171,18 @@ export class EditorLayout extends EditorNodes {
 		if (out.length !== this.edges.length || out.some((e, i) => e !== this.edges[i])) this.edges = out;
 	}
 
+	/** The nodes as Svelte Flow is given them. What it writes back during a drag has `dragging`
+	    taken off: it draws a dragged node even out of view, before the others in view, so as a
+	    drag began and ended the out-of-view nodes a link keeps drawn changed places in its list
+	    and were moved in the page, every element in them styled again (29,000 for 1,000 nodes).
+	    G never set it; a drag is known by its handlers (`dragStart`, `dragStop`). */
+	get flowNodes(): GraphNode[] {
+		return this.nodes;
+	}
+	set flowNodes(v: GraphNode[]) {
+		this.nodes = v.some((n) => n.dragging) ? v.map((n) => (n.dragging ? { ...n, dragging: false } : n)) : v;
+	}
+
 	/** A drag started: dragging a frame moves everything in it. Nothing dragged (G put back),
 	    nothing moves. */
 	dragStart(dragged: GraphNode[]): void {

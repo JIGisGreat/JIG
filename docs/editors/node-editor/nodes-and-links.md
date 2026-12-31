@@ -48,10 +48,9 @@ A node can show what it gives: its streamed text (a Chat's reply as it's written
 
 **Only the nodes in view are drawn**, and their links (Svelte Flow's `onlyRenderVisibleElements`). So selecting every node of a big graph, hiding sockets on them or letting them go changes only what's on screen. With 481 nodes, Select All takes 47 ms instead of 160, and showing a workspace with them 0.7 s instead of 1.1.
 
-A node is drawn once when it comes onto the canvas, to measure it, so Home, frames and pushing nodes aside know every node's size. This has two costs:
+A node is drawn once when it comes onto the canvas, to measure it, so Home, frames and pushing nodes aside know every node's size. A node that changes size while out of view (Ctrl+H on a selection reaching past the edges) keeps its old size until it's back in view, and Home and a frame around it fit that.
 
-- A node that changes size while out of view (Ctrl+H on a selection reaching past the edges) keeps its old size until it's back in view, so Home and a frame around it fit that.
-- Nodes being dragged are always drawn, so dragging a selection reaching far out of view waits a moment at the start while they're drawn.
+A dragged node out of view is drawn only while one of its links is in view, as at any other time. Left to itself, Svelte Flow draws every node being dragged, in another order than the rest, so the nodes held by their links were moved in the page as a drag began and ended, and every element in them styled again: letting go of 1,000 nodes styled 29,000 elements in 570 ms while developing, and now 5,700 in 110 ms, its links drawn again.
 
 ## Links
 
