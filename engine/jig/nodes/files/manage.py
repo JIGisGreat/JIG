@@ -69,7 +69,8 @@ class MoveFile(Node):
 )
 class DeleteFile(Node):
     """Delete a file, or a folder: an empty one, or with Folder Contents one with everything in
-    it. It doesn't go to the system's trash. Outputs the path deleted."""
+    it. It goes to JIG's trash, kept 30 days and restored with Restore from Trash, unless
+    Permanently is on. Outputs the path deleted, and its Trash Item's id."""
 
     path = Input(str, subtype="file_path", description=f"The file or folder to delete. {RELATIVE}")
     contents = Input(
@@ -77,10 +78,24 @@ class DeleteFile(Node):
         name="Folder Contents",
         description="Delete a folder that isn't empty, with everything in it",
     )
+    permanently = Input(
+        bool,
+        description="Delete it for good rather than into JIG's trash, which can't be undone. "
+        "Something in the trash already, or holding it, can only be deleted so",
+    )
     deleted = Output(str, id="path", name="Path")
+    item = Output(
+        str,
+        name="Trash Item",
+        description="Its id in the trash, for Restore from Trash; empty when deleted for good",
+    )
 
-    def run(self, path: str, contents: bool) -> dict:
-        return {"path": str(self.ctx.ops.delete_file(path, contents, self.ctx.cause))}
+    def run(self, path: str, contents: bool, permanently: bool = False) -> dict:
+        ops, cause = self.ctx.ops, self.ctx.cause
+        if permanently:
+            return {"path": str(ops.delete_file(path, contents, cause, True)), "item": ""}
+        item = ops.trash_file(path, contents, cause)
+        return {"path": item["from"], "item": item["id"]}
 
 
 @node(

@@ -16,6 +16,9 @@ export interface DataChange {
 		| 'environment'
 		| 'workspaces'
 		| 'files'
+		/** JIG's trash, put into, restored from, deleted from or emptied
+		    (docs/editors/file-browser/trash.md). */
+		| 'trash'
 		| 'terminals'
 		| 'automations'
 		| 'tasks'

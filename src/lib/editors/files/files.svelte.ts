@@ -112,8 +112,9 @@ export async function makeFolder(path: string): Promise<string> {
 	return (await api<{ path: string }>('/api/files/folder', { method: 'POST', body: JSON.stringify({ path }) })).path;
 }
 
-export async function deleteFile(path: string, contents: boolean): Promise<void> {
-	await api(`/api/files?${q({ path, contents })}`, { method: 'DELETE' });
+/** Into JIG's trash, or with `permanently` for good (docs/editors/file-browser/trash.md). */
+export async function deleteFile(path: string, contents: boolean, permanently = false): Promise<void> {
+	await api(`/api/files?${q({ path, contents, permanently })}`, { method: 'DELETE' });
 }
 
 // Archives and encryption (docs/editors/file-browser/nodes.md#archives-and-encryption). Each writes

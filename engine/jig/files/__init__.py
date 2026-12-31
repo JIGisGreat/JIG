@@ -56,6 +56,7 @@ from .reading import (
     read_text,
 )
 from .refused import Taken, TooLong, no_nul
+from .trash import OnlyForGood
 from .types import EVERY_TYPE, names_every_type, parse_types
 from .watching import Heard, Place, Watching
 from .writing import (
@@ -91,6 +92,7 @@ __all__ = [
     "REPLACE",
     "SHOW",
     "SNIFF_BYTES",
+    "OnlyForGood",
     "Taken",
     "TooLong",
     "no_nul",

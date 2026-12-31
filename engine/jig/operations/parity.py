@@ -562,6 +562,16 @@ PARITY: tuple[Capability, ...] = (
         ("file.copy", "file.move", "file.delete", "file.make_folder"),
     ),
     Capability(
+        "The trash: list it, restore from it, delete from it for good, empty it",
+        (
+            "GET /api/files/trash",
+            "POST /api/files/trash/restore",
+            "POST /api/files/trash/delete",
+            "DELETE /api/files/trash",
+        ),
+        ("file.list_trash", "file.restore", "file.delete_from_trash", "file.empty_trash"),
+    ),
+    Capability(
         "Compress and extract archives, encrypt and decrypt files",
         (
             "POST /api/files/compress",

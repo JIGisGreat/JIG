@@ -2135,6 +2135,11 @@
 			"src/lib/editors/theme/GalleryMenus.svelte"
 		]
 	},
+	"A trash for files": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A trusted signer: nothing in it changed since they signed it.": {
 		"used": [
 			"src/lib/app/SignatureLine.svelte"
@@ -9262,6 +9267,11 @@
 			"src/lib/app/sharing.svelte.ts"
 		]
 	},
+	"Couldn't delete it for good: {error}": {
+		"used": [
+			"src/lib/editors/files/trash.svelte.ts"
+		]
+	},
 	"Couldn't delete the SSH key “{name}”: {error}": {
 		"used": [
 			"src/lib/editors/preferences/SshKeyLine.svelte"
@@ -9306,6 +9316,11 @@
 	"Couldn't edit {name} as Markdown: {error}": {
 		"used": [
 			"src/lib/editors/document/edit-markdown.svelte.ts"
+		]
+	},
+	"Couldn't empty the trash: {error}": {
+		"used": [
+			"src/lib/editors/files/trash.svelte.ts"
 		]
 	},
 	"Couldn't encrypt {name}: {error}": {
@@ -9371,6 +9386,11 @@
 	"Couldn't list the assets: {error}": {
 		"used": [
 			"src/lib/app/ShareDialog.svelte"
+		]
+	},
+	"Couldn't list the trash: {error}": {
+		"used": [
+			"src/lib/editors/files/trash.svelte.ts"
 		]
 	},
 	"Couldn't list them: {error}": {
@@ -9598,6 +9618,11 @@
 	"Couldn't restore “{name}”: {error}": {
 		"used": [
 			"src/lib/app/defaults.ts"
+		]
+	},
+	"Couldn't restore: {error}": {
+		"used": [
+			"src/lib/editors/files/trash.svelte.ts"
 		]
 	},
 	"Couldn't rotate the SSH key “{name}”: {error}": {
@@ -10345,7 +10370,6 @@
 			"src/lib/editors/database/DatabaseEditor.svelte",
 			"src/lib/editors/database/DbTablesPanel.svelte",
 			"src/lib/editors/database/database-menus.ts",
-			"src/lib/editors/files/FileBrowser.svelte",
 			"src/lib/editors/files/file-menus.ts",
 			"src/lib/editors/layout/component-menu.ts",
 			"src/lib/editors/layout/layout-menu.ts",
@@ -10602,6 +10626,14 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Delete Permanently": {
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte",
+			"src/lib/editors/files/TrashList.svelte",
+			"src/lib/editors/files/file-menus.ts",
+			"src/lib/editors/files/trash-view.svelte.ts"
+		]
+	},
 	"Delete Picture": {
 		"used": [
 			"src/lib/app/canvas/notes.svelte.ts"
@@ -10760,6 +10792,11 @@
 	"Delete a tag": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Delete everything in the trash for good": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
 		]
 	},
 	"Delete everything you've made and keep only what JIG ships, as on a first start: workflows, agents, skills, prompts, dashboards, layouts, automations, tasks, chats, every database table, catalogues, saved workspaces, the window's layout and the Preferences kept with it. The log is kept.": {
@@ -11124,11 +11161,18 @@
 			"src/lib/editors/chat/ChatList.svelte"
 		]
 	},
+	"Delete {n} item permanently?": {
+		"plural": "Delete {n} items permanently?",
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte",
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
 	"Delete {n} item?": {
 		"plural": "Delete {n} items?",
 		"used": [
 			"src/lib/app/wall/wall-undo.svelte.ts",
-			"src/lib/editors/files/FileBrowser.svelte"
+			"src/lib/editors/files/DeleteDialog.svelte"
 		]
 	},
 	"Delete {n} message for good?": {
@@ -11172,6 +11216,12 @@
 			"src/lib/editors/tasks/StatusesDialog.svelte"
 		]
 	},
+	"Delete “{name}” permanently?": {
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte",
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
 	"Delete “{name}”, the dashboard Home shows?": {
 		"used": [
 			"src/lib/editors/dashboard/dashboard-home.svelte.ts"
@@ -11182,7 +11232,7 @@
 			"src/lib/app/wall/wall-undo.svelte.ts",
 			"src/lib/editors/chat/ChatHeader.svelte",
 			"src/lib/editors/chat/ChatList.svelte",
-			"src/lib/editors/files/FileBrowser.svelte",
+			"src/lib/editors/files/DeleteDialog.svelte",
 			"src/lib/editors/preferences/ModelDetails.svelte",
 			"src/lib/editors/preferences/SshKeyLine.svelte",
 			"src/lib/editors/sites/sites-asks.ts",
@@ -11192,12 +11242,8 @@
 	"Deleted": {
 		"used": [
 			"src/lib/editors/automations/FileTriggerFields.svelte",
+			"src/lib/editors/files/TrashList.svelte",
 			"src/lib/editors/preferences/DefaultsPage.svelte"
-		]
-	},
-	"Deleted files don't go to the trash, and this can't be undone.": {
-		"used": [
-			"src/lib/editors/files/FileBrowser.svelte"
 		]
 	},
 	"Deleted from the Trash, it's gone from its server too. This can't be undone.": {
@@ -11230,6 +11276,11 @@
 	"Deleting": {
 		"used": [
 			"src/lib/app/sounds/words.ts"
+		]
+	},
+	"Deleting a file or folder in the File Browser, or with Delete File or Folder, moves it into JIG’s own trash, shown under Places. It’s kept there 30 days, where Restore puts it back where it was, and then deleted for good. Shift+Delete, Delete Permanently or the node’s Permanently skip the trash, and Empty Trash empties it. Nodes can list, restore and delete what’s in it too.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"Deleting a template, a theme or a published Page’s layout that a site uses asks first, naming the site, and takes it out of the site in the same step: the site falls back to no template or no theme, and the page is unpublished. Undo puts it all back.": {
@@ -12940,6 +12991,8 @@
 	},
 	"Empty Trash": {
 		"used": [
+			"src/lib/editors/files/TrashList.svelte",
+			"src/lib/editors/files/trash-view.svelte.ts",
 			"src/lib/editors/mail/mail-menus.ts",
 			"src/lib/editors/mail/mail-view.svelte.ts"
 		]
@@ -12964,6 +13017,11 @@
 	"Empty the files folder": {
 		"used": [
 			"src/lib/editors/preferences/DefaultsPage.svelte"
+		]
+	},
+	"Empty the trash?": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
 		]
 	},
 	"Empty until there are chats": {
@@ -13549,10 +13607,16 @@
 			"src/lib/editors/sequencer/sequencer-menus.ts"
 		]
 	},
-	"Everything inside goes too: {n} item. Deleted files don't go to the trash, and this can't be undone.": {
-		"plural": "Everything inside goes too: {n} items. Deleted files don't go to the trash, and this can't be undone.",
+	"Everything inside goes too: {n} item. It all goes to the trash, kept {days} days, where you can restore it.": {
+		"plural": "Everything inside goes too: {n} items. It all goes to the trash, kept {days} days, where you can restore it.",
 		"used": [
-			"src/lib/editors/files/FileBrowser.svelte"
+			"src/lib/editors/files/DeleteDialog.svelte"
+		]
+	},
+	"Everything inside goes too: {n} item. Nothing goes to the trash, and this can't be undone.": {
+		"plural": "Everything inside goes too: {n} items. Nothing goes to the trash, and this can't be undone.",
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte"
 		]
 	},
 	"Everything it published is deleted, and that can’t be undone. Its Pages and templates stay in the library as layouts, Pages of no site, open where they’re open; its posts and submissions stay in their tables.": {
@@ -17206,6 +17270,12 @@
 			"src/lib/editors/dashboard/PlacementWires.svelte"
 		]
 	},
+	"It doesn't go to the trash, and this can't be undone.": {
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte",
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
 	"It failed": {
 		"used": [
 			"src/lib/editors/dashboard/runs.svelte.ts"
@@ -17224,6 +17294,12 @@
 	"It flows in the page’s column, under what has a place. Drag it on the page, or place it.": {
 		"used": [
 			"src/lib/editors/layout/PlaceSection.svelte"
+		]
+	},
+	"It goes to the trash, kept {days} days, where you can restore it.": {
+		"plural": "They go to the trash, kept {days} days, where you can restore them.",
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte"
 		]
 	},
 	"It has changes the Layout Editor hasn’t saved: publishing saves them first": {
@@ -19590,6 +19666,7 @@
 			"src/lib/editors/docs/DocHeadings.svelte",
 			"src/lib/editors/docs/DocTab.svelte",
 			"src/lib/editors/document/DocumentViewer.svelte",
+			"src/lib/editors/files/TrashList.svelte",
 			"src/lib/editors/info/RunActivity.svelte",
 			"src/lib/editors/layout/WidgetView.svelte",
 			"src/lib/editors/layout/nesting.ts",
@@ -21301,6 +21378,11 @@
 			"src/lib/graph/canvas/node-menu.ts"
 		]
 	},
+	"Move to Trash": {
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte"
+		]
+	},
 	"Move to Window": {
 		"used": [
 			"src/lib/app/EditorPopup.svelte"
@@ -21367,6 +21449,12 @@
 	"Moved to the new workflow “{name}”, and linked here": {
 		"used": [
 			"src/lib/graph/workflow/move-group.svelte.ts"
+		]
+	},
+	"Moved {n} item to the trash.": {
+		"plural": "Moved {n} items to the trash.",
+		"used": [
+			"src/lib/editors/files/file-ops.ts"
 		]
 	},
 	"Move…": {
@@ -24345,6 +24433,7 @@
 			"src/lib/editors/assets/ResourceManager.svelte",
 			"src/lib/editors/containers/ItemRows.svelte",
 			"src/lib/editors/files/FileBrowser.svelte",
+			"src/lib/editors/files/TrashList.svelte",
 			"src/lib/editors/info/ActivityLog.svelte",
 			"src/lib/editors/info/ContainerLog.svelte",
 			"src/lib/editors/sites/SiteRows.svelte",
@@ -25850,6 +25939,11 @@
 	"Original": {
 		"used": [
 			"src/lib/app/top-menus.svelte.ts"
+		]
+	},
+	"Original Folder": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
 		]
 	},
 	"Orthographic": {
@@ -27941,6 +28035,11 @@
 	"Put this default workflow back as JIG ships it": {
 		"used": [
 			"src/lib/app/top-menus.svelte.ts"
+		]
+	},
+	"Put what’s selected back where it was": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
 		]
 	},
 	"Python": {
@@ -30037,6 +30136,8 @@
 	},
 	"Restore": {
 		"used": [
+			"src/lib/editors/files/TrashList.svelte",
+			"src/lib/editors/files/trash-view.svelte.ts",
 			"src/lib/editors/preferences/DefaultsPage.svelte"
 		]
 	},
@@ -30058,6 +30159,12 @@
 	"Restore shipped assets?": {
 		"used": [
 			"src/lib/editors/preferences/DefaultsPage.svelte"
+		]
+	},
+	"Restored {n} item.": {
+		"plural": "Restored {n} items.",
+		"used": [
+			"src/lib/editors/files/trash.svelte.ts"
 		]
 	},
 	"Restoring faces": {
@@ -33000,6 +33107,11 @@
 			"src/lib/editors/calendar/ScheduleList.svelte"
 		]
 	},
+	"Show Original Folder": {
+		"used": [
+			"src/lib/editors/files/trash-view.svelte.ts"
+		]
+	},
 	"Show Pictures": {
 		"used": [
 			"src/lib/editors/mail/MessageView.svelte",
@@ -33971,6 +34083,7 @@
 			"src/lib/editors/containers/container-words.ts",
 			"src/lib/editors/document/DocSidebar.svelte",
 			"src/lib/editors/files/FileSidebar.svelte",
+			"src/lib/editors/files/TrashList.svelte",
 			"src/lib/editors/files/browser.svelte.ts",
 			"src/lib/editors/image/ImageSidebar.svelte",
 			"src/lib/editors/layout/LayoutPanel.svelte",
@@ -37690,6 +37803,11 @@
 			"src/lib/app/interface.svelte.ts"
 		]
 	},
+	"The trash is empty.": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
 	"The tray": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -37894,6 +38012,12 @@
 	"The {kind} “{name}” runs {uses}, which was imported: it {done}.": {
 		"used": [
 			"src/lib/app/sharing.svelte.ts"
+		]
+	},
+	"The {n} item in the trash is deleted for good. This can’t be undone.": {
+		"plural": "The {n} items in the trash are deleted for good. This can’t be undone.",
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
 		]
 	},
 	"Their Post Type’s": {
@@ -39113,6 +39237,13 @@
 	"Transportation": {
 		"used": [
 			"src/lib/components/icon-tabs.ts"
+		]
+	},
+	"Trash": {
+		"used": [
+			"src/lib/editors/files/FileBrowser.svelte",
+			"src/lib/editors/files/PlacesPanel.svelte",
+			"src/lib/editors/files/TrashList.svelte"
 		]
 	},
 	"Travel": {
@@ -41068,6 +41199,16 @@
 	"What will use it": {
 		"used": [
 			"src/lib/editors/preferences/TokensSection.svelte"
+		]
+	},
+	"What you delete in JIG is kept here for {days} days, then deleted for good.": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
+	"What you delete in JIG, kept for a while": {
+		"used": [
+			"src/lib/editors/files/PlacesPanel.svelte"
 		]
 	},
 	"What you make with JIG, and what you have your agents do, is yours and your responsibility.": {
@@ -45858,6 +45999,11 @@
 	"engine\u0004Nothing imported is an earlier version of the package {id}: import it": {
 		"used": [
 			"engine/jig/operations/updates.py"
+		]
+	},
+	"engine\u0004Nothing in the trash has the id {id}": {
+		"used": [
+			"engine/jig/operations/trash.py"
 		]
 	},
 	"engine\u0004Nothing is published at {address} in “{site}”": {
@@ -54761,6 +54907,11 @@
 			"engine/jig/operations/outgoing.py"
 		]
 	},
+	"engine\u0004“{name}” holds JIG's trash, so it can only be deleted for good": {
+		"used": [
+			"engine/jig/operations/trash.py"
+		]
+	},
 	"engine\u0004“{name}” is a collection: its project's settings are used": {
 		"used": [
 			"engine/jig/operations/project_settings.py"
@@ -54791,6 +54942,11 @@
 			"engine/jig/operations/themes.py"
 		]
 	},
+	"engine\u0004“{name}” is in JIG's trash already, so it can only be deleted for good": {
+		"used": [
+			"engine/jig/operations/trash.py"
+		]
+	},
 	"engine\u0004“{name}” is kept on its account's server, which lets it only be read: its tasks can be given assignees, links and workflows in JIG, but not changed": {
 		"used": [
 			"engine/jig/operations/task_sync.py"
@@ -54806,6 +54962,11 @@
 	"engine\u0004“{name}” is linked from another workflow: make it local first.": {
 		"used": [
 			"engine/jig/operations/workflows.py"
+		]
+	},
+	"engine\u0004“{name}” is on another disk than JIG's trash and over 1 GB, too big to copy into it, so it can only be deleted for good": {
+		"used": [
+			"engine/jig/operations/trash.py"
 		]
 	},
 	"engine\u0004“{name}” is open with unsaved changes, so it wasn't changed. Ask the user to save or close it first, then try again.": {
@@ -56151,6 +56312,7 @@
 	"key\u0004Delete": {
 		"used": [
 			"src/lib/app/canvas/menus.ts",
+			"src/lib/editors/files/trash-view.svelte.ts",
 			"src/lib/editors/spreadsheet/sheet-menus.ts"
 		]
 	},
@@ -57028,6 +57190,11 @@
 			"src/lib/editors/layout/component-menu.ts",
 			"src/lib/graph/NodeHeader.svelte",
 			"src/lib/graph/canvas/node-menu.ts"
+		]
+	},
+	"key\u0004Shift+Delete": {
+		"used": [
+			"src/lib/editors/files/file-menus.ts"
 		]
 	},
 	"key\u0004Shift+Enter": {
@@ -60896,6 +61063,12 @@
 			"node:core.group"
 		]
 	},
+	"node\u0004An item's id in the trash, from List Trash's Items or Delete File or Folder's Trash Item": {
+		"used": [
+			"node:file.delete_from_trash",
+			"node:file.restore"
+		]
+	},
 	"node\u0004An object of the fields to fill, their names from Read PDF Form": {
 		"used": [
 			"node:document.fill_pdf_form"
@@ -64722,6 +64895,8 @@
 			"node:document.delete_rows",
 			"node:document.insert_rows",
 			"node:document.split_pdf",
+			"node:file.empty_trash",
+			"node:file.list_trash",
 			"node:file.load_folder",
 			"node:fonts.list",
 			"node:geometry.mesh_line",
@@ -65693,7 +65868,7 @@
 			"node:dashboards.delete"
 		]
 	},
-	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit. It doesn't go to the system's trash. Outputs the path deleted.": {
+	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit. It goes to JIG's trash, kept 30 days and restored with Restore from Trash, unless\nPermanently is on. Outputs the path deleted, and its Trash Item's id.": {
 		"used": [
 			"node:file.delete"
 		]
@@ -65820,6 +65995,11 @@
 			"node:library.delete_image"
 		]
 	},
+	"node\u0004Delete an item in JIG's trash for good, which can't be undone. Outputs its id.": {
+		"used": [
+			"node:file.delete_from_trash"
+		]
+	},
 	"node\u0004Delete every dangling image: untagged, and used by no container.": {
 		"used": [
 			"node:system.prune_container_images"
@@ -65828,6 +66008,21 @@
 	"node\u0004Delete every volume no container uses, and its data: on Docker 23 and newer only\nanonymous ones, unless Named Too.": {
 		"used": [
 			"node:system.prune_container_volumes"
+		]
+	},
+	"node\u0004Delete everything in JIG's trash for good, which can't be undone. Outputs how many items\nwent.": {
+		"used": [
+			"node:file.empty_trash"
+		]
+	},
+	"node\u0004Delete from Trash": {
+		"used": [
+			"node:file.delete_from_trash"
+		]
+	},
+	"node\u0004Delete it for good rather than into JIG's trash, which can't be undone. Something in the trash already, or holding it, can only be deleted so": {
+		"used": [
+			"node:file.delete"
 		]
 	},
 	"node\u0004Delete its anonymous volumes and their data too": {
@@ -65921,6 +66116,11 @@
 	"node\u0004Deletes a file": {
 		"used": [
 			"node:file.delete"
+		]
+	},
+	"node\u0004Deletes a file for good": {
+		"used": [
+			"node:file.delete_from_trash"
 		]
 	},
 	"node\u0004Deletes a font": {
@@ -66056,6 +66256,11 @@
 	"node\u0004Deletes edges between records": {
 		"used": [
 			"node:database.unrelate"
+		]
+	},
+	"node\u0004Deletes files for good": {
+		"used": [
+			"node:file.empty_trash"
 		]
 	},
 	"node\u0004Deletes mail": {
@@ -66899,6 +67104,11 @@
 			"node:geometry.info"
 		]
 	},
+	"node\u0004Each item: id, name, from, folder, deleted, kind, size": {
+		"used": [
+			"node:file.list_trash"
+		]
+	},
 	"node\u0004Each mail account's folders, or one account's: each one's id (its path on the server),\naccount, name, path (as read), role (inbox, drafts, sent, archive, junk, trash, or none),\nwhether it's synced, how many messages and unread the index has, its last sync and\nerror.": {
 		"used": [
 			"node:communication.list_folders"
@@ -67138,6 +67348,11 @@
 	"node\u0004Empty Latent": {
 		"used": [
 			"node:image.empty_latent"
+		]
+	},
+	"node\u0004Empty Trash": {
+		"used": [
+			"node:file.empty_trash"
 		]
 	},
 	"node\u0004Empty Video Latent": {
@@ -68094,14 +68309,18 @@
 			"node:file.copy",
 			"node:file.decrypt",
 			"node:file.delete",
+			"node:file.delete_from_trash",
+			"node:file.empty_trash",
 			"node:file.encrypt",
 			"node:file.extract",
 			"node:file.hash",
 			"node:file.info",
+			"node:file.list_trash",
 			"node:file.load",
 			"node:file.load_folder",
 			"node:file.make_folder",
 			"node:file.move",
+			"node:file.restore",
 			"node:file.save_json",
 			"node:file.save_text",
 			"node:fonts.remove_file",
@@ -70715,6 +70934,16 @@
 			"node:data.list_length"
 		]
 	},
+	"node\u0004How many items are in the trash": {
+		"used": [
+			"node:file.list_trash"
+		]
+	},
+	"node\u0004How many items were deleted": {
+		"used": [
+			"node:file.empty_trash"
+		]
+	},
 	"node\u0004How many lines or items were kept": {
 		"used": [
 			"node:text.filter_regex"
@@ -72676,6 +72905,8 @@
 	},
 	"node\u0004Item": {
 		"used": [
+			"node:file.delete_from_trash",
+			"node:file.restore",
 			"node:logic.first_non_empty",
 			"node:logic.index_switch",
 			"node:logic.menu_switch",
@@ -72689,6 +72920,7 @@
 	"node\u0004Items": {
 		"used": [
 			"node:communication.agenda",
+			"node:file.list_trash",
 			"node:layouts.render",
 			"node:logic.first_non_empty",
 			"node:logic.index_switch",
@@ -72952,6 +73184,11 @@
 			"node:system.resume_container",
 			"node:system.start_container",
 			"node:system.stop_container"
+		]
+	},
+	"node\u0004Its id in the trash, for Restore from Trash; empty when deleted for good": {
+		"used": [
+			"node:file.delete"
 		]
 	},
 	"node\u0004Its id, for a Connection input; empty for none": {
@@ -74652,6 +74889,11 @@
 	"node\u0004List Themes": {
 		"used": [
 			"node:themes.list"
+		]
+	},
+	"node\u0004List Trash": {
+		"used": [
+			"node:file.list_trash"
 		]
 	},
 	"node\u0004List Trusted Signers": {
@@ -78287,6 +78529,7 @@
 			"node:file.load_folder",
 			"node:file.make_folder",
 			"node:file.move",
+			"node:file.restore",
 			"node:file.save_json",
 			"node:file.save_text",
 			"node:fonts.add",
@@ -78405,6 +78648,11 @@
 		"used": [
 			"node:material.unifiednoise2d",
 			"node:material.unifiednoise3d"
+		]
+	},
+	"node\u0004Permanently": {
+		"used": [
+			"node:file.delete"
 		]
 	},
 	"node\u0004Permissions": {
@@ -79273,6 +79521,11 @@
 	"node\u0004Put a waiting run at the front of the queue, once, as the queue's Run Next does\n(docs/graph/execution/run-queue.md#run-priority). Outputs the run's id and whether it was\nwaiting.": {
 		"used": [
 			"node:system.run_next"
+		]
+	},
+	"node\u0004Put an item in JIG's trash back where it came from, making the folders it was in. If\nsomething has its name there now, both are kept, the restored one numbered (notes.001.txt).\nOutputs where it went.": {
+		"used": [
+			"node:file.restore"
 		]
 	},
 	"node\u0004Put contacts back as they were before Delete Contacts or Move Contacts: their vCards, in\ntheir address books. Outputs how many changed.": {
@@ -80706,6 +80959,16 @@
 	"node\u0004Restore Faces": {
 		"used": [
 			"node:image.restore_faces"
+		]
+	},
+	"node\u0004Restore from Trash": {
+		"used": [
+			"node:file.restore"
+		]
+	},
+	"node\u0004Restores a file": {
+		"used": [
+			"node:file.restore"
 		]
 	},
 	"node\u0004Result": {
@@ -89997,6 +90260,11 @@
 			"node:agents.change_mcp_server"
 		]
 	},
+	"node\u0004Trash Item": {
+		"used": [
+			"node:file.delete"
+		]
+	},
 	"node\u0004Treemap": {
 		"used": [
 			"node:data.chart"
@@ -92550,6 +92818,11 @@
 	"node\u0004What's found: points, edges or faces": {
 		"used": [
 			"node:geometry.geometry_proximity"
+		]
+	},
+	"node\u0004What's in JIG's trash, the latest deleted first: each item's id, name, where it came from\n(from, and its folder), when it was deleted, its kind (file, folder or link) and size. Items\nare kept 30 days, then deleted for good.": {
+		"used": [
+			"node:file.list_trash"
 		]
 	},
 	"node\u0004What's in a folder: its path, the paths and names of its contents, and metadata. Filter by\nkind, by file type (extensions such as `md, txt`), and hidden files; Recursive lists\neverything below too. Limit lists the first so many (1000 unless set; 0 for all), and Total\nand Truncated say how many there are and whether some were left out.": {
@@ -95991,6 +96264,7 @@
 		"used": [
 			"src/lib/editors/assets/CollectionFolders.svelte",
 			"src/lib/editors/calendar/calendar-menus.ts",
+			"src/lib/editors/files/TrashList.svelte",
 			"src/lib/editors/files/file-ops.ts",
 			"src/lib/graph/preview-summary.ts"
 		]
@@ -96959,6 +97233,11 @@
 	"{why}. It can’t update what the version imported brought.": {
 		"used": [
 			"src/lib/app/ImportUpdate.svelte"
+		]
+	},
+	"{why}. This can't be undone.": {
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte"
 		]
 	},
 	"{why}. Undo its delete, or remove it in Edit mode.": {

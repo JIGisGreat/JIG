@@ -20,7 +20,8 @@ The File Browser and its previews talk to the engine through these endpoints. Th
 | `GET /api/geometry/thumbnail?path=&size=`, `PUT /api/geometry/thumbnail?path=&size=` | A 3D file's [thumbnail](previews.md#3d-files) `size` pixels (16 to 1,024) square, as a PNG the editor drew and the engine kept for the file as it is, or a 204 when it isn't drawn yet; keep one (the body, a PNG of at most 4 MB) |
 | `POST /api/speech/note?folder=` | Save the body, a recording, as a [voice note](previews.md#voice-notes) in `folder` (the files folder when empty): `{sound, transcript, text}` |
 | `POST /api/files/copy`, `POST /api/files/move` | `{path, folder, name, overwrite}` |
-| `POST /api/files/folder`, `DELETE /api/files?path=&contents=` | Make a folder; delete |
+| `POST /api/files/folder`, `DELETE /api/files?path=&contents=&permanently=` | Make a folder; delete: into JIG's trash, giving `{path, trash}` (the item), or with `permanently` for good. What can only be deleted for good is a 409 with the code `confirm` ([trash.md](trash.md#into-the-trash)) |
+| `GET /api/files/trash`, `POST /api/files/trash/restore`, `POST /api/files/trash/delete`, `DELETE /api/files/trash` | The trash: `{items, kept_days}`; restore `{ids}`, giving `{paths}`; delete `{ids}` for good; empty it ([trash.md](trash.md#operations-and-nodes)) |
 | `POST /api/files/compress`, `/extract`, `/encrypt`, `/decrypt` | Compress `{path, more, format, folder, name, overwrite}` (`more`, more paths for the same archive), the others `{path, passphrase, folder, name, overwrite}`, as the nodes take them (Extract has no `name`, and only Encrypt and Decrypt read `passphrase`); each gives `{path}`, Extract `contents` too. A taken name is a 409 with the code `taken` and its `path`, a wrong passphrase a 400 with `wrong_passphrase` |
 
 Uploading has no node: it brings bytes from the user's computer, which a run doesn't have; Copy File or Folder brings in files already on disk.

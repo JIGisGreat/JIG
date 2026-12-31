@@ -26,6 +26,7 @@ import { isPicturePath, openImage } from '../image/image-space.svelte.ts';
 import { isMediaPath, openVideo } from '../video/video-space.svelte.ts';
 import { isSequencePath, openSequence } from '../sequencer/sequencer-space.svelte.ts';
 import { isPdf } from './pdf-view.ts';
+import { TrashView } from './trash-view.svelte.ts';
 import { isGeometryPath, openViewable } from '../view3d/view3d-space.svelte.ts';
 
 export type Sort = 'name' | 'modified' | 'size' | 'type';
@@ -54,6 +55,8 @@ export interface FileSpace extends Record<string, unknown> {
 	column_widths?: Partial<Record<Column, number>>;
 	/** The folders open in the Tree display. */
 	open?:    string[];
+	/** Showing JIG's trash rather than the folder (`trash-view.svelte.ts`). */
+	trash?:   boolean;
 }
 
 export type Row = { entry: FileEntry; depth: number };
@@ -133,8 +136,9 @@ export class Browser {
 	/** The folder a drag is over. */
 	drop_target = $state<string | null>(null);
 	menu = $state<{ x: number; y: number; entry: FileEntry | null } | null>(null);
-	// Deleting asks first, saying how much goes.
-	confirm_delete = $state<{ paths: string[]; inside: number } | null>(null);
+	// Deleting asks first, saying how much goes; `why` it can only go `permanently`.
+	confirm_delete = $state<{ paths: string[]; inside: number; permanently?: boolean; why?: string } | null>(null);
+	trash = new TrashView(this);
 	/* A name that's taken asks whether to replace it, as copying onto one does in other file
 	   managers, and then runs again with Overwrite. */
 	confirm_replace = $state<(Ask & { run: () => Promise<void> }) | null>(null);
@@ -226,6 +230,7 @@ export class Browser {
 
 	go(path: string | null): void {
 		const { space } = this;
+		space.trash = false;
 		if (!path || path === space.path) return;
 		if (space.path) space.back = [...space.back, space.path].slice(-50);
 		space.forward = [];
@@ -236,6 +241,7 @@ export class Browser {
 
 	back(): void {
 		const { space } = this;
+		if (space.trash) return void (space.trash = false);
 		const to = space.back.at(-1);
 		if (!to) return;
 		space.back = space.back.slice(0, -1);

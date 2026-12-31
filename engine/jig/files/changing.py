@@ -118,9 +118,8 @@ def move(source: Path, target: Path, overwrite: bool = False) -> Path:
 
 
 def delete(path: Path, contents: bool = False) -> Path:
-    """Delete a file, or a folder: an empty one, or with `contents` everything in it. Deleted
-    things don't go to the system's trash, as in Blender's File Browser. Never the home folder
-    or one it's in (`guard`)."""
+    """Delete a file, or a folder: an empty one, or with `contents` everything in it, for good
+    (JIG's trash is `trash.put`). Never the home folder or one it's in (`guard`)."""
     guard(path)
     if not path.exists() and not path.is_symlink():
         raise FileNotFoundError(f"Nothing at {path}")

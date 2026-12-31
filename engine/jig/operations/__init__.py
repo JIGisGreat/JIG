@@ -175,6 +175,7 @@ from .tasks import TaskOps
 from .themes import ThemeOps
 from .tool_calls import ToolCallOps
 from .tools import ToolOps
+from .trash import TrashOps
 from .turns import TurnOps
 from .untrusted import UntrustedOps
 from .untrusted_places import UntrustedPlaceOps
@@ -224,6 +225,7 @@ class Operations(
     WatchOps,
     FileTriggerOps,
     ArchiveOps,
+    TrashOps,
     ConnectionOps,
     AccountOps,
     SshKeyOps,

@@ -26,7 +26,7 @@ CONTENT: dict[str, tuple[str, ...]] = {
     "agents": LIST,
     "skills": LIST,
     "prompts": LIST,
-    "files": ("path", "back", "forward", "selected", "open", "query"),
+    "files": ("path", "back", "forward", "selected", "open", "query", "trash"),
     "text": ("text", "path", "pinned", "wired"),
     "spreadsheet": ("path", "sheet", "cell"),
     "document": ("path", "page", "at", "pdf"),

@@ -124,6 +124,12 @@ class Paths(DataPaths, CachePaths):
         (docs/editors/window/backgrounds.md); named by content, as the layout names them."""
         return self.config / "backgrounds"
 
+    @property
+    def files_trash(self) -> Path:
+        """The trash for what's deleted on the files folder's disk when it isn't the data
+        folder's (Docker's volumes), hidden at its top (docs/editors/file-browser/trash.md)."""
+        return self.files / ".jig-trash"
+
     def describe(self) -> dict[str, str]:
         return {
             "config": str(self.config),

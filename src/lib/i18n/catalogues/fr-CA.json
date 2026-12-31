@@ -2173,7 +2173,6 @@
 	"Delete “{name}”, the dashboard Home shows?": "Supprimer « {name} », le tableau de bord qu'affiche Accueil?",
 	"Delete “{name}”?": "Supprimer « {name} »?",
 	"Deleted": "Supprimé",
-	"Deleted files don't go to the trash, and this can't be undone.": "Les fichiers supprimés ne vont pas à la corbeille, et cette action est irréversible.",
 	"Deleted from the Trash, it's gone from its server too. This can't be undone.": "Supprimé de la Corbeille, il disparaît aussi de son serveur. Cette action est irréversible.",
 	"Deleted {names}.": "Supprimé : {names}.",
 	"Deletes its {n} record too": {
@@ -2614,10 +2613,7 @@
 	"Everything": "Tout",
 	"Everything dated: events, tasks’ due dates, automations’ runs": "Tout ce qui est daté : événements, échéances des tâches, exécutions des automatisations",
 	"Everything in it, for editors that read OpenTimelineIO": "Tout ce qu'elle contient, pour les éditeurs qui lisent OpenTimelineIO",
-	"Everything inside goes too: {n} item. Deleted files don't go to the trash, and this can't be undone.": {
-		"one": "Tout ce qu'il contient part aussi : {n} élément. Les fichiers supprimés ne vont pas à la corbeille, et cette action est irréversible.",
-		"other": "Tout ce qu'il contient part aussi : {n} éléments. Les fichiers supprimés ne vont pas à la corbeille, et cette action est irréversible."
-	},
+
 	"Everything it published is deleted, and that can’t be undone. Its Pages and templates stay in the library as layouts, Pages of no site, open where they’re open; its posts and submissions stay in their tables.": "Tout ce qu’il a publié est supprimé, et c’est irréversible. Ses pages et ses gabarits restent dans la bibliothèque comme mises en page, des pages d’aucun site, ouvertes là où elles le sont; ses billets et ses soumissions restent dans leurs tables.",
 	"Everything made in JIG, and the asset library": "Tout ce qui est créé dans JIG, et la bibliothèque d’actifs",
 	"Everything that happened: runs, each node’s inputs and outputs, and changes to your data. Rotated as it grows.": "Tout ce qui s’est passé : les exécutions, les entrées et sorties de chaque nœud, et les modifications de vos données. Fait l’objet d’une rotation à mesure qu’il grossit.",
@@ -12283,7 +12279,6 @@
 	"node\u0004Delete a chat folder. Its chats and folders move to its parent; none are deleted.\nOutputs its id.": "Supprimer un dossier de discussions. Ses discussions et ses dossiers vont dans son\nparent; aucun n'est supprimé. Renvoie son id.",
 	"node\u0004Delete a contact. Outputs the id given.": "Supprimer un contact. Renvoie l'id donné.",
 	"node\u0004Delete a dashboard. Outputs its key.": "Supprimer un tableau de bord. Renvoie sa clé.",
-	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit. It doesn't go to the system's trash. Outputs the path deleted.": "Supprimer un fichier, ou un dossier : un dossier vide, ou avec Contenu du dossier, un\ndossier avec tout ce qu'il contient. Il ne va pas dans la corbeille du système. Renvoie\nle chemin supprimé.",
 	"node\u0004Delete a folder that isn't empty, with everything in it": "Supprimer un dossier qui n'est pas vide, avec tout ce qu'il contient",
 	"node\u0004Delete a font and its files; a theme that names it falls back to the next of its fonts.\nOutputs its key.": "Supprimer une police et ses fichiers; un thème qui la nomme se rabat sur la suivante de\nses polices. Renvoie sa clé.",
 	"node\u0004Delete a layout; dashboards that place it show that it's missing. Outputs its key.": "Supprimer une mise en page; les tableaux de bord qui la placent indiquent qu'elle manque. Renvoie sa clé.",
@@ -17974,5 +17969,78 @@
 	"engine\u0004The event {name} is {size} MB, more than the {most} MB an event can be": "L’événement {name} fait {size} Mo, plus que les {most} Mo que peut faire un événement",
 	"engine\u0004The iCalendar text is {size} MB, more than the {most} MB that can be imported": "Le texte iCalendar fait {size} Mo, plus que les {most} Mo qui peuvent être importés",
 	"engine\u0004{url}'s list of events and tasks is over {most} MB, more than JIG reads": "La liste des événements et des tâches de {url} dépasse {most} Mo, plus que ce que JIG lit",
-	"engine\u0004“{name}” is {size} MB, more than the {most} MB a calendar file can be": "« {name} » fait {size} Mo, plus que les {most} Mo que peut faire un fichier de calendrier"
+	"engine\u0004“{name}” is {size} MB, more than the {most} MB a calendar file can be": "« {name} » fait {size} Mo, plus que les {most} Mo que peut faire un fichier de calendrier",
+	"A trash for files": "Une corbeille pour les fichiers",
+	"Couldn't delete it for good: {error}": "Impossible de le supprimer définitivement : {error}",
+	"Couldn't empty the trash: {error}": "Impossible de vider la corbeille : {error}",
+	"Couldn't list the trash: {error}": "Impossible de lister la corbeille : {error}",
+	"Couldn't restore: {error}": "Impossible de restaurer : {error}",
+	"Delete Permanently": "Supprimer définitivement",
+	"Delete everything in the trash for good": "Supprimer définitivement tout ce qui est dans la corbeille",
+	"Delete {n} item permanently?": {
+		"one": "Supprimer définitivement {n} élément?",
+		"other": "Supprimer définitivement {n} éléments?"
+	},
+	"Delete “{name}” permanently?": "Supprimer « {name} » définitivement?",
+	"Deleting a file or folder in the File Browser, or with Delete File or Folder, moves it into JIG’s own trash, shown under Places. It’s kept there 30 days, where Restore puts it back where it was, and then deleted for good. Shift+Delete, Delete Permanently or the node’s Permanently skip the trash, and Empty Trash empties it. Nodes can list, restore and delete what’s in it too.": "Supprimer un fichier ou un dossier dans l’Explorateur de fichiers, ou avec Supprimer un fichier ou un dossier, le place dans la corbeille de JIG, affichée sous Emplacements. Il y est conservé 30 jours, où Restaurer le remet là où il était, puis il est supprimé définitivement. Maj+Suppr, Supprimer définitivement ou l’option Définitivement du nœud évitent la corbeille, et Vider la corbeille la vide. Des nœuds peuvent aussi lister, restaurer et supprimer ce qu’elle contient.",
+	"Empty the trash?": "Vider la corbeille?",
+	"Everything inside goes too: {n} item. It all goes to the trash, kept {days} days, where you can restore it.": {
+		"one": "Tout ce qu’il contient part aussi : {n} élément. Le tout va dans la corbeille, conservé {days} jours, où vous pouvez le restaurer.",
+		"other": "Tout ce qu’il contient part aussi : {n} éléments. Le tout va dans la corbeille, conservé {days} jours, où vous pouvez le restaurer."
+	},
+	"Everything inside goes too: {n} item. Nothing goes to the trash, and this can't be undone.": {
+		"one": "Tout ce qu’il contient part aussi : {n} élément. Rien ne va dans la corbeille, et cette action est irréversible.",
+		"other": "Tout ce qu’il contient part aussi : {n} éléments. Rien ne va dans la corbeille, et cette action est irréversible."
+	},
+	"It doesn't go to the trash, and this can't be undone.": "Cela ne va pas dans la corbeille, et cette action est irréversible.",
+	"It goes to the trash, kept {days} days, where you can restore it.": {
+		"one": "Il va dans la corbeille, conservé {days} jours, où vous pouvez le restaurer.",
+		"other": "Ils vont dans la corbeille, conservés {days} jours, où vous pouvez les restaurer."
+	},
+	"Move to Trash": "Mettre à la corbeille",
+	"Moved {n} item to the trash.": {
+		"one": "{n} élément mis à la corbeille.",
+		"other": "{n} éléments mis à la corbeille."
+	},
+	"Original Folder": "Dossier d’origine",
+	"Put what’s selected back where it was": "Remettre la sélection là où elle était",
+	"Restored {n} item.": {
+		"one": "{n} élément restauré.",
+		"other": "{n} éléments restaurés."
+	},
+	"Show Original Folder": "Afficher le dossier d’origine",
+	"The trash is empty.": "La corbeille est vide.",
+	"The {n} item in the trash is deleted for good. This can’t be undone.": {
+		"one": "L’élément de la corbeille est supprimé définitivement. Cette action est irréversible.",
+		"other": "Les {n} éléments de la corbeille sont supprimés définitivement. Cette action est irréversible."
+	},
+	"Trash": "Corbeille",
+	"What you delete in JIG is kept here for {days} days, then deleted for good.": "Ce que vous supprimez dans JIG est conservé ici {days} jours, puis supprimé définitivement.",
+	"What you delete in JIG, kept for a while": "Ce que vous supprimez dans JIG, conservé un temps",
+	"engine\u0004Nothing in the trash has the id {id}": "Rien dans la corbeille n’a l’identifiant {id}",
+	"engine\u0004“{name}” is in JIG's trash already, so it can only be deleted for good": "« {name} » est déjà dans la corbeille de JIG, il ne peut donc qu’être supprimé définitivement",
+	"engine\u0004“{name}” holds JIG's trash, so it can only be deleted for good": "« {name} » contient la corbeille de JIG, il ne peut donc qu’être supprimé définitivement",
+	"engine\u0004“{name}” is on another disk than JIG's trash and over 1 GB, too big to copy into it, so it can only be deleted for good": "« {name} » est sur un autre disque que la corbeille de JIG et dépasse 1 Go, trop gros pour y être copié, il ne peut donc qu’être supprimé définitivement",
+	"key\u0004Shift+Delete": "Maj+Suppr",
+	"node\u0004An item's id in the trash, from List Trash's Items or Delete File or Folder's Trash Item": "L’identifiant d’un élément de la corbeille, issu des Éléments de Lister la corbeille ou de l’Élément de corbeille de Supprimer un fichier ou un dossier",
+	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit. It goes to JIG's trash, kept 30 days and restored with Restore from Trash, unless\nPermanently is on. Outputs the path deleted, and its Trash Item's id.": "Supprimer un fichier, ou un dossier : un dossier vide, ou avec Contenu du dossier un dossier avec\ntout ce qu’il contient. Il va dans la corbeille de JIG, conservé 30 jours et restauré avec\nRestaurer depuis la corbeille, sauf si Définitivement est activé. Renvoie le chemin supprimé, et\nl’identifiant de son Élément de corbeille.",
+	"node\u0004Delete an item in JIG's trash for good, which can't be undone. Outputs its id.": "Supprimer définitivement un élément de la corbeille de JIG, ce qui est irréversible. Renvoie son identifiant.",
+	"node\u0004Delete everything in JIG's trash for good, which can't be undone. Outputs how many items\nwent.": "Supprimer définitivement tout ce qui est dans la corbeille de JIG, ce qui est irréversible.\nRenvoie combien d’éléments sont partis.",
+	"node\u0004Delete from Trash": "Supprimer de la corbeille",
+	"node\u0004Delete it for good rather than into JIG's trash, which can't be undone. Something in the trash already, or holding it, can only be deleted so": "Le supprimer définitivement plutôt que dans la corbeille de JIG, ce qui est irréversible. Ce qui est déjà dans la corbeille, ou la contient, ne peut être supprimé qu’ainsi",
+	"node\u0004Deletes a file for good": "Supprime un fichier définitivement",
+	"node\u0004Deletes files for good": "Supprime des fichiers définitivement",
+	"node\u0004Each item: id, name, from, folder, deleted, kind, size": "Chaque élément : id, name, from, folder, deleted, kind, size",
+	"node\u0004Empty Trash": "Vider la corbeille",
+	"node\u0004How many items are in the trash": "Combien d’éléments sont dans la corbeille",
+	"node\u0004How many items were deleted": "Combien d’éléments ont été supprimés",
+	"node\u0004Its id in the trash, for Restore from Trash; empty when deleted for good": "Son identifiant dans la corbeille, pour Restaurer depuis la corbeille; vide s’il a été supprimé définitivement",
+	"node\u0004List Trash": "Lister la corbeille",
+	"node\u0004Permanently": "Définitivement",
+	"node\u0004Put an item in JIG's trash back where it came from, making the folders it was in. If\nsomething has its name there now, both are kept, the restored one numbered (notes.001.txt).\nOutputs where it went.": "Remettre un élément de la corbeille de JIG là d’où il vient, en recréant les dossiers où il\nétait. Si quelque chose porte maintenant son nom à cet endroit, les deux sont conservés, celui\nrestauré numéroté (notes.001.txt). Renvoie où il est allé.",
+	"node\u0004Restore from Trash": "Restaurer depuis la corbeille",
+	"node\u0004Restores a file": "Restaure un fichier",
+	"node\u0004Trash Item": "Élément de corbeille",
+	"node\u0004What's in JIG's trash, the latest deleted first: each item's id, name, where it came from\n(from, and its folder), when it was deleted, its kind (file, folder or link) and size. Items\nare kept 30 days, then deleted for good.": "Ce qui est dans la corbeille de JIG, le dernier supprimé en premier : l’identifiant de chaque\nélément, son nom, sa provenance (from, et son dossier), quand il a été supprimé, son type\n(fichier, dossier ou lien) et sa taille. Les éléments sont conservés 30 jours, puis supprimés\ndéfinitivement.",
+	"{why}. This can't be undone.": "{why}. Cette action est irréversible."
 }

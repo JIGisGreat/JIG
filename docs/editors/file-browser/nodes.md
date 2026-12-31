@@ -2,7 +2,7 @@
 
 > Status: Implemented; Planned: binary files in workflows (Read / Save Binary; images have Load and Save Image, [graph/images/README.md](../../graph/images/README.md)).
 
-The file nodes load, save, copy, move and delete files and folders, and compress, extract, encrypt and decrypt them. This page covers how they read paths, each node's inputs and outputs, how saving works, and archives and encryption.
+The file nodes load, save, copy, move and delete files and folders, restore them from JIG's trash, and compress, extract, encrypt and decrypt them. This page covers how they read paths, each node's inputs and outputs, how saving works, and archives and encryption.
 
 ## Paths
 
@@ -23,7 +23,8 @@ The browser, the Text Editor and the nodes go through the same operations (`Oper
 | **Save Text** | Text, Folder, File, If Exists, Delimiter, Padding, Separator, Encoding | Text (passed through), Path, Folder, File Name. For text, Markdown and anything plain, in UTF-8 unless Encoding says otherwise |
 | **Save JSON** | Value, Folder, File, Indent, If Exists, Delimiter, Padding | Value (passed through), Path, Folder, File Name |
 | **Copy File or Folder**, **Move File or Folder** | Path, To Folder (empty: the same folder), Name (empty: the same name), Overwrite | Path of the copy, or the new path. Move renames too. Folders are copied or moved with what's in them |
-| **Delete File or Folder** | Path, Folder Contents (needed to delete a folder that isn't empty) | Path |
+| **Delete File or Folder** | Path, Folder Contents (needed to delete a folder that isn't empty), Permanently (off: into JIG's trash, [trash.md](trash.md); on: for good) | Path, Trash Item (its id in the trash; empty when deleted for good) |
+| **List Trash**, **Restore from Trash**, **Delete from Trash**, **Empty Trash** | JIG's trash: none; an Item's id; an Item's id; none ([trash.md](trash.md#operations-and-nodes)) | Items and Count; the Path restored to; the Item; Count |
 | **Make Folder** | Path | Path. One that's there already is fine |
 
 - **File starts empty.** Load File's File and Save Text's File are empty, with `notes.txt` and `output.txt` shown as hints, so typing never appends to a name that looked like a hint. Run with it empty, they stop saying to name the file. One saved before at the old default keeps it, in a workflow or a layout's data source ([graph/model.md](../../graph/model.md#versions-and-migration), version 17).
@@ -41,7 +42,7 @@ Lists of files have no loop to go through them one by one yet; Filter by Regex k
 
 This covers Save Text and Save JSON, and the nodes that change files.
 
-- Saving writes atomically (to a temporary file renamed over the target) and makes folders as needed. Deleting doesn't use the system's trash, as in Blender's File Browser.
+- Saving writes atomically (to a temporary file renamed over the target) and makes folders as needed. Deleting moves into JIG's own trash, not the system's, unless Permanently is on ([trash.md](trash.md)).
 - **If Exists** says what a save does when its file is there:
   - **Overwrite** it (the default);
   - save under the next free **Number**ed name;

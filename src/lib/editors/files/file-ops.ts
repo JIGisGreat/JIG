@@ -120,27 +120,41 @@ export async function paste(b: Browser): Promise<void> {
 	await transfer(b, paths, b.space.path, cut);
 }
 
-export async function askDelete(b: Browser): Promise<void> {
+/** Asks before deleting what's selected: into the trash, or `permanently` (Shift+Delete). */
+export async function askDelete(b: Browser, permanently = false): Promise<void> {
 	const paths = [...b.space.selected];
 	if (!paths.length || walled()) return;
 	let inside = 0;
 	for (const e of b.selected_entries.filter((x) => x.kind === 'folder')) {
 		inside += (await fileInfo(e.path, true).catch(() => null))?.inside ?? 0;
 	}
-	b.confirm_delete = { paths, inside };
+	b.confirm_delete = { paths, inside, permanently };
 }
 
+/** Deletes what was asked about. What can only be deleted for good (in the trash already, or
+    too big to copy into it from another disk) is asked about again, with the engine's reason
+    (docs/editors/file-browser/trash.md#into-the-trash). */
 export async function reallyDelete(b: Browser): Promise<void> {
 	const paths = onWall() ? [] : (b.confirm_delete?.paths ?? []);
+	const permanently = !!b.confirm_delete?.permanently;
 	b.confirm_delete = null;
+	const for_good: string[] = [];
+	let why = '';
+	let trashed = 0;
 	for (const p of paths) {
 		try {
-			await deleteFile(p, true);
+			await deleteFile(p, true, permanently);
+			if (!permanently) trashed++;
 		} catch (e) {
-			failed(e, (error) => rpt("Couldn't delete {name}: {error}", { name: baseName(p), error }));
+			if (!permanently && e instanceof ApiError && e.code === 'confirm') {
+				for_good.push(p);
+				why ||= e.message;
+			} else failed(e, (error) => rpt("Couldn't delete {name}: {error}", { name: baseName(p), error }));
 		}
 	}
 	b.space.selected = [];
+	if (trashed) report('info', rpt(['Moved {n} item to the trash.', 'Moved {n} items to the trash.'], { n: trashed }), {}, 2500);
+	if (for_good.length) b.confirm_delete = { paths: for_good, inside: 0, permanently: true, why: for_good.length === 1 ? why : undefined };
 }
 
 export async function copyPath(b: Browser, entry: FileEntry | null = b.active): Promise<void> {
