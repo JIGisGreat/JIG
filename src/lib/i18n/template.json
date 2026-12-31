@@ -11231,6 +11231,12 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Deleting…": {
+		"used": [
+			"src/lib/editors/calendar/CalendarsPanel.svelte",
+			"src/lib/editors/contacts/AddressBooksPanel.svelte"
+		]
+	},
 	"Deletions not yet sent to its server": {
 		"used": [
 			"src/lib/editors/calendar/CalendarsPanel.svelte",
@@ -28510,6 +28516,11 @@
 			"src/lib/app/undo.svelte.ts"
 		]
 	},
+	"Redoing {step}…": {
+		"used": [
+			"src/lib/app/undo.svelte.ts"
+		]
+	},
 	"Reduce Motion": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts",
@@ -39484,6 +39495,11 @@
 		]
 	},
 	"Undo {step} in “{where}”": {
+		"used": [
+			"src/lib/app/undo.svelte.ts"
+		]
+	},
+	"Undoing {step}…": {
 		"used": [
 			"src/lib/app/undo.svelte.ts"
 		]

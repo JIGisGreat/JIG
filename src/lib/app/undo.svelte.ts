@@ -35,6 +35,9 @@ export interface Step {
 	deletes?: boolean;
 }
 
+/** How long an undo or redo goes, in milliseconds, before the status bar says it's under way. */
+const SLOW = 400;
+
 /** What a step did, for what follows the history (`watch`). */
 export type Happened = 'push' | 'undo' | 'redo';
 
@@ -49,6 +52,8 @@ class History {
 	at = $state(0);
 	/** A short note in the status bar after an undo or redo. */
 	message = $state<string | null>(null);
+	/** What an undo or redo that's taking a while is doing, for the status bar until it's done. */
+	working = $state<string | null>(null);
 	private busy = false;
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	/** The steps of the `together` call whose `run` is starting. */
@@ -160,16 +165,20 @@ class History {
 	}
 
 	private async apply(step: Step, back: boolean): Promise<boolean> {
+		const said = { step: step.name };
+		const slow = setTimeout(() => (this.working = back ? rpt('Undoing {step}…', said) : rpt('Redoing {step}…', said)), SLOW);
 		try {
 			await (back ? step.undo() : step.redo());
 		} catch (e) {
 			const values = { step: step.name, error: e instanceof Error ? e.message : String(e) };
 			report('warning', back ? rpt('Couldn\'t undo “{step}”: {error}', values) : rpt('Couldn\'t redo “{step}”: {error}', values));
 			return false;
+		} finally {
+			clearTimeout(slow);
+			this.working = null;
 		}
 		const where = step.where?.();
-		const said = { step: step.name, where };
-		if (where) this.say(back ? rpt('Undo {step} in “{where}”', said) : rpt('Redo {step} in “{where}”', said));
+		if (where) this.say(back ? rpt('Undo {step} in “{where}”', { ...said, where }) : rpt('Redo {step} in “{where}”', { ...said, where }));
 		else this.say(back ? rpt('Undo {step}', said) : rpt('Redo {step}', said));
 		return true;
 	}

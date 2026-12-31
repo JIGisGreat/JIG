@@ -93,7 +93,8 @@ export const FIELDS = ['name', 'given', 'family', 'emails', 'phones', 'addresses
 /** A contact dragged onto a group or an address book: the ids, one per line. */
 export const CONTACT_DRAG_TYPE = 'application/x-jig-contacts';
 
-export const books = $state<{ list: AddressBookInfo[]; loaded: boolean }>({ list: [], loaded: false });
+/** `deleting`: the address books whose deletion is under way, shown as going until it's done. */
+export const books = $state<{ list: AddressBookInfo[]; loaded: boolean; deleting: string[] }>({ list: [], loaded: false, deleting: [] });
 
 export const findBook = (id: string | null | undefined) => books.list.find((b) => b.id === id);
 
@@ -185,41 +186,40 @@ export async function updateBook(id: string, changes: BookFields, name: string):
 }
 
 /** Delete an address book and its contacts; an account's is only left out of JIG. Undoing makes
-    it again with its id: a local one's contacts from its vCard, read before it went (without
-    their history), an account's from its server: its changes not yet sent go first, or it asks
-    before they're lost. */
+    it again with its id: a local one's contacts come back with it, with their history (the
+    engine keeps them, after a restart too), an account's from its server: its changes not yet
+    sent go first, or it asks before they're lost. A big one takes seconds, so it's shown going
+    meanwhile. */
 export async function deleteBook(id: string): Promise<void> {
 	const b = findBook(id);
 	if (!b || !(await history.mayDelete(b.name))) return;
-	const vcf = b.kind !== 'local' || !b.contacts ? '' : await (await fetch(`${bookUrl(id)}/vcf`)).text().catch(() => '');
 	const { name, colour, icon, kind, url, refresh, account } = $state.snapshot(b) as AddressBookInfo;
-	const gone = await deleteSyncedFirst(bookUrl(id), name, 'contacts');
+	const gone = await deleting(id, () => deleteSyncedFirst(bookUrl(id), name, 'contacts'));
 	await loadBooks();
 	if (!gone) return;
 	history.push({
 		name: t('Delete Address Book'),
 		deletes: true,
 		undo: async () => {
-			// The engine brings a local book's contacts back with it; only when it no longer has them
-			// (it has restarted since) are they imported from the file read before, within the
-			// limits an import has. Either way, a failure fails the undo, which says it.
-			const made = await call<AddressBookInfo>('POST', '/api/address-books', { id, name, colour, icon, kind, url, refresh, account }, true);
-			if (made && !made.contacts && vcf.includes('BEGIN:VCARD')) {
-				try {
-					await call('POST', `${bookUrl(id)}/import`, { text: vcf }, true);
-				} catch (e) {
-					// Gone again, so the step can be undone another time.
-					await call('DELETE', bookUrl(id), undefined, true);
-					throw e;
-				}
-			}
+			// A failure fails the undo, which says it.
+			await call('POST', '/api/address-books', { id, name, colour, icon, kind, url, refresh, account }, true);
 			await loadBooks();
 		},
 		redo: async () => {
-			await call('DELETE', bookUrl(id), undefined, true);
+			await deleting(id, () => call('DELETE', bookUrl(id), undefined, true));
 			await loadBooks();
 		}
 	});
+}
+
+/** `fn`, an address book's deletion, with it shown as going until it ends. */
+async function deleting<T>(id: string, fn: () => Promise<T>): Promise<T> {
+	books.deleting = [...books.deleting, id];
+	try {
+		return await fn();
+	} finally {
+		books.deleting = books.deleting.filter((d) => d !== id);
+	}
 }
 
 /** Sync an account's address book both ways. Not an undo step: it changes nothing of the user's. */

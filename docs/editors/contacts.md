@@ -64,7 +64,7 @@ Contacts are records, saved as they change. Each change is an undo step in the w
 
 - Update Contact's `previous` puts a contact back.
 - A delete or a move is undone by Restore Contacts, from the vCards it returned.
-- Deleting a local address book is undone by making it again with its id, which brings its contacts back ([communication/contacts.md](../communication/contacts.md#operations-and-nodes)); if the engine has restarted since, they're imported from its `.vcf` read before, within the import limits, and a failure is said.
+- Deleting a local address book is undone by making it again with its id, which brings its contacts back, after the engine has restarted too ([communication/contacts.md](../communication/contacts.md#operations-and-nodes)); a failure is said. A big one's deletion takes seconds, its row dimmed with a spinner until it's gone, as a calendar's is.
 - A group's change is undone by Group Contacts' `previous`.
 - An import says how many contacts it added and updated, and is undone by deleting what it made and putting back what it changed.
 

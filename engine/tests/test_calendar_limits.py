@@ -1,7 +1,7 @@
 """The limits on what a calendar takes in (docs/communication/calendar/syncing.md#limits): an `.ics`
 import's size, its events and each event's size, a subscribed calendar's the same; a big import
 worked out while other requests are answered; and a local calendar's deletion undone, every event
-back whatever those limits."""
+back whatever those limits, after a restart too."""
 
 from __future__ import annotations
 
@@ -170,3 +170,34 @@ def test_an_undone_deletion_brings_every_event_back_past_the_imports_limits(tmp_
         c.delete(f"/api/calendars/{other['id']}")
         again = c.post("/api/calendars", json={"id": other["id"], "name": "Other"}).json()
         assert again["events"] == 0
+
+
+def test_a_deletion_is_undone_after_a_restart_and_not_once_its_copy_is_swept(tmp_path):
+    """The events kept are written to the cache, so an engine started again brings them back
+    whole; the copy goes once they're back, and one swept brings back nothing."""
+    with client(tmp_path) as c:
+        work, home = calendar(c), calendar(c, name="Home")
+        text = wrapped(*(vevent(u) for u in ("a", "b")))
+        c.post(f"/api/calendars/{work['id']}/import", json={"text": text})
+        c.post(f"/api/calendars/{home['id']}/import", json={"text": wrapped(vevent("h"))})
+        c.patch(
+            "/api/calendar-events/a", json={"links": [{"kind": "url", "target": "https://a.ca"}]}
+        )
+        before = sorted(listed(c, "2026-11-11", "2026-11-11"), key=lambda x: x["id"])
+        assert c.delete(f"/api/calendars/{work['id']}").json()["events"] == 2
+        assert c.delete(f"/api/calendars/{home['id']}").json()["events"] == 1
+        kept = state(c).ops.paths.deleted_records
+    assert len(list(kept.glob("*.json"))) == 2
+    with client(tmp_path) as c:
+        made = c.post("/api/calendars", json={"id": work["id"], "name": work["name"]}).json()
+        assert made["events"] == 2
+        after = sorted(listed(c, "2026-11-11", "2026-11-11"), key=lambda x: x["id"])
+        assert [(x["id"], x["history"], x["links"]) for x in after] == [
+            (x["id"], x["history"], x["links"]) for x in before if x["id"] != "h"
+        ]
+        assert len(list(kept.glob("*.json"))) == 1
+        assert c.portal is not None
+        c.portal.call(state(c).ops.sweep_deleted_kept, 0)
+    with client(tmp_path) as c:
+        made = c.post("/api/calendars", json={"id": home["id"], "name": "Home"}).json()
+        assert made["events"] == 0

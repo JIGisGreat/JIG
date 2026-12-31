@@ -42,7 +42,8 @@ Showing a range asks the engine for that range only (the agenda, [communication/
 - **Undo:** changes are undo steps in the window's history, as tasks' are ([window/saving-and-undo.md](window/saving-and-undo.md#undo)).
   - An event's change is undone by putting its iCalendar back (Update Event's `previous`), with a split's later part deleted.
   - A delete is undone by making the event again from the iCalendar Delete returned.
-  - A local calendar deleted comes back with its events, their links and history too ([communication/calendar/operations.md](../communication/calendar/operations.md)); if the engine has restarted since, they're imported from its iCalendar read before, without their links and history, within the import limits, and a failure is said. A subscribed one is fetched again, and an account's is synced again.
+  - A local calendar deleted comes back with its events, their links and history too, after the engine has restarted as well ([communication/calendar/operations.md](../communication/calendar/operations.md)); a failure is said. A subscribed one is fetched again, and an account's is synced again.
+  - A big calendar's deletion takes seconds: its row in the toolbar is dimmed with a spinner until it's gone, and an undo or redo taking a while says so in the status bar.
   - An account's calendar goes once its changes are sent. When its server can't take them, the editor asks before they're lost.
 
 ## Reminders

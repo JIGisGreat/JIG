@@ -25,6 +25,7 @@ import { sites } from './sites.mjs';
 import { building } from './building.mjs';
 import { imports } from './imports.mjs';
 import { calendarImports } from './calendar.mjs';
+import { deletes } from './deletes.mjs';
 import { columns, library, resources, thumbnails } from './resources.mjs';
 
 async function graph({ page }) {
@@ -385,5 +386,6 @@ export const MEASURES = {
 	sites: { seeds: ['sites'], run: sites },
 	building: { seeds: [], run: building },
 	imports: { seeds: [], run: imports },
-	calendar: { seeds: [], run: calendarImports, engineOnly: true }
+	calendar: { seeds: [], run: calendarImports, engineOnly: true },
+	deletes: { seeds: [], run: deletes, engineOnly: true }
 };

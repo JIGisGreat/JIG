@@ -76,7 +76,7 @@ A step is a change the user makes to their data through the UI:
 
 ### How it works
 
-- **Undoing where you aren't looking** still works, as in Blender. Undoing an edit to a workflow no area shows changes that workflow, and the status bar says so: "Undo Move in “Text Basics”". Every undo and redo is named in the status bar for a few seconds.
+- **Undoing where you aren't looking** still works, as in Blender. Undoing an edit to a workflow no area shows changes that workflow, and the status bar says so: "Undo Move in “Text Basics”". Every undo and redo is named in the status bar for a few seconds, and one that takes more than a moment (a big calendar's deletion) says it's under way until it's done: "Undoing Delete Calendar…".
 - **Steps of a workflow.** A workflow keeps its document as of the last step. A step is that document before and after, and undoing puts the earlier one back. Areas stay inside the groups they were in, where those still exist. Redoing a step that made a group and entered it (Ctrl+G) enters it again, as Blender's redo does, unless the area has gone elsewhere since. Undoing back to the saved version clears the unsaved-changes dot. A locked workflow's steps can't be undone or redone.
 - **A change still being made.** An engine operation's step is pushed once the engine answers. So Ctrl+Z and Ctrl+Shift+Z first wait for the changes still under way, however the editor sent them, and for any those start once answered, up to two seconds in all, rather than undo the step before one.
 - **On a wall display** each step shows a toast with Undo, and deletes ask first ([dashboard/wall-display.md](../dashboard/wall-display.md#taking-it-back)).

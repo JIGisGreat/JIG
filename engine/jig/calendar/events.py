@@ -365,6 +365,8 @@ class EventStore:
             written |= set(done or [])
         return {k["row"]["ref"] for k in known} - written
 
+    restore = put_many  # an undone deletion's records, put back as they were
+
     async def delete_many(self, refs: list[str], read: dict[str, Any] | None = None) -> set[str]:
         """With `read`, as `put_many`'s: one changed since it was read stays. Returns the ids of
         those that stayed."""
@@ -393,7 +395,6 @@ class EventStore:
         await self._run("DELETE type::record('event', $key)", {"key": ref})
 
     async def delete_calendar(self, calendar: str, kept: list[dict[str, Any]] | None = None) -> int:
-        """Delete a calendar's events (`delete_all`); how many. With `kept`, they're added to it
-        as they were."""
+        """Delete a calendar's events (`delete_all`), added to `kept` as they were; how many."""
         self._parsed.clear()
         return await delete_all(self._run, "event", "calendar", calendar, self.put_many, kept)
