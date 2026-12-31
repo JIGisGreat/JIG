@@ -85,6 +85,11 @@ class CalendarFileOps(OperationsBase):
                 n=Numbered(n),
                 most=Numbered(limits.MOST_EVENTS),
             )
+        # What's there is read before the text is, which takes a while: what's made, changed or
+        # deleted from here on is left as it is.
+        started = time.time()
+        with self._db():
+            had = {r["uid"]: r for r in await self.events.compared(c.id)}
         try:
             # Read in a thread, so a big file doesn't hold up the engine.
             big = len(text) >= BIG_TEXT
@@ -93,7 +98,6 @@ class CalendarFileOps(OperationsBase):
             raise Invalid(str(e)) from e
         by = self._by(cause)
         with self._db():
-            had = {r["uid"]: r for r in await self.events.compared(c.id)}
             fresh = [uid for uid in given if uid not in had]
             taken = {r["ref"] for r in had.values()} | await self.events.existing(fresh)
         # Each event's record worked out in a thread, so a big file doesn't hold up the engine.
@@ -127,9 +131,11 @@ class CalendarFileOps(OperationsBase):
                     new["history"] = [change, *new["history"]][:HISTORY_KEPT]
                 changed += 1
             writes.append(new)
-        # Working the records out takes a while: what was made, changed or deleted meanwhile
-        # is left as it is.
-        read = {r["ref"]: r.get("updated") for r in had.values()}
+        # One changed while the calendar was being read, a page at a time, has no stamp to match.
+        read = {
+            r["ref"]: was if (was := r.get("updated")) is None or was <= started else None
+            for r in had.values()
+        }
         with self._db():
             writes, doubled = await self._still_new(c.id, writes, read)
             kept = await self.events.put_many(writes, read)

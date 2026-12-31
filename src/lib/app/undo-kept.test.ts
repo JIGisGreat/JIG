@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aboutAll, forgotten, isAbout, kept, UNDO_MEMORY, UNDO_STEPS } from './undo-kept.ts';
+import { aboutAll, forgotten, isAbout, kept, UNDO_MEMORY, UNDO_STEPS, without } from './undo-kept.ts';
 
 const MB = 1024 * 1024;
 const steps = (sizes: (number | undefined)[]) => sizes.map((size, n) => ({ n, size }));
@@ -41,4 +41,13 @@ test('a step made of several is about each of their keys, and forgotten with any
 	// Undo was before the grouped step: what's undone stays where it was.
 	assert.deepEqual(forgotten(list, 1, 'chat:c'), { steps: [list[0], list[2], list[3]], at: 1 });
 	assert.ok(isAbout({ about: pin }, 'chat:a') && !isAbout({ about: 'chat:a' }, 'chat:ab'));
+});
+
+test('a step taken out keeps Undo at the step before it, or Redo at the one after', () => {
+	const [a, b, c] = ['a', 'b', 'c'];
+	// One that couldn't be undone, the latest applied.
+	assert.deepEqual(without([a, b, c], 2, b), { steps: [a, c], at: 1 });
+	// One that couldn't be redone, the next to be.
+	assert.deepEqual(without([a, b, c], 1, b), { steps: [a, c], at: 1 });
+	assert.deepEqual(without([a, b], 1, c), { steps: [a, b], at: 1 });
 });

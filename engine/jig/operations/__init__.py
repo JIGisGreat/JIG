@@ -79,7 +79,7 @@ from .docs import DocOps
 from .document_writing import DocumentWriteOps
 from .documents import DocumentOps
 from .downloads import DownloadOps
-from .errors import Changed, HostKeyChanged, SignerChanged, Unconfirmed, UntrustedLibrary
+from .errors import Changed, ForGood, HostKeyChanged, SignerChanged, Unconfirmed, UntrustedLibrary
 from .events import EventOps
 from .exports import ExportOps
 from .faces import FaceOps
@@ -373,6 +373,7 @@ __all__ = [
     "Cause",
     "Failed",
     "Changed",
+    "ForGood",
     "HostKeyChanged",
     "SignerChanged",
     "UntrustedLibrary",

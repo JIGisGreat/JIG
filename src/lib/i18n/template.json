@@ -455,7 +455,7 @@
 			"src/lib/graph/InterfacePanel.svelte"
 		]
 	},
-	"A big calendar or address book shows Deleting… while it goes, and undoing its deletion brings everything back, even after JIG has restarted, for up to a week.": {
+	"A big calendar or address book is dimmed with a spinner while it goes, and undoing its deletion brings everything back, even after JIG has restarted, for up to a week.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -8331,11 +8331,6 @@
 			"src/lib/editors/preferences/DefaultsPage.svelte"
 		]
 	},
-	"Collapse": {
-		"used": [
-			"src/lib/graph/canvas/node-menu.ts"
-		]
-	},
 	"Collapse node": {
 		"used": [
 			"src/lib/graph/GraphNodeHeader.svelte"
@@ -13635,11 +13630,6 @@
 			"src/lib/editors/containers/RunPanel.svelte"
 		]
 	},
-	"Expand": {
-		"used": [
-			"src/lib/graph/canvas/node-menu.ts"
-		]
-	},
 	"Expand node": {
 		"used": [
 			"src/lib/graph/GraphNodeHeader.svelte"
@@ -17356,6 +17346,11 @@
 	"It's already there. It's replaced with the new archive. This can't be undone.": {
 		"used": [
 			"src/lib/editors/files/file-ops.ts"
+		]
+	},
+	"It's been taken out of the undo history.": {
+		"used": [
+			"src/lib/app/undo.svelte.ts"
 		]
 	},
 	"It's converted to {markdown} beside it and opened in the Text Editor. Markdown keeps its headings, lists, quotes, tables, links and pictures, but not:": {
@@ -21440,8 +21435,7 @@
 			"src/lib/editors/sequencer/SequencerSidebar.svelte",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
 			"src/lib/editors/video/Transport.svelte",
-			"src/lib/editors/video/video-menus.ts",
-			"src/lib/graph/canvas/node-menu.ts"
+			"src/lib/editors/video/video-menus.ts"
 		]
 	},
 	"Mute / unmute the strips selected": {
@@ -38643,6 +38637,7 @@
 	"Toggle Collapse": {
 		"used": [
 			"src/lib/graph/NodeHeader.svelte",
+			"src/lib/graph/canvas/node-menu.ts",
 			"src/lib/graph/workflow/steps.ts"
 		]
 	},
@@ -38655,6 +38650,7 @@
 	"Toggle Mute": {
 		"used": [
 			"src/lib/graph/NodeHeader.svelte",
+			"src/lib/graph/canvas/node-menu.ts",
 			"src/lib/graph/workflow/steps.ts"
 		]
 	},
@@ -39723,8 +39719,7 @@
 			"src/lib/components/AudioPlayer.svelte",
 			"src/lib/components/VideoPlayer.svelte",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
-			"src/lib/editors/video/Transport.svelte",
-			"src/lib/graph/canvas/node-menu.ts"
+			"src/lib/editors/video/Transport.svelte"
 		]
 	},
 	"Unmute Strips": {
@@ -44916,19 +44911,9 @@
 			"engine/jig/runtimes/converting_lora.py"
 		]
 	},
-	"engine\u0004Its contacts couldn't be brought back: the copy kept of them is gone": {
-		"used": [
-			"engine/jig/operations/address_books.py"
-		]
-	},
 	"engine\u0004Its context stretched by one over this": {
 		"used": [
 			"engine/jig/runtimes/offered.py"
-		]
-	},
-	"engine\u0004Its events couldn't be brought back: the copy kept of them is gone": {
-		"used": [
-			"engine/jig/operations/calendars.py"
 		]
 	},
 	"engine\u0004Its header has a value of unknown type {kind}": {
@@ -51255,11 +51240,6 @@
 			"engine/jig/operations/themes.py"
 		]
 	},
-	"engine\u0004there's already a calendar {id}": {
-		"used": [
-			"engine/jig/operations/calendars.py"
-		]
-	},
 	"engine\u0004there's already a contact {ref}": {
 		"used": [
 			"engine/jig/operations/contacts.py"
@@ -51284,11 +51264,6 @@
 		"used": [
 			"engine/jig/operations/task_batches.py",
 			"engine/jig/operations/tasks.py"
-		]
-	},
-	"engine\u0004there's already an address book {id}": {
-		"used": [
-			"engine/jig/operations/address_books.py"
 		]
 	},
 	"engine\u0004there's already an automation {id}": {
@@ -54582,6 +54557,16 @@
 			"engine/jig/operations/node_sources.py"
 		]
 	},
+	"engine\u0004“{name}” can't be brought back: another address book has its id": {
+		"used": [
+			"engine/jig/operations/errors.py"
+		]
+	},
+	"engine\u0004“{name}” can't be brought back: another calendar has its id": {
+		"used": [
+			"engine/jig/operations/errors.py"
+		]
+	},
 	"engine\u0004“{name}” can't be changed in JIG, so nothing can be imported into it": {
 		"used": [
 			"engine/jig/operations/calendar_files.py"
@@ -54645,6 +54630,16 @@
 	"engine\u0004“{name}” changes things ({effects}), so only a workflow can run it": {
 		"used": [
 			"engine/jig/operations/node_sources.py"
+		]
+	},
+	"engine\u0004“{name}” couldn't be brought back: the copy kept of its contacts is gone": {
+		"used": [
+			"engine/jig/operations/errors.py"
+		]
+	},
+	"engine\u0004“{name}” couldn't be brought back: the copy kept of its events is gone": {
+		"used": [
+			"engine/jig/operations/errors.py"
 		]
 	},
 	"engine\u0004“{name}” couldn't be filled: its data source “{source}” failed: {error}": {

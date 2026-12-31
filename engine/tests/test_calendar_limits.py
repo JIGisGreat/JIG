@@ -238,6 +238,38 @@ def test_what_changes_while_an_import_is_worked_out_is_left_as_it_is(tmp_path, m
         assert len(said) == 1 and said[0].endswith(": 3")
 
 
+def test_what_changes_while_an_import_s_text_is_read_is_left_as_it_is(tmp_path, monkeypatch):
+    """What's there is read before the file is, so an edit made while it is stays."""
+    from jig.operations import calendar_files
+
+    started, changed = threading.Event(), threading.Event()
+    real = calendar_files._read
+
+    def held(text):
+        started.set()
+        assert changed.wait(10)
+        return real(text)
+
+    with client(tmp_path) as c:
+        work = calendar(c)
+        url = f"/api/calendars/{work['id']}/import"
+        c.post(url, json={"text": wrapped(vevent("edited"), vevent("deleted"))})
+        monkeypatch.setattr(calendar_files, "BIG_TEXT", 0)
+        monkeypatch.setattr(calendar_files, "_read", held)
+        text = wrapped(*(vevent(u, title="Imported") for u in ("edited", "deleted")))
+        assert c.portal is not None
+        going = c.portal.start_task_soon(state(c).ops.import_calendar, work["id"], "", text)
+        assert started.wait(10)
+        assert c.patch("/api/calendar-events/edited", json={"title": "Mine"}).status_code == 200
+        assert c.delete("/api/calendar-events/deleted").status_code == 200
+        changed.set()
+        got = going.result(10)
+        assert (got["added"], got["changed"]) == (0, 0)
+        assert [e["title"] for e in listed(c, "2026-11-11", "2026-11-11")] == ["Mine"]
+        said = [x["message"] for x in state(c).log.entries if "left as they are" in x["message"]]
+        assert len(said) == 1 and said[0].endswith(": 2")
+
+
 def test_an_undone_deletion_fails_once_its_copy_is_gone_leaving_no_calendar(tmp_path):
     """Told how many events the deletion kept, a calendar isn't made again without them."""
     with client(tmp_path) as c:
@@ -249,4 +281,5 @@ def test_an_undone_deletion_fails_once_its_copy_is_gone_leaving_no_calendar(tmp_
         doc = {"id": work["id"], "name": work["name"], "kept": 1}
         refused = c.post("/api/calendars", json=doc)
         assert refused.status_code == 400 and "couldn't be brought back" in refused.text
+        assert refused.json()["detail"]["code"] == "for_good"
         assert work["id"] not in [x["id"] for x in c.get("/api/calendars").json()["calendars"]]

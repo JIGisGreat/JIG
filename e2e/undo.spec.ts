@@ -190,6 +190,26 @@ test('opening a workflow whose frame is fitted round its nodes makes no step and
 	await undoable(page, 'Toggle Unused Sockets');
 });
 
+test('moving a node inside a frame is one step, Move, though the frame is fitted round it again', async ({ page, request }) => {
+	const url = '/api/workflows/default-text-basics';
+	const doc = await (await request.get(url)).json();
+	const root = doc.groups[doc.root];
+	root.nodes.push({ id: 'box', type: 'core.frame', position: [0, 0], values: {}, properties: {}, ui: { label: 'Box' } });
+	for (const n of root.nodes) if (n.id === 'case' || n.id === 'join') n.parent = 'box';
+	expect((await request.put(url, { data: doc })).ok()).toBe(true);
+
+	await openLayout(page);
+	await expect(page.locator('.svelte-flow__node[data-id="box"]')).toBeVisible();
+	await page.waitForTimeout(1000);
+	await page.locator('.svelte-flow__node[data-id="case"] .gn-header').click();
+	await overCanvas(page, 600, 100);
+	await page.keyboard.press('g');
+	await overCanvas(page, 700, 250);
+	await page.mouse.down();
+	await page.mouse.up();
+	await undoable(page, 'Move');
+});
+
 test('opening a workflow whose frame is only the wrong height fits it without a step', async ({ page, request }) => {
 	const url = '/api/workflows/default-text-basics';
 	const doc = await (await request.get(url)).json();
@@ -261,4 +281,22 @@ test('Ctrl+Z pressed during a slow undo waits its turn: each undoes the step bef
 	await menu(page, 'Edit', /^Redo Delete Calendar\b/);
 	await expect(rows[0]).toHaveCount(0);
 	await expect(rows[1]).toBeVisible();
+});
+
+test('an undo refused for good is taken out of the history, and nothing is left Not saved', async ({ page, request }) => {
+	const made = await (await request.post('/api/calendars', { data: { name: 'Going' } })).json();
+	await openLayout(page);
+	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
+	await page.getByRole('menuitem', { name: 'Calendar', exact: true }).click();
+	await page.getByText('Going', { exact: true }).click({ button: 'right' });
+	await page.getByRole('menuitem', { name: /^Delete/ }).click();
+	await expect(page.getByText('Going', { exact: true })).toHaveCount(0);
+	// Its id is taken, so the deletion can never be undone.
+	expect((await request.post('/api/calendars', { data: { id: made.id, name: 'Other' } })).ok()).toBe(true);
+
+	await menu(page, 'Edit', /^Undo Delete Calendar\b/);
+	await expect(page.getByText("“Going” can't be brought back: another calendar has its id. It's been taken out of the undo history.").first()).toBeVisible();
+	await expect(page.getByRole('toolbar', { name: 'Calendar header' }).getByText('Not saved')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Edit', exact: true }).click();
+	await expect(page.getByRole('menuitem', { name: /^Undo Delete Calendar\b/ })).toHaveCount(0);
 });

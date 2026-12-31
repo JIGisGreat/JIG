@@ -8,8 +8,10 @@
    saving, and what workflows and agents do aren't steps. */
 
 import { report, writesLanded } from './engine.svelte.ts';
+import { forgiveWrite } from './writes.svelte.ts';
+import { ApiError, message } from './errors.ts';
 import { rpt } from '#lib/i18n/i18n.svelte.ts';
-import { aboutAll, forgotten, kept } from './undo-kept.ts';
+import { aboutAll, forgotten, kept, without } from './undo-kept.ts';
 import { playInteraction } from './sounds/player.ts';
 import { typing, UNTYPED } from './typing.ts';
 import { jumpSteps, Turns } from './undo-turns.ts';
@@ -208,8 +210,16 @@ class History {
 			await (back ? step.undo() : step.redo());
 			went = true;
 		} catch (e) {
-			const values = { step: step.name, error: e instanceof Error ? e.message : String(e) };
+			// A failed undo leaves nothing waiting to be saved.
+			forgiveWrite(e);
+			const error = message(e);
+			// The engine's messages end without a full stop, and more may follow this one.
+			const values = { step: step.name, error: /[.!?…]$/.test(error) ? error : `${error}.` };
 			let text = back ? rpt('Couldn\'t undo “{step}”: {error}', values) : rpt('Couldn\'t redo “{step}”: {error}', values);
+			if (forGood(e)) {
+				({ steps: this.steps, at: this.at } = without(this.steps, this.at, step));
+				text += ' ' + rpt('It\'s been taken out of the undo history.');
+			}
 			const more = this.turns.count;
 			if (more) text += ' ' + rpt(['The undo or redo pressed after it wasn\'t done.', 'The {n} undos and redos pressed after it weren\'t done.'], { n: more });
 			report('warning', text);
@@ -279,6 +289,10 @@ class History {
 }
 
 export const history = new History();
+
+/** Whether the engine refused a step for good: what it acts on is gone, or its place is taken
+    (the engine's `ForGood`). Anything else, a network or server error too, may go another time. */
+const forGood = (e: unknown) => e instanceof ApiError && (e.code === 'for_good' || e.status === 404);
 
 /** Undo or redo `steps` in order; if one fails, those done are put back, last first. */
 async function inTurn(steps: Step[], back: boolean): Promise<void> {

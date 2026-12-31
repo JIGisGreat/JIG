@@ -16,6 +16,7 @@ from ..task_batch import Batch
 from ..tasks import Task, TaskList
 from . import tasks as task_ops
 from .base import Cause, Invalid, NotFound, OperationsBase, describe, user
+from .errors import ForGood
 
 
 def _plural(n: int, word: str) -> str:
@@ -59,7 +60,7 @@ class TaskBatchOps(OperationsBase):
         lst = lists.head(self._task_list(data.pop("list", None)).id)
         before = data.pop("before", None)
         if data.get("id") and lists.find(str(data["id"])):
-            raise Invalid("there's already a task {id}", id=repr(data["id"]))
+            raise ForGood("there's already a task {id}", id=repr(data["id"]))
         by = self._by(cause)
         data.setdefault("by", by)
         data.setdefault("history", [{"at": now, "by": by, "text": "Created"}])

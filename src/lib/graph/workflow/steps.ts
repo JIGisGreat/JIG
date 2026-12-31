@@ -84,34 +84,22 @@ const SHOWN: Record<string, () => string> = {
 
 /** What an edit did, for the undo history, translated, and whether it deleted something (for its
     sound, docs/editors/window/tray.md#sounds): compares two versions of a workflow. `fitted`: all
-    it did was fit frames round their nodes, which isn't an edit (`fittedOnly`). */
+    it did was fit frames round their nodes, which isn't an edit (`isFit`). */
 export function stepName(a: WorkflowDoc, b: WorkflowDoc): { name: string; deletes: boolean; fitted: boolean } {
-	const name = whatChanged(a, b);
-	// A fit that changes only a height is a 'Change Node'.
-	const fitted = (name === 'Change Node' || name === 'Resize Node' || name === 'Move') && fittedOnly(a, b);
+	const { name, fitted = false } = whatChanged(a, b);
 	return { name: SHOWN[name]?.() ?? name, deletes: name === 'Delete' || name === 'Delete Annotations', fitted };
 }
 
-/** For a change `whatChanged` calls only a node's change, resize or move: whether every node it changed is a frame
-    with nodes in it, its place and size and nothing else, as fitting it round them does when they're
-    first measured (opening a workflow) or change size by themselves. The edit that made them change
-    size is a step of its own. */
-function fittedOnly(a: WorkflowDoc, b: WorkflowDoc): boolean {
-	for (const [gid, gb] of Object.entries(b.groups)) {
-		const before = new Map(a.groups[gid].nodes.map((n) => [n.id, n]));
-		let holding: Set<string> | null = null;
-		for (const x of gb.nodes) {
-			const y = before.get(x.id)!;
-			const moved = x.position[0] !== y.position[0] || x.position[1] !== y.position[1];
-			if (!moved && (x.ui === y.ui || JSON.stringify(x.ui) === JSON.stringify(y.ui))) continue;
-			holding ??= new Set(gb.nodes.flatMap((n) => (n.parent ? [n.parent] : [])));
-			if (!holding.has(x.id)) return false;
-			const { width: _w, height: _h, ...rest } = x.ui ?? {};
-			const { width: _v, height: _g, ...was } = y.ui ?? {};
-			if (JSON.stringify(rest) !== JSON.stringify(was)) return false;
-		}
-	}
-	return true;
+/** Whether a node's change is a frame with nodes in it (`holding`) given another place or size and
+    nothing else, as fitting it round them does when they're moved, first measured (opening a
+    workflow) or change size by themselves. */
+function isFit(x: DocNode, y: DocNode, holding: Set<string>): boolean {
+	if (!holding.has(x.id) || x.parent !== y.parent || !!x.mute !== !!y.mute) return false;
+	const same = (p: unknown, q: unknown) => JSON.stringify(p) === JSON.stringify(q);
+	if (!same(x.values, y.values) || !same(x.properties, y.properties) || !same(x.items ?? {}, y.items ?? {})) return false;
+	const { width: _w, height: _h, ...rest } = x.ui ?? {};
+	const { width: _v, height: _g, ...was } = y.ui ?? {};
+	return same(rest, was);
 }
 
 /** What a change to a node's `ui` was named, by what it changed: Ctrl+H, H, F2 and the colour are
@@ -146,17 +134,19 @@ function madeGroup(a: WorkflowDoc, b: WorkflowDoc): string {
 	return 'Make Group';
 }
 
-function whatChanged(a: WorkflowDoc, b: WorkflowDoc): string {
-	if (a.name !== b.name) return 'Rename Workflow';
-	if ((a.catalogue ?? null) !== (b.catalogue ?? null)) return 'Move to Catalogue';
+function whatChanged(a: WorkflowDoc, b: WorkflowDoc): { name: string; fitted?: boolean } {
+	if (a.name !== b.name) return { name: 'Rename Workflow' };
+	if ((a.catalogue ?? null) !== (b.catalogue ?? null)) return { name: 'Move to Catalogue' };
 	const ids = (d: WorkflowDoc) => Object.keys(d.groups).sort().join('|');
-	if (ids(a) !== ids(b)) return Object.keys(b.groups).length > Object.keys(a.groups).length ? madeGroup(a, b) : 'Ungroup';
+	if (ids(a) !== ids(b)) return { name: Object.keys(b.groups).length > Object.keys(a.groups).length ? madeGroup(a, b) : 'Ungroup' };
 	let added = 0;
 	let removed = 0;
 	let linked = 0;
 	let unlinked = 0;
 	const changed = new Set<string>();
 	let annotated = '';
+	// A frame's fit round its nodes, which only names the step when nothing else changed.
+	const fits = new Set<string>();
 	for (const [gid, gb] of Object.entries(b.groups)) {
 		const ga = a.groups[gid];
 		annotated ||= annotation(ga.annotations ?? [], gb.annotations ?? []);
@@ -167,9 +157,18 @@ function whatChanged(a: WorkflowDoc, b: WorkflowDoc): string {
 		const nb = new Map(gb.nodes.map((n) => [n.id, n]));
 		for (const id of nb.keys()) if (!na.has(id)) added++;
 		for (const id of na.keys()) if (!nb.has(id)) removed++;
+		let holding: Set<string> | null = null;
 		for (const [id, x] of nb) {
 			const y = na.get(id);
 			if (!y) continue;
+			const moved = x.position[0] !== y.position[0] || x.position[1] !== y.position[1];
+			if (moved || (x.ui !== y.ui && JSON.stringify(x.ui) !== JSON.stringify(y.ui))) {
+				holding ??= new Set(gb.nodes.flatMap((n) => (n.parent ? [n.parent] : [])));
+				if (isFit(x, y, holding)) {
+					fits.add(x.ui?.width !== y.ui?.width ? 'Resize Node' : JSON.stringify(x.ui) !== JSON.stringify(y.ui) ? 'Change Node' : 'Move');
+					continue;
+				}
+			}
 			if (JSON.stringify(x.values) !== JSON.stringify(y.values) || JSON.stringify(x.properties) !== JSON.stringify(y.properties)) changed.add('Change Value');
 			if (JSON.stringify(x.items ?? {}) !== JSON.stringify(y.items ?? {})) changed.add('Change Items');
 			if (!!x.mute !== !!y.mute) changed.add('Toggle Mute');
@@ -178,7 +177,7 @@ function whatChanged(a: WorkflowDoc, b: WorkflowDoc): string {
 			else if (JSON.stringify(x.ui?.panels) !== JSON.stringify(y.ui?.panels)) changed.add('Toggle Node Panel');
 			else if (JSON.stringify(x.ui) !== JSON.stringify(y.ui)) changed.add(uiChange(x.ui, y.ui));
 			if (x.parent !== y.parent) changed.add('Frame');
-			if (x.position[0] !== y.position[0] || x.position[1] !== y.position[1]) changed.add('Move');
+			if (moved) changed.add('Move');
 		}
 		const la = new Map(ga.links.map((l) => [l.id, l]));
 		const lb = new Map(gb.links.map((l) => [l.id, l]));
@@ -186,14 +185,17 @@ function whatChanged(a: WorkflowDoc, b: WorkflowDoc): string {
 		for (const id of la.keys()) if (!lb.has(id)) unlinked++;
 		for (const [id, l] of lb) if (la.has(id) && la.get(id)!.order !== l.order) changed.add('Reorder Links');
 	}
-	if (added) return added === 1 ? 'Add Node' : 'Add Nodes';
-	if (removed) return 'Delete';
-	if (linked && unlinked) return 'Relink';
-	if (linked) return 'Link';
-	if (unlinked) return 'Unlink';
-	if (annotated) return annotated;
+	if (added) return { name: added === 1 ? 'Add Node' : 'Add Nodes' };
+	if (removed) return { name: 'Delete' };
+	if (linked && unlinked) return { name: 'Relink' };
+	if (linked) return { name: 'Link' };
+	if (unlinked) return { name: 'Unlink' };
+	if (annotated) return { name: annotated };
 	const order = ['Change Value', 'Change Items', 'Change Interface', 'Mark as Asset', 'Clear Asset', 'Change Asset', 'Rename Group', 'Toggle Mute', 'Frame', 'Reorder Links', 'Toggle Node Preview', 'Toggle Node Panel', 'Toggle Collapse', 'Toggle Unused Sockets', 'Rename Node', 'Change Colour', 'Change Node', 'Resize Node', 'Move'];
-	return order.find((n) => changed.has(n)) ?? 'Edit';
+	const name = order.find((n) => changed.has(n));
+	if (name) return { name };
+	const fit = order.find((n) => fits.has(n));
+	return fit ? { name: fit, fitted: true } : { name: 'Edit' };
 }
 
 /** For redo (undoing leaves a group the step made, as the group goes): each area that's in one,

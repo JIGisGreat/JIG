@@ -14,6 +14,7 @@ import { uuid } from '#lib/utils/uuid.ts';
 import { toast } from '#lib/state/toast.svelte.ts';
 import { ApiError, failure } from './errors.ts';
 import { follow, followFetch, writesLanded } from './writes-under-way.ts';
+import { writes, wrote } from './writes.svelte.ts';
 import { loadAccount, signedOut } from './account/account.svelte.ts';
 import { sendSessionKey, socketProtocols } from './account/session-key.ts';
 
@@ -321,17 +322,13 @@ export async function runNext(runId: string): Promise<void> {
 
 // ── The stores' requests ─────────────────────────────────────────────────────
 
-/** A kind of record's writes (docs/editors/window/saving-and-undo.md#saving): how many are under
-    way, and whether the last one failed. Record editors' headers show it (`writeState`). */
-export const writes = $state<Record<string, { pending: number; failed: boolean }>>({});
-
 // Every write to the engine is followed, so undo and redo wait for its step (B65, B72).
 if (typeof window !== 'undefined') {
 	followFetch(window);
 	// Every request to the engine carries this page's half of its session.
 	sendSessionKey(window);
 }
-export { writesLanded };
+export { writes, writesLanded };
 
 export interface CallOptions {
 	/** Don't report a failure. */
@@ -367,6 +364,7 @@ async function request<T>(method: string, path: string, body: unknown, options: 
 		: null;
 	if (w) untrack(() => w.pending++);
 	let ok = false;
+	let error: unknown;
 	try {
 		const file = body instanceof Blob;
 		const type = file ? body.type || 'application/octet-stream' : 'application/json';
@@ -380,6 +378,7 @@ async function request<T>(method: string, path: string, body: unknown, options: 
 		ok = true;
 		return out;
 	} catch (e) {
+		error = e;
 		const refused = options.refusals && e instanceof ApiError && e.status >= 400 && e.status < 500;
 		if (!options.quiet) report(refused ? options.refusals! : 'error', `${e instanceof Error ? e.message : e}`);
 		if (options.rethrow) throw e;
@@ -387,7 +386,7 @@ async function request<T>(method: string, path: string, body: unknown, options: 
 	} finally {
 		if (w) {
 			w.pending--;
-			if (!options.acts) w.failed = !ok;
+			if (!options.acts) wrote(kind!, ok, error);
 		}
 	}
 }

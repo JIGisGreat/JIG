@@ -45,3 +45,10 @@ export const isAbout = (step: About, key: string): boolean => (typeof step.about
 export function forgotten<T extends About>(steps: T[], at: number, key: string): { steps: T[]; at: number } {
 	return { steps: steps.filter((s) => !isAbout(s, key)), at: steps.slice(0, at).filter((s) => !isAbout(s, key)).length };
 }
+
+/** `steps` without `step`, one that can never be undone or redone, and where Undo is among them
+    now, given `at` before. */
+export function without<T>(steps: T[], at: number, step: T): { steps: T[]; at: number } {
+	const i = steps.indexOf(step);
+	return i < 0 ? { steps, at } : { steps: steps.toSpliced(i, 1), at: i < at ? at - 1 : at };
+}

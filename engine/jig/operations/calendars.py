@@ -19,7 +19,7 @@ from ..messages import message_of
 from .base import Cause, Invalid, NotFound, Unsent, describe, user
 from .calendar_files import CalendarFileOps
 from .deleted_kept import DeletedKeptOps
-from .errors import UNSENT
+from .errors import CALENDAR_GONE, CALENDAR_TAKEN, UNSENT, ForGood
 from .looping import step
 
 # How often the engine looks for subscribed calendars due to be fetched, in seconds.
@@ -111,7 +111,7 @@ class CalendarOps(CalendarFileOps, DeletedKeptOps):
         data = {k: v for k, v in data.items() if v is not None}
         kept = data.pop("kept", 0)
         if data.get("id") and self.calendars.find(str(data["id"])) is not None:
-            raise Invalid("there's already a calendar {id}", id=repr(data["id"]))
+            raise ForGood(CALENDAR_TAKEN, name=data.get("name") or data["id"])
         c = self._calendar_model({"colour": self.calendars.next_colour(), **data})
         if c.kind == "subscribed" and not c.url:
             raise Invalid("a subscribed calendar needs its address (webcal:// or https://)")
@@ -133,7 +133,7 @@ class CalendarOps(CalendarFileOps, DeletedKeptOps):
         else:
             # Checked first, so no empty calendar is left in its place.
             if kept and not await self._kept_rows(c.key):
-                raise Invalid("Its events couldn't be brought back: the copy kept of them is gone")
+                raise ForGood(CALENDAR_GONE, name=c.name)
             self.calendars.save(c)
             if await self._bring_back(c.key, self.events):
                 self._events_changed(c.id, cause, "imported")
@@ -192,7 +192,8 @@ class CalendarOps(CalendarFileOps, DeletedKeptOps):
         if c.kind == "local":  # a subscribed or an account's one's come back from its server
             self._keep_deleted(c.key, kept)
         self.calendars.delete(c.id)
-        done = f"Deleted the calendar “{c.name}” and its {n} events"
+        events = f"{n} event{'s' if n != 1 else ''}"
+        done = f"Deleted the calendar “{c.name}” and its {events}"
         self._calendar_changed(c, done, cause, "deleted")
         self._events_changed(c.id, cause, "deleted")
         self._forget(c.key, cause=cause)
