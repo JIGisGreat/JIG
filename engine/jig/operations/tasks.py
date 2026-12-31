@@ -15,8 +15,9 @@ from ..task_statuses import Status, Statuses
 from ..tasks import Task, TaskList
 from .base import TASK_MESSAGE, Cause, Invalid, NotFound, OperationsBase, describe, user
 
-# The most tasks a `tasks` announcement carries; a change to more is read again whole.
-PATCHED_MOST = 100
+# The most tasks a `tasks` announcement carries; a change to more is read again whole. A
+# thousand tasks are about 0.5 MB, a tenth of what 10,000 read again are.
+PATCHED_MOST = 1000
 
 
 def _open(lst: TaskList) -> int:

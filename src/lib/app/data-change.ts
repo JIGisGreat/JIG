@@ -87,11 +87,14 @@ export interface DataChange {
 	/** `tasks`: the list it's in. */
 	list?: string;
 	/** `tasks`: whether the list's order or set of tasks changed (a task made, moved or deleted);
-	    the tasks changed in place, as `GET /api/tasks` gives them, when that's all that changed,
-	    or the ids of those deleted (subtasks too), `removed`, with the list's counts. Neither for
-	    a change to many, to the list itself or by a sync: the lists are read again. */
+	    the tasks changed, as `GET /api/tasks` gives them, in the list's order, with the list's
+	    counts: in place, or, where tasks were made or moved, each with the task before it (`after`,
+	    null for the first), and the ids moved out (`removed`); or the ids of those deleted (subtasks
+	    too), `removed`. None for a change to many, to the list itself or by a sync: the lists are
+	    read again. */
 	order?: boolean;
 	tasks?: Task[];
+	after?: Record<string, string | null>;
 	removed?: string[];
 	open?: number;
 	count?: number;

@@ -9,7 +9,7 @@ import { engineText, errorText, message, type EngineMessage, type KeptError } fr
 import { rpt, t } from '#lib/i18n/i18n.svelte.ts';
 import type { Binding, TargetInfo } from '#lib/graph/WorkflowTarget.svelte';
 import { isOpen, placeOf, taskIndex } from './rows.ts';
-import { drop, findList, findTask, loadTasks, put, tasks } from './held.svelte.ts';
+import { drop, findList, findTask, landed, loadTasks, put, tasks } from './held.svelte.ts';
 export { findList, findTask, loadTasks, tasks } from './held.svelte.ts';
 import { finished, type Category, type TaskStatus } from './status-sets.ts';
 export { setSection, showTask, taskShown, taskSpace, type TaskSpace } from './task-space.ts';
@@ -155,18 +155,20 @@ export interface NewTask extends Partial<Omit<Task, 'list' | 'target'>> {
 export async function createTask(doc: NewTask, name = t('New Task')): Promise<Task | null> {
 	const made = await call<Task>('POST', '/api/tasks', doc);
 	if (!made) return null;
-	await loadTasks();
+	await landed([made]);
 	const where = placeOf(made.id);
 	const saved = backDoc(made);
 	history.push({
 		name,
 		undo: async () => {
-			await call('DELETE', taskUrl(made.id), undefined, true);
-			await loadTasks();
+			const res = await call<{ ids: string[] }>('DELETE', taskUrl(made.id), undefined, true);
+			if (res) drop(res.ids);
+			else await loadTasks();
 		},
 		redo: async () => {
-			await call('POST', '/api/tasks', { ...saved, list: where?.list, before: where?.before }, true);
-			await loadTasks();
+			const back = await call<Task>('POST', '/api/tasks', { ...saved, list: where?.list, before: where?.before }, true);
+			if (back) await landed([back]);
+			else await loadTasks();
 		}
 	});
 	return made;
@@ -184,8 +186,8 @@ export const updateTask = async (id: string, changes: TaskChanges, name = t('Cha
 	(await updateTasks([id], changes, name)) > 0;
 
 /** Change several tasks alike in one request, one undo step, and say how many changed; `changes`
-    can be each one's (a status of its own list's). Moved, they keep the order given, and the
-    lists are read again. Undoing moves them back last first, each before the task it was before. */
+    can be each one's (a status of its own list's). Moved, they keep the order given, and are
+    shown where they went once the change's announcement has put them there. Undoing moves them back last first, each before the task it was before. */
 export async function updateTasks(ids: string[], changes: TaskChanges | ((tk: Task) => TaskChanges), name: string): Promise<number> {
 	const into = history.into;
 	const was = new Map<string, Record<string, unknown>>();
@@ -206,7 +208,7 @@ export async function updateTasks(ids: string[], changes: TaskChanges | ((tk: Ta
 		if (!each.length) return [];
 		const res = await call<Task[]>('PATCH', '/api/tasks', each, quiet);
 		if (!res) return [];
-		if (moving) await loadTasks();
+		if (moving) await landed(res);
 		else put(res);
 		return res.map((tk) => tk.id);
 	};
@@ -268,8 +270,9 @@ export async function deleteTasks(ids: string[], going?: () => void): Promise<vo
 			for (const doc of g.saved) docs.push({ ...doc, list: g.list, before: anchor });
 			back.add(g.id);
 		}
-		await call('POST', '/api/tasks', docs, true);
-		await loadTasks();
+		const brought = await call<Task[]>('POST', '/api/tasks', docs, true);
+		if (brought) await landed(brought);
+		else await loadTasks();
 	};
 	history.push({
 		name: gone.length > 1 || gone[0].saved.length > 1 ? t('Delete Tasks') : t('Delete Task'),

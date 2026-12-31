@@ -13,7 +13,8 @@ from .. import task_history, task_statuses, tasks
 from ..messages import Message
 from ..names import named
 from ..task_batch import Batch
-from ..tasks import Task
+from ..tasks import Task, TaskList
+from . import tasks as task_ops
 from .base import Cause, Invalid, NotFound, OperationsBase, describe, user
 
 
@@ -241,8 +242,9 @@ class TaskBatchOps(OperationsBase):
         gone: dict[str, str] | None = None,
     ) -> None:
         """Logged, and announced per list changed, with what a view needs to follow it without
-        reading the lists again: the tasks changed in place, or the ids deleted (`gone`, each
-        task's list), when that's all that changed in a list."""
+        reading the lists again: the tasks changed in place; the ids deleted (`gone`, each task's
+        list); or, where tasks were made or moved, those and the tasks changed with their places,
+        and the ids moved out."""
         one = lists.head(next(iter(into))) if len(into) == 1 else None
         where = {"task_list": {"id": one.id, "name": one.name}} if one else {}
         self._done(message, cause, **where)
@@ -253,10 +255,32 @@ class TaskBatchOps(OperationsBase):
             if gone is not None:
                 how = self._removed(lst, [x for x, there in gone.items() if there == list_id])
             elif list_id in lists.reordered:
-                how = {"order": True}
+                here = [x for x in ids if lists.has(list_id, x)]
+                how = self._put_in_place(lst, [*here, *lists.placed.get(list_id, ())], lists.left)
             else:  # changed in place: the tasks, for a view to put in place of its own
                 how = self._patched(lst, [lists.task(x) for x in ids if lists.has(list_id, x)])
             self._changed("tasks", list=list_id, action=action, by=by, **which, **how)
+
+    def _put_in_place(
+        self, lst: TaskList, changed: list[str], left: dict[str, dict[str, None]]
+    ) -> dict[str, Any]:
+        """What a `tasks` announcement carries when tasks were made or moved in `lst` as it's
+        saved: those and the others `changed` there, in its order, each with the task before it
+        (`after`, null for the first), and the ids moved out of it (`removed`), for a view to put
+        them in place of its own; only `order` when there are more than `PATCHED_MOST`."""
+        at = {t.id: i for i, t in enumerate(lst.tasks)}
+        places = sorted({at[x] for x in changed if x in at})
+        gone = [x for x in left.get(lst.id, ()) if x not in at]
+        if len(places) + len(gone) > task_ops.PATCHED_MOST:
+            return {"order": True}
+        own, order = lst.set, lst.tasks
+        return {
+            "order": True,
+            "tasks": [self.task_info(lst, order[i], own) for i in places],
+            "after": {order[i].id: order[i - 1].id if i else None for i in places},
+            "removed": gone,
+            **self._counts(lst),
+        }
 
     def complete_task(
         self, task_id: str, note: str = "", cause: Cause | None = None

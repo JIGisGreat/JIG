@@ -81,3 +81,36 @@ test('changes made elsewhere are followed: a rename in place, a move, a delete w
 	await expect(rows).toHaveCount(1);
 	await expect(rows.first()).toContainText('Call Bea');
 });
+
+test('tasks made or moved, here or elsewhere, are put in place without reading the lists again, and undo too', async ({ page, request }) => {
+	const a = await (await request.post('/api/tasks', { data: { title: 'Buy milk' } })).json();
+	const b = await (await request.post('/api/tasks', { data: { title: 'Call Bo' } })).json();
+	const work = await (await request.post('/api/task-lists', { data: { name: 'Work' } })).json();
+	await openTasks(page);
+	const rows = page.locator('.tr-row');
+	await expect(rows).toHaveCount(2);
+	let reads = 0;
+	page.on('request', (r) => void (r.method() === 'GET' && new URL(r.url()).pathname === '/api/tasks' && reads++));
+	// Elsewhere: made with a subtask, moved first with it, and one moved to another list.
+	const [c] = await (await request.post('/api/tasks', { data: [{ title: 'Cut grass' }] })).json();
+	await request.post('/api/tasks', { data: [{ title: 'Front lawn', parent: c.id }] });
+	await expect(rows).toHaveCount(4);
+	await request.patch('/api/tasks', { data: [{ id: c.id, before: a.id }] });
+	await expect(rows.first()).toContainText('Cut grass');
+	await expect(rows.nth(1)).toContainText('Front lawn');
+	await request.patch('/api/tasks', { data: [{ id: b.id, list: work.id }] });
+	await expect(rows).toHaveCount(3);
+	await expect(rows.last()).toContainText('Buy milk');
+	// Here: moved to another list by its menu, and the move undone.
+	await rows.filter({ hasText: 'Buy milk' }).click({ button: 'right' });
+	await page.getByRole('menuitem', { name: 'Move to List' }).hover();
+	await page.getByRole('menuitem', { name: 'Work', exact: true }).click();
+	await expect(rows).toHaveCount(2);
+	await page.keyboard.press('Control+z');
+	await expect(rows).toHaveCount(3);
+	await expect(rows.last()).toContainText('Buy milk');
+	await page.locator('.tl-name', { hasText: 'Work' }).click();
+	await expect(rows).toHaveCount(1);
+	await expect(rows.first()).toContainText('Call Bo');
+	expect(reads).toBe(0);
+});
