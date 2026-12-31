@@ -6,8 +6,7 @@
    or a workflow), and modules refresh from them through `onDataChange`
    (docs/architecture/operations/how-it-works.md#keeping-views-current).
 
-   `report()` adds the editor's own messages to the same log and shows them as a toast,
-   like Blender's operator reports. */
+   `report()` adds the editor's own messages to the log and toasts them, like Blender's operator reports. */
 
 import { untrack } from 'svelte';
 import { uuid } from '#lib/utils/uuid.ts';
@@ -58,7 +57,8 @@ export const engine = $state<{
 	max_count?: number; // the most runs one Run queues (docs/graph/execution/run-queue.md)
 	log: LogEntry[];
 	queue: QueueRun[];
-}>({ connected: false, version: '', build: '', source: '', log: [], queue: [] });
+	offline: string[]; // the servers syncs can't reach while it appears offline (status-bar.md#offline)
+}>({ connected: false, version: '', build: '', source: '', log: [], queue: [], offline: [] });
 
 let socket: WebSocket | null = null;
 // The code the engine closes a socket with when its session ends (gate.py).
@@ -68,7 +68,8 @@ let local = 0;
 
 type EngineEntry = Omit<LogEntry, 'key'> & { seq: number };
 type Message =
-	| { type: 'hello'; log: EngineEntry[]; queue: QueueRun[] }
+	| { type: 'hello'; log: EngineEntry[]; queue: QueueRun[]; offline?: string[] }
+	| { type: 'offline'; hosts: string[] }
 	| { type: 'log'; entry: EngineEntry }
 	| { type: 'log_cleared' }
 	/** One entry of the security log, as it happens: sent to a browser's session alone
@@ -111,6 +112,7 @@ function receive(m: Message): void {
 			const mine = engine.log.filter((e) => e.key.startsWith('l'));
 			engine.log = [...m.log.map(fromEngine), ...mine].sort((a, b) => a.time - b.time);
 			engine.queue = m.queue;
+			engine.offline = m.offline ?? [];
 			// Anything may have changed while we weren't listening.
 			if (connectedBefore) changed({ what: '*' });
 			connectedBefore = true;
@@ -123,6 +125,7 @@ function receive(m: Message): void {
 			if (entry.notify) notify(entry);
 			break;
 		}
+		case 'offline': engine.offline = m.hosts; break;
 		case 'security':
 			heard(securityListeners, { ...m.entry, key: `sl${local++}` });
 			break;

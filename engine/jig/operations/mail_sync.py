@@ -26,8 +26,9 @@ from ..mail.jmap import Connection, JmapMail
 from ..mail.messages import ITEMS, flags_of, record
 from ..mail.session import Selected, Session
 from ..messages import message_of
-from .base import Cause, Invalid, NotFound, OperationsBase
+from .base import Cause, Invalid, NotFound
 from .looping import step
+from .online import OnlineOps
 
 # How often the loop looks for folders due to sync, in seconds.
 SYNC_CHECK = 60.0
@@ -56,7 +57,7 @@ class MailSyncing:
     watchers: dict[str, asyncio.Task[None]] = field(default_factory=dict)
 
 
-class MailSyncOps(OperationsBase):
+class MailSyncOps(OnlineOps):
     @cached_property
     def mail_syncing(self) -> MailSyncing:
         s = MailSyncing()
@@ -86,6 +87,7 @@ class MailSyncOps(OperationsBase):
                 s.wake.clear()
                 with step(self.log, "Syncing accounts' mail"):
                     await self._mail_due()
+                self.online.settle()
                 with contextlib.suppress(TimeoutError):
                     await asyncio.wait_for(s.wake.wait(), SYNC_CHECK)
         finally:
@@ -184,6 +186,7 @@ class MailSyncOps(OperationsBase):
                 raise Invalid(str(e)) from e
             finally:
                 await session.close()
+            self.online.reached(self._mail_where(a.id), f"mail:{a.id}")
         # New mail's triggers fire once the account is let go, so their runs can use it.
         await self._mail_arrivals()
         return totals
@@ -198,11 +201,16 @@ class MailSyncOps(OperationsBase):
         picked = [state.folder(x) for x in only]
         return [f for f in picked if f is not None and f.selectable]
 
+    def _mail_where(self, account: str) -> str:
+        """The server an account's mail is synced with, for `online`."""
+        a = next((x for x in self.accounts.items if x.id == account), None)
+        return (a.jmap or a.imap) if a is not None else ""
+
     def _mail_failed(self, account: str, name: str, e: Exception) -> None:
         state = self.mail_states.get(account)
         why = str(e)
-        if state.error != why:
-            self.log.warning(f"Couldn't sync the mail of “{name}”: {why}", source="jig")
+        said = f"Couldn't sync the mail of “{name}”: {why}" if state.error != why else None
+        self.online.failed(self._mail_where(account), f"mail:{account}", e, said)
         state.error, state.error_said = why, message_of(e)
         self.mail_states.save(state)
         self._folders_changed(account)
@@ -233,8 +241,8 @@ class MailSyncOps(OperationsBase):
             got = await self._sync_folder_now(account, session, f)
         except MailError as e:
             why = str(e)
-            if f.error != why:
-                self.log.warning(f"Couldn't sync the folder “{f.full}”: {why}", source="jig")
+            said = f"Couldn't sync the folder “{f.full}”: {why}" if f.error != why else None
+            self.online.failed(self._mail_where(account), f"mail:{account}:{f.path}", e, said)
             self.mail_states.update_folder(
                 account, f.path, error=why, error_said=message_of(e), fetched=time.time()
             )
@@ -242,6 +250,7 @@ class MailSyncOps(OperationsBase):
             if not session.p.transport or session.p.transport.is_closing():
                 raise
             return {"added": 0, "changed": 0, "removed": 0}
+        self.online.reached(self._mail_where(account), f"mail:{account}:{f.path}")
         if any(got.values()):
             self._mail_changed(account, f.path, "synced", cause)
         self._folders_changed(account)

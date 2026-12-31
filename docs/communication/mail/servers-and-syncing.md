@@ -93,7 +93,7 @@ Syncing is a loop in the engine, as the calendars' is ([calendar/syncing.md](../
   - A folder gone from the server keeps its Not Synced messages until their changes are sent.
   - Flags have no conflicts: the last change wins, as IMAP has it.
 - **What arrives is handed to aioimaplib a few kilobytes at a time.** aioimaplib takes each line one call deeper, so a big MOVE's or QRESYNC's answer, a thousand short lines in one read, would otherwise run out of stack.
-- **What goes wrong** is kept on the account (it couldn't connect or sign in) or on the folder. List Mail Folders gives it, it's logged once, and it's tried again when due.
+- **What goes wrong** is kept on the account (it couldn't connect or sign in) or on the folder. List Mail Folders gives it, it's logged once, and it's tried again when due. A server that can't be reached is held back from the log for a while, in case every sync fails together, when the status bar says once that JIG appears to be [offline](../../editors/window/status-bar.md#offline).
 - **Removing the account**, or turning its Mail off, removes its index, its bodies in the cache and its file.
 
 ## JMAP

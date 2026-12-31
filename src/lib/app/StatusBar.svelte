@@ -196,6 +196,13 @@
             <span class="sb-media-name">{#if playingMedia.phase === 'playing'}{t('Playing “{name}”', { name: playingMedia.name })}{:else}{t('Getting “{name}” ready… {percent}%', { name: playingMedia.name, percent: Math.round(playingMedia.progress * 100) })}{/if}</span>
         </button>
     {/if}
+    {#if engine.connected && engine.offline.length}
+        <!-- Every server the syncs ask can't be reached (docs/editors/window/status-bar.md#offline). -->
+        <div class="sb-offline" data-tooltip={tip('Can’t reach {servers}. Mail, calendars, contacts and tasks sync again on their own once they can.', { servers: engine.offline.join(', ') })}>
+            <Icon icon="lucide:wifi-off" size="0.9rem" colour="currentColor" />
+            {engine.offline.length === 1 ? t('Can’t reach {server}', { server: engine.offline[0] }) : t('You appear to be offline')}
+        </div>
+    {/if}
     <div class="sb-engine" data-tooltip={engine.connected ? tip('Connected to the engine') : tip('Not connected to the engine')}>
         <div class="sb-dot" class:is-on={engine.connected}></div>
         {#if !engine.connected}{t('Engine offline')}{:else
@@ -314,6 +321,14 @@
         justify-content: flex-end;
         gap:             var(--space-md);
         min-width:       0;
+    }
+
+    .sb-offline {
+        display:     flex;
+        align-items: center;
+        gap:         var(--space-2xs);
+        color:       var(--colour-feedback-warning);
+        white-space: nowrap;
     }
 
     .sb-engine {
