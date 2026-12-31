@@ -6625,7 +6625,8 @@
 		"used": [
 			"src/lib/editors/sequencer/SequencerSidebar.svelte",
 			"src/lib/editors/timeline/TimelineSidebar.svelte",
-			"src/lib/editors/timeline/timeline-menus.ts"
+			"src/lib/editors/timeline/timeline-menus.ts",
+			"src/lib/graph/workflow/steps.ts"
 		]
 	},
 	"Change Cross-dissolve": {
@@ -29319,6 +29320,11 @@
 			"src/lib/editors/timeline/TimelineSidebar.svelte"
 		]
 	},
+	"Rename Node": {
+		"used": [
+			"src/lib/graph/workflow/steps.ts"
+		]
+	},
 	"Rename Output": {
 		"used": [
 			"src/lib/editors/layout/OutputsSection.svelte"
@@ -38601,7 +38607,8 @@
 	},
 	"Toggle Collapse": {
 		"used": [
-			"src/lib/graph/NodeHeader.svelte"
+			"src/lib/graph/NodeHeader.svelte",
+			"src/lib/graph/workflow/steps.ts"
 		]
 	},
 	"Toggle Full Screen Area": {
@@ -38636,7 +38643,8 @@
 	"Toggle Unused Sockets": {
 		"used": [
 			"src/lib/graph/NodeHeader.svelte",
-			"src/lib/graph/canvas/node-menu.ts"
+			"src/lib/graph/canvas/node-menu.ts",
+			"src/lib/graph/workflow/steps.ts"
 		]
 	},
 	"Toggle the address books": {

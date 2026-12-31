@@ -56,7 +56,9 @@ A text field being typed in keeps Ctrl+Z for its own text, and every other key. 
 
 A step is a change the user makes to their data through the UI:
 
-- **Edits to an open workflow:** adding, deleting, moving, linking, values, groups, the interface, assets, frames, muting, the name. Each workflow watches its document. Once an edit settles (when the pointer is let go after a drag, or after a short pause in typing), the change is one step, named from what changed: *Add Node*, *Delete*, *Link*, *Move*, *Change Value*, *Make Group*, and so on.
+- **Edits to an open workflow:** adding, deleting, moving, linking, values, groups, the interface, assets, frames, muting, the name. Each workflow watches its document. Once an edit settles (when the pointer is let go after a drag, or after a short pause in typing), the change is one step, named from what changed: *Add Node*, *Delete*, *Link*, *Move*, *Change Value*, *Make Group*, and so on. A node's look is named as its menu item is: *Toggle Mute*, *Toggle Collapse*, *Toggle Unused Sockets*, *Toggle Node Preview*, *Rename Node*, *Change Colour*.
+  - **Each operator is a step of its own,** as in Blender, however quickly the next follows: a key or a click (a menu item, a button) closes the step under way before it acts, so M then Ctrl+H are two steps. A drag, G, a slider and typing in a field are each still one step.
+  - **Opening a workflow makes no step.** Frames fit round their nodes as the nodes are first measured, and a fit that changes nothing else isn't an edit: it's neither a step nor an unsaved change.
 - **A canvas's notes, text and pictures:** adding, writing, colouring, sizing, moving, resizing and deleting them ([Notes](canvas-items.md#notes-on-a-canvas), [Text](canvas-items.md#text-on-a-canvas), [Pictures](canvas-items.md#pictures-on-a-canvas)).
 - **Annotations:** a stroke drawn, an eraser's drag, and Delete Annotations, on a canvas and in the Node Editor, where they're edits to the workflow ([annotations.md](../annotations.md)).
 - **Deleting a workspace:** undoing it puts the tab back where it was, with its areas, canvas notes and pictures, and shows it again if it was the one shown.

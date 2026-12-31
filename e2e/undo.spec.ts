@@ -130,11 +130,64 @@ test('M and Ctrl+H are a step each, and undoing them keeps the lines and links o
 	await page.keyboard.press('Control+h');
 	await expect(handles).toHaveCount(all - 1);
 	await expect.poll(gap).toBeLessThan(4);
-	await undoable(page, 'Change Node');
+	await undoable(page, 'Toggle Unused Sockets');
 	await page.keyboard.press('Control+z');
 	await expect(handles).toHaveCount(all);
 	await expect.poll(gap).toBeLessThan(4);
 	await expect.poll(async () => (await caseNode.boundingBox())!.height).toBeCloseTo(size.height, 0);
+});
+
+test('M and Ctrl+H pressed quickly are a step each, named as their menu items are', async ({ page }) => {
+	await openLayout(page);
+	await expect(page.locator('.svelte-flow__edge')).toHaveCount(6);
+	const caseNode = page.locator('.svelte-flow__node[data-id="case"]');
+	const handles = caseNode.locator('.svelte-flow__handle');
+	const all = await handles.count();
+	await caseNode.locator('.gn-header').click();
+	await overCanvas(page);
+	// Well inside the time an edit takes to settle.
+	await page.keyboard.press('m');
+	await page.waitForTimeout(150);
+	await page.keyboard.press('Control+h');
+	await expect(handles).toHaveCount(all - 1);
+	await undoable(page, 'Toggle Unused Sockets');
+	await page.keyboard.press('Control+z');
+	await expect(handles).toHaveCount(all);
+	await expect(caseNode.locator('.gn')).toHaveClass(/gn--muted/);
+	await undoable(page, 'Toggle Mute');
+	await page.keyboard.press('Control+z');
+	await expect(caseNode.locator('.gn')).not.toHaveClass(/gn--muted/);
+
+	// H is named too.
+	await caseNode.locator('.gn-header').click();
+	await overCanvas(page);
+	await page.keyboard.press('h');
+	await undoable(page, 'Toggle Collapse');
+});
+
+test('opening a workflow whose frame is fitted round its nodes makes no step and leaves it saved', async ({ page, request }) => {
+	const doc = await (await request.get('/api/workflows/default-text-basics')).json();
+	const root = doc.groups[doc.root];
+	// A frame saved without a size or a place that fits: it's fitted as its nodes are measured.
+	root.nodes.push({ id: 'box', type: 'core.frame', position: [0, 0], values: {}, properties: {}, ui: { label: 'Box' } });
+	for (const n of root.nodes) if (n.id === 'case' || n.id === 'join') n.parent = 'box';
+	expect((await request.put('/api/workflows/default-text-basics', { data: doc })).ok()).toBe(true);
+
+	await openLayout(page);
+	await expect(page.locator('.svelte-flow__node[data-id="box"]')).toBeVisible();
+	// Longer than an edit takes to become a step.
+	await page.waitForTimeout(1000);
+	await page.getByRole('button', { name: 'Edit', exact: true }).click();
+	await expect(page.getByRole('menuitem', { name: /^Undo\b/ }).first()).toBeDisabled();
+	await page.keyboard.press('Escape');
+	const header = page.getByRole('toolbar', { name: 'Node Editor header' });
+	await expect(header.getByRole('img', { name: 'Unsaved changes' })).toHaveCount(0);
+
+	// An edit to a member, the frame fitted round it again, is still a step.
+	await page.locator('.svelte-flow__node[data-id="case"] .gn-header').click();
+	await overCanvas(page);
+	await page.keyboard.press('Control+h');
+	await undoable(page, 'Toggle Unused Sockets');
 });
 
 test('Ctrl+Z pressed during a slow undo waits its turn: each undoes the step before, in order', async ({ page, request }) => {

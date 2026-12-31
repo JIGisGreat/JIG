@@ -3,7 +3,7 @@
    (docs/editors/window/saving-and-undo.md#undo). */
 
 import type { GraphDoc } from '../editor.svelte.ts';
-import type { DocGroup, WorkflowDoc } from '../types.ts';
+import type { DocGroup, DocNode, WorkflowDoc } from '../types.ts';
 import type { Stroke } from '#lib/app/annotate/strokes.ts';
 import { t } from '#lib/i18n/i18n.svelte.ts';
 
@@ -62,6 +62,10 @@ const SHOWN: Record<string, () => string> = {
 	'Resize Node': () => t('Resize Node'),
 	'Toggle Node Preview': () => t('Toggle Node Preview'),
 	'Toggle Node Panel': () => t('Toggle Node Panel'),
+	'Toggle Collapse': () => t('Toggle Collapse'),
+	'Toggle Unused Sockets': () => t('Toggle Unused Sockets'),
+	'Rename Node': () => t('Rename Node'),
+	'Change Colour': () => t('Change Colour'),
 	'Change Node': () => t('Change Node'),
 	'Frame': () => t('Frame'),
 	'Move': () => t('Move'),
@@ -79,10 +83,44 @@ const SHOWN: Record<string, () => string> = {
 };
 
 /** What an edit did, for the undo history, translated, and whether it deleted something (for its
-    sound, docs/editors/window/tray.md#sounds): compares two versions of a workflow. */
-export function stepName(a: WorkflowDoc, b: WorkflowDoc): { name: string; deletes: boolean } {
+    sound, docs/editors/window/tray.md#sounds): compares two versions of a workflow. `fitted`: all
+    it did was fit frames round their nodes, which isn't an edit (`fittedOnly`). */
+export function stepName(a: WorkflowDoc, b: WorkflowDoc): { name: string; deletes: boolean; fitted: boolean } {
 	const name = whatChanged(a, b);
-	return { name: SHOWN[name]?.() ?? name, deletes: name === 'Delete' || name === 'Delete Annotations' };
+	const fitted = (name === 'Resize Node' || name === 'Move') && fittedOnly(a, b);
+	return { name: SHOWN[name]?.() ?? name, deletes: name === 'Delete' || name === 'Delete Annotations', fitted };
+}
+
+/** For a change `whatChanged` calls a resize or a move: whether every node it changed is a frame
+    with nodes in it, its place and size and nothing else, as fitting it round them does when they're
+    first measured (opening a workflow) or change size by themselves. The edit that made them change
+    size is a step of its own. */
+function fittedOnly(a: WorkflowDoc, b: WorkflowDoc): boolean {
+	for (const [gid, gb] of Object.entries(b.groups)) {
+		const before = new Map(a.groups[gid].nodes.map((n) => [n.id, n]));
+		let holding: Set<string> | null = null;
+		for (const x of gb.nodes) {
+			const y = before.get(x.id)!;
+			const moved = x.position[0] !== y.position[0] || x.position[1] !== y.position[1];
+			if (!moved && (x.ui === y.ui || JSON.stringify(x.ui) === JSON.stringify(y.ui))) continue;
+			holding ??= new Set(gb.nodes.flatMap((n) => (n.parent ? [n.parent] : [])));
+			if (!holding.has(x.id)) return false;
+			const { width: _w, height: _h, ...rest } = x.ui ?? {};
+			const { width: _v, height: _g, ...was } = y.ui ?? {};
+			if (JSON.stringify(rest) !== JSON.stringify(was)) return false;
+		}
+	}
+	return true;
+}
+
+/** What a change to a node's `ui` was named, by what it changed: Ctrl+H, H, F2 and the colour are
+    named as their menu items are. */
+function uiChange(x: DocNode['ui'], y: DocNode['ui']): string {
+	if (!!x?.collapsed !== !!y?.collapsed) return 'Toggle Collapse';
+	if (!!x?.hide_unused !== !!y?.hide_unused) return 'Toggle Unused Sockets';
+	if (x?.label !== y?.label) return 'Rename Node';
+	if (x?.colour !== y?.colour) return 'Change Colour';
+	return 'Change Node';
 }
 
 /** What a change to a group's annotations was: a stroke drawn (added at the end), all of them
@@ -137,7 +175,7 @@ function whatChanged(a: WorkflowDoc, b: WorkflowDoc): string {
 			if (x.ui?.width !== y.ui?.width) changed.add('Resize Node');
 			else if (x.ui?.preview !== y.ui?.preview) changed.add('Toggle Node Preview');
 			else if (JSON.stringify(x.ui?.panels) !== JSON.stringify(y.ui?.panels)) changed.add('Toggle Node Panel');
-			else if (JSON.stringify(x.ui) !== JSON.stringify(y.ui)) changed.add('Change Node');
+			else if (JSON.stringify(x.ui) !== JSON.stringify(y.ui)) changed.add(uiChange(x.ui, y.ui));
 			if (x.parent !== y.parent) changed.add('Frame');
 			if (x.position[0] !== y.position[0] || x.position[1] !== y.position[1]) changed.add('Move');
 		}
@@ -153,7 +191,7 @@ function whatChanged(a: WorkflowDoc, b: WorkflowDoc): string {
 	if (linked) return 'Link';
 	if (unlinked) return 'Unlink';
 	if (annotated) return annotated;
-	const order = ['Change Value', 'Change Items', 'Change Interface', 'Mark as Asset', 'Clear Asset', 'Change Asset', 'Rename Group', 'Toggle Mute', 'Frame', 'Reorder Links', 'Toggle Node Preview', 'Toggle Node Panel', 'Change Node', 'Resize Node', 'Move'];
+	const order = ['Change Value', 'Change Items', 'Change Interface', 'Mark as Asset', 'Clear Asset', 'Change Asset', 'Rename Group', 'Toggle Mute', 'Frame', 'Reorder Links', 'Toggle Node Preview', 'Toggle Node Panel', 'Toggle Collapse', 'Toggle Unused Sockets', 'Rename Node', 'Change Colour', 'Change Node', 'Resize Node', 'Move'];
 	return order.find((n) => changed.has(n)) ?? 'Edit';
 }
 
