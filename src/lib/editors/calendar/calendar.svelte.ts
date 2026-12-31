@@ -10,7 +10,7 @@ import { message, type EngineMessage } from '#lib/app/errors.ts';
 import { space } from '#lib/app/layout.svelte.ts';
 import { editorAreas } from '#lib/app/open-editor.svelte.ts';
 import { history } from '#lib/app/undo.svelte.ts';
-import { deleteSyncedFirst } from '#lib/app/unsent.svelte.ts';
+import { deleteSyncedFirst, whileDeleting } from '#lib/app/unsent.svelte.ts';
 import { newName, rpt, t } from '#lib/i18n/i18n.svelte.ts';
 import type { TaskLink } from '#lib/editors/tasks/tasks.svelte.ts';
 import { iso_day } from '#lib/utils/calendar.ts';
@@ -216,31 +216,25 @@ export async function deleteCalendar(id: string): Promise<void> {
 	const c = findCalendar(id);
 	if (!c || !(await history.mayDelete(c.name))) return;
 	const { name, colour, icon, kind, url, refresh, reminders, remind_here, account } = $state.snapshot(c) as CalendarInfo;
-	if (!(await deleting(id, () => deleteSyncedFirst(calendarUrl(id), name, 'calendars')))) return;
+	const gone = await whileDeleting(calendars, id, () => deleteSyncedFirst<{ events: number }>(calendarUrl(id), name, 'calendars'));
+	if (!gone) return;
+	// How many events the engine keeps to bring back: undoing fails if its copy of them is gone.
+	let kept = kind === 'local' ? gone.events : 0;
 	await loadCalendars();
 	history.push({
 		name: t('Delete Calendar'),
 		deletes: true,
 		undo: async () => {
 			// A failure fails the undo, which says it.
-			await call('POST', '/api/calendars', { id, name, colour, icon, kind, url, refresh, reminders, remind_here, account }, true);
+			await call('POST', '/api/calendars', { id, name, colour, icon, kind, url, refresh, reminders, remind_here, account, kept }, true);
 			await loadCalendars();
 		},
 		redo: async () => {
-			await deleting(id, () => call('DELETE', calendarUrl(id), undefined, true));
+			const again = await whileDeleting(calendars, id, () => call<{ events: number }>('DELETE', calendarUrl(id), undefined, true));
+			if (kind === 'local') kept = again?.events ?? 0;
 			await loadCalendars();
 		}
 	});
-}
-
-/** `fn`, a calendar's deletion, with the calendar shown as going until it ends. */
-async function deleting<T>(id: string, fn: () => Promise<T>): Promise<T> {
-	calendars.deleting = [...calendars.deleting, id];
-	try {
-		return await fn();
-	} finally {
-		calendars.deleting = calendars.deleting.filter((d) => d !== id);
-	}
 }
 
 /** Fetch a subscribed calendar now, or sync an account's both ways. Not an undo step: it changes

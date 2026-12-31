@@ -201,3 +201,52 @@ def test_a_deletion_is_undone_after_a_restart_and_not_once_its_copy_is_swept(tmp
     with client(tmp_path) as c:
         made = c.post("/api/calendars", json={"id": home["id"], "name": "Home"}).json()
         assert made["events"] == 0
+
+
+def test_what_changes_while_an_import_is_worked_out_is_left_as_it_is(tmp_path, monkeypatch):
+    """An event edited, deleted or made while the import's records are worked out is left as
+    it is, neither overwritten, brought back nor doubled, and Info says how many were."""
+    from jig.operations import calendar_files
+
+    started, changed = threading.Event(), threading.Event()
+    real = calendar_files._records
+
+    def held(*args):
+        if not started.is_set():
+            started.set()
+            assert changed.wait(10)
+        return real(*args)
+
+    with client(tmp_path) as c:
+        work = calendar(c)
+        url = f"/api/calendars/{work['id']}/import"
+        c.post(url, json={"text": wrapped(vevent("edited"), vevent("deleted"))})
+        monkeypatch.setattr(calendar_files, "_records", held)
+        text = wrapped(*(vevent(u, title="Imported") for u in ("edited", "deleted", "made")))
+        assert c.portal is not None
+        going = c.portal.start_task_soon(state(c).ops.import_calendar, work["id"], "", text)
+        assert started.wait(10)
+        assert c.patch("/api/calendar-events/edited", json={"title": "Mine"}).status_code == 200
+        assert c.delete("/api/calendar-events/deleted").status_code == 200
+        c.post(url, json={"text": wrapped(vevent("made", title="First"))})
+        changed.set()
+        got = going.result(10)
+        assert (got["added"], got["changed"]) == (0, 0)
+        titles = sorted(e["title"] for e in listed(c, "2026-11-11", "2026-11-11"))
+        assert titles == ["First", "Mine"]
+        said = [x["message"] for x in state(c).log.entries if "left as they are" in x["message"]]
+        assert len(said) == 1 and said[0].endswith(": 3")
+
+
+def test_an_undone_deletion_fails_once_its_copy_is_gone_leaving_no_calendar(tmp_path):
+    """Told how many events the deletion kept, a calendar isn't made again without them."""
+    with client(tmp_path) as c:
+        work = calendar(c)
+        c.post(f"/api/calendars/{work['id']}/import", json={"text": wrapped(vevent("a"))})
+        assert c.delete(f"/api/calendars/{work['id']}").json()["events"] == 1
+        assert c.portal is not None
+        c.portal.call(state(c).ops.sweep_deleted_kept, 0)
+        doc = {"id": work["id"], "name": work["name"], "kept": 1}
+        refused = c.post("/api/calendars", json=doc)
+        assert refused.status_code == 400 and "couldn't be brought back" in refused.text
+        assert work["id"] not in [x["id"] for x in c.get("/api/calendars").json()["calendars"]]

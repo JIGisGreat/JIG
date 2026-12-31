@@ -12,7 +12,7 @@ import { rpt } from '#lib/i18n/i18n.svelte.ts';
 import { aboutAll, forgotten, kept } from './undo-kept.ts';
 import { playInteraction } from './sounds/player.ts';
 import { typing, UNTYPED } from './typing.ts';
-import { Turns } from './undo-turns.ts';
+import { jumpSteps, Turns } from './undo-turns.ts';
 
 export interface Step {
 	/** Shown in the history and when undone: "Move", "Rename Catalogue". */
@@ -64,6 +64,8 @@ class History {
 	private held: Step[] = [];
 	/** How many waiting were dropped for a change made meanwhile, said once the step's done. */
 	private dropped = 0;
+	/** How many steps have been added: a jump ends when one is. */
+	private added = 0;
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	/** The steps of the `together` call whose `run` is starting. */
 	private gathering: Step[] | null = null;
@@ -95,6 +97,7 @@ class History {
 		if (step.deletes) playInteraction('delete', 'delete');
 		this.steps = kept([...this.steps.slice(0, this.at), step]);
 		this.at = this.steps.length;
+		this.added++;
 		this.tell(step, 'push');
 	}
 
@@ -236,8 +239,9 @@ class History {
 	/** Undo or redo the step next to `at`; true when there's none. Each first waits for the
 	    engine writes under way, so a change whose step is pushed when its request answers isn't
 	    passed over (B65). */
-	private async once(back: boolean): Promise<boolean> {
+	private async once(back: boolean, stale?: () => boolean): Promise<boolean> {
 		await writesLanded();
+		if (stale?.()) return true;
 		if (back ? this.at === 0 : this.at >= this.steps.length) return true;
 		return this.apply(back ? this.steps[this.at - 1] : this.steps[this.at], back);
 	}
@@ -263,15 +267,13 @@ class History {
 		});
 	}
 
-	/** Undo or redo until `to` steps are applied (Undo History), as one turn. */
+	/** Undo or redo until `to` steps are applied (Undo History), as one turn; a change made
+	    meanwhile ends it (`jumpSteps`). */
 	jump(to: number): Promise<void> {
 		return this.turn(async () => {
-			while (this.at !== to) {
-				const at = this.at;
-				if (!(await this.once(this.at > to))) return false;
-				if (this.at === at) return true;
-			}
-			return true;
+			// Those of changes already under way are in the history first.
+			await writesLanded();
+			return jumpSteps(to, () => this.at, () => this.added, (back, stale) => this.once(back, stale));
 		});
 	}
 }

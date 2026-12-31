@@ -455,6 +455,11 @@
 			"src/lib/graph/InterfacePanel.svelte"
 		]
 	},
+	"A big calendar or address book shows Deleting… while it goes, and undoing its deletion brings everything back, even after JIG has restarted, for up to a week.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A birthday, from your contacts": {
 		"used": [
 			"src/lib/editors/calendar/EventSidebar.svelte"
@@ -5693,6 +5698,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Big task lists and imports": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Bind properties and data source inputs to them with Parameter.": {
 		"used": [
 			"src/lib/editors/layout/LayoutPanel.svelte"
@@ -9878,6 +9888,11 @@
 			"src/lib/graph/GraphNodePreview.svelte"
 		]
 	},
+	"Ctrl+Z and Ctrl+Shift+Z pressed while an undo or redo is still running now wait and run in order, so three presses undo three steps. The status bar says how many are waiting.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Cursors": {
 		"used": [
 			"src/lib/components/icon-tabs.ts"
@@ -11227,6 +11242,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Deleting big calendars and address books": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Deleting what a site uses asks first": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -12492,6 +12512,11 @@
 		]
 	},
 	"Each task’s own due time": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Each thing you do to nodes, such as muting then hiding unused sockets, is its own undo step, however quickly you do them. And opening a workflow no longer adds a step or marks it unsaved when its frames are fitted round their nodes.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -24914,6 +24939,11 @@
 			"src/lib/editors/layout/display.ts"
 		]
 	},
+	"One undo step for each action": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"One web address a line": {
 		"used": [
 			"src/lib/editors/contacts/ContactForm.svelte"
@@ -35579,6 +35609,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Tasks you add or move now appear in place at once, even in a very long list, and importing a big calendar no longer leaves the rest of JIG waiting.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Tasks, calendar & mail": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -39505,6 +39540,11 @@
 	"Undo the last change, wherever it was made": {
 		"used": [
 			"src/lib/app/editors.ts"
+		]
+	},
+	"Undo waits its turn": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"Undo {step}": {
@@ -44876,9 +44916,19 @@
 			"engine/jig/runtimes/converting_lora.py"
 		]
 	},
+	"engine\u0004Its contacts couldn't be brought back: the copy kept of them is gone": {
+		"used": [
+			"engine/jig/operations/address_books.py"
+		]
+	},
 	"engine\u0004Its context stretched by one over this": {
 		"used": [
 			"engine/jig/runtimes/offered.py"
+		]
+	},
+	"engine\u0004Its events couldn't be brought back: the copy kept of them is gone": {
+		"used": [
+			"engine/jig/operations/calendars.py"
 		]
 	},
 	"engine\u0004Its header has a value of unknown type {kind}": {

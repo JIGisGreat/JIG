@@ -87,11 +87,12 @@ const SHOWN: Record<string, () => string> = {
     it did was fit frames round their nodes, which isn't an edit (`fittedOnly`). */
 export function stepName(a: WorkflowDoc, b: WorkflowDoc): { name: string; deletes: boolean; fitted: boolean } {
 	const name = whatChanged(a, b);
-	const fitted = (name === 'Resize Node' || name === 'Move') && fittedOnly(a, b);
+	// A fit that changes only a height is a 'Change Node'.
+	const fitted = (name === 'Change Node' || name === 'Resize Node' || name === 'Move') && fittedOnly(a, b);
 	return { name: SHOWN[name]?.() ?? name, deletes: name === 'Delete' || name === 'Delete Annotations', fitted };
 }
 
-/** For a change `whatChanged` calls a resize or a move: whether every node it changed is a frame
+/** For a change `whatChanged` calls only a node's change, resize or move: whether every node it changed is a frame
     with nodes in it, its place and size and nothing else, as fitting it round them does when they're
     first measured (opening a workflow) or change size by themselves. The edit that made them change
     size is a step of its own. */

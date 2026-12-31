@@ -66,3 +66,18 @@ export class Turns {
 		}
 	}
 }
+
+/** Undo or redo a step at a time until `to` steps are applied (Undo History), stopping at one
+    that fails, which gives false. A step added to the history meanwhile (`added` counts them)
+    ends it, since `to` was a place in the history as it was: `once` is given `stale` to ask
+    before it undoes or redoes, after any wait of its own. */
+export async function jumpSteps(to: number, at: () => number, added: () => number, once: (back: boolean, stale: () => boolean) => Promise<boolean>): Promise<boolean> {
+	const then = added();
+	const stale = () => added() !== then;
+	while (at() !== to && !stale()) {
+		const was = at();
+		if (!(await once(was > to, stale))) return false;
+		if (at() === was) break;
+	}
+	return true;
+}

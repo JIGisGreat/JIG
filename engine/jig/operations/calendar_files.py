@@ -127,14 +127,46 @@ class CalendarFileOps(OperationsBase):
                     new["history"] = [change, *new["history"]][:HISTORY_KEPT]
                 changed += 1
             writes.append(new)
+        # Working the records out takes a while: what was made, changed or deleted meanwhile
+        # is left as it is.
+        read = {r["ref"]: r.get("updated") for r in had.values()}
         with self._db():
-            await self.events.put_many(writes)
+            writes, doubled = await self._still_new(c.id, writes, read)
+            kept = await self.events.put_many(writes, read)
             gone = [r["ref"] for uid, r in had.items() if uid not in given] if replace else []
-            await self.events.delete_many(gone)
-        removed = len(gone)
+            stayed = await self.events.delete_many(gone, read)
+        added -= doubled
+        changed -= len(kept)
+        removed = len(gone) - len(stayed)
+        if left := doubled + len(kept) + len(stayed):
+            self.log.info(
+                f"Events in “{c.name}” made, changed or deleted while they were being taken in "
+                f"were left as they are: {left}",
+                source="jig",
+                calendar={"id": c.id, "name": c.name},
+            )
         if added or changed or removed:
             self._events_changed(c.id, cause, "imported")
         return {"added": added, "changed": changed, "removed": removed}
+
+    async def _still_new(
+        self, calendar: str, writes: list[dict[str, Any]], read: dict[str, Any]
+    ) -> tuple[list[dict[str, Any]], int]:
+        """The records to write, without the new ones whose UID the calendar has been given
+        since it was read, and how many those were. A new one whose id has been taken since
+        is given one of its own."""
+        new = [r for r in writes if r["ref"] not in read]
+        had = await self.events.uids_among(calendar, [r["uid"] for r in new])
+        taken = await self.events.existing([r["ref"] for r in new if r["uid"] not in had])
+        out: list[dict[str, Any]] = []
+        for r in writes:
+            if r["ref"] not in read:
+                if r["uid"] in had:
+                    continue
+                if r["ref"] in taken:
+                    r = {**r, "ref": uuid.uuid4().hex}
+            out.append(r)
+        return out, len(writes) - len(out)
 
     def _event_too_big(
         self, c: Calendar, uid: str, cal: icalendar.Calendar, n: int, replace: bool

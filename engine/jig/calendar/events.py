@@ -18,6 +18,7 @@ import icalendar
 
 from ..database import Database, Kept, delete_all, plain, writes
 from . import ical, occurrences, times
+from .comparing import BATCH, Compared
 
 DEFINE = """
 DEFINE TABLE IF NOT EXISTS event SCHEMALESS;
@@ -31,11 +32,9 @@ DEFINE INDEX IF NOT EXISTS event_people ON event FIELDS people;
 HISTORY_KEPT = 30
 # The most events a search without dates lists.
 SEARCHED = 200
-# Records written in one call; `put_many`'s new ones `PUT` at a time, quicker in fewer calls,
-# but each call's are encoded on the engine's loop, which waits. An import reads `READ` a call.
-BATCH = 250
+# Records written in one call (`BATCH`); `put_many`'s new ones `PUT` at a time, quicker in fewer
+# calls, but each call's are encoded on the engine's loop, which waits.
 PUT = 1000
-READ = 5000
 # The events with one of `$who` among their people, read through `event_people`: SurrealDB uses
 # the index only when it's the whole of the condition, so the rest is matched among them. Kept in
 # a variable, as SurrealDB 3 doesn't order what it selects from a subquery of ids.
@@ -146,7 +145,7 @@ def occurrence_json(event: dict[str, Any], occ: icalendar.Component, first: time
     }
 
 
-class EventStore:
+class EventStore(Compared):
     def __init__(self, db: Database):
         self.db = db
         self._defined = -1
@@ -254,21 +253,6 @@ class EventStore:
             "SELECT * FROM event WHERE calendar = $calendar ORDER BY begins",
             {"calendar": calendar},
         )
-
-    async def compared(self, calendar: str) -> list[dict[str, Any]]:
-        """A calendar's events as an import compares them, without what they show: a page at a
-        time by UID (`event_uid`), so a big calendar's don't hold up the engine as they're
-        decoded. An import takes one event to a UID, and so does this."""
-        rows: list[dict[str, Any]] = []
-        while page := await self._run(
-            "SELECT ref, calendar, uid, ics, links, by, created, history, href, etag FROM event "
-            f"WHERE calendar = $calendar AND uid > $after ORDER BY uid LIMIT {READ}",
-            {"calendar": calendar, "after": rows[-1]["uid"] if rows else ""},
-        ):
-            rows += page
-            if len(page) < READ:
-                break
-        return rows
 
     async def at_hrefs(self, calendar: str, hrefs: list[str]) -> list[dict[str, Any]]:
         """An account's calendar's events at these places on its server."""

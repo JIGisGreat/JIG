@@ -8,6 +8,7 @@ from test_agents import client
 from test_contacts import book, contact
 
 from jig.contacts import vcard
+from jig.contacts.listing import uncounted
 
 
 def test_an_undone_deletion_brings_every_contact_back_past_the_imports_limits(
@@ -75,3 +76,51 @@ def test_a_deletion_is_undone_after_a_restart_with_its_counts(tmp_path):
         assert counts(c)["People"] == (3, {"Club": 1, "Family": 2})
         assert counts(c)["Work"] == (2, {"Family": 2})
         assert not list(state(c).ops.paths.deleted_records.glob("*.json"))
+
+
+def test_an_undone_deletion_fails_once_its_copy_is_gone_leaving_no_address_book(tmp_path):
+    """Told how many contacts the deletion kept, a book isn't made again without them."""
+    with client(tmp_path) as c:
+        people = book(c)
+        contact(c, name="P", address_book=people["id"])
+        assert c.delete(f"/api/address-books/{people['id']}").json()["contacts"] == 1
+        assert c.portal is not None
+        c.portal.call(state(c).ops.sweep_deleted_kept, 0)
+        doc = {"id": people["id"], "name": people["name"], "kept": 1}
+        refused = c.post("/api/address-books", json=doc)
+        assert refused.status_code == 400 and "couldn't be brought back" in refused.text
+        left = c.get("/api/address-books").json()["address_books"]
+        assert people["id"] not in [b["id"] for b in left]
+
+
+def test_a_contact_moved_into_a_book_thats_not_being_counted_leaves_the_others_count(tmp_path):
+    """While a whole book is deleted or put back it isn't counted as it changes, but a contact
+    moved into it from another still lowers that one's count, and one moved out raises it."""
+
+    def counts(c) -> dict:
+        books = c.get("/api/address-books").json()["address_books"]
+        return {b["name"]: b["contacts"] for b in books}
+
+    with client(tmp_path) as c:
+        people, work = book(c), book(c, name="Work")
+        one = contact(c, name="P", address_book=people["id"])
+        ops = state(c).ops
+        run = ops.contacts._run
+
+        async def move(target: str) -> None:
+            async with uncounted(run, [work["id"]]):
+                await run(
+                    "UPDATE contact SET book = $book WHERE ref = $ref",
+                    {"book": target, "ref": one["id"]},
+                )
+                # Counted before the uncounted book is counted again.
+                query = "SELECT VALUE n FROM type::record('contact_count', [$b, ''])"
+                seen.append(await run(query, {"b": other}))
+
+        assert c.portal is not None
+        seen: list = []
+        other = people["id"]
+        c.portal.call(move, work["id"])
+        assert seen[-1] == [0] and counts(c) == {"People": 0, "Work": 1}
+        c.portal.call(move, people["id"])
+        assert seen[-1] == [1] and counts(c) == {"People": 1, "Work": 0}

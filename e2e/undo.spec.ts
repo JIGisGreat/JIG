@@ -190,6 +190,40 @@ test('opening a workflow whose frame is fitted round its nodes makes no step and
 	await undoable(page, 'Toggle Unused Sockets');
 });
 
+test('opening a workflow whose frame is only the wrong height fits it without a step', async ({ page, request }) => {
+	const url = '/api/workflows/default-text-basics';
+	const doc = await (await request.get(url)).json();
+	const root = doc.groups[doc.root];
+	root.nodes.push({ id: 'box', type: 'core.frame', position: [0, 0], values: {}, properties: {}, ui: { label: 'Box' } });
+	for (const n of root.nodes) if (n.id === 'case' || n.id === 'join') n.parent = 'box';
+	expect((await request.put(url, { data: doc })).ok()).toBe(true);
+
+	// Fitted as it's opened, then saved with an edit, so its place and width are right.
+	await openLayout(page);
+	await expect(page.locator('.svelte-flow__node[data-id="box"]')).toBeVisible();
+	await page.waitForTimeout(1000);
+	await page.locator('.svelte-flow__node[data-id="case"] .gn-header').click();
+	await overCanvas(page);
+	await page.keyboard.press('m');
+	await undoable(page, 'Toggle Mute');
+	await page.keyboard.press('Control+s');
+	const header = page.getByRole('toolbar', { name: 'Node Editor header' });
+	await expect(header.getByRole('img', { name: 'Unsaved changes' })).toHaveCount(0);
+	const saved = await (await request.get(url)).json();
+	const box = saved.groups[saved.root].nodes.find((n: { id: string }) => n.id === 'box');
+	expect(box.ui.height).toBeGreaterThan(0);
+	box.ui.height += 200;
+	expect((await request.put(url, { data: saved })).ok()).toBe(true);
+
+	await page.reload();
+	await expect(page.locator('.svelte-flow__node[data-id="box"]')).toBeVisible();
+	await page.waitForTimeout(1000);
+	await page.getByRole('button', { name: 'Edit', exact: true }).click();
+	await expect(page.getByRole('menuitem', { name: /^Undo\b/ }).first()).toBeDisabled();
+	await page.keyboard.press('Escape');
+	await expect(header.getByRole('img', { name: 'Unsaved changes' })).toHaveCount(0);
+});
+
 test('Ctrl+Z pressed during a slow undo waits its turn: each undoes the step before, in order', async ({ page, request }) => {
 	const made: { id: string }[] = [];
 	for (const name of ['Turn A', 'Turn B', 'Turn C']) made.push(await (await request.post('/api/calendars', { data: { name } })).json());

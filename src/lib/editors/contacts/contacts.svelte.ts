@@ -9,7 +9,7 @@
 import { engineCall, onDataChange, report } from '#lib/app/engine.svelte.ts';
 import { message, type EngineMessage } from '#lib/app/errors.ts';
 import { history } from '#lib/app/undo.svelte.ts';
-import { deleteSyncedFirst } from '#lib/app/unsent.svelte.ts';
+import { deleteSyncedFirst, whileDeleting } from '#lib/app/unsent.svelte.ts';
 import { newName, rpt, t } from '#lib/i18n/i18n.svelte.ts';
 import { toast } from '#lib/state/toast.svelte.ts';
 
@@ -194,32 +194,25 @@ export async function deleteBook(id: string): Promise<void> {
 	const b = findBook(id);
 	if (!b || !(await history.mayDelete(b.name))) return;
 	const { name, colour, icon, kind, url, refresh, account } = $state.snapshot(b) as AddressBookInfo;
-	const gone = await deleting(id, () => deleteSyncedFirst(bookUrl(id), name, 'contacts'));
+	const gone = await whileDeleting(books, id, () => deleteSyncedFirst<{ contacts: number }>(bookUrl(id), name, 'contacts'));
 	await loadBooks();
 	if (!gone) return;
+	// How many contacts the engine keeps to bring back: undoing fails if its copy of them is gone.
+	let kept = kind === 'local' ? gone.contacts : 0;
 	history.push({
 		name: t('Delete Address Book'),
 		deletes: true,
 		undo: async () => {
 			// A failure fails the undo, which says it.
-			await call('POST', '/api/address-books', { id, name, colour, icon, kind, url, refresh, account }, true);
+			await call('POST', '/api/address-books', { id, name, colour, icon, kind, url, refresh, account, kept }, true);
 			await loadBooks();
 		},
 		redo: async () => {
-			await deleting(id, () => call('DELETE', bookUrl(id), undefined, true));
+			const again = await whileDeleting(books, id, () => call<{ contacts: number }>('DELETE', bookUrl(id), undefined, true));
+			if (kind === 'local') kept = again?.contacts ?? 0;
 			await loadBooks();
 		}
 	});
-}
-
-/** `fn`, an address book's deletion, with it shown as going until it ends. */
-async function deleting<T>(id: string, fn: () => Promise<T>): Promise<T> {
-	books.deleting = [...books.deleting, id];
-	try {
-		return await fn();
-	} finally {
-		books.deleting = books.deleting.filter((d) => d !== id);
-	}
 }
 
 /** Sync an account's address book both ways. Not an undo step: it changes nothing of the user's. */

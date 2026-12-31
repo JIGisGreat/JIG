@@ -106,8 +106,10 @@ class CalendarOps(CalendarFileOps, DeletedKeptOps):
         """A new calendar: local, subscribed to an iCalendar address (`url`), or one of an
         account's (`account` and its `url` on the server); the last two fetched first, so one
         that can't be read isn't added. An `id` brings one back with it (undo), a local one with
-        its events, kept since it was deleted. Returns it, with how many events it has."""
+        its events, kept since it was deleted; with `kept`, how many its deletion said went,
+        it's refused when that copy is gone. Returns it, with how many events it has."""
         data = {k: v for k, v in data.items() if v is not None}
+        kept = data.pop("kept", 0)
         if data.get("id") and self.calendars.find(str(data["id"])) is not None:
             raise Invalid("there's already a calendar {id}", id=repr(data["id"]))
         c = self._calendar_model({"colour": self.calendars.next_colour(), **data})
@@ -129,6 +131,9 @@ class CalendarOps(CalendarFileOps, DeletedKeptOps):
                 raise
             c = self.calendars.items[c.id]
         else:
+            # Checked first, so no empty calendar is left in its place.
+            if kept and not await self._kept_rows(c.key):
+                raise Invalid("Its events couldn't be brought back: the copy kept of them is gone")
             self.calendars.save(c)
             if await self._bring_back(c.key, self.events):
                 self._events_changed(c.id, cause, "imported")

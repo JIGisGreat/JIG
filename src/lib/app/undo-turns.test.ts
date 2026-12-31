@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Turns } from './undo-turns.ts';
+import { jumpSteps, Turns } from './undo-turns.ts';
 
 const later = (ms = 5) => new Promise((done) => setTimeout(done, ms));
 
@@ -75,4 +75,33 @@ test('drop gives how many were waiting and leaves the running one', async () => 
 	await Promise.all([running, ...waiting]);
 	assert.equal(ran, 1);
 	assert.equal(turns.drop(), 0);
+});
+
+test('a jump ends once a step is added during it, leaving the new one done', async () => {
+	let at = 3;
+	let added = 0;
+	const undone: number[] = [];
+	const went = await jumpSteps(0, () => at, () => added, async () => {
+		await later();
+		undone.push(at--);
+		// A change made while it was undone: pushed once it's done, after its place.
+		at++;
+		added++;
+		return true;
+	});
+	assert.equal(went, true);
+	assert.deepEqual(undone, [3]);
+	assert.equal(at, 3);
+});
+
+test('a jump ends when a step is added while it waits to undo', async () => {
+	let added = 0;
+	let undone = 0;
+	await jumpSteps(0, () => 2, () => added, async (_back, stale) => {
+		await later();
+		added++;
+		if (!stale()) undone++;
+		return true;
+	});
+	assert.equal(undone, 0);
 });

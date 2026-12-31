@@ -18,16 +18,15 @@ COUNTED = """
 DEFINE TABLE IF NOT EXISTS contact_count SCHEMALESS;
 DEFINE TABLE IF NOT EXISTS contact_uncounted SCHEMALESS;
 DEFINE EVENT OVERWRITE contact_counted ON TABLE contact
-WHEN ($event != 'UPDATE' OR $before.book != $after.book OR $before.groups != $after.groups)
-    AND !record::exists(type::record('contact_uncounted', $after.book ?? $before.book ?? ''))
+WHEN $event != 'UPDATE' OR $before.book != $after.book OR $before.groups != $after.groups
 THEN {
-    IF $before.book {
+    IF $before.book AND !record::exists(type::record('contact_uncounted', $before.book)) {
         FOR $g IN array::concat([''], array::distinct($before.groups ?? [])) {
             UPSERT type::record('contact_count', [$before.book, $g])
                 SET book = $before.book, name = $g, n = (n ?? 0) - 1;
         };
     };
-    IF $after.book {
+    IF $after.book AND !record::exists(type::record('contact_uncounted', $after.book)) {
         FOR $g IN array::concat([''], array::distinct($after.groups ?? [])) {
             UPSERT type::record('contact_count', [$after.book, $g])
                 SET book = $after.book, name = $g, n = (n ?? 0) + 1;

@@ -118,8 +118,10 @@ class AddressBookOps(DeletedKeptOps):
     ) -> dict[str, Any]:
         """A new address book: local, or one of an account's (`account` and its `url` on the
         server), synced first so one that can't be read isn't added. An `id` brings one back
-        with it (undo)."""
+        with it (undo); with `kept`, how many contacts its deletion said went, a local one is
+        refused when the copy of them is gone."""
         data = {k: v for k, v in data.items() if v is not None}
+        kept = data.pop("kept", 0)
         if data.get("id") and self.address_books.find(str(data["id"])) is not None:
             raise Invalid("there's already an address book {id}", id=repr(data["id"]))
         b = self._book_model({"colour": self.address_books.next_colour(), **data})
@@ -135,6 +137,11 @@ class AddressBookOps(DeletedKeptOps):
                 raise
             b = self.address_books.items[b.id]
         else:
+            # Checked first, so no empty address book is left in its place.
+            if kept and not await self._kept_rows(b.key):
+                raise Invalid(
+                    "Its contacts couldn't be brought back: the copy kept of them is gone"
+                )
             self.address_books.save(b)
             if await self._bring_back(b.key, self.contacts):
                 self._contacts_changed(b.id, cause, "imported")

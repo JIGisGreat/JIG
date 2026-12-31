@@ -25,17 +25,26 @@ function ask(name: string, count: number, why: string): Promise<boolean> {
 }
 
 /** DELETE `url`, asking first whether to lose changes not yet sent when the engine refuses for
-    them. True once it's gone. */
-export async function deleteSyncedFirst(url: string, name: string, record: string): Promise<boolean> {
+    them. The engine's answer once it's gone, else null. */
+export async function deleteSyncedFirst<T = object>(url: string, name: string, record: string): Promise<T | null> {
 	try {
-		await engineCall('DELETE', url, undefined, { quiet: true, rethrow: true, record });
-		return true;
+		return await engineCall<T>('DELETE', url, undefined, { quiet: true, rethrow: true, record });
 	} catch (e) {
 		if (!(e instanceof ApiError && e.code === 'unsent')) {
 			report('error', message(e));
-			return false;
+			return null;
 		}
-		if (!(await ask(name, Number(e.info.unsent) || 0, e.message))) return false;
-		return (await engineCall('DELETE', `${url}?discard=true`, undefined, { record })) !== null;
+		if (!(await ask(name, Number(e.info.unsent) || 0, e.message))) return null;
+		return engineCall<T>('DELETE', `${url}?discard=true`, undefined, { record });
+	}
+}
+
+/** `fn`, a deletion, with `id` among `state.deleting` until it ends, so its list shows it going. */
+export async function whileDeleting<T>(state: { deleting: string[] }, id: string, fn: () => Promise<T>): Promise<T> {
+	state.deleting = [...state.deleting, id];
+	try {
+		return await fn();
+	} finally {
+		state.deleting = state.deleting.filter((d) => d !== id);
 	}
 }

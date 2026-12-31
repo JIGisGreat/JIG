@@ -118,14 +118,22 @@ class DeletedKeptOps(OperationsBase):
         for key in list(self._kept_writing()):
             await self._kept_written(key)
 
-    async def _bring_back(self, key: str, store: Records) -> int:
-        """Put back the records kept of a deletion, what held them made again with its id; how
-        many. They're taken from memory, or from the cache after a restart."""
+    async def _kept_rows(self, key: str) -> list[dict[str, Any]]:
+        """The records kept of a deletion, from memory, or from the cache after a restart;
+        none if the copy is gone."""
         await self._kept_written(key)
-        path = self._kept_file(key)
         rows = self._deleted_kept().get(key)
         if rows is None:
-            rows = await asyncio.to_thread(_read, path)
+            rows = await asyncio.to_thread(_read, self._kept_file(key))
+            if rows:
+                self._deleted_kept()[key] = rows
+        return rows
+
+    async def _bring_back(self, key: str, store: Records) -> int:
+        """Put back the records kept of a deletion, what held them made again with its id; how
+        many (`_kept_rows`)."""
+        rows = await self._kept_rows(key)
+        path = self._kept_file(key)
         if rows:
             with self._db():
                 # One whose id another has taken since is given one of its own.
