@@ -70,14 +70,14 @@
             <div class="cd-row" {@attach edit('emails')}>
                 {@render row('lucide:mail', t('Email'))}
                 <button type="button" class="cd-link" data-tooltip={tip('Write to this address in a Mail editor')}
-                    onclick={() => void writeTo(peopleText([{ name: c.name, address: e.value }]))}><span translate="no">{e.value}</span></button>
+                    onclick={() => void writeTo(peopleText([{ name: c.name, address: e.value }]))}><span translate="no" dir="ltr">{e.value}</span></button>
                 <div class="cd-hint" translate="no">{labelName(e.label)}</div>
             </div>
         {/each}
         {#each c.phones as p, i (i)}
             <div class="cd-row" {@attach edit('phones')}>
                 {@render row('lucide:phone', t('Phone'))}
-                <a class="cd-link" href={`tel:${p.value.replace(/[^\d+#*,;]/g, '')}`} data-tooltip={tip('Call it with what your system calls with')}><span translate="no">{p.value}</span></a>
+                <a class="cd-link" href={`tel:${p.value.replace(/[^\d+#*,;]/g, '')}`} data-tooltip={tip('Call it with what your system calls with')}><span translate="no" dir="ltr">{p.value}</span></a>
                 <div class="cd-hint" translate="no">{labelName(p.label)}</div>
             </div>
         {/each}

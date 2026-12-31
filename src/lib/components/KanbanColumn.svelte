@@ -1,6 +1,10 @@
-<script lang="ts">
+<!-- A board's column: its header, and its cards, a drop target for cards of `drag_type`. Its
+     cards are its children, or `items` drawn by `card`, only those in view of its scroll (a
+     `VirtualList`), for a column that may hold thousands (the Tasks board). -->
+<script lang="ts" generics="T">
 
     import type { Snippet } from 'svelte';
+    import VirtualList from './VirtualList.svelte';
 
     interface Props {
         title:    string;
@@ -12,6 +16,10 @@
         compact?: boolean;
         ondrop?:  (card_id: string) => void;
         children?: Snippet;
+        /** Its cards as data, drawn by `card` only where they're in view, in place of `children`. */
+        items?:   T[];
+        key?:     (item: T) => string;
+        card?:    Snippet<[T, number]>;
     }
 
     let {
@@ -22,7 +30,17 @@
         compact   = false,
         ondrop,
         children,
+        items,
+        key,
+        card,
     }: Props = $props();
+
+    let list: VirtualList<T> | undefined = $state();
+
+    /** Scroll the card at `index` of `items` into view, if it isn't. */
+    export function reveal(index: number) {
+        list?.reveal(index);
+    }
 
     let drag_over = $state(false);
 
@@ -64,7 +82,16 @@
     </div>
 
     <div class="kk-cards">
-        {@render children?.()}
+        {#if items && key && card}
+            <!-- Each card spaced in its own box, so the space is measured with it. -->
+            <VirtualList bind:this={list} {items} {key} estimate={compact ? 56 : 96} all_below={60}>
+                {#snippet children(item, i)}
+                    <div class="kk-card">{@render card(item, i)}</div>
+                {/snippet}
+            </VirtualList>
+        {:else}
+            {@render children?.()}
+        {/if}
     </div>
 </div>
 
@@ -138,6 +165,10 @@
         padding:    var(--space-xs);
         min-height: 3rem;
     }
+
+    .kk-card { padding-block-end: var(--space-xs); }
+
+    .kk-compact .kk-card { padding-block-end: var(--space-2xs); }
 
     .kk-cards {
         display:        flex;

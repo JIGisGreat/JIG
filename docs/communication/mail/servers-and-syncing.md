@@ -77,7 +77,7 @@ Its id is JIG's own, and it's kept while the message is moved in JIG. A message 
 
 ## Syncing
 
-Syncing is a loop in the engine, as the calendars' is ([calendar.md](../calendar.md#syncing)).
+Syncing is a loop in the engine, as the calendars' is ([calendar/syncing.md](../calendar/syncing.md)).
 
 - **The Inbox is watched** with IMAP IDLE, an open connection per account. It's renewed every 25 minutes, and opened again a minute after it fails. So new mail is seen in seconds. Without IDLE, the Inbox syncs each minute.
 - **The other synced folders** sync every five minutes, with Sync Mail, and when a Mail editor shows them. An account's folders sync on one connection, and only one sync of an account runs at a time.

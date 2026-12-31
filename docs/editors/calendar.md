@@ -2,7 +2,7 @@
 
 > Status: **Implemented** (v0.2), with an account's calendars over CalDAV and contacts' Birthdays.
 
-The Calendar editor shows everything dated in one place (review Q30): calendars' events, tasks' due dates, automations' upcoming runs and contacts' birthdays. Blender has no calendar, so this follows **Google Calendar** ([window/editor-types.md](window/editor-types.md)). The model, sync and nodes are in [communication/calendar.md](../communication/calendar.md). One event's page is the [Event editor](event.md).
+The Calendar editor shows everything dated in one place (review Q30): calendars' events, tasks' due dates, automations' upcoming runs and contacts' birthdays. Blender has no calendar, so this follows **Google Calendar** ([window/editor-types.md](window/editor-types.md)). The model, sync and nodes are in [communication/calendar/](../communication/calendar/README.md). One event's page is the [Event editor](event.md).
 
 ## Layout
 
@@ -29,7 +29,7 @@ The Calendar editor shows everything dated in one place (review Q30): calendars'
 
 **View options:** the view (Week by default), Days Shown and Show Weekends, which leaves Saturday and Sunday out of Week, Days and Month ([window/toolbar-and-sidebar.md](window/toolbar-and-sidebar.md#view-options)).
 
-Showing a range asks the engine for that range only (the agenda, [communication/calendar.md](../communication/calendar.md#operations-and-nodes)), and its repeating events' occurrences are worked out there. So a calendar of years shows as fast as one of a week: a month of three years of daily events, and an event every day, shows in under a tenth of a second (`e2e/calendar.spec.ts`).
+Showing a range asks the engine for that range only (the agenda, [communication/calendar/operations.md](../communication/calendar/operations.md)), and its repeating events' occurrences are worked out there. So a calendar of years shows as fast as one of a week: a month of three years of daily events, and an event every day, shows in under a tenth of a second (`e2e/calendar.spec.ts`).
 
 ## Making and changing
 
@@ -42,12 +42,12 @@ Showing a range asks the engine for that range only (the agenda, [communication/
 - **Undo:** changes are undo steps in the window's history, as tasks' are ([window/saving-and-undo.md](window/saving-and-undo.md#undo)).
   - An event's change is undone by putting its iCalendar back (Update Event's `previous`), with a split's later part deleted.
   - A delete is undone by making the event again from the iCalendar Delete returned.
-  - A calendar deleted comes back with its events from its iCalendar, read before it went, without their links and history. A subscribed one is fetched again, and an account's is synced again.
+  - A local calendar deleted comes back with its events, their links and history too ([communication/calendar/operations.md](../communication/calendar/operations.md)); if the engine has restarted since, they're imported from its iCalendar read before, without their links and history, within the import limits, and a failure is said. A subscribed one is fetched again, and an account's is synced again.
   - An account's calendar goes once its changes are sent. When its server can't take them, the editor asks before they're lost.
 
 ## Reminders
 
-An event's reminders come as a toast in every open window, whatever it shows. **Open** shows the event in an [Event editor](event.md#opening-it), the workspace's or the pop-up ([communication/calendar.md](../communication/calendar.md#reminders)). The Event editor's Show in Calendar shows it here: on its day, selected, with its sidebar open and its calendar shown.
+An event's reminders come as a toast in every open window, whatever it shows. **Open** shows the event in an [Event editor](event.md#opening-it), the workspace's or the pop-up ([communication/calendar/reminders.md](../communication/calendar/reminders.md#reminders)). The Event editor's Show in Calendar shows it here: on its day, selected, with its sidebar open and its calendar shown.
 
 ## Keys
 
@@ -75,7 +75,7 @@ A subscribed calendar's event is shown, not changed, as is an event of an accoun
 
 ## Nodes
 
-Every action here is one of the calendar operations, so it has a node ([communication/calendar.md](../communication/calendar.md#operations-and-nodes)): making, changing and deleting events and calendars, Sync Calendar, and Agenda for what the editor shows.
+Every action here is one of the calendar operations, so it has a node ([communication/calendar/operations.md](../communication/calendar/operations.md)): making, changing and deleting events and calendars, Sync Calendar, and Agenda for what the editor shows.
 
 ## Departures from Blender
 

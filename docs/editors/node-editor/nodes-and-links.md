@@ -62,6 +62,8 @@ A link is coloured by the type of the output it comes from, as Blender's wires a
 
 It curves as Blender's noodles do: a curve whose ends leave each socket sideways, reaching a tenth of the distance between them across for each step of **Noodle Curving** (Preferences › Themes › Node Editor, 0 to 10, 4 by default as in Blender). At 0 links are straight. The link being dragged from a socket curves the same way (`noodle.ts`).
 
+**While nodes move** (a drag, G, or a frame bringing its members), their links are drawn by the editor itself, every link that looks the same as one path (`MovingLinks.svelte`), and go back to Svelte Flow when the move ends. Svelte Flow made each of them again at every step of the move, which for 1,800 links was most of the step's time: moving 1,000 nodes with G now takes about 220 ms a step while developing, from 380. They look and sit as they do otherwise; a dragged node keeps its cursor, as in Blender, since Svelte Flow's closed hand made every element in 1,000 nodes be styled again as the drag began and ended.
+
 ## Multi-input sockets
 
 A multi-input socket ([graph/nodes/special-sockets.md](../../graph/nodes/special-sockets.md#multi-input-sockets)) is drawn as a **pill**: a column with a rounded cap at the top and the bottom, two thirds of a row tall per link (one row when empty), so the node grows a little as links are added. Each link ends at the middle of its own slot, in order from the top.

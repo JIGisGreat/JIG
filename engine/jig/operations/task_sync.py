@@ -1,4 +1,4 @@
-"""Task lists synced over CalDAV (docs/communication/calendar.md#tasks-over-caldav): linked to a
+"""Task lists synced over CalDAV (docs/communication/calendar/tasks-over-caldav.md): linked to a
 calendar of tasks on an account's server, found as calendars are, and synced by their loop
 (`caldav.py`) in the same way: JIG's changes first, each with the ETag it was read at, then the
 server's (`task_taking.py`), the server's copy kept in a conflict.

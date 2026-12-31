@@ -19,8 +19,8 @@ npm run perf -- --trace drag          # a Chrome trace of one action: style, lay
 | `organize` | Big Graph, Framed Graph, Zoned Graph, and 300 prompts | The Add menu with the prompts in two of its headings, showing 3D and Resources (the prompts' domain), opening it again on Resources, and searching; opening Framed Graph, View › Go to Frame and the sidebar's View tab with 80 frames, going to a frame from each, dragging a framed node; Shift+H on every node and back; opening Zoned Graph (Big Graph with each copy in a For Each zone) and dragging a node in a zone; opening the toolbar with the prompts in two of its sections |
 | `chat` | Long chat: 500 messages of Markdown | Switching an area to Chat and opening it, scrolling it with the messages' boxes solid and see-through, and turning them see-through |
 | `chats` | 500 chats: 20 pinned, 100 in 10 folders | Switching an area to Chat, with its Chats list (T) showing them, and the list on and off (switching to the Chats editor, timed before v0.7, went with it, E96) |
-| `tasks` | 500 tasks | Switching an area to Tasks, making 2,500 more in one request, and selecting a task of the 3,000 and another; then 7,000 more, selecting a task of the 10,000 and another, and renaming one until the list shows it (QA-155) |
-| `dense` | Dense Graph: 600 String nodes into one Join Strings and 400 Replace Strings, 1,001 nodes and 1,798 links | Opening it, panning, every node in view (Home) and panning, Select All, muting every node and back, moving them all (G), undoing that, saving, and grouping them (Ctrl+G) and undoing it (QA-154) |
+| `tasks` | 500 tasks | Switching an area to Tasks, making 2,500 more in one request, and selecting a task of the 3,000 and another; then 7,000 more, selecting a task of the 10,000 and another, and renaming one until the list shows it (QA-155); then, as another window's requests, 50 and 500 renamed at once, one moved to the top and one deleted (H190); then the board of the 10,000, To Do scrolled and its first and last cards dragged to Doing (H193) |
+| `dense` | Dense Graph: 600 String nodes into one Join Strings and 400 Replace Strings, 1,001 nodes and 1,798 links | Opening it, panning, every node in view (Home) and panning, Select All, muting every node and back and undoing both, Ctrl+H on every node and undoing it (H189), moving them all (G), undoing that, each step of G and of a drag with the mouse on its own and letting go (H188), saving, and grouping them (Ctrl+G) and undoing it (QA-154) |
 | `agents` | 200 agents | The engine's list of them, its size and time, and switching an area to Agents (QA-158) |
 | `table` | The database's `big` table: 5,000 rows | Opening it in the Database editor |
 | `toolbar` | | Opening the node toolbar (T) |
@@ -35,6 +35,7 @@ npm run perf -- --trace drag          # a Chrome trace of one action: style, lay
 | `library` | 300 prompts and 300 skills | The engine making a prompt and a skill, and listing assets |
 | `activity` | 20,000 messages, half from Ana, and a calendar of 3,000 events over three years, one in ten with her, and a daily series with her | The engine giving what a contact's Activity asks: her latest mail, and her events coming and past, each series once |
 | `find` | 2,000 each of workflows, agents, widgets, prompts, tasks, chats, events and contacts, seeded last and measured last, so they don't slow the rest | The engine's Find Anything as the command palette asks it: the first search, then a word, two, a typo, initials, one letter, a name and number, and nothing |
+| `contacts` | 50,000 contacts, the most an address book takes, imported as one file, seeded last after Find Anything's and measured last | The engine's pages of Find Contacts (the first, one halfway down, a search's and a group's), the address books with their counts, a month's Birthdays, the Contacts editor's order (all, a search, a group) and 100 of its contacts by id; then switching an area to Contacts (and when its first rows are drawn), scrolling to the end, searching, clearing it and showing a group, each until the whole order has come and the rows in view are drawn (H194) |
 | `effects` | Big Canvas, and every editor's background a stack of seven moving effects, set in the saved layout | Nothing done while each is timed (frame times, and script, style and layout a second): the Layout workspace without effects, stacked, with the window hidden and under Reduce Motion; Big Canvas with its windows stacked; then each effect alone on it |
 | `canvas` | A canvas of 50 windows of ten editors, 200 notes, 50 pictures of ten image resources and 500 strokes, made in the browser | Opening it at 100% and how many windows are drawn, panning with Space and a drag, Zoom to Fit (every window an outline) and zooming there, the minimap shown (View › Minimap) and dragged in, back to 100%, moving a window by its bar, going to a window and to a note from the command palette, drawing a stroke with D held, letting go and undoing it |
 | `wires` | Wired: a dashboard of 100 placements of a widget, each one's parameter wired to the one before's output | Switching an area to Dashboard and opening it, typing in the first until the last shows it, and clearing it |
@@ -50,7 +51,7 @@ Each browser measurement starts from the Layout workspace's top area showing a N
 
 `--gpu` runs the full Chromium in its new headless mode with WebGL on the GPU through Vulkan, as a browser on the desktop draws it; without it, the numbers stay comparable with earlier runs, and where there's no GPU (a sandbox, a container) it falls back to software anyway.
 
-`--profile` and `--trace` take an action from `profile.mjs`: `open`, `selectall`, `drag`, `zonedrag` (dragging a node in one of Zoned Graph's zones), `livedrag` (dragging one with Live on), `release` (letting go of a dragged node), `return` (back to a workspace showing Big Graph), `leave`, `chat`, `tasks`, `sites` (the Sites editor's Pages to Posts, E136), `workspace`, `stroke` (letting go of a stroke drawn on Big Canvas), `relabel` (typing in a button's Label on Big Widget until it's drawn), `remove` (removing an import of 1,000 workflows), `toolbar` (opening the node toolbar), `palette` (opening the command palette), `type` (typing in it), `canvas` (opening Big Canvas), `prefsearch` (searching Preferences for a word all 300 known hosts say), and Dense Graph's `denseopen`, `denseselect`, `denseview` (Home), `densepan`, `densemove` (G), `densemute`, `denseundo` and `densegroup` (Ctrl+G).
+`--profile` and `--trace` take an action from `profile.mjs`: `open`, `selectall`, `drag`, `zonedrag` (dragging a node in one of Zoned Graph's zones), `livedrag` (dragging one with Live on), `release` (letting go of a drag), `return` (back to a workspace with Big Graph), `leave`, `chat`, `tasks`, `taskrename`, `taskboard`, `sites` (the Sites editor's Pages to Posts, E136), `workspace`, `stroke` (letting go of a stroke drawn on Big Canvas), `relabel` (typing in a button's Label on Big Widget until it's drawn), `remove` (removing an import of 1,000 workflows), `toolbar` (opening the node toolbar), `palette` (opening the command palette), `type` (typing in it), `canvas` (opening Big Canvas), `prefsearch` (searching Preferences for a word all 300 known hosts say), and Dense Graph's `denseopen`, `denseselect`, `denseview`, `densepan`, `densemove` (G), `densedrag` (a drag of every node with the mouse), `densedrop` (Enter after G), `denserelease` (letting go of that drag), `densemute`, `densemuteundo`, `densehide` (Ctrl+H), `densehideundo`, `denseundo` and `densegroup` (Ctrl+G).
 
 They take `hide` and `show` too, Ctrl+H on every node of Big Graph and again, as the graph measurement has it, and `tiles`, the Resource Manager's tiles from 256 px to 64 with the images, prompts, skills, workflows and agents the whole run has.
 
@@ -64,7 +65,7 @@ A profile lists the functions with the most time of their own and the app's and 
 | `chat.mjs` | The Chat editor's measurements |
 | `dense.mjs` | Dense Graph's measurement and its actions to profile |
 | `agents.mjs` | The agents' seed and measurement |
-| `tasks.mjs` | The Tasks editor's measurement |
+| `tasks.mjs` | The Tasks editor's measurement and its actions to profile |
 | `timing.mjs` | How they're timed and printed |
 | `images.mjs` | The images measurement |
 | `viewer.mjs` | The Image Viewer's measurement and its seed |
@@ -78,6 +79,7 @@ A profile lists the functions with the most time of their own and the app's and 
 | `imports.mjs` | A large import's measurement |
 | `resources.mjs` | The library's and the Resource Manager's measurements |
 | `finding.mjs` | Find Anything's seed and measurement |
+| `contacts.mjs` | The contacts' seed and measurement |
 | `preferences.mjs` | Preferences' long lists' seed and measurement |
 | `sites.mjs` | The Sites editor's seed and measurement |
 | `activity.mjs` | The Activity's seed and measurement |

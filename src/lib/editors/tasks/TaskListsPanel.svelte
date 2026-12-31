@@ -3,7 +3,7 @@
      Chats section (docs/automation/tasks.md#chats-lists), named after their chats. Double-click or F2 to rename; drag a
      task onto a list to move it there; right-click for New, Rename, Icon, Edit Statuses and Delete, as catalogues
      are in the Asset Browser. Each shows its icon in its colour. One synced with an account's
-     calendar (docs/communication/calendar.md#tasks-over-caldav) marks what went wrong, changes not
+     calendar (docs/communication/calendar/tasks-over-caldav.md) marks what went wrong, changes not
      yet sent or that it can only be read, and offers Sync Now and Remove from JIG. -->
 <script lang="ts">
     import { errorText } from '#lib/app/errors.ts';

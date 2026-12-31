@@ -1,8 +1,8 @@
-"""Syncing a CalDAV calendar's contents (RFC 4791, docs/communication/calendar.md#syncing), or a
+"""Syncing a CalDAV calendar's contents (RFC 4791, docs/communication/calendar/syncing.md), or a
 CardDAV address book's (RFC 6352, `protocol="carddav"`, the same requests but its multiget): what
 changed since a sync token (RFC 6578's sync-collection), or every resource's ETag where the
 server has no tokens or has forgotten one; the changed ones' iCalendar, many to a request
-(calendar-multiget); an address book's answers read only so far (`MOST_ANSWER`); and PUT and DELETE,
+(calendar-multiget); the answers read only so far (`MOST_ANSWER`); and PUT and DELETE,
 each with the ETag it was read at, so a change made on the server meanwhile is a `Conflict`
 rather than lost.
 
@@ -23,10 +23,11 @@ from .dav import CALDAV, CARDDAV, DAV, Auth, DavError, Protocol, _q
 
 # Resources fetched in one calendar-multiget.
 BATCH = 100
-# The most an address book's answer is read to, in bytes. A multiget's (`fetch`) past it stops
-# being read, and the contacts asked for are asked again in halves; one alone past it is too
-# big. Well over a contact's own limit (`contacts.vcard.MOST_CARD`), so one within it always
-# fits. A list of what's in the address book (`changes`) past it fails the sync.
+# The most a calendar's or an address book's answer is read to, in bytes. A multiget's (`fetch`)
+# past it stops being read, and the items asked for are asked again in halves; one alone past it
+# is too big. Well over an item's own limit (`contacts.vcard.MOST_CARD`,
+# `calendar.limits.MOST_EVENT`), so one within it always fits. A list of what's in the collection
+# (`changes`) past it fails the sync.
 MOST_ANSWER = 64 * 1024 * 1024
 # Each protocol's multiget, the property its resources' text is in, and the text's type.
 MULTIGET = {
@@ -127,22 +128,23 @@ async def _read_within(
 async def _listing(
     c: httpx.AsyncClient, method: str, url: str, body: bytes, protocol: Protocol
 ) -> tuple[int, bytes]:
-    """The answer listing what's in a collection, its status and body. An address book's is
-    read up to `MOST_ANSWER`, and one past it is an error: part of a list can't be synced."""
-    if protocol != "carddav":
-        res = await _send(c, method, url, body, depth="1", content_type="application/xml")
-        return res.status_code, res.content
+    """The answer listing what's in a collection, its status and body, read up to
+    `MOST_ANSWER`; one past it is an error: part of a list can't be synced."""
     got = await _read_within(c, method, url, body, MOST_ANSWER)
     if got is None:
         most = MOST_ANSWER // (1024 * 1024)
+        if protocol == "carddav":
+            raise DavError(
+                "{url}'s list of contacts is over {most} MB, more than JIG reads",
+                url=url,
+                most=most,
+            )
         raise DavError(
-            "{url}'s list of contacts is over {most} MB, more than JIG reads", url=url, most=most
+            "{url}'s list of events and tasks is over {most} MB, more than JIG reads",
+            url=url,
+            most=most,
         )
     return got
-
-
-def _responses(res: httpx.Response, url: str) -> ET.Element:
-    return _tree(res.status_code, res.content, url)
 
 
 def _tree(status_code: int, content: bytes, url: str) -> ET.Element:
@@ -177,7 +179,7 @@ async def changes(
 ) -> Changes:
     """What changed in the calendar at `url` since `token`: only that while the server takes
     the token, else every resource (`full`), from sync-collection or, on a server without it,
-    a PROPFIND of their ETags. An address book's answer is read only so far (`_listing`)."""
+    a PROPFIND of their ETags, the answer read only so far (`_listing`)."""
     collection = href_of(url, url)
     async with _client(auth) as c:
         for given in ([token] if token else []) + [""]:
@@ -238,8 +240,8 @@ async def fetch(
     too_big: set[str] | None = None,
 ) -> dict[str, tuple[str | None, str]]:
     """The iCalendar (or vCard) of each resource named, with its ETag, by href; one the server
-    no longer has is left out. An address book's answers are read up to `MOST_ANSWER`, a batch
-    past it asked again in halves; a contact alone past it is left out and added to `too_big`."""
+    no longer has is left out. The answers are read up to `MOST_ANSWER`, a batch past it asked
+    again in halves; an item alone past it is left out and added to `too_big`."""
     ns, report, data_tag, _ = MULTIGET[protocol]
     out: dict[str, tuple[str | None, str]] = {}
     # An explicit stack of batches, the first on top.
@@ -253,21 +255,15 @@ async def fetch(
             ET.SubElement(prop, _q(ns, data_tag))
             for h in batch:
                 ET.SubElement(root, _q(DAV, "href")).text = quote(h, safe=SAFE)
-            if protocol == "carddav":
-                got = await _read_within(c, "REPORT", url, _xml(root), MOST_ANSWER)
-                if got is None:
-                    half = len(batch) // 2
-                    if half:
-                        asked += [batch[half:], batch[:half]]
-                    elif too_big is not None:
-                        too_big.add(batch[0])
-                    continue
-                tree = _tree(*got, url)
-            else:
-                res = await _send(
-                    c, "REPORT", url, _xml(root), depth="1", content_type="application/xml"
-                )
-                tree = _responses(res, url)
+            got = await _read_within(c, "REPORT", url, _xml(root), MOST_ANSWER)
+            if got is None:
+                half = len(batch) // 2
+                if half:
+                    asked += [batch[half:], batch[:half]]
+                elif too_big is not None:
+                    too_big.add(batch[0])
+                continue
+            tree = _tree(*got, url)
             for r in tree.findall(_q(DAV, "response")):
                 href = r.find(_q(DAV, "href"))
                 data = r.find(f".//{_q(ns, data_tag)}")

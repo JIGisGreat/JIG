@@ -104,6 +104,9 @@ class FindContacts(Node):
         description="A list of address books' ids or names, from List Address Books; [] for all",
     )
     limit = Input(int, default=50, min=0, description="The most to give; 0 for all")
+    offset = Input(
+        int, default=0, min=0, description="How many to skip first: the next page starts at Limit"
+    )
     contacts = Output("json", description=CONTACT_FIELDS)
     count = Output(int)
 
@@ -111,8 +114,12 @@ class FindContacts(Node):
     def outside(cls, values: dict[str, Any], outputs: dict[str, Any] | None) -> list[dict]:
         return checked((outputs or {}).get("contacts"))
 
-    async def run(self, search: str, group: str, address_books: Any, limit: int) -> dict:
-        found = await self.ctx.ops.find_contacts(search, group, address_books or None, limit)
+    async def run(
+        self, search: str, group: str, address_books: Any, limit: int, offset: int
+    ) -> dict:
+        found = await self.ctx.ops.find_contacts(
+            search, group, address_books or None, limit, offset
+        )
         return {"contacts": found, "count": len(found)}
 
 
@@ -208,3 +215,71 @@ class DeleteContact(Node):
     async def run(self, contact: str) -> dict:
         await self.ctx.ops.delete_contact(contact.strip(), self.ctx.cause)
         return {"contact": contact.strip()}
+
+
+MANY = "A list of contacts' ids, or of contacts, as Find Contacts gives them"
+PREVIOUS = "Each changed contact's id, address_book and vcf before, for Restore Contacts"
+
+
+def _ids(contacts: Any) -> list[str]:
+    given = contacts if isinstance(contacts, list) else str(contacts or "").split(",")
+    return [str(c.get("id") if isinstance(c, dict) else c) for c in given]
+
+
+@node(
+    "communication.delete_contacts",
+    label="Delete Contacts",
+    category="Communication",
+    side_effects="Deletes contacts",
+)
+class DeleteContacts(Node):
+    """Delete many contacts at once; those already gone are passed over. Outputs what Restore
+    Contacts takes to bring them back, and how many."""
+
+    contacts = Input("json", default=[], description=MANY)
+    previous = Output("json", description=PREVIOUS)
+    count = Output(int)
+
+    async def run(self, contacts: Any) -> dict:
+        done = await self.ctx.ops.delete_contacts(_ids(contacts), self.ctx.cause)
+        return {"previous": done["previous"], "count": len(done["previous"])}
+
+
+@node(
+    "communication.move_contacts",
+    label="Move Contacts",
+    category="Communication",
+    side_effects="Moves contacts",
+)
+class MoveContacts(Node):
+    """Move many contacts to an address book at once; those in it already, or gone, are passed
+    over. Outputs what Restore Contacts takes to move them back, and how many moved."""
+
+    contacts = Input("json", default=[], description=MANY)
+    address_book = Input(str, default="", suggest="address_books", description=BOOK)
+    previous = Output("json", description=PREVIOUS)
+    count = Output(int)
+
+    async def run(self, contacts: Any, address_book: str) -> dict:
+        done = await self.ctx.ops.move_contacts(
+            _ids(contacts), address_book.strip(), self.ctx.cause
+        )
+        return {"previous": done["previous"], "count": len(done["previous"])}
+
+
+@node(
+    "communication.restore_contacts",
+    label="Restore Contacts",
+    category="Communication",
+    side_effects="Changes contacts",
+)
+class RestoreContacts(Node):
+    """Put contacts back as they were before Delete Contacts or Move Contacts: their vCards, in
+    their address books. Outputs how many changed."""
+
+    previous = Input("json", default=[], description=PREVIOUS)
+    count = Output(int)
+
+    async def run(self, previous: Any) -> dict:
+        done = await self.ctx.ops.restore_contacts(previous, self.ctx.cause)
+        return {"count": done["changed"]}

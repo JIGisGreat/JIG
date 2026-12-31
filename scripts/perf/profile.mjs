@@ -6,11 +6,13 @@ import { bigWidgetLabel } from './layout.mjs';
 import { DENSE_ACTIONS } from './dense.mjs';
 import { posted, thousand } from './imports.mjs';
 import { siteView, sitesShown } from './sites.mjs';
+import { TASK_ACTIONS } from './tasks.mjs';
 import { bigGraphShown, browse, centre, openBigGraph, switchArea, visibleNode } from './app.mjs';
 
 /** Each action: what it needs seeded, getting ready, and the action itself. */
 export const ACTIONS = {
 	...DENSE_ACTIONS,
+	...TASK_ACTIONS,
 	/** Removing an import of 1,000 workflows, its 1,000 deletions announced (H133). */
 	remove: {
 		seeds: [],
@@ -169,7 +171,6 @@ export const ACTIONS = {
 			await page.getByText('Answer 249.').waitFor();
 		}
 	},
-	tasks: { seeds: ['tasks'], ready: async () => {}, act: (page) => switchArea(page, 'Node Editor', 'Tasks') },
 	/** The Sites editor's Pages to Posts, with 300 Pages and 500 posts (E136). */
 	sites: { seeds: ['sites'], ready: (page) => sitesShown(page), act: (page) => siteView(page, 'Posts') },
 	/** Back to a workspace showing Big Graph. */

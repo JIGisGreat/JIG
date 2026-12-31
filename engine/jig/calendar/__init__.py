@@ -1,4 +1,4 @@
-"""Calendars and their events (docs/communication/calendar.md): calendars as files
+"""Calendars and their events (docs/communication/calendar/README.md): calendars as files
 (`calendars.py`), events as records in the database (`events.py`) kept in iCalendar's model
 (`ical.py`), repeating events' occurrences worked out when asked (`occurrences.py`) and changed
 one, some or all at a time (`series.py`), their times (`times.py`), and the reminders and

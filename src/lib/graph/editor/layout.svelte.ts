@@ -4,7 +4,7 @@
 
 import type { XYPosition } from '@xyflow/svelte';
 import { canConvert, unusedByMenu } from '../registry.svelte.ts';
-import { canvasNode, FRAME_Z, type GraphNode, uid } from '../convert.svelte.ts';
+import { canvasNode, FRAME_Z, type GraphEdge, type GraphNode, uid } from '../convert.svelte.ts';
 import type { ResolvedSocket } from '../types.ts';
 import type { Stroke } from '#lib/app/annotate/strokes.ts';
 import { EditorNodes } from './nodes.svelte.ts';
@@ -22,6 +22,9 @@ export interface FrameEntry {
 }
 
 export type Rect = { x: number; y: number; w: number; h: number };
+
+/** The socket a moving link's stand-in comes from (`flowEdges`), which no node has. */
+export const MOVING_HANDLE = 'moving';
 
 /** Space kept between nodes pushed apart, and between a node inserted on a link and the next. */
 const NODE_GAP = 24;
@@ -124,10 +127,56 @@ export class EditorLayout extends EditorNodes {
 	/** Where the members of dragged frames started, while a drag is under way. */
 	private frameDrag: { frame: string; from: XYPosition; members: Map<string, XYPosition> } | null = null;
 
-	/** A drag started: dragging a frame moves everything in it. */
+	/** The nodes a drag is moving, frames' members too, while it's under way: their links are
+	    drawn by `MovingLinks.svelte` rather than Svelte Flow, which would make each of them again,
+	    and set some 30 values on it, at every step of the move (H188). */
+	moving = $state.raw<ReadonlySet<string> | null>(null);
+
+	/** Whether a link is one of a moving node's. */
+	movesWith(e: GraphEdge, moving = this.moving): boolean {
+		return !!moving && (moving.has(e.source) || moving.has(e.target));
+	}
+
+	/** Each moving link as Svelte Flow is given it, and back. */
+	#standIns = new WeakMap<GraphEdge, GraphEdge>();
+	#originals = new WeakMap<GraphEdge, GraphEdge>();
+	/** A moving link as Svelte Flow is given it: from a socket that isn't there, so it draws
+	    nothing, but still has Svelte Flow draw its nodes while it's in view, as the link would,
+	    and they aren't drawn again when the move ends. The same object each time it's asked. */
+	private standIn(e: GraphEdge): GraphEdge {
+		let s = this.#standIns.get(e);
+		if (!s) {
+			s = { ...e, sourceHandle: MOVING_HANDLE };
+			this.#standIns.set(e, s);
+			this.#originals.set(s, e);
+		}
+		return s;
+	}
+
+	#flowEdges = $derived(this.moving ? this.edges.map((e) => (this.movesWith(e) ? this.standIn(e) : e)) : this.edges);
+	/** The links Svelte Flow draws: all but a move's, which are stand-ins. What it gives back (a
+	    link selected, deleted or made) has the moving links themselves again. */
+	get flowEdges(): GraphEdge[] {
+		return this.#flowEdges;
+	}
+	set flowEdges(v: GraphEdge[]) {
+		let byId: Map<string, GraphEdge> | null = null;
+		const original = (e: GraphEdge): GraphEdge => {
+			const o = this.#originals.get(e);
+			if (o) return o;
+			byId ??= new Map(this.edges.map((x) => [x.id, x]));
+			return { ...e, sourceHandle: byId.get(e.id)?.sourceHandle ?? null };
+		};
+		const out = v.map((e) => (e.sourceHandle === MOVING_HANDLE ? original(e) : e));
+		if (out.length !== this.edges.length || out.some((e, i) => e !== this.edges[i])) this.edges = out;
+	}
+
+	/** A drag started: dragging a frame moves everything in it. Nothing dragged (G put back),
+	    nothing moves. */
 	dragStart(dragged: GraphNode[]): void {
 		this.frameDrag = null;
 		const ids = new Set(dragged.map((n) => n.id));
+		this.moving = ids.size ? ids : null;
 		const frame = dragged.find((n) => n.type === 'frame');
 		if (!frame) return;
 		const frames = new Set(dragged.filter((n) => n.type === 'frame').map((n) => n.id));
@@ -137,6 +186,7 @@ export class EditorLayout extends EditorNodes {
 			if (!ids.has(n.id) && this.ancestors(n.id).some((a) => frames.has(a))) members.set(n.id, { ...n.position });
 		}
 		this.frameDrag = { frame: frame.id, from: { ...frame.position }, members };
+		if (members.size) this.moving = new Set([...ids, ...members.keys()]);
 	}
 
 	drag(dragged: GraphNode[]): void {
@@ -155,6 +205,7 @@ export class EditorLayout extends EditorNodes {
 	    one, if frames are nested). */
 	dragStop(dragged: GraphNode[]): void {
 		this.frameDrag = null;
+		this.moving = null;
 		const ids = new Set(dragged.map((n) => n.id));
 		const frames = this.nodes.filter((f) => f.type === 'frame' && !ids.has(f.id));
 		const joins = new Map<string, string>();

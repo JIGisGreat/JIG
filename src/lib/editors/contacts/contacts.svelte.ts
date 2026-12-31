@@ -127,10 +127,10 @@ export function loadBooks(): Promise<void> {
 }
 
 /** Contacts in these address books (in a group, when one is named), matching `search` closest
-    first, or all by name when it's empty (the first `limit`, when one is given); their photos
-    left out. */
-export async function findContacts(search: string, group: string, ids: string[], limit = 0): Promise<Contact[] | null> {
-	const q = new URLSearchParams({ search, group, address_books: ids.join(','), limit: String(limit) });
+    first, or all by name when it's empty (the first `limit` from `offset`, when one is given);
+    their photos left out. */
+export async function findContacts(search: string, group: string, ids: string[], limit = 0, offset = 0): Promise<Contact[] | null> {
+	const q = new URLSearchParams({ search, group, address_books: ids.join(','), limit: String(limit), offset: String(offset) });
 	return (await engineCall<{ contacts: Contact[] }>('GET', `/api/contacts?${q}`, undefined, { quiet: true }))?.contacts ?? null;
 }
 
@@ -138,7 +138,7 @@ export async function findContacts(search: string, group: string, ids: string[],
 export const getContact = (id: string) => engineCall<Contact>('GET', contactUrl(id), undefined, { quiet: true });
 
 /** A request to the engine, its error reported unless `quiet` (an undo step's, which rethrows). */
-const call = <T>(method: string, path: string, body?: unknown, quiet = false) =>
+export const call = <T>(method: string, path: string, body?: unknown, quiet = false) =>
 	engineCall<T>(method, path, body, { quiet, rethrow: quiet, record: 'contacts' });
 
 const bookUrl = (id: string) => `/api/address-books/${encodeURIComponent(id)}`;
@@ -193,17 +193,26 @@ export async function deleteBook(id: string): Promise<void> {
 	if (!b || !(await history.mayDelete(b.name))) return;
 	const vcf = b.kind !== 'local' || !b.contacts ? '' : await (await fetch(`${bookUrl(id)}/vcf`)).text().catch(() => '');
 	const { name, colour, icon, kind, url, refresh, account } = $state.snapshot(b) as AddressBookInfo;
-	if (!(await deleteSyncedFirst(bookUrl(id), name, 'contacts'))) return;
+	const gone = await deleteSyncedFirst(bookUrl(id), name, 'contacts');
 	await loadBooks();
+	if (!gone) return;
 	history.push({
 		name: t('Delete Address Book'),
 		deletes: true,
 		undo: async () => {
 			// The engine brings a local book's contacts back with it; only when it no longer has them
 			// (it has restarted since) are they imported from the file read before, within the
-			// limits an import has. Either way, a failure is said.
-			const made = await call<AddressBookInfo>('POST', '/api/address-books', { id, name, colour, icon, kind, url, refresh, account });
-			if (made && !made.contacts && vcf.includes('BEGIN:VCARD')) await call('POST', `${bookUrl(id)}/import`, { text: vcf });
+			// limits an import has. Either way, a failure fails the undo, which says it.
+			const made = await call<AddressBookInfo>('POST', '/api/address-books', { id, name, colour, icon, kind, url, refresh, account }, true);
+			if (made && !made.contacts && vcf.includes('BEGIN:VCARD')) {
+				try {
+					await call('POST', `${bookUrl(id)}/import`, { text: vcf }, true);
+				} catch (e) {
+					// Gone again, so the step can be undone another time.
+					await call('DELETE', bookUrl(id), undefined, true);
+					throw e;
+				}
+			}
 			await loadBooks();
 		},
 		redo: async () => {
@@ -296,30 +305,6 @@ export async function updateContact(id: string, changes: ContactFields, name: st
 	}, into);
 	return done;
 }
-
-/** Delete a contact; undoing makes it again from its vCard, with its id. */
-async function deleteContact(id: string): Promise<void> {
-	const into = history.into;
-	const gone = await call<Contact & { vcf: string }>('DELETE', contactUrl(id));
-	if (!gone) return;
-	history.push({
-		name: t('Delete Contact'),
-		deletes: true,
-		undo: async () => void (await call('POST', '/api/contacts', { id, address_book: gone.address_book, vcf: gone.vcf }, true)),
-		redo: async () => void (await call('DELETE', contactUrl(id), undefined, true))
-	}, into);
-}
-
-/** Delete contacts, as one undo step. */
-export async function deleteContacts(ids: string[], name?: string): Promise<void> {
-	if (!ids.length || !(await history.mayDelete(ids.length === 1 && name ? name : ids.length))) return;
-	await history.together(ids.length > 1 ? t('Delete Contacts') : t('Delete Contact'), () => Promise.all(ids.map(deleteContact)));
-}
-
-/** Move contacts to an address book, as one undo step. */
-export const moveContacts = (ids: string[], book: string) =>
-	history.together(ids.length > 1 ? t('Move Contacts') : t('Move Contact'), () =>
-		Promise.all(ids.map((id) => updateContact(id, { address_book: book }, t('Move Contact')))));
 
 // ── Groups ───────────────────────────────────────────────────────────────────
 

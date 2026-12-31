@@ -53,7 +53,7 @@ Chats, a database, the window's layout, projects and collections, calendars and 
 - Keep Both makes them again under new ids, the collections in a copy following it.
 - Skip leaves them.
 
-**Calendars** ([communication/calendar.md](../../communication/calendar.md)) go a file each under `calendars/`: the calendar's settings and its events' records, each with its iCalendar, links, who made it and its history. Events are records in `system`, which the database's export doesn't carry, so they go here. The Import dialog counts them and their events. Ones here already are one clash:
+**Calendars** ([communication/calendar/](../../communication/calendar/README.md)) go a file each under `calendars/`: the calendar's settings and its events' records, each with its iCalendar, links, who made it and its history. Events are records in `system`, which the database's export doesn't carry, so they go here. The Import dialog counts them and their events. Ones here already are one clash:
 
 - Replace puts the backup's calendar and events over the one here.
 - Keep Both makes them again under a new id.

@@ -1,5 +1,5 @@
-"""Endpoints: calendars, their events and the agenda (docs/communication/calendar.md). Events are
-`/api/calendar-events`, `/api/events` being the engine's event socket. Thin adapters over
+"""Endpoints: calendars, their events and the agenda (docs/communication/calendar/README.md).
+Events are `/api/calendar-events`, `/api/events` being the engine's event socket. Thin adapters over
 `Operations`."""
 
 from __future__ import annotations

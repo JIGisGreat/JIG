@@ -7,7 +7,6 @@ change is written back as it was read."""
 
 from __future__ import annotations
 
-import math
 import quopri
 import re
 from collections.abc import Iterator
@@ -230,26 +229,10 @@ def logical_lines(text: str) -> Iterator[tuple[str, int]]:
         yield "".join(parts), start
 
 
-def megabytes(n: int) -> str:
-    """A size in MB as a message shows it, rounded up to a tenth, so one just past a limit
-    doesn't show as it: 8, 256.1."""
-    return f"{math.ceil(n * 10 / 1048576) / 10:g}"
-
-
 def named(card: Card, uid: str) -> str:
     """A contact as a message names it: its name, or its UID when it has none."""
     found = card.first("FN")
     return (found.text().strip() if found else "") or uid
-
-
-def size(text: str) -> int:
-    """Bytes `text` takes as UTF-8."""
-    return len(text) if text.isascii() else len(text.encode())
-
-
-def counted(text: str) -> int:
-    """How many vCards `text` begins, counted before it's read."""
-    return len(re.findall(r"^BEGIN:[ \t]*VCARD[ \t]*\r?$", text, re.I | re.M))
 
 
 def parse(text: str) -> list[Card]:

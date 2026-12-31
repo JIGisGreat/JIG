@@ -1,6 +1,6 @@
 # Tasks
 
-> Status: **Implemented** (`tasks.py`): to-do lists, each chat's own list ([below](#chats-lists)), statuses per list ([below](#statuses-per-list)), edited in the Tasks editor ([editors/tasks.md](../editors/tasks.md#statuses)), and lists synced with an account's calendars of tasks over CalDAV, as iCalendar's VTODO ([communication/calendar.md](../communication/calendar.md#tasks-over-caldav)). **Planned:** task events as triggers.
+> Status: **Implemented** (`tasks.py`): to-do lists, each chat's own list ([below](#chats-lists)), statuses per list ([below](#statuses-per-list)), edited in the Tasks editor ([editors/tasks.md](../editors/tasks.md#statuses)), and lists synced with an account's calendars of tasks over CalDAV, as iCalendar's VTODO ([communication/calendar/tasks-over-caldav.md](../communication/calendar/tasks-over-caldav.md)). **Planned:** task events as triggers.
 
 Tasks are to-do lists for the user and for agents, which can be assignees ([ai/agents/agents.md](../ai/agents/agents.md)). The editor is in [editors/tasks.md](../editors/tasks.md).
 
@@ -123,13 +123,15 @@ Every change goes through `Operations` with its cause. So a task's history and I
 | Delete Task | Removes it and its subtasks; outputs its id |
 | Delete Tasks | Removes many, each with its subtasks; outputs the ids of every task deleted |
 | Run Task | Runs the workflow that does it, as its Run button does; outputs the run's id |
-| List Task Lists, Create Task List, Delete Task List | The lists, Create Task List with an icon and its colour if given, or with an account and its calendar's address, synced ([communication/calendar.md](../communication/calendar.md#tasks-over-caldav)); deleting one deletes its tasks, a synced one only from JIG once its changes are sent, or without them with Discard Unsent |
+| List Task Lists, Create Task List, Delete Task List | The lists, Create Task List with an icon and its colour if given, or with an account and its calendar's address, synced ([communication/calendar/tasks-over-caldav.md](../communication/calendar/tasks-over-caldav.md)); deleting one deletes its tasks, a synced one only from JIG once its changes are sent, or without them with Discard Unsent |
 | Sync Task List | Syncs a synced list now: how many changes were sent, tasks added, changed and removed, and conflicts |
 | Update Task List | Changes a list's name, icon, icon's colour or statuses (with Moves, where a deleted status's tasks go, and Task Moves, some tasks' own), picked in its Fields or in Changes as Update Task's are; an empty name keeps its own. It was Rename Task List, whose saved nodes become it with Name picked ([graph/model.md](../graph/model.md#versions-and-migration)) |
 
 Their nodes suggest task ids (`tasks`), lists (`task_lists`), and statuses (`task_statuses`: every list's and the categories; List Tasks' `task_status_filters`, with open and any first). The same operations back the Tasks editor and `/api/tasks` ([architecture/api.md](../architecture/api.md)).
 
 Many tasks are created, changed or deleted in one operation. Each change is made in order to the lists in memory. Then each list it touched is written once, and one entry is logged. A change that's refused refuses them all. The editor's selection and its undo use these, so changing 200 tasks is one request. Each change costs what its task and subtasks do, not the list's length: moving 2,000 tasks in a list of 10,000 takes under a second, and changing one about 40 ms, most of it writing the file, in which only the tasks changed are made into text again.
+
+Each list changed is announced (`tasks`) with what a view needs to follow it without reading every list again ([architecture/operations/how-it-works.md](../architecture/operations/how-it-works.md#keeping-views-current)): `order`, whether a task was made, moved or deleted there; with the tasks themselves when they changed in place, or the ids deleted, subtasks too (`removed`), up to 100, and the list's counts. A run's entry in a task's history is announced with the task. A task made or moved, more than 100, and a change to a list itself (made, renamed, synced, imported, its statuses) say only which list, and the lists are read again.
 
 Default workflows built from these nodes are to be the **task tools** agents get ([ai/agents/agents.md](../ai/agents/agents.md#tasks-for-agents)).
 

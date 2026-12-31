@@ -1,7 +1,8 @@
 <!-- The Contacts editor's list (docs/editors/contacts.md#layout): a row each, by the name shown or
      closest first while searching, with the photo or initials, name, first email address and
      phone number, and organization, under the headings of their sections when grouped
-     (`contact-sections.ts`); only the rows in view are drawn. Selected as every list's are;
+     (`contact-sections.ts`); only the rows in view are drawn, their contacts asked for as they
+     come into view and drawn by name and organization until then. Selected as every list's are;
      dragged onto an address book or a group, what's selected goes with it. As Cards, the
      contacts are ContactCards.svelte's instead. -->
 <script lang="ts">
@@ -14,7 +15,7 @@
     import ContactCards from './ContactCards.svelte';
     import ContactSectionHeading from './ContactSectionHeading.svelte';
     import { showContactPage } from './contact-space.ts';
-    import type { Contact } from './contacts.svelte.ts';
+    import type { Listed } from './contact-listing.ts';
     import { contactContext } from './contacts-menus.ts';
     import type { ContactsView } from './contacts-view.svelte.ts';
     import type { Entry } from './contact-sections.ts';
@@ -25,14 +26,25 @@
 
     let { cv }: Props = $props();
 
-    let list: VirtualList<Entry<Contact>> | undefined = $state();
+    let list: VirtualList<Entry<Listed>> | undefined = $state();
     let box: HTMLDivElement | undefined = $state();
 
-    // The one shown is brought into view when it changes (Up, Down, a new contact).
+    // The one shown is brought into view when it changes (Up, Down, a new contact, its name) or
+    // how the contacts are shown does, and never just because they were asked for again.
+    let revealed = '';
     $effect(() => {
         const id = cv.space.selected;
-        void cv.entries;
-        if (id) untrack(() => list?.reveal(cv.entries.findIndex((e) => e.row?.id === id || e.cards?.some((c) => c.id === id))));
+        if (!id) {
+            revealed = '';
+            return;
+        }
+        const { space, display, columns, group_by } = cv;
+        const shown = JSON.stringify([id, cv.by_id.get(id)?.name, space.book, space.group, space.query, display, columns, group_by]);
+        const at = cv.entries.findIndex((e) => e.row?.id === id || e.cards?.some((c) => c.id === id));
+        // Not listed yet (the list just opened, a section closed): when it is.
+        if (at < 0 || !list || shown === revealed) return;
+        revealed = shown;
+        untrack(() => list?.reveal(at));
     });
 
     // As Cards, how many fit across: 16rem for each, its gap included.
@@ -64,14 +76,15 @@
     {/if}
     <!-- Made again for the other display, so neither's heights are guessed from the other's. -->
     {#key cv.display}
-    <VirtualList bind:this={list} items={cv.entries} key={(e) => e.key} estimate={cv.display === 'cards' ? 150 : 52}>
+    <VirtualList bind:this={list} items={cv.entries} key={(e) => e.key} estimate={cv.display === 'cards' ? 150 : 52}
+        onview={(first, end) => untrack(() => cv.view(first, end))}>
         {#snippet children(e)}
             {#if e.section}
                 <ContactSectionHeading {cv} section={e.section} />
             {:else if e.cards}
                 <ContactCards {cv} cards={e.cards} />
             {:else if e.row}
-                {@const c = e.row}
+                {@const c = cv.shown(e.row)}
                 <!-- svelte-ignore a11y_click_events_have_key_events -->
                 <div class="cr-row" class:is-selected={cv.pk.marked.has(c.id)} role="option" aria-selected={cv.pk.marked.has(c.id)} tabindex="-1"
                     data-contact={c.id} draggable="true"
@@ -81,8 +94,8 @@
                     ondragstart={(e) => cv.drag(e, c)}>
                     <ContactAvatar contact={c} />
                     <div class="cr-name" translate="no">{c.name || t('(No name)')}</div>
-                    <div class="cr-cell" translate="no">{c.emails[0]?.value ?? ''}</div>
-                    <div class="cr-cell cr-narrow" translate="no">{c.phones[0]?.value ?? ''}</div>
+                    <div class="cr-cell" translate="no"><span dir="ltr">{c.emails[0]?.value ?? ''}</span></div>
+                    <div class="cr-cell cr-narrow" translate="no"><span dir="ltr">{c.phones[0]?.value ?? ''}</span></div>
                     <div class="cr-cell cr-narrow" translate="no">{c.organization}</div>
                     <div class="cr-mark">
                         {#if c.not_synced}<span role="img" aria-label={t('Not Synced')} data-tooltip={t('Changed here and not yet sent to its server')}><Icon icon="lucide:cloud-off" size="0.8rem" colour="currentColor" /></span>{/if}

@@ -1,5 +1,5 @@
 """A step of a loop that runs for as long as the engine does: subscribed calendars' refreshes and
-accounts' syncs, mail's too (docs/communication/calendar.md#syncing). What a step is expected to
+accounts' syncs, mail's too (docs/communication/calendar/syncing.md). What a step is expected to
 fail with says so where it should (on the calendar, list, address book or account, and in Info)
 and passes quietly; anything else is logged. Neither stops the loop or the steps after it."""
 

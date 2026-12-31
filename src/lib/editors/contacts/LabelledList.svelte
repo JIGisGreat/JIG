@@ -46,7 +46,7 @@
             {:else}
                 <Select compact aria_label={t('Label')} {options} value={entry.label} {disabled} onchange={(o) => label(i, o?.value)} />
             {/if}
-            <TextField compact aria_label={kind === 'emails' ? t('Email address') : t('Phone number')} value={entry.value} {disabled}
+            <TextField compact aria_label={kind === 'emails' ? t('Email address') : t('Phone number')} value={entry.value} {disabled} dir="ltr"
                 onchange={(e) => (value(e) ? value(e) !== entry.value && set(i, { value: value(e) }) : onchange(entries.filter((_, n) => n !== i)))} onkeydown={stop} />
             {#if !disabled}
                 <Button size="xs" compact variant="ghost" icon="lucide:x" tooltip={kind === 'emails' ? tip('Remove this email address') : tip('Remove this phone number')}
@@ -56,7 +56,7 @@
     {/each}
     {#if adding}
         <div class="ll-new" {@attach focused}>
-            <TextField compact aria_label={kind === 'emails' ? t('New email address') : t('New phone number')}
+            <TextField compact dir="ltr" aria_label={kind === 'emails' ? t('New email address') : t('New phone number')}
                 onblur={(e) => { adding = false; if (value(e)) onchange([...entries, { value: value(e), label: kind === 'emails' ? 'home' : 'mobile' }]); }} onkeydown={stop} />
         </div>
     {:else if !disabled}

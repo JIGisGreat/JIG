@@ -16,6 +16,7 @@ keeps its type, so reading a record and writing it back changes nothing.
 """
 
 from ..file_lock import FileLock
+from .batches import delete_all
 from .kept import Kept, writes
 from .names import (
     COMPARISONS,
@@ -55,6 +56,7 @@ __all__ = [
     "USER",
     "Unavailable",
     "WRITER",
+    "delete_all",
     "dump",
     "field_path",
     "format_id",

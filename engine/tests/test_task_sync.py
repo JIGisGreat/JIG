@@ -1,4 +1,4 @@
-"""Task lists synced over CalDAV (docs/communication/calendar.md#tasks-over-caldav): an account's
+"""Task lists synced over CalDAV (docs/communication/calendar/tasks-over-caldav.md): an account's
 calendars of tasks found as task lists, their VTODOs read and written by category, changes sent
 with their ETags, the server's copy kept in a conflict, and lists left out. `test_caldav`'s server
 stands in, with a calendar of both events and tasks besides."""
@@ -151,7 +151,12 @@ def test_changes_to_tasks_are_sent_with_their_etags(tmp_path, server):
         server.seen.clear()
         made = c.post("/api/tasks", json={"title": "Plan", "list": lid, "parent": "report"})
         assert made.json()["not_synced"] is True
+        heard: list[dict[str, Any]] = []
+        state(c).ops.listeners.add(heard.append)
         c.patch("/api/tasks/report", json={"status": "done", "priority": "high"})
+        # Announced with the task marked to send and the list's count of those (H190).
+        said = next(e for e in heard if e["what"] == "tasks")
+        assert said["tasks"][0]["not_synced"] is True and said["unsent"] == 2
         passes(c)
         puts = {r.url.path: r for r in sent(server, "PUT")}
         new = puts[f"/cal/tasks/{made.json()['id']}.ics"]

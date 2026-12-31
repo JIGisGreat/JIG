@@ -1,6 +1,7 @@
 /* Adding and ticking off tasks in the Tasks editor (docs/editors/tasks.md#the-tasks): a board's New
    opens its card's title in the sidebar to be typed over, and a task ticked off in the list stays
-   a moment, fading, then is counted under "1 done · Show". */
+   a moment, fading, then is counted under "1 done · Show"; and changes made elsewhere are
+   followed. */
 
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, openLayout, test } from './fixtures.ts';
@@ -62,4 +63,21 @@ test('ticked, opened again and ticked while fading, a task is counted once, and 
 	await page.keyboard.press('Control+z');
 	await expect(page.locator('.tr-row').filter({ hasText: 'Buy milk' })).toBeVisible();
 	await expect(page.getByText('1 done')).toHaveCount(0);
+});
+
+test('changes made elsewhere are followed: a rename in place, a move, a delete with its subtask (H190)', async ({ page, request }) => {
+	const a = await (await request.post('/api/tasks', { data: { title: 'Buy milk' } })).json();
+	await request.post('/api/tasks', { data: { title: 'Oat milk', parent: a.id } });
+	const b = await (await request.post('/api/tasks', { data: { title: 'Call Bo' } })).json();
+	await openTasks(page);
+	const rows = page.locator('.tr-row');
+	await expect(rows).toHaveCount(3);
+	// Announced with the task, put in place; then moved and deleted, read again or taken out.
+	await request.patch('/api/tasks', { data: [{ id: b.id, title: 'Call Bea' }] });
+	await expect(rows.filter({ hasText: 'Call Bea' })).toBeVisible();
+	await request.patch('/api/tasks', { data: [{ id: b.id, before: a.id }] });
+	await expect(rows.first()).toContainText('Call Bea');
+	await request.delete('/api/tasks', { data: [a.id] });
+	await expect(rows).toHaveCount(1);
+	await expect(rows.first()).toContainText('Call Bea');
 });

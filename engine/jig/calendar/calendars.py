@@ -1,4 +1,4 @@
-"""Calendars (docs/communication/calendar.md#calendars): a name, a colour, an icon and where its
+"""Calendars (docs/communication/calendar/calendars.md): a name, a colour, an icon and where its
 events come from. One file each, `data/calendars/<id>.json`, key `calendar:<id>`; their events
 are records in the database (`events.py`).
 
@@ -66,15 +66,18 @@ class Calendar(BaseModel):
     # it's fetched or synced, in minutes.
     url: str | None = None
     refresh: int = Field(default=REFRESH, ge=LEAST_REFRESH)
-    # An account's calendar (docs/communication/calendar.md#syncing): the account's id, whether
+    # An account's calendar (docs/communication/calendar/syncing.md): the account's id, whether
     # the server lets it be changed, the sync token it last gave, and events deleted in JIG
     # still to delete there (each `{href, etag, title}`).
     account: str | None = None
     writable: bool = True
     sync_token: str | None = None
     deleted: list[dict[str, Any]] = Field(default_factory=list)
+    # Events on the server left out for their size, each href's ETag then: not fetched again
+    # until it changes.
+    too_big: dict[str, str] = Field(default_factory=dict)
     # Its new events' reminders, minutes before they start, and whether JIG gives them
-    # (docs/communication/calendar.md#reminders).
+    # (docs/communication/calendar/reminders.md#reminders).
     reminders: list[int] = Field(default_factory=lambda: list(REMINDERS))
     remind_here: bool = True
     # A subscribed calendar's last fetch, or an account's calendar's last sync: the ETag it

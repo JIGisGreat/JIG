@@ -14,7 +14,7 @@ import time
 from typing import Any
 
 from .. import accounts, change_history
-from ..accounts.syncing import Adapter, Conflict, Dav, Unfinished
+from ..accounts.syncing import Adapter, Conflict, Unfinished, kept_too_big, too_big_fetched
 from ..contacts import AddressBook, CardError, vcard
 from ..contacts.records import HISTORY_KEPT, content_aside
 from ..messages import Message, message_of
@@ -48,17 +48,27 @@ class CardDavOps(CardDavBigOps):
         return row
 
     def _delete_contact_on_server(self, row: dict[str, Any]) -> None:
-        b = self.address_books.items.get(row["book"])
-        if b is None or b.kind != "account" or not row.get("href"):
-            return
-        gone = {
-            "href": row["href"],
-            "etag": row.get("etag"),
-            "name": row["data"]["name"],
-            "ref": row["ref"],
-        }
-        self.address_books.save(b.model_copy(update={"deleted": [*b.deleted, gone]}))
-        self._send_book_soon(b.id)
+        self._delete_contacts_on_server([row])
+
+    def _delete_contacts_on_server(self, rows: list[dict[str, Any]]) -> None:
+        """The deletions of these still to send, each account's address book saved once."""
+        gone: dict[str, list[dict[str, Any]]] = {}
+        for row in rows:
+            b = self.address_books.items.get(row["book"])
+            if b is None or b.kind != "account" or not row.get("href"):
+                continue
+            gone.setdefault(b.id, []).append(
+                {
+                    "href": row["href"],
+                    "etag": row.get("etag"),
+                    "name": row["data"]["name"],
+                    "ref": row["ref"],
+                }
+            )
+        for book, deleted in gone.items():
+            b = self.address_books.items[book]
+            self.address_books.save(b.model_copy(update={"deleted": [*b.deleted, *deleted]}))
+            self._send_book_soon(book)
 
     def _put_back_contact_on_server(self, b: AddressBook, row: dict[str, Any]) -> None:
         """A contact put back (undo) where it was deleted from: not deleted there after all,
@@ -274,23 +284,14 @@ class CardDavOps(CardDavBigOps):
         else:
             gone = [h for h in got.removed if h in by_href]
         # Those left out for their size before, while they're on the server as they were.
-        big = {
-            h: e
-            for h, e in b.too_big.items()
-            if h not in got.removed and got.etags.get(h, None if got.full else e) == e
-        }
+        big = kept_too_big(b.too_big, got)
         wanted = [
             h for h, e in got.etags.items() if by_href.get(h, {}).get("etag") != e and h not in big
         ]
         fetched = await server.fetch(url, wanted) if wanted else {}
-        for href in sorted(server.too_big & set(wanted)) if isinstance(server, Dav) else []:
-            self._contact_too_big(b, href, None)
+        for href, size in too_big_fetched(server, wanted, fetched, vcard.MOST_CARD).items():
+            self._contact_too_big(b, href, size)
             big[href] = got.etags[href]
-        for href, (_, text) in list(fetched.items()):
-            if (n := vcard.size(text)) > vcard.MOST_CARD:
-                self._contact_too_big(b, href, vcard.megabytes(n))
-                big[href] = got.etags[href]
-                del fetched[href]
         writes, counts = await self._contacts_taken(b, fetched, by_href)
         for h in gone:
             if by_href[h].get("pending"):

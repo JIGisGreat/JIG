@@ -1,4 +1,4 @@
-"""Accounts' calendars over CalDAV (docs/communication/calendar.md#syncing): found on the server,
+"""Accounts' calendars over CalDAV (docs/communication/calendar/syncing.md): found on the server,
 synced both ways with sync tokens and ETags, changes sent, conflicts keeping the server's copy,
 and Not Synced while a change can't go. A `MockTransport` is the server; the engine's loop is
 held still and each pass run by hand."""

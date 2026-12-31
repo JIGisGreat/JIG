@@ -57,7 +57,7 @@
     });
 
     // A list synced with an account's calendar is synced as it's shown, quietly: what goes wrong
-    // is on its row (docs/communication/calendar.md#tasks-over-caldav).
+    // is on its row (docs/communication/calendar/tasks-over-caldav.md).
     // Only when which lists are shown changes, not as a sync reloads them.
     const synced = $derived((tv.all ? tv.scoped_lists : tv.current ? [tv.current] : []).filter((l) => l.account).map((l) => l.id).join(' '));
     $effect(() => {
@@ -174,7 +174,7 @@
                 {/if}
             </div>
         {:else}
-            <TaskBoard columns={tv.columns} marked={tv.pk.marked} all={tv.all} now={tv.now} onselect={choose} onstatus={(s) => tv.statusMany(s)} onopen={(id) => void showTask(id)} oncontext={(tk, e) => taskContext(tv, tk, e)} />
+            <TaskBoard columns={tv.columns} selected={space.selected} marked={tv.pk.marked} all={tv.all} now={tv.now} onselect={choose} onstatus={(s) => tv.statusMany(s)} onopen={(id) => void showTask(id)} oncontext={(tk, e) => taskContext(tv, tk, e)} />
         {/if}
     </div>
     {#if space.sidebar}

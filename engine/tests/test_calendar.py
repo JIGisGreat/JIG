@@ -1,4 +1,4 @@
-"""Calendars and their events (docs/communication/calendar.md): local calendars, events with
+"""Calendars and their events (docs/communication/calendar/README.md): local calendars, events with
 time zones, repeating events' occurrences and changing one, some or all of them."""
 
 from __future__ import annotations

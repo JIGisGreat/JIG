@@ -910,11 +910,19 @@ PARITY: tuple[Capability, ...] = (
         "Contacts",
         (
             "GET /api/contacts",
+            # Find Contacts' order alone, its contacts by id, and their email addresses: what
+            # the Contacts editor lists and Mail names (docs/editors/contacts.md#at-scale).
+            "GET /api/contact-order",
+            "GET /api/contacts-by-id",
+            "GET /api/contact-addresses",
             "POST /api/contacts",
             "GET /api/contacts/{contact_id:path}",
             "GET /api/contact-photos/{contact_id:path}",
             "PATCH /api/contacts/{contact_id:path}",
             "DELETE /api/contacts/{contact_id:path}",
+            "POST /api/contacts/delete",
+            "POST /api/contacts/move",
+            "POST /api/contacts/restore",
         ),
         (
             "communication.find_contacts",
@@ -922,6 +930,9 @@ PARITY: tuple[Capability, ...] = (
             "communication.create_contact",
             "communication.update_contact",
             "communication.delete_contact",
+            "communication.delete_contacts",
+            "communication.move_contacts",
+            "communication.restore_contacts",
         ),
     ),
     Capability(

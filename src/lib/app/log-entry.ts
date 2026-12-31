@@ -60,7 +60,7 @@ export interface LogEntry {
 	approval?: string;
 	/** Shown as a toast too (an automation's failures, docs/automation/automations.md#runs). */
 	notify?: boolean;
-	/** A calendar event's reminder it is (docs/communication/calendar.md#reminders): shown by
+	/** A calendar event's reminder it is (docs/communication/calendar/reminders.md#reminders): shown by
 	    `onReminder`'s listener, with Open, rather than as a plain toast. */
 	reminder?: Reminder;
 	/** The security log's kind: an entry of it, which only Info's Security source shows

@@ -36,6 +36,9 @@
         /** In a dialog, given the caret as it opens, its text selected to type over: a name's
             field (`holdFocus`, docs/editors/window/forms.md#keyboard). */
         caret?:        boolean;
+        /** `ltr` for what reads left to right in any language (an email address, a phone
+            number), kept so and aligned with the page's side when it's right to left. */
+        dir?:          'ltr';
         oninput?:      (e: Event) => void;
         onchange?:     (e: Event) => void;
         onblur?:       (e: FocusEvent) => void;
@@ -68,6 +71,7 @@
         large        = false,
         aria_label,
         caret        = false,
+        dir,
         oninput,
         onchange,
         onblur,
@@ -114,7 +118,8 @@
         {/if}
 
         <input
-            dir={/\p{L}/u.test(value) ? 'auto' : null}
+            dir={dir ?? (/\p{L}/u.test(value) ? 'auto' : null)}
+            class:is-ltr={dir === 'ltr'}
             data-caret={caret || undefined}
             class="field-input"
             style={compact ? undefined : surface}
@@ -241,6 +246,11 @@
     }
 
     /* Large: centred, so the room kept for an icon is kept on both sides. */
+    /* Its start the page's side, not the value's: a number on the right in a right-to-left page. */
+    .field-input.is-ltr {
+        text-align: match-parent;
+    }
+
     .is-large .field-wrap .field-input {
         height:       3rem;
         padding:      0 2.5rem;

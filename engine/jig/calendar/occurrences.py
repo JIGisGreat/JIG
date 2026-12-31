@@ -1,4 +1,4 @@
-"""Repeating events' occurrences (docs/communication/calendar.md#events), worked out with
+"""Repeating events' occurrences (docs/communication/calendar/events.md), worked out with
 `recurring-ical-events` for the dates asked and never stored one by one, so *every day, forever*
 costs nothing. An occurrence's id is its event's and its start as first planned (its
 RECURRENCE-ID), `<id>@2026-11-09T09:00`."""

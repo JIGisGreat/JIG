@@ -3,7 +3,8 @@
    (docs/editors/contact.md#opening-it). Loaded while something uses it, and again as contacts
    change. */
 
-import { books, findContacts, loadBooks, onContactsChange } from './contacts.svelte.ts';
+import { engineCall } from '#lib/app/engine.svelte.ts';
+import { onContactsChange } from './contacts.svelte.ts';
 
 /** A contact as an address names it. */
 export interface Known {
@@ -20,12 +21,9 @@ class ContactAddresses {
 
 	async load(): Promise<void> {
 		const n = ++this.#asked;
-		await loadBooks();
-		const got = books.list.length ? await findContacts('', '', books.list.map((b) => b.id)) : [];
-		if (n !== this.#asked || got === null) return;
-		const out = new Map<string, Known>();
-		for (const c of got) for (const e of c.emails) if (e.value) out.set(e.value.trim().toLowerCase(), { id: c.id, name: c.name });
-		this.map = out;
+		const got = await engineCall<{ addresses: [string, string, string][] }>('GET', '/api/contact-addresses', undefined, { quiet: true });
+		if (n !== this.#asked || !got) return;
+		this.map = new Map(got.addresses.map(([address, id, name]) => [address, { id, name }]));
 	}
 
 	/** The contact with this address, if any. */

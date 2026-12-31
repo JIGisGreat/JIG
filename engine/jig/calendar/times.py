@@ -1,4 +1,4 @@
-"""An event's times as JIG writes them (docs/communication/calendar.md#events): a date for an
+"""An event's times as JIG writes them (docs/communication/calendar/events.md): a date for an
 all-day event (`2026-11-09`), else a wall-clock time in its IANA time zone (`2026-11-09T09:00`),
 or in none for iCalendar's floating times, which are the user's wherever they are."""
 

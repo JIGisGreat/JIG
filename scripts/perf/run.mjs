@@ -69,16 +69,17 @@ try {
 
 	// In SEEDS' order, whatever the measures': Long chat comes after the 500 chats, so it's among
 	// the 30 most recent that the chat browser lists. Find Anything's 2,000 of each kind would push
-	// it out and slow every measurement after them, so they're seeded last, just before the
-	// measurements that need them, which run last.
+	// it out and slow every measurement after them, and so would 50,000 contacts, so they're seeded
+	// last, each just before the measurements that need it, which run last, in LATE's order.
+	const LATE = ['find', 'contacts'];
 	const wanted = new Set(profiled ? ACTIONS[profiled].seeds : names.flatMap((n) => MEASURES[n].seeds));
-	const late = (s) => s === 'find' && !profiled;
+	const late = (s) => LATE.includes(s) && !profiled;
 	const seed = async (keep) => {
 		for (const s of Object.keys(SEEDS).filter((k) => wanted.has(k) && keep(k))) console.log('seeded', await SEEDS[s](ENGINE));
 	};
 	await seed((s) => !late(s));
-	const needsLate = (n) => MEASURES[n].seeds.some(late);
-	const ordered = [...names.filter((n) => !needsLate(n)), ...names.filter(needsLate)];
+	const lateOf = (n) => LATE.findIndex((s) => !profiled && MEASURES[n].seeds.includes(s));
+	const ordered = [-1, ...LATE.keys()].flatMap((i) => names.filter((n) => lateOf(n) === i));
 
 	// Headless Chromium draws WebGL in software (SwiftShader); with --gpu, the full Chromium in its
 	// new headless mode, on the GPU through Vulkan, as a browser on the desktop would.
@@ -138,9 +139,9 @@ try {
 		if (traced) await trace(browser, page, ACTIONS[profiled]);
 		else await profile(page, cdp, ACTIONS[profiled]);
 	} else {
-		let seededLate = false;
+		const seeded = new Set();
 		for (const name of ordered) {
-			if (needsLate(name) && !seededLate) (seededLate = true), await seed(late);
+			for (const s of MEASURES[name].seeds.filter((s) => late(s) && !seeded.has(s))) seeded.add(s), await seed((k) => k === s);
 			console.log(name);
 			if (!MEASURES[name].engineOnly) await layout();
 			await MEASURES[name].run({ page, engine: ENGINE });

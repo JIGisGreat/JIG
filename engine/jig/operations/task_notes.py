@@ -50,7 +50,11 @@ class TaskNoteOps(OperationsBase):
         else:
             history = [entry, *history][: tasks.HISTORY_KEPT]
         changed = t.model_copy(update={"history": history})
-        order = [changed if x.id == t.id else x for x in lst.tasks]
-        with contextlib.suppress(OSError):
-            self.tasks.save(lst.model_copy(update={"tasks": order}))
-        self._changed("tasks", list=lst.id, id=t.id, action="ran")
+        lst = lst.model_copy(update={"tasks": [changed if x.id == t.id else x for x in lst.tasks]})
+        try:
+            self.tasks.save(lst)
+        except OSError:
+            how: dict[str, Any] = {}  # not saved: the view reads the lists again
+        else:
+            how = self._patched(lst, [changed])
+        self._changed("tasks", list=lst.id, id=t.id, action="ran", **how)

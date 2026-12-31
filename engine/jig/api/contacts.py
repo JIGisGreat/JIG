@@ -6,12 +6,13 @@ from __future__ import annotations
 import base64
 import binascii
 import re
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import RedirectResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from ..operations.contacts import MOST_BY_ID
 from .calendars import CalendarExport, CalendarImport
 from .common import Engine, aop
 from .files import SAFE_IMAGES
@@ -29,6 +30,20 @@ class ChosenExport(CalendarExport):
     """Some contacts, by their ids, wherever they are."""
 
     contacts: list[str]
+
+
+class Chosen(BaseModel):
+    """Contacts to delete together, by their ids."""
+
+    contacts: list[str] = Field(max_length=MOST_BY_ID)
+
+
+class Moving(Chosen):
+    address_book: str
+
+
+class Restoring(BaseModel):
+    previous: list[dict[str, str]] = Field(max_length=MOST_BY_ID)
 
 
 class Grouping(BaseModel):
@@ -110,6 +125,19 @@ def add(app: FastAPI, e: Engine) -> None:
         )
         return {"path": path}
 
+    # Many contacts in one request: a browser refuses thousands of them made at once.
+    @app.post("/api/contacts/delete")
+    async def delete_contacts(body: Chosen) -> dict:
+        return await aop(ops.delete_contacts, body.contacts)
+
+    @app.post("/api/contacts/move")
+    async def move_contacts(body: Moving) -> dict:
+        return await aop(ops.move_contacts, body.contacts, body.address_book)
+
+    @app.post("/api/contacts/restore")
+    async def restore_contacts(body: Restoring) -> dict:
+        return await aop(ops.restore_contacts, body.previous)
+
     @app.post("/api/contact-groups")
     async def group_contacts(body: Grouping) -> dict:
         return await aop(ops.group_contacts, body.contacts, body.add, body.remove, body.previous)
@@ -124,9 +152,24 @@ def add(app: FastAPI, e: Engine) -> None:
 
     @app.get("/api/contacts")
     async def find_contacts(
-        search: str = "", group: str = "", address_books: str = "", limit: int = 0
+        search: str = "", group: str = "", address_books: str = "", limit: int = 0, offset: int = 0
     ) -> dict:
-        return {"contacts": await aop(ops.find_contacts, search, group, address_books, limit)}
+        found = await aop(ops.find_contacts, search, group, address_books, limit, offset)
+        return {"contacts": found}
+
+    # What the Contacts editor lists, in order, and the contacts it shows asked for by id
+    # (docs/editors/contacts.md#at-scale).
+    @app.get("/api/contact-order")
+    async def contact_order(search: str = "", group: str = "", address_books: str = "") -> dict:
+        return {"order": await aop(ops.contact_order, search, group, address_books)}
+
+    @app.get("/api/contacts-by-id")
+    async def contacts_by_id(ids: Annotated[list[str], Query()]) -> dict:
+        return {"contacts": await aop(ops.contacts_by_id, ids)}
+
+    @app.get("/api/contact-addresses")
+    async def contact_addresses() -> dict:
+        return {"addresses": await aop(ops.contact_addresses)}
 
     @app.post("/api/contacts")
     async def create_contact(body: dict[str, Any]) -> dict:

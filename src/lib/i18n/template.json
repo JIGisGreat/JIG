@@ -6180,6 +6180,11 @@
 			"src/lib/editors/preferences/AccountCalendars.svelte"
 		]
 	},
+	"Calendars within limits": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Call": {
 		"used": [
 			"src/lib/editors/contacts/ContactEditor.svelte"
@@ -9419,7 +9424,7 @@
 	},
 	"Couldn't load the tasks: {error}": {
 		"used": [
-			"src/lib/editors/tasks/tasks.svelte.ts"
+			"src/lib/editors/tasks/held.svelte.ts"
 		]
 	},
 	"Couldn't load the variables: {error}": {
@@ -10431,12 +10436,12 @@
 	},
 	"Delete Contact": {
 		"used": [
-			"src/lib/editors/contacts/contacts.svelte.ts"
+			"src/lib/editors/contacts/contact-batches.ts"
 		]
 	},
 	"Delete Contacts": {
 		"used": [
-			"src/lib/editors/contacts/contacts.svelte.ts"
+			"src/lib/editors/contacts/contact-batches.ts"
 		]
 	},
 	"Delete Contents": {
@@ -16402,6 +16407,11 @@
 			"src/lib/editors/contacts/contacts.svelte.ts"
 		]
 	},
+	"Importing a calendar, with the Import Calendar node, takes a file of up to 256 MB with up to 50,000 events, each up to 8 MB; a bigger one is refused, saying which limit it passed, and nothing in it is imported. Syncing a calendar, or fetching a subscribed one, leaves out an event over 8 MB and says so in Info, and the rest still come in. Undoing a local calendar’s deletion brings back all its events, with their links and history.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Importing contacts takes a file of up to 256 MB with up to 50,000 contacts, each up to 8 MB; a bigger one is refused, saying which limit it passed, and nothing in it is imported. Syncing an address book leaves out a contact over 8 MB on the server and says so in Info, and the rest still sync.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -20970,12 +20980,12 @@
 	"Move Contact": {
 		"used": [
 			"src/lib/editors/contacts/ContactForm.svelte",
-			"src/lib/editors/contacts/contacts.svelte.ts"
+			"src/lib/editors/contacts/contact-batches.ts"
 		]
 	},
 	"Move Contacts": {
 		"used": [
-			"src/lib/editors/contacts/contacts.svelte.ts"
+			"src/lib/editors/contacts/contact-batches.ts"
 		]
 	},
 	"Move Down": {
@@ -43533,12 +43543,12 @@
 	"engine\u0004Changed by an import": {
 		"used": [
 			"engine/jig/operations/address_books.py",
-			"engine/jig/operations/calendars.py"
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004Changed on the server": {
 		"used": [
-			"engine/jig/operations/caldav.py",
+			"engine/jig/operations/caldav_taking.py",
 			"engine/jig/operations/carddav.py"
 		]
 	},
@@ -44615,7 +44625,7 @@
 	"engine\u0004If Exists is overwrite, number or error, not {if_exists}": {
 		"used": [
 			"engine/jig/operations/address_books.py",
-			"engine/jig/operations/calendars.py",
+			"engine/jig/operations/calendar_files.py",
 			"engine/jig/operations/database.py"
 		]
 	},
@@ -44637,7 +44647,7 @@
 	"engine\u0004Imported": {
 		"used": [
 			"engine/jig/operations/address_books.py",
-			"engine/jig/operations/calendars.py"
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004Imported {date}": {
@@ -44720,6 +44730,11 @@
 	"engine\u0004It has {n} contacts, more than the {most} a file can import": {
 		"used": [
 			"engine/jig/operations/address_books.py"
+		]
+	},
+	"engine\u0004It has {n} events, more than the {most} that can be taken in at once": {
+		"used": [
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004It isn't YuNet, the only ONNX face detector JIG runs": {
@@ -46097,6 +46112,7 @@
 	},
 	"engine\u0004Put back": {
 		"used": [
+			"engine/jig/operations/contact_batches.py",
 			"engine/jig/operations/contacts.py"
 		]
 	},
@@ -47226,9 +47242,14 @@
 			"engine/jig/accounts/graph_calendars.py"
 		]
 	},
+	"engine\u0004The event {name} is {size} MB, more than the {most} MB an event can be": {
+		"used": [
+			"engine/jig/operations/calendar_files.py"
+		]
+	},
 	"engine\u0004The event {uid} can't be read: {error}": {
 		"used": [
-			"engine/jig/operations/calendars.py"
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004The experts in its first so many layers kept in system memory, so a model bigger than the GPU runs with its attention there; All for every layer": {
@@ -47315,6 +47336,11 @@
 		"used": [
 			"engine/jig/spreadsheet_editing.py",
 			"engine/jig/spreadsheet_writing.py"
+		]
+	},
+	"engine\u0004The iCalendar text is {size} MB, more than the {most} MB that can be imported": {
+		"used": [
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004The image has no colour channels: R, G and B, or Y": {
@@ -49336,7 +49362,7 @@
 	},
 	"engine\u0004give the file to import, or iCalendar text": {
 		"used": [
-			"engine/jig/operations/calendars.py"
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004give the file to import, or vCard text": {
@@ -50501,6 +50527,11 @@
 	"engine\u0004pictures it makes not to be sold": {
 		"used": [
 			"engine/jig/runtimes/licences.py"
+		]
+	},
+	"engine\u0004previous is a list, each with id, address_book and vcf": {
+		"used": [
+			"engine/jig/operations/contact_batches.py"
 		]
 	},
 	"engine\u0004prompt {prompt}'s front matter is longer than {most} KB": {
@@ -54217,6 +54248,11 @@
 			"engine/jig/accounts/caldav.py"
 		]
 	},
+	"engine\u0004{url}'s list of events and tasks is over {most} MB, more than JIG reads": {
+		"used": [
+			"engine/jig/accounts/caldav.py"
+		]
+	},
 	"engine\u0004{user} isn't a user's name: letters, digits, dots, _ and -, not starting with -": {
 		"used": [
 			"engine/jig/ssh/authorized.py"
@@ -54462,7 +54498,7 @@
 	},
 	"engine\u0004“{name}” can't be changed in JIG, so nothing can be imported into it": {
 		"used": [
-			"engine/jig/operations/calendars.py"
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004“{name}” can't be drawn in “{parent}”: it has no slot to be drawn in": {
@@ -54699,6 +54735,11 @@
 	"engine\u0004“{name}” is subscribed, so its events can't be changed in JIG": {
 		"used": [
 			"engine/jig/operations/events.py"
+		]
+	},
+	"engine\u0004“{name}” is {size} MB, more than the {most} MB a calendar file can be": {
+		"used": [
+			"engine/jig/operations/calendar_files.py"
 		]
 	},
 	"engine\u0004“{name}” is {size} MB, more than the {most} MB a contacts file can be": {
@@ -58449,6 +58490,12 @@
 			"node:communication.export_contacts"
 		]
 	},
+	"node\u0004A list of contacts' ids, or of contacts, as Find Contacts gives them": {
+		"used": [
+			"node:communication.delete_contacts",
+			"node:communication.move_contacts"
+		]
+	},
 	"node\u0004A list of files' paths to attach; [] for none": {
 		"used": [
 			"node:communication.save_draft",
@@ -59854,6 +59901,7 @@
 			"node:communication.delete_address_book",
 			"node:communication.export_contacts",
 			"node:communication.import_contacts",
+			"node:communication.move_contacts",
 			"node:communication.sync_address_book",
 			"node:communication.update_address_book",
 			"node:communication.update_contact"
@@ -60528,6 +60576,7 @@
 		"used": [
 			"node:communication.delete_address_book",
 			"node:communication.import_contacts",
+			"node:communication.move_contacts",
 			"node:communication.sync_address_book",
 			"node:communication.update_address_book"
 		]
@@ -62857,7 +62906,8 @@
 		"used": [
 			"node:communication.delete_group",
 			"node:communication.group_contacts",
-			"node:communication.rename_group"
+			"node:communication.rename_group",
+			"node:communication.restore_contacts"
 		]
 	},
 	"node\u0004Changes mail": {
@@ -64006,6 +64056,7 @@
 			"node:communication.delete_address_book",
 			"node:communication.delete_calendar",
 			"node:communication.delete_contact",
+			"node:communication.delete_contacts",
 			"node:communication.delete_event",
 			"node:communication.delete_folder",
 			"node:communication.delete_group",
@@ -64025,9 +64076,11 @@
 			"node:communication.list_calendars",
 			"node:communication.list_events",
 			"node:communication.list_folders",
+			"node:communication.move_contacts",
 			"node:communication.remove_account",
 			"node:communication.rename_folder",
 			"node:communication.rename_group",
+			"node:communication.restore_contacts",
 			"node:communication.save_attachments",
 			"node:communication.save_draft",
 			"node:communication.send_mail",
@@ -64235,9 +64288,11 @@
 		"used": [
 			"menu",
 			"node:communication.delete_address_book",
+			"node:communication.delete_contacts",
 			"node:communication.export_contacts",
 			"node:communication.find_contacts",
 			"node:communication.group_contacts",
+			"node:communication.move_contacts",
 			"node:system.notify",
 			"node:system.show"
 		]
@@ -64571,9 +64626,12 @@
 			"node:chats.folders",
 			"node:chats.list",
 			"node:communication.agenda",
+			"node:communication.delete_contacts",
 			"node:communication.find_contacts",
 			"node:communication.find_messages",
 			"node:communication.list_events",
+			"node:communication.move_contacts",
+			"node:communication.restore_contacts",
 			"node:dashboards.list",
 			"node:database.delete_table",
 			"node:database.list_records",
@@ -65384,6 +65442,11 @@
 			"node:communication.delete_contact"
 		]
 	},
+	"node\u0004Delete Contacts": {
+		"used": [
+			"node:communication.delete_contacts"
+		]
+	},
 	"node\u0004Delete Dashboard": {
 		"used": [
 			"node:dashboards.delete"
@@ -65691,6 +65754,11 @@
 			"node:system.remove_container"
 		]
 	},
+	"node\u0004Delete many contacts at once; those already gone are passed over. Outputs what Restore\nContacts takes to bring them back, and how many.": {
+		"used": [
+			"node:communication.delete_contacts"
+		]
+	},
 	"node\u0004Delete many tasks and their subtasks. Outputs the ids of every task deleted, subtasks\ntoo.": {
 		"used": [
 			"node:tasks.delete_many"
@@ -65897,6 +65965,11 @@
 	"node\u0004Deletes chats' old versions": {
 		"used": [
 			"node:chats.clear_old_branches"
+		]
+	},
+	"node\u0004Deletes contacts": {
+		"used": [
+			"node:communication.delete_contacts"
 		]
 	},
 	"node\u0004Deletes edges between records": {
@@ -66656,6 +66729,13 @@
 	"node\u0004Each attribute's name, domain and type": {
 		"used": [
 			"node:geometry.info"
+		]
+	},
+	"node\u0004Each changed contact's id, address_book and vcf before, for Restore Contacts": {
+		"used": [
+			"node:communication.delete_contacts",
+			"node:communication.move_contacts",
+			"node:communication.restore_contacts"
 		]
 	},
 	"node\u0004Each channel taken from 1, mixed in by Factor; alpha kept.": {
@@ -70750,6 +70830,11 @@
 			"node:system.list_container_networks",
 			"node:system.list_container_volumes",
 			"node:system.list_containers"
+		]
+	},
+	"node\u0004How many to skip first: the next page starts at Limit": {
+		"used": [
+			"node:communication.find_contacts"
 		]
 	},
 	"node\u0004How many to skip from the start of the list, to read the next page": {
@@ -76147,6 +76232,11 @@
 			"node:chats.move"
 		]
 	},
+	"node\u0004Move Contacts": {
+		"used": [
+			"node:communication.move_contacts"
+		]
+	},
 	"node\u0004Move File or Folder": {
 		"used": [
 			"node:file.move"
@@ -76185,6 +76275,11 @@
 	"node\u0004Move it to this one": {
 		"used": [
 			"node:communication.update_contact"
+		]
+	},
+	"node\u0004Move many contacts to an address book at once; those in it already, or gone, are passed\nover. Outputs what Restore Contacts takes to move them back, and how many moved.": {
+		"used": [
+			"node:communication.move_contacts"
 		]
 	},
 	"node\u0004Move markers by Move frames, and change their fields. Changes' fields: name, frame,\ncolour (red, pink, orange, yellow, green, cyan, blue, purple, magenta, black or white) and\nrun, what playback passing it runs: an object with a workflow asset's key and its inputs'\nbindings by Group Input socket id, or null for nothing; a run set here doesn't start until\nthe user allows it in the Timeline. Outputs the sequence's path.": {
@@ -76246,6 +76341,11 @@
 	"node\u0004Moves a post": {
 		"used": [
 			"node:sites.move_post"
+		]
+	},
+	"node\u0004Moves contacts": {
+		"used": [
+			"node:communication.move_contacts"
 		]
 	},
 	"node\u0004Multiline": {
@@ -77114,6 +77214,7 @@
 	},
 	"node\u0004Offset": {
 		"used": [
+			"node:communication.find_contacts",
 			"node:geometry.mesh_line",
 			"node:geometry.set_position",
 			"node:material.gltf_anisotropy_image",
@@ -78777,7 +78878,10 @@
 	},
 	"node\u0004Previous": {
 		"used": [
+			"node:communication.delete_contacts",
 			"node:communication.delete_messages",
+			"node:communication.move_contacts",
+			"node:communication.restore_contacts",
 			"node:communication.update_messages"
 		]
 	},
@@ -79088,6 +79192,11 @@
 	"node\u0004Put a waiting run at the front of the queue, once, as the queue's Run Next does\n(docs/graph/execution/run-queue.md#run-priority). Outputs the run's id and whether it was\nwaiting.": {
 		"used": [
 			"node:system.run_next"
+		]
+	},
+	"node\u0004Put contacts back as they were before Delete Contacts or Move Contacts: their vCards, in\ntheir address books. Outputs how many changed.": {
+		"used": [
+			"node:communication.restore_contacts"
 		]
 	},
 	"node\u0004PyTorch": {
@@ -80506,6 +80615,11 @@
 	"node\u0004Restarts a container": {
 		"used": [
 			"node:system.restart_container"
+		]
+	},
+	"node\u0004Restore Contacts": {
+		"used": [
+			"node:communication.restore_contacts"
 		]
 	},
 	"node\u0004Restore Faces": {
@@ -95628,6 +95742,18 @@
 		"plural": "{n} contacts added",
 		"used": [
 			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
+	"{n} contact wasn’t deleted: {error}": {
+		"plural": "{n} contacts weren’t deleted: {error}",
+		"used": [
+			"src/lib/editors/contacts/contact-batches.ts"
+		]
+	},
+	"{n} contact wasn’t moved: {error}": {
+		"plural": "{n} contacts weren’t moved: {error}",
+		"used": [
+			"src/lib/editors/contacts/contact-batches.ts"
 		]
 	},
 	"{n} container": {

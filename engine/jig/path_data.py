@@ -65,7 +65,8 @@ class DataPaths:
     @property
     def calendar_state(self) -> Path:
         """When calendars' reminders and event triggers were last looked at, so ones that passed
-        while the engine was down are told apart (docs/communication/calendar.md#reminders)."""
+        while the engine was down are told apart
+        (docs/communication/calendar/reminders.md#reminders)."""
         return self.data / "calendar-state.json"
 
     @property
@@ -111,7 +112,7 @@ class DataPaths:
 
     @property
     def calendars(self) -> Path:
-        """Calendars, one file each (docs/communication/calendar.md#calendars)."""
+        """Calendars, one file each (docs/communication/calendar/calendars.md)."""
         return self.data / "calendars"
 
     @property

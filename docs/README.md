@@ -171,7 +171,13 @@ In October 2026 the author reviewed where JIG came from and where it's going, an
 | [automation/tasks.md](automation/tasks.md) | Tasks and to-do lists for the user and for agents | Implemented |
 | **Communication** | | |
 | [communication/accounts.md](communication/accounts.md) | Accounts on other services for calendars, contacts and mail: their servers, passwords and OAuth | Implemented |
-| [communication/calendar.md](communication/calendar.md) | Calendars and events, repeating events, reminders, the event trigger, CalDAV and iCalendar, tasks as VTODO | Implemented (v0.2) |
+| [communication/calendar/](communication/calendar/README.md) | Calendars and events, and where they depart from Google Calendar; its pages below | Implemented (v0.2) |
+| [communication/calendar/calendars.md](communication/calendar/calendars.md) | A calendar's kinds; calendars as files and events as records | Implemented (v0.2) |
+| [communication/calendar/events.md](communication/calendar/events.md) | What an event has, its times and time zones, repeating events | Implemented (v0.2) |
+| [communication/calendar/reminders.md](communication/calendar/reminders.md) | Reminders and the Calendar event trigger | Implemented (v0.2) |
+| [communication/calendar/syncing.md](communication/calendar/syncing.md) | Subscribed calendars, CalDAV, conflicts, iCalendar files and the limits | Implemented (v0.2) |
+| [communication/calendar/tasks-over-caldav.md](communication/calendar/tasks-over-caldav.md) | Task lists synced with calendars of tasks, as VTODO | Implemented (v0.2) |
+| [communication/calendar/operations.md](communication/calendar/operations.md) | The calendar, event and agenda operations, endpoints and nodes | Implemented (v0.2) |
 | [communication/contacts.md](communication/contacts.md) | Address books and contacts, CardDAV and vCard | Implemented |
 | [communication/mail/](communication/mail/README.md) | Mail over IMAP, SMTP and JMAP: what JIG keeps of it, and where it departs from Thunderbird; its pages below | Implemented; Planned: the folders' switches, a name with the From address |
 | [communication/mail/servers-and-syncing.md](communication/mail/servers-and-syncing.md) | An account's mail servers and how they're found, folders and their roles, the index of messages, listing, counting and search, the sync loop, JMAP | Implemented; Planned: the folders' switches |

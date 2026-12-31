@@ -10,6 +10,8 @@ from helpers import state
 from test_automations import app_client
 from test_tasks import titles
 
+from jig.operations import tasks as task_ops
+
 
 def written(c) -> list[str]:
     """The lists written from now on, by id; and the log emptied, for `logged`."""
@@ -189,3 +191,58 @@ def test_moving_thousands_of_tasks_at_once_stays_quick(tmp_path):
         assert {t.parent for t in lists[work].tasks[1::2]} == set(top[:1000])
         stored = json.loads((ops.paths.tasks / f"{work}.json").read_text())
         assert [t["id"] for t in stored["tasks"]] == [t.id for t in lists[work].tasks]
+
+
+def test_announcements_carry_what_a_view_follows_them_by(tmp_path, monkeypatch):
+    """A change to tasks in place is announced with them, a delete with the ids gone, so the
+    editor needn't read every list again; what changes a list's order isn't (H190)."""
+    monkeypatch.setattr(task_ops, "PATCHED_MOST", 3)
+    with app_client(tmp_path) as c:
+        a, b, k = made(c, "a", "b", "c")
+        sub = c.post("/api/tasks", json={"title": "a1", "parent": a["id"]}).json()
+        work = c.post("/api/task-lists", json={"name": "Work"}).json()
+        heard: list[dict] = []
+        state(c).ops.listeners.add(heard.append)
+
+        def said() -> dict[str, dict]:
+            out = {e["list"]: e for e in heard if e["what"] == "tasks"}
+            heard.clear()
+            return out
+
+        changes = [{"id": b["id"], "title": "B"}, {"id": k["id"], "status": "done"}]
+        c.patch("/api/tasks", json=changes)
+        inbox = said()["inbox"]
+        assert inbox["order"] is False and inbox["ids"] == [b["id"], k["id"]]
+        assert [t["title"] for t in inbox["tasks"]] == ["B", "c"]
+        assert inbox["tasks"][1]["category"] == "done"
+        assert (inbox["open"], inbox["count"]) == (3, 4)
+
+        # Moved: both lists' order changed, and neither carries the tasks.
+        c.patch("/api/tasks", json=[{"id": b["id"], "list": work["id"]}])
+        both = said()
+        assert set(both) == {"inbox", work["id"]}
+        assert all(e["order"] is True and "tasks" not in e for e in both.values())
+        # In place in one list, moved in another: each as it is.
+        changes = [{"id": a["id"], "priority": "high"}, {"id": b["id"], "parent": None}]
+        c.patch("/api/tasks", json=changes)
+        each = said()
+        assert each["inbox"]["order"] is False and each["inbox"]["tasks"][0]["id"] == a["id"]
+        assert each[work["id"]]["order"] is True and "tasks" not in each[work["id"]]
+        # Made: the order changed. More than PATCHED_MOST changed in place: only that the order
+        # is the same, for the lists to be read again.
+        d = made(c, "d")[0]
+        assert said()["inbox"]["order"] is True
+        c.patch("/api/tasks", json=[{"id": x["id"], "notes": "n"} for x in (a, k, sub, d)])
+        many = said()["inbox"]
+        assert many["order"] is False and "tasks" not in many and len(many["ids"]) == 4
+
+        # Deleted with its subtask: the ids gone and the counts.
+        c.delete(f"/api/tasks/{a['id']}")
+        gone = said()["inbox"]
+        assert gone["action"] == "deleted" and gone["removed"] == [a["id"], sub["id"]]
+        assert gone["order"] is True and (gone["count"], gone["open"]) == (2, 1)
+
+        # A run's entry in a task's history: the task, with it.
+        state(c).ops._task_history(k["id"], {"run": "r1", "text": "Ran", "at": 1})
+        ran = said()["inbox"]
+        assert ran["action"] == "ran" and ran["tasks"][0]["history"][0]["run"] == "r1"

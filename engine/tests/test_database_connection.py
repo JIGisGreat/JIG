@@ -186,3 +186,26 @@ def test_a_failed_install_isnt_tried_again_on_every_call(tmp_path, monkeypatch):
         ]
         # Try Again starts the waits over: 30 seconds, then 60 after this failure.
         assert len(tries) == 2 and state(c).ops.database._wait == 60
+
+
+def test_a_dropped_socket_is_signed_in_again_by_the_next_call(tmp_path):
+    """The client opens a dropped socket again by itself, signed out: the next call signs in,
+    as each role, rather than answering "Anonymous access not allowed"."""
+    with app_client(tmp_path) as c:
+        ops = state(c).ops
+        add(c, "notes", {"text": "x"})
+
+        async def dropped(between: bool):
+            conn = ops.database._session.conn
+            await conn.socket.close()
+            if between:
+                # Opened again, signed out, before the session next looks.
+                await conn.connect()
+            await ops.database.one("root", "SELECT * FROM chat")
+            await ops.create_record("notes", {"text": "y"})
+            return await ops.query_database("SELECT * FROM notes")
+
+        assert c.portal is not None
+        c.portal.call(dropped, False)
+        c.portal.call(dropped, True)
+        assert tables(c) == {"notes": 3}

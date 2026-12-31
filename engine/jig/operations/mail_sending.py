@@ -12,7 +12,6 @@ from typing import Any
 
 from ..accounts import Account, MailError
 from ..accounts import mail as smtp
-from ..contacts.records import rank
 from ..mail import compose
 from ..mail.bodies import read
 from ..mail.compose import Draft, Original
@@ -22,6 +21,7 @@ from .base import Cause, Invalid, NotFound, OperationsBase, by_run_or_agent
 # Servers that keep a copy of what's sent through them in Sent themselves.
 KEEPS_SENT = ("gmail.com", "googlemail.com", "office365.com", "outlook.com")
 FORWARD_AS = ("attachment", "inline")
+TIED = 50  # the closest contacts a name to send to is told among
 
 
 def _keeps_sent(a: Account) -> bool:
@@ -304,12 +304,12 @@ class MailSendOps(OperationsBase):
     async def _contact_address(self, name: str) -> dict[str, str]:
         text = name.lower()
         with self._db():
-            rows = await self.contacts.matching(self._book_ids(None), text)
-        rows = [r for r in rows if r["data"].get("emails")]
+            rows = await self.contacts.listed(
+                self._book_ids(None), text=text, limit=TIED, emails=True
+            )
         if not rows:
             raise NotFound("no contact with an email address matches {name}", name=repr(name))
-        best = rank(rows[0], text)
-        tied = [r for r in rows if rank(r, text) == best]
+        tied = [r for r in rows if r["rank"] == rows[0]["rank"]]
         if len({r["data"]["emails"][0]["value"].lower() for r in tied}) > 1:
             names = " and ".join(r["data"]["name"] for r in tied[:2])
             raise Invalid("“{name}” matches {names}: give the address", name=name, names=names)

@@ -31,7 +31,7 @@ The tasks are in the middle.
   - With a filter, a task's parents show (faded) when only the task passes.
   - **A task ticked off** while the filter shows open tasks stays in its place for a moment, fading, as Todoist's do, rather than vanishing under the pointer. Then the list says how many it has hidden so (*1 done · Show*); Show sets the filter to every status. Unticked while fading, it stays; ticked again, it fades afresh. One opened again, by its box or Undo, drops out of the count, and the count starts again when the list or the filter's status changes.
   - A long list (150 rows or more) draws only the rows in view, the rest kept as space as tall as it would be, so 500 tasks show as fast as 50 (the design system's `VirtualList`). The selected task is scrolled into view when Up, Down or a link selects it.
-- **Board view:** a column per status ([below](#statuses)), every status whatever the filter says, scrolling sideways when they don't fit. Drag a card to another column to change its status. Subtasks are cards of their own, saying whose they are. A task's icon is drawn before its title. New makes a task and opens the sidebar on its Title, selected, to be typed over, since a card isn't renamed in place.
+- **Board view:** a column per status ([below](#statuses)), every status whatever the filter says, scrolling sideways when they don't fit. Drag a card to another column to change its status. Each column scrolls on its own, drawing only the cards in view, so a column of thousands opens at once; the selected card, chosen by Up and Down or made by New, is scrolled into view. Subtasks are cards of their own, saying whose they are. A task's icon is drawn before its title. New makes a task and opens the sidebar on its Title, selected, to be typed over, since a card isn't renamed in place.
 - **Each task shows:**
   - a round check box;
   - its status, unless it's its list's first open one or finished (its icon: dashed for Planned, a dot for Doing, and so on);
@@ -74,7 +74,7 @@ The task chosen becomes the window's active task, which [Task editors](task.md) 
 
 ## Synced lists
 
-An account's calendars of tasks are lists synced with its server ([communication/calendar.md](../communication/calendar.md#tasks-over-caldav)). They're synced as they're shown. Their row marks what went wrong (its tooltip), changes not yet sent, or a lock when the server lets them only be read. Right-clicking one offers Sync Now, and Remove from JIG in place of Delete: its tasks stay on the server, and Preferences › Connections › Accounts brings it back.
+An account's calendars of tasks are lists synced with its server ([communication/calendar/tasks-over-caldav.md](../communication/calendar/tasks-over-caldav.md)). They're synced as they're shown. Their row marks what went wrong (its tooltip), changes not yet sent, or a lock when the server lets them only be read. Right-clicking one offers Sync Now, and Remove from JIG in place of Delete: its tasks stay on the server, and Preferences › Connections › Accounts brings it back.
 
 ## On a phone
 

@@ -1,5 +1,5 @@
 """Events read: by dates, by text, and one event or occurrence by its id
-(docs/communication/calendar.md#events). The part of the event operations that changes nothing;
+(docs/communication/calendar/events.md). The part of the event operations that changes nothing;
 `events.py` makes, changes and deletes them."""
 
 from __future__ import annotations

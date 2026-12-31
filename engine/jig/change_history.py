@@ -1,5 +1,5 @@
 """A change in a record's history in words, as tasks', events' and contacts' keep them
-(docs/automation/tasks.md#model, docs/communication/calendar.md#events): each a message the
+(docs/automation/tasks.md#model, docs/communication/calendar/events.md): each a message the
 editor translates (docs/architecture/i18n/engine.md#the-engines-messages), kept beside its
 English."""
 

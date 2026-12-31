@@ -6,6 +6,7 @@ import { act, clicked, fps, frames, median } from './timing.mjs';
 import { bigGraphShown, browse, centre, openBigGraph, switchArea, visibleNode } from './app.mjs';
 import { activity } from './activity.mjs';
 import { find } from './finding.mjs';
+import { contacts } from './contacts.mjs';
 import { images } from './images.mjs';
 import { viewer } from './viewer.mjs';
 import { video } from './video.mjs';
@@ -372,6 +373,7 @@ export const MEASURES = {
 	video: { seeds: ['video'], run: video },
 	activity: { seeds: ['activity'], run: activity, engineOnly: true },
 	find: { seeds: ['find'], run: find, engineOnly: true },
+	contacts: { seeds: ['contacts'], run: contacts },
 	canvas: { seeds: [], run: canvas },
 	effects: { seeds: [], run: effects },
 	layout: { seeds: [], run: layout },

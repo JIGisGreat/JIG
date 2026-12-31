@@ -1,4 +1,4 @@
-"""Events in iCalendar's model (RFC 5545, docs/communication/calendar.md#events), read and written
+"""Events in iCalendar's model (RFC 5545, docs/communication/calendar/events.md), read and written
 with `icalendar`. An event is kept as the iCalendar it came as, its VEVENT and the VEVENTs of
 occurrences changed on their own (RECURRENCE-ID), with the time zones they name, so what JIG
 doesn't use goes back to a server or a file unchanged. `fields` reads what JIG shows of one, and

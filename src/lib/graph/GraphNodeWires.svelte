@@ -3,6 +3,7 @@
      GraphNode draws it only while the node is muted. -->
 <script lang="ts">
 
+    import { readInFrame } from './frame-reads.ts';
     import type { ResolvedSocket } from './types.ts';
 
     interface Props {
@@ -25,23 +26,29 @@
             wires = [];
             return;
         }
-        const frame = requestAnimationFrame(() => {
-            const box = node.getBoundingClientRect();
-            const scale = box.width / node.offsetWidth || 1;
-            const y = (handle: string) => {
-                const h = node.querySelector(`[data-handleid="${CSS.escape(handle)}"]`);
-                if (!h) return null;
-                const r = h.getBoundingClientRect();
-                return (r.top + r.height / 2 - box.top) / scale;
-            };
-            const w = node.offsetWidth;
-            wires = passed.flatMap(([i, o]) => {
-                const a = y(i.handle);
-                const b = y(o.handle);
-                return a === null || b === null ? [] : [`M 0 ${a} C ${w / 2} ${a}, ${w / 2} ${b}, ${w} ${b}`];
-            });
-        });
-        return () => cancelAnimationFrame(frame);
+        // Read with every other muted node's sockets, then drawn, so muting many lays the page
+        // out once (H189).
+        return readInFrame(
+            () => {
+                const box = node.getBoundingClientRect();
+                const scale = box.width / node.offsetWidth || 1;
+                const y = (handle: string) => {
+                    const h = node.querySelector(`[data-handleid="${CSS.escape(handle)}"]`);
+                    if (!h) return null;
+                    const r = h.getBoundingClientRect();
+                    return (r.top + r.height / 2 - box.top) / scale;
+                };
+                const w = node.offsetWidth;
+                return passed.flatMap(([i, o]) => {
+                    const a = y(i.handle);
+                    const b = y(o.handle);
+                    return a === null || b === null ? [] : [`M 0 ${a} C ${w / 2} ${a}, ${w / 2} ${b}, ${w} ${b}`];
+                });
+            },
+            (drawn) => {
+                if (drawn.length !== wires.length || drawn.some((d, i) => d !== wires[i])) wires = drawn;
+            }
+        );
     });
 
 </script>

@@ -1,5 +1,5 @@
 """A synced task list taking its server's changes
-(docs/communication/calendar.md#tasks-over-caldav): what changed since its sync token, else every
+(docs/communication/calendar/tasks-over-caldav.md): what changed since its sync token, else every
 task's ETag compared, fetched many to a request. A task changed there keeps what JIG keeps of it
 alone (assignee, links, workflow, icon, history) and says what changed in its history; one still
 to send is a conflict, the server's copy kept."""

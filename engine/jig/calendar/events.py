@@ -1,4 +1,4 @@
-"""Events as records in JIG's database (docs/communication/calendar.md#calendars), in `system`'s
+"""Events as records in JIG's database (docs/communication/calendar/calendars.md), in `system`'s
 `event` table, indexed by calendar and by when they happen: a synced calendar brings years of
 them, found by date.
 
@@ -16,7 +16,7 @@ from typing import Any
 
 import icalendar
 
-from ..database import Database, Kept, plain, writes
+from ..database import Database, Kept, delete_all, plain, writes
 from . import ical, occurrences, times
 
 DEFINE = """
@@ -373,10 +373,8 @@ class EventStore:
         self._parsed.pop(ref, None)
         await self._run("DELETE type::record('event', $key)", {"key": ref})
 
-    async def delete_calendar(self, calendar: str) -> int:
-        gone = await self._run(
-            "DELETE event WHERE calendar = $calendar RETURN BEFORE", {"calendar": calendar}
-        )
-        for r in gone or []:
-            self._parsed.pop(r.get("ref"), None)
-        return len(gone or [])
+    async def delete_calendar(self, calendar: str, kept: list[dict[str, Any]] | None = None) -> int:
+        """Delete a calendar's events (`delete_all`); how many. With `kept`, they're added to it
+        as they were."""
+        self._parsed.clear()
+        return await delete_all(self._run, "event", "calendar", calendar, self.put_many, kept)

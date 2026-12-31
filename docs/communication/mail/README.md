@@ -30,6 +30,6 @@ Blender has no mail, so this follows Thunderbird ([editors/mail.md](../../editor
 
 - **Conversations:** messages shown by thread, as Gmail does and Thunderbird can.
 - **Signed and encrypted mail**, OpenPGP and S/MIME.
-- **Invitations** (iMIP), with the calendar's ([calendar.md](../calendar.md#open-questions)).
+- **Invitations** (iMIP), with the calendar's ([calendar/](../calendar/README.md#open-questions)).
 - **Marking a message's text as from outside** when a model reads it, beyond approvals.
 - **An account per project** ([accounts.md](../accounts.md#open-questions)).

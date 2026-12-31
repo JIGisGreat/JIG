@@ -139,7 +139,8 @@ export class TasksView {
 		for (const list of this.shown_lists) {
 			let group = first;
 			for (const row of rowsOf(list, this.space.filter, folded, this.now, true, keep)) {
-				const name = statusKey(this.fading[row.task.id] ?? row.task.status_name);
+				// Only those kept are looked up: a key missing from `fading` is one more to follow.
+				const name = statusKey((keep.has(row.task.id) ? this.fading[row.task.id] : undefined) ?? row.task.status_name);
 				if (row.depth === 0) group = by.has(name) ? name : first;
 				by.get(group)?.push(row);
 			}
