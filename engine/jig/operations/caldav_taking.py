@@ -6,6 +6,7 @@ history and says so in it; one still to send is a conflict, the server's copy ke
 
 from __future__ import annotations
 
+import asyncio
 import time
 from typing import Any
 
@@ -15,6 +16,7 @@ from ..calendar import Calendar, EventError, ical
 from ..calendar.events import HISTORY_KEPT, content
 from ..messages import Message
 from .caldav_big import CalDavBigOps
+from .calendar_files import CalendarFileOps
 
 
 class CalDavTakingOps(CalDavBigOps):
@@ -63,50 +65,82 @@ class CalDavTakingOps(CalDavBigOps):
         self, c: Calendar, fetched: dict[str, tuple[str | None, str]], by_href: dict[str, dict]
     ) -> tuple[list[dict[str, Any]], dict[str, int]]:
         """Records for the events fetched: a new one's id its UID where that's free, and one
-        changed keeping JIG's links and history, with what came from the server in it."""
-        parsed: dict[str, tuple[str, Any, str | None]] = {}
-        for href, (etag, text) in fetched.items():
-            try:
-                groups = ical.grouped(ical.parse(text))
-            except EventError as e:
-                self.log.warning(f"An event in “{c.name}” can't be read: {e}", source="jig")
-                continue
-            if groups:  # a task in a calendar of events and tasks is F10f's
-                uid, cal = next(iter(groups.items()))
-                parsed[href] = (uid, cal, etag)
+        changed keeping JIG's links and history, with what came from the server in it. Read
+        and worked out in threads, so a first sync of a big calendar doesn't hold up the
+        engine."""
+        parsed, unread = await asyncio.to_thread(_parsed, fetched)
+        for e in unread:
+            self.log.warning(f"An event in “{c.name}” can't be read: {e}", source="jig")
         with self._db():
             fresh = [uid for h, (uid, _, _) in parsed.items() if h not in by_href]
             taken = await self.events.existing(fresh)
+        made = await asyncio.to_thread(_records, parsed, by_href, taken, c.id)
         writes: list[dict[str, Any]] = []
         added = changed = conflicts = 0
         now = time.time()
-        for href, (uid, cal, etag) in parsed.items():
+        for href, uid, new in made:
             row = by_href.get(href)
             history = list(row.get("history") or []) if row else []
             if row is not None and row.get("pending"):
                 conflicts += 1
                 history = self._sync_conflict(c, row, "changed")
-            try:
-                new = content(
-                    cal,
-                    row["ref"] if row else self._free_ref(uid, taken),
-                    c.id,
-                    links=row.get("links") if row else None,
-                    history=history,
-                    by=row.get("by") if row else None,
-                    created=row.get("created") if row else None,
-                )
-            except EventError as e:
+            if isinstance(new, EventError):
                 self.log.warning(
-                    f"The event {uid!r} in “{c.name}” can't be read: {e}", source="jig"
+                    f"The event {uid!r} in “{c.name}” can't be read: {new}", source="jig"
                 )
                 continue
             if row is not None:
                 entry = change_history.entry(now, None, Message("Changed on the server"))
-                new["history"] = [entry, *new["history"]][:HISTORY_KEPT]
+                new["history"] = [entry, *history][:HISTORY_KEPT]
                 changed += 1
             else:
                 added += 1
-            taken.add(new["ref"])
-            writes.append({**new, "href": href, "etag": etag, "pending": False})
+            writes.append(new)
         return writes, {"added": added, "changed": changed, "conflicts": conflicts}
+
+
+def _parsed(
+    fetched: dict[str, tuple[str | None, str]],
+) -> tuple[dict[str, tuple[str, Any, str | None]], list[EventError]]:
+    """The events fetched, read: each one's UID, iCalendar and ETag by its place, and what
+    couldn't be read."""
+    parsed: dict[str, tuple[str, Any, str | None]] = {}
+    unread: list[EventError] = []
+    for href, (etag, text) in fetched.items():
+        try:
+            groups = ical.grouped(ical.parse(text))
+        except EventError as e:
+            unread.append(e)
+            continue
+        if groups:  # a task in a calendar of events and tasks is F10f's
+            uid, cal = next(iter(groups.items()))
+            parsed[href] = (uid, cal, etag)
+    return parsed, unread
+
+
+def _records(
+    parsed: dict[str, tuple[str, Any, str | None]],
+    by_href: dict[str, dict],
+    taken: set[str],
+    calendar: str,
+) -> list[tuple[str, str, dict[str, Any] | EventError]]:
+    """Each event's record, its history left for the loop to give it, or why it can't be read:
+    by its place, with its UID."""
+    out: list[tuple[str, str, dict[str, Any] | EventError]] = []
+    for href, (uid, cal, etag) in parsed.items():
+        row = by_href.get(href)
+        try:
+            new = content(
+                cal,
+                row["ref"] if row else CalendarFileOps._free_ref(uid, taken),
+                calendar,
+                links=row.get("links") if row else None,
+                by=row.get("by") if row else None,
+                created=row.get("created") if row else None,
+            )
+        except EventError as e:
+            out.append((href, uid, e))
+            continue
+        taken.add(new["ref"])
+        out.append((href, uid, {**new, "href": href, "etag": etag, "pending": False}))
+    return out

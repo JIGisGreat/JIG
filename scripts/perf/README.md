@@ -46,6 +46,7 @@ npm run perf -- --trace drag          # a Chrome trace of one action: style, lay
 | `preferences` | 300 known hosts, and 300 LoRA files in the models folder | Opening Preferences › Connections › SSH Keys and AI › Models, the rows and cards drawn, scrolling each to its end, and searching Preferences for a word every host says, for the last host and for the LoRAs (E115) |
 | `imports` | | A package of 1,000 workflows imported from the window, updated to a newer version that changes them all, and its import removed: the engine's time, then the window's until it's quiet (no request and no announcement for half a second), with the requests it made and the announcements it heard (H133) |
 | `building` | | A workflow of 500 nodes written as an agent writes one, without positions: Check Workflow, Save Workflow making it (every node placed) and saving over it with its positions kept, and Find Node Types, each run as an agent's tool runs it (its own time); then opening it |
+| `calendar` | | `.ics` imports of 10,000 events and of 50,000, the most an import takes, each into a calendar of its own, and the 50,000 again (nothing added), with `/api/health` asked every 100 ms: each import's time and the longest wait for an answer, during it and in the five seconds after; the calendars are then deleted (H197) |
 
 Each browser measurement starts from the Layout workspace's top area showing a Node Editor, and prints how long the page took to settle (no requests, two frames drawn), the long tasks during it, and how much of the main thread went to script, style and layout; dragging and panning print frame times instead.
 
@@ -77,6 +78,7 @@ A profile lists the functions with the most time of their own and the app's and 
 | `state.mjs` | The State zone's seed and measurement |
 | `building.mjs` | Building workflows' measurement |
 | `imports.mjs` | A large import's measurement |
+| `calendar.mjs` | Big calendar imports' measurement |
 | `resources.mjs` | The library's and the Resource Manager's measurements |
 | `finding.mjs` | Find Anything's seed and measurement |
 | `contacts.mjs` | The contacts' seed and measurement |

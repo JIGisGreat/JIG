@@ -1,8 +1,11 @@
 """The limits on what a calendar takes in (docs/communication/calendar/syncing.md#limits): an `.ics`
-import's size, its events and each event's size, a subscribed calendar's the same; and a local
-calendar's deletion undone, every event back whatever those limits."""
+import's size, its events and each event's size, a subscribed calendar's the same; a big import
+worked out while other requests are answered; and a local calendar's deletion undone, every event
+back whatever those limits."""
 
 from __future__ import annotations
+
+import threading
 
 import pytest
 from helpers import state
@@ -72,6 +75,33 @@ def test_a_big_file_is_read_aside_and_taken_in(tmp_path, monkeypatch):
         text = wrapped(*(vevent(f"e{i}") for i in range(5)))
         got = c.post(f"/api/calendars/{work['id']}/import", json={"text": text}).json()
         assert got["added"] == 5
+
+
+def test_other_calls_are_answered_while_an_import_is_worked_out(tmp_path, monkeypatch):
+    """Each event's record is worked out in a thread: while it is, the engine answers other
+    requests, and nothing of the import is in yet; then all of it comes in."""
+    from jig.operations import calendar_files
+
+    started, answered = threading.Event(), threading.Event()
+    real = calendar_files._records
+
+    def held(*args):
+        started.set()
+        assert answered.wait(10), "nothing else was answered while the import was worked out"
+        return real(*args)
+
+    monkeypatch.setattr(calendar_files, "_records", held)
+    with client(tmp_path) as c:
+        work = calendar(c)
+        text = wrapped(*(vevent(f"e{i}") for i in range(5)))
+        assert c.portal is not None
+        going = c.portal.start_task_soon(state(c).ops.import_calendar, work["id"], "", text)
+        assert started.wait(10)
+        assert c.get("/api/calendars").status_code == 200
+        assert listed(c, "2026-11-11", "2026-11-11") == []
+        answered.set()
+        assert going.result(10)["added"] == 5
+        assert len(listed(c, "2026-11-11", "2026-11-11")) == 5
 
 
 def test_a_subscribed_calendar_leaves_out_an_event_too_big_and_refuses_too_many(

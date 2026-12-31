@@ -216,6 +216,10 @@ def test_contacts_are_linked_one_at_a_time_and_by_book_and_calendar(tmp_path):
         call(c, db.one, "root", "DELETE attends", {})
         relink(c, calendar=[cal])
         assert attends in graph(c)
+        # A calendar's events without people or links aren't read, but their edges still go.
+        call(c, db.one, "root", "UPDATE event SET people = []", {})
+        relink(c, calendar=[cal])
+        assert attends not in graph(c)
 
 
 def test_everything_is_linked_again_once_the_database_is_ready(tmp_path):
