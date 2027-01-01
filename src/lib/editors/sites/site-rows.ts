@@ -223,6 +223,27 @@ export function translationsOf(site: SiteInfo, rows: SiteRow[], row: SiteRow): {
 	return { of, others };
 }
 
+/** Where the engine puts a page in `language` given the address `typed`
+    (docs/library/sites/languages.md#addresses): under its language's prefix, when it's typed
+    without one; '' when that's what was typed, or it's under another language's, which is
+    refused. */
+export function placedAt(site: SiteInfo, language: string, typed: string): string {
+	const others = site.languages ?? [];
+	const said = typed.trim();
+	if (!said || !others.includes(language)) return '';
+	const at = said.startsWith('/') ? said : `/${said}`;
+	const closed = at.endsWith('/') ? at : `${at}/`;
+	const low = closed.toLowerCase();
+	return others.some((tag) => low.startsWith(`/${tag.toLowerCase()}/`)) ? '' : `/${language.toLowerCase()}${closed}`;
+}
+
+/** A row's language as its list's mark says it: the tag's language alone (`FR`), or all of it
+    where two of the site's share one (`pt-BR` and `pt-PT`). */
+export function shortTag(tag: string, languages: string[]): string {
+	const [first] = tag.split('-');
+	return (languages.filter((x) => x.split('-')[0] === first).length > 1 ? tag : first).toUpperCase();
+}
+
 /** A row's date as the list shows it: the day in the viewer's time zone (`zone` for a test), in
     the app's locale and its medium date format, as the sidebar's; a post's date is a moment kept in
     UTC, so slicing its text gives another day late in the evening. Empty for none. */
@@ -319,8 +340,13 @@ export const orderOf = (r: SiteRow, order: Record<string, number> = {}): number 
     `address`, `status`, `layout`, `date` (the latest first, as a blog lists them) or `kind`;
     `reverse` the other way. A Page's title is `title(r)`, its layout's name as the editor has it. */
 export function sortRows(rows: SiteRow[], by: string, reverse: boolean, order: Record<string, number> = {}, title = (r: SiteRow) => r.title): SiteRow[] {
-	const text = (r: SiteRow) =>
-		(by === 'address' ? r.address : by === 'status' ? r.status : by === 'layout' ? r.layout : title(r) || r.address).toLowerCase();
+	// Each row's once, not once a comparison: a Page's title is looked up.
+	const kept = new Map<SiteRow, string>();
+	const text = (r: SiteRow) => {
+		let got = kept.get(r);
+		if (got === undefined) kept.set(r, (got = (by === 'address' ? r.address : by === 'status' ? r.status : by === 'layout' ? r.layout : title(r) || r.address).toLowerCase()));
+		return got;
+	};
 	const cmp = (a: SiteRow, b: SiteRow): number => {
 		if (by === 'date') return moment(b.date) - moment(a.date);
 		if (by === 'kind') return ORDER[a.kind] - ORDER[b.kind] || text(a).localeCompare(text(b));

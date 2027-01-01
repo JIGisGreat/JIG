@@ -9,7 +9,7 @@ from functools import partial
 import pytest
 from test_agents import client
 from test_site_language_published import bilingual
-from test_spans import call, layout
+from test_spans import blog, call, layout
 
 from jig.operations import Invalid
 from jig.sites import files
@@ -188,3 +188,36 @@ def test_a_posts_translation_made_again_with_its_id_is_linked_again(tmp_path):
         assert again["address"] == made["address"]
         got = ops.sites.get(key).translations[made["target"]]
         assert (got.language, got.of) == ("fr", made["of"])
+
+
+def test_a_new_page_under_a_languages_prefix_is_in_that_language(tmp_path):
+    with client(tmp_path) as c:
+        ops, key, _, _ = blog(c)
+        call(c, ops.update_site, key, {"language": "en-CA", "languages": ["fr"]})
+        made = call(c, ops.new_page, key, "Salut", "/fr/salut/")
+        assert made["address"] == "/fr/salut/"
+        assert ops.get_site(key)["drafts"][-1]["language"] == "fr"
+        # Taken out and given back at its address (New Page's redo), it's French again.
+        call(c, ops.set_page_site, made["layout"], "", "")
+        call(c, ops.set_page_site, made["layout"], key, made["address"])
+        assert ops.get_site(key)["drafts"][-1]["language"] == "fr"
+        # A Page that's in the site already keeps its language.
+        home = call(c, ops.new_page, key, "About", "/about/")
+        with pytest.raises(Invalid, match="is under /fr/"):
+            call(c, ops.set_page_site, home["layout"], key, "/fr/about/")
+
+
+def test_a_translation_is_named_from_its_groups_original(tmp_path):
+    with client(tmp_path) as c:
+        ops, key, _, _ = blog(c)
+        call(c, ops.update_site, key, {"language": "en-CA", "languages": ["fr", "de"]})
+        about = layout(ops, "page", "About", "Pages")
+        call(c, ops.set_page_site, about, key, "/about/")
+        french = call(c, ops.new_translation, key, about, "fr")["layout"]
+        german = call(c, ops.new_translation, key, french, "de")["layout"]
+        assert ops.layouts.get(german).name == "About (de)"
+        # A refusal names the page by its title.
+        with pytest.raises(Invalid, match="has a translation in fr already: “About \\(fr\\)”"):
+            call(c, ops.new_translation, key, german, "fr")
+        with pytest.raises(Invalid, match="The original, “About”, is in en-CA"):
+            call(c, ops.set_translation, key, french, "en-CA", about)

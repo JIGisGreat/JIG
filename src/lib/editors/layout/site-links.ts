@@ -34,6 +34,23 @@ export function versionLinks(place: SitePlace | null): { tag: string; href: stri
 	return Object.entries(place.versions ?? {}).map(([tag, to]) => ({ tag, href: relative(place.at, to), current: to === place.at }));
 }
 
+/** "Languages", what a Language Switcher with no Label is read out as, in the page's language:
+    its words by primary subtag. A published page is read in its own language, whatever JIG's, so
+    this isn't the window's catalogue; '' for one not here, and the switcher is then named by its
+    languages' own names. */
+const LANGUAGES_WORD: Record<string, string> = {
+	ar: 'اللغات', bg: 'Езици', ca: 'Idiomes', cs: 'Jazyky', da: 'Sprog', de: 'Sprachen', el: 'Γλώσσες', en: 'Languages',
+	es: 'Idiomas', et: 'Keeled', fa: 'زبان‌ها', fi: 'Kielet', fr: 'Langues', he: 'שפות', hi: 'भाषाएँ', hr: 'Jezici',
+	hu: 'Nyelvek', id: 'Bahasa', it: 'Lingue', ja: '言語', ko: '언어', lt: 'Kalbos', lv: 'Valodas', nb: 'Språk',
+	nl: 'Talen', no: 'Språk', pl: 'Języki', pt: 'Idiomas', ro: 'Limbi', ru: 'Языки', sk: 'Jazyky', sl: 'Jeziki',
+	sr: 'Језици', sv: 'Språk', th: 'ภาษา', tr: 'Diller', uk: 'Мови', vi: 'Ngôn ngữ', zh: '语言'
+};
+export function languagesWord(tag: string): string {
+	const [first, ...rest] = tag.toLowerCase().split('-');
+	if (first === 'zh' && (rest.includes('hant') || rest.includes('tw') || rest.includes('hk'))) return '語言';
+	return LANGUAGES_WORD[first] ?? '';
+}
+
 export interface Linked {
 	/** Where it goes, or '' for nowhere: drawn, not linked. */
 	href: string;

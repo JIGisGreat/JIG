@@ -274,18 +274,22 @@ export async function unpublishPage(s: SiteInfo, page: PublishedPage | null, add
 }
 
 /** A page moved, leaving a redirect; undoing moves it back, which takes the redirect away, and
-    takes away the redirects moving back leaves (`movedBack`). */
-export async function movePage(s: SiteInfo, address: string, to: string): Promise<boolean> {
+    takes away the redirects moving back leaves (`movedBack`). Gives the address the engine placed
+    it at (a translation's is under its language's prefix), null when it was refused. */
+export async function movePage(s: SiteInfo, address: string, to: string): Promise<string | null> {
 	const into = history.into;
 	const done = took(await siteAct<SiteInfo>('POST', at(s.id, '/pages/move'), { address, to }));
-	if (!done) return false;
+	if (!done) return null;
+	// Undo and redo name where it is, not what was typed: the redirect it left says so.
+	const placed = done.redirects[address];
+	if (!placed) return address;
 	const move = async (a: string, b: string) => {
 		const got = await siteCall<SiteInfo & MoveLeft>('POST', at(s.id, '/pages/move'), { address: a, to: b }, true);
 		took(got);
 		return got;
 	};
-	history.push({ name: t('Move Page'), undo: async () => void (await movedBack(s.id, (await move(to, address))?.redirects_left ?? [])), redo: async () => void (await move(address, to)) }, into);
-	return true;
+	history.push({ name: t('Move Page'), undo: async () => void (await movedBack(s.id, (await move(placed, address))?.redirects_left ?? [])), redo: async () => void (await move(address, placed)) }, into);
+	return placed;
 }
 
 /** What a move gives besides the site: the redirects it left (Move Page, Move Post). */

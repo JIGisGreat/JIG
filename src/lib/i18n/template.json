@@ -44,7 +44,8 @@
 			"src/lib/editors/calendar/calendar-menus.ts",
 			"src/lib/editors/contacts/ContactActivity.svelte",
 			"src/lib/editors/sites/SiteRows.svelte",
-			"src/lib/editors/sites/TranslationFields.svelte"
+			"src/lib/editors/sites/TranslationFields.svelte",
+			"src/lib/editors/sites/sites-menus.ts"
 		]
 	},
 	"(Untagged)": {
@@ -17408,6 +17409,11 @@
 			"src/lib/editors/view3d/View3DEditor.svelte"
 		]
 	},
+	"It can’t change while a page is published in another language: unpublish those first": {
+		"used": [
+			"src/lib/editors/sites/SiteSettings.svelte"
+		]
+	},
 	"It can’t run: {why}.": {
 		"used": [
 			"src/lib/editors/dashboard/WorkflowForm.svelte"
@@ -17478,6 +17484,11 @@
 		"plural": "They go to the trash, kept {days} days, where you can restore them.",
 		"used": [
 			"src/lib/editors/files/DeleteDialog.svelte"
+		]
+	},
+	"It goes to {address}": {
+		"used": [
+			"src/lib/editors/sites/SiteDialogs.svelte"
 		]
 	},
 	"It has changes the Layout Editor hasn’t saved: publishing saves them first": {
@@ -18972,11 +18983,6 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
-	"Languages": {
-		"used": [
-			"src/lib/editors/layout/LanguageSwitch.svelte"
-		]
-	},
 	"Large": {
 		"used": [
 			"src/lib/app/EffectFields.svelte",
@@ -20181,6 +20187,11 @@
 	"Made “{name}”": {
 		"used": [
 			"src/lib/editors/preferences/TokensSection.svelte"
+		]
+	},
+	"Made “{name}”, a copy to translate: rename it and translate its text.": {
+		"used": [
+			"src/lib/editors/sites/sites-menus.ts"
 		]
 	},
 	"Magenta": {
@@ -24444,6 +24455,11 @@
 	"Not saved yet: save “{name}” to use it elsewhere.": {
 		"used": [
 			"src/lib/editors/assets/ResourceSidebar.svelte"
+		]
+	},
+	"Not saved: see the message, then correct it": {
+		"used": [
+			"src/lib/editors/sites/SiteSettings.svelte"
 		]
 	},
 	"Not set": {
@@ -46671,6 +46687,11 @@
 			"engine/jig/operations/site_tree.py"
 		]
 	},
+	"engine\u0004Other Languages are language tags, fr or pt-BR, not {tag}": {
+		"used": [
+			"engine/jig/operations/site_language_settings.py"
+		]
+	},
 	"engine\u0004Outlook and Microsoft 365: mail, calendars, contacts and To Do, through your own client.": {
 		"used": [
 			"engine/jig/accounts/records.py"
@@ -47676,7 +47697,7 @@
 			"engine/jig/ssh/keys.py"
 		]
 	},
-	"engine\u0004That original has a translation in {language} already: {other}": {
+	"engine\u0004That original has a translation in {language} already: “{other}”": {
 		"used": [
 			"engine/jig/operations/site_languages.py"
 		]
@@ -48190,6 +48211,11 @@
 			"engine/jig/rendering/chromium.py"
 		]
 	},
+	"engine\u0004The original, “{other}”, is in {language}: a group has one of each language": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
 	"engine\u0004The passphrase doesn't open the key": {
 		"used": [
 			"engine/jig/ssh/keys.py"
@@ -48417,7 +48443,7 @@
 			"engine/jig/operations/asset_libraries.py"
 		]
 	},
-	"engine\u0004The site's main Language can't change once a page is published in another: {address} is": {
+	"engine\u0004The site's main Language can't change while a page is published in another language: {address} is one": {
 		"used": [
 			"engine/jig/operations/site_language_settings.py"
 		]
@@ -54775,7 +54801,12 @@
 			"engine/jig/operations/notifying.py"
 		]
 	},
-	"engine\u0004{tag} has pages, {address} among them: unpublish them or give them another language first (Set Translation)": {
+	"engine\u0004{tag} has a draft Page, {address}: delete it, or choose another Language for it": {
+		"used": [
+			"engine/jig/operations/site_language_settings.py"
+		]
+	},
+	"engine\u0004{tag} has a published page, {address}: unpublish it first": {
 		"used": [
 			"engine/jig/operations/site_language_settings.py"
 		]
@@ -55418,7 +55449,7 @@
 			"engine/jig/operations/post_lists.py"
 		]
 	},
-	"engine\u0004“{name}” has a translation in {language} already: {other}": {
+	"engine\u0004“{name}” has a translation in {language} already: “{other}”": {
 		"used": [
 			"engine/jig/operations/site_languages.py"
 		]

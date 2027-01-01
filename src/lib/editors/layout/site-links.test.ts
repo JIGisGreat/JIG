@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { linkItems } from './display-items.ts';
-import { relative, siteLink, up, versionLinks, type SitePlace } from './site-links.ts';
+import { languagesWord, relative, siteLink, up, versionLinks, type SitePlace } from './site-links.ts';
 
 const place = (at: string): SitePlace => ({ at, links: { 'page:layout:about': '/about/', 'post:posts:1': '/2026/hello/' }, used: new Set() });
 
@@ -55,4 +55,11 @@ test("a Language Switcher links a page's versions from where it is, its own mark
 	]);
 	assert.deepEqual([...p.used], ['versions']);
 	assert.deepEqual(versionLinks(null), []);
+});
+
+test("a Language Switcher is read out in the page's language, whatever JIG's", () => {
+	assert.equal(languagesWord('fr-CA'), 'Langues');
+	assert.equal(languagesWord('en-CA'), 'Languages');
+	assert.equal(languagesWord('zh-Hant-TW'), '語言');
+	assert.equal(languagesWord('tlh'), '');
 });

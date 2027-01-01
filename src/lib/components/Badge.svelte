@@ -12,7 +12,8 @@
         variant?: BadgeVariant;
         count?:   number;
         status?:  StatusType;
-        /** Count badges: smaller, sized to the text around them (for compact controls). */
+        /** Count and label badges: smaller, sized to the text around them (for compact controls
+            and list rows). */
         compact?: boolean;
         /** Its surface's own look over the theme's, as an inline style: a widget's Layout
             (docs/editors/layout-editor/layout.md). */
@@ -33,7 +34,7 @@
 </script>
 
 {#if type === 'label'}
-    <span class="chip chip-{colour} chip-{variant}" style={surface}>{text}</span>
+    <span class="chip chip-{colour} chip-{variant}" class:chip-compact={compact} style={surface}>{text}</span>
 {:else if type === 'dot'}
     <span class="dot dot-{colour}"></span>
 {:else if type === 'count'}
@@ -60,6 +61,12 @@
         text-transform:  uppercase;
         white-space:     nowrap;
         border:          var(--border-width-sm) solid transparent;
+    }
+
+    .chip-compact {
+        height:         1.4em;
+        padding:        0 var(--space-3xs);
+        letter-spacing: normal;
     }
 
     .chip-neutral.chip-ghost  { background: var(--colour-tag-inner);                                                 color: var(--colour-tag-text); }

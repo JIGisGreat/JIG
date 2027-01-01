@@ -6,11 +6,11 @@
      JIG's language and a sample beside it. -->
 <script lang="ts">
 
-    import { nativeName, t, textLanguage } from '#lib/i18n/i18n.svelte.ts';
+    import { nativeName, textLanguage } from '#lib/i18n/i18n.svelte.ts';
     import { pageLanguage, siteOf } from '../sites/post-lists.svelte.ts';
     import { loadSites, sites } from '../sites/sites.svelte.ts';
     import type { LayoutComponent, WidgetInstance } from './layouts.svelte.ts';
-    import { placeOf, versionLinks } from './site-links.ts';
+    import { languagesWord, placeOf, versionLinks } from './site-links.ts';
 
     interface Props {
         inst: WidgetInstance;
@@ -39,12 +39,17 @@
         return [s.language, ...(s.languages ?? [])].map((tag) => ({ tag, href: '', current: tag === own }));
     }
 
-    const items = $derived((place ? versionLinks(place) : canvas()).filter((v) => p('current') !== false || !v.current));
+    const all = $derived(place ? versionLinks(place) : canvas());
+    const items = $derived(all.filter((v) => p('current') !== false || !v.current));
+    // Read out in the page's language, not JIG's.
+    const read_out = $derived(
+        String(p('label') ?? '') || languagesWord(all.find((v) => v.current)?.tag ?? '') || all.map((v) => nativeName(v.tag)).join(', ')
+    );
     const named = (tag: string) => (p('show') === 'tags' ? tag.toUpperCase() : nativeName(tag));
 
 </script>
 
-<nav class="ls" aria-label={String(p('label') ?? '') || t('Languages')}>
+<nav class="ls" aria-label={read_out}>
     {#each items as v (v.tag)}
         {#if v.current}
             <span class="ls-item is-current" lang={v.tag} aria-current="page">{named(v.tag)}</span>

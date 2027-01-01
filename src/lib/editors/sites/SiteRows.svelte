@@ -27,7 +27,7 @@
     import { STILL_ICON } from '../layout/page-marks.ts';
     import { stillSays } from './site-words.ts';
     import { pageTemplate } from './page-template.ts';
-    import { rowDate, type RowKind, type RowStatus, type SiteRow } from './site-rows.ts';
+    import { rowDate, shortTag, type RowKind, type RowStatus, type SiteRow } from './site-rows.ts';
     import { newPostLabel, rowContext } from './sites-menus.ts';
     import type { SitesView } from './sites-view.svelte.ts';
     import { revealing } from './reveal-row.svelte.ts';
@@ -113,7 +113,7 @@
 <ListView
     label={t('Pages and posts')}
     name_label={t('Title')}
-    name_width="minmax(8rem, 1fr)"
+    name_width={sv.languages.length ? 'minmax(11rem, 1fr)' : 'minmax(8rem, 1fr)'}
     multiselectable
     {columns}
     sorted={(by) => sortedBy(sv.area, sort, by)}
@@ -185,7 +185,7 @@
     {/if}
     {#if sv.languages.length && r.language}
         <span class="sr-language" translate="no" data-tooltip={nativeName(r.language)} aria-label={t('In {language}', { language: nativeName(r.language) })} role="img">
-            <Badge text={r.language.toUpperCase()} colour={r.language === sv.languages[0] ? 'neutral' : 'info'} />
+            <Badge compact text={shortTag(r.language, sv.languages)} colour={r.language === sv.languages[0] ? 'neutral' : 'info'} />
         </span>
     {/if}
 {/snippet}

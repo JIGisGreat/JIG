@@ -42,6 +42,22 @@ class SiteLanguageOps(SiteLanguageSettingsOps):
         with self._db():
             return await self.database.get(database.parse_id(target.removeprefix(POST))) is not None
 
+    async def _called(self, s: sites.Site, target: str) -> str:
+        """A Page's or a post's name as a message says it: its layout's, or its title."""
+        if target.startswith(PAGE):
+            w = self.layouts.get(target.removeprefix(PAGE))
+            return w.name if w is not None else target.removeprefix(PAGE)
+        r = await self._post(s, target.removeprefix(POST))
+        return str(r.get("title") or r["id"])
+
+    def _original_name(self, first: str, source: str, named: str) -> str:
+        """The name a translation's is made from: its group's original's, or, for one deleted,
+        the copied Page's without the language it was named with."""
+        w = self.layouts.get(first.removeprefix(PAGE)) if first.startswith(PAGE) else None
+        if w is not None:
+            return w.name
+        return source.removesuffix(f" ({named})")
+
     async def _taken_in(self, s: sites.Site, first: str, language: str, but: str) -> str:
         """The group's member in `language` other than `but` that's still there, '' for none."""
         for t in translations.group(s, first):
@@ -80,16 +96,18 @@ class SiteLanguageOps(SiteLanguageSettingsOps):
         first = translations.original(s, target)
         if other := await self._taken_in(s, first, language, ""):
             raise Invalid(
-                "“{name}” has a translation in {language} already: {other}",
+                "“{name}” has a translation in {language} already: “{other}”",
                 name=name,
                 language=self._language_said(s, language),
-                other=other,
+                other=await self._called(s, other),
             )
         if target.startswith(POST):
             return await self._post_translation(s, target, first, language, cause)
         w = self._layout(target.removeprefix(PAGE))
         data = w.model_dump(mode="json", exclude={"id", "key", "asset"})
-        data["name"] = f"{w.name} ({language or s.language})"
+        copied = translations.language_in(s, target) or s.language
+        base_name = self._original_name(first, w.name, copied)
+        data["name"] = f"{base_name} ({language or s.language})"
         made = self.create_layout(data, cause)
         mine = f"{PAGE}{made['key']}"
         async with self._site_lock(s.id):
@@ -164,19 +182,26 @@ class SiteLanguageOps(SiteLanguageSettingsOps):
                 name=name,
             )
         if first and (other := await self._taken_in(s, first, language, mine)):
+            said = self._language_said(s, language)
+            if other == first:
+                raise Invalid(
+                    "The original, “{other}”, is in {language}: a group has one of each language",
+                    other=await self._called(s, other),
+                    language=said,
+                )
             raise Invalid(
-                "That original has a translation in {language} already: {other}",
-                language=self._language_said(s, language),
-                other=other,
+                "That original has a translation in {language} already: “{other}”",
+                language=said,
+                other=await self._called(s, other),
             )
         # An original keeps its group, so it can't take a language the group has.
         keeps = not first and translations.original(s, mine) == mine
         if keeps and (other := await self._taken_in(s, mine, language, mine)):
             raise Invalid(
-                "“{name}” has a translation in {language} already: {other}",
+                "“{name}” has a translation in {language} already: “{other}”",
                 name=name,
                 language=self._language_said(s, language),
-                other=other,
+                other=await self._called(s, other),
             )
         now = translations.language_in(s, mine)
         page = next((p for p in s.pages if links.target_of(p) == mine), None)

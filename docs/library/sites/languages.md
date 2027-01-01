@@ -11,10 +11,10 @@ WordPress with Polylang is the reference: each translation is a page or post of 
 **Its other languages** (`languages`) are language tags beside its main Language, tidied as the Language is: `fr`, `pt-BR`. A site has at most 50.
 
 - **They need a main one.** A site with other languages has its Language set, and its main language isn't among them: "A site in more than one language needs its main Language first".
-- **The main language can't change** once a page is published in another, since the pages at the site's top would say the wrong language.
+- **The main language can't change** once a page is published in another, since the pages at the site's top would say the wrong language: "The site's main Language can't change while a page is published in another language".
 - **Adding one** is refused while a page or a draft of the main language is at or under its prefix (`/de/` before German is added): its address would become German's.
-- **Removing one** is refused while a page is published under its prefix or a draft Page is in it: "fr has pages, /fr/about/ among them". A draft whose layout is deleted doesn't count, and goes. Its posts not yet published go back to the main language; a translation into the main language of one that did is a page of its own, as a group has one of each language.
-- **Update Site** sets them with the rest (`languages`, a list, or tags separated by commas or spaces), and the Sites editor's Settings as **Other Languages**, beside Language.
+- **Removing one** is refused while a page is published under its prefix ("fr has a published page, /fr/about/: unpublish it first") or a draft Page is in it ("delete it, or choose another Language for it"). A draft whose layout is deleted doesn't count, and goes. Its posts not yet published go back to the main language; a translation into the main language of one that did is a page of its own, as a group has one of each language.
+- **Update Site** sets them with the rest (`languages`, a list, or tags separated by commas or spaces), and the Sites editor's Settings as **Other Languages**, beside Language. One that isn't a language tag refuses the whole change, naming Other Languages.
 
 A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An older site has none, and reads as it did: one language, everything at the top.
 
@@ -24,6 +24,7 @@ A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An olde
 
 **A page's language is where it's published.** An address under a language's prefix is that language's, any other the main one's. JIG keeps this true wherever an address is given (`_placed_in`):
 
+- **A new Page takes the language its address is under**: New Page at `/fr/salut/` makes a French one, as Set Page's Site does for a Page that joins a site there. One under a parent is in its parent's language.
 - **Publish Page, Publish Post, Move Page, Move Post, Set Page's Site and Set Page's Parent** put a page in another language under its prefix when it's given without it: a French Page published at `/about/` is at `/fr/about/`.
 - **An address under another language's prefix is refused**, the main language's too: "/fr/x/ is under /fr/, where “Blog”'s fr pages are: this one is in en-CA".
 - **A post with no address of its own** is given the site's post address under its language's prefix: `/fr/2026/bonjour/`.
@@ -38,9 +39,9 @@ A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An olde
 
 **New Translation** (`new_translation`) makes one in one of the site's languages, the main one's too (a page first written in French translated into English):
 
-- **A Page's** is a copy of its layout, named with its language (*About (fr)*), a draft of the site at the original's address, without any language's prefix, under the language's (`/fr/about/`, `-2` and on when that's taken). Its parent is the original's parent's translation in that language when there is one, and its Order the original's. Its name is its title in menus and its head, so it's renamed as it's translated.
+- **A Page's** is a copy of its layout, named from its group's original with its language (*About (fr)*, and *About (de)* even when copied from the French one), a draft of the site at the original's address, without any language's prefix, under the language's (`/fr/about/`, `-2` and on when that's taken). Its parent is the original's parent's translation in that language when there is one, and its Order the original's. Its name is its title in menus, breadcrumbs and its head, suffix and all, so readers see *About (fr)* until it's renamed. The suffix tells the copies apart in the Layout Editor, and the Sites editor asks for the rename as the copy is made.
 - **A post's** is a copy of its record in the same table, a draft, with no date, its address the original's under the prefix when it had one and it's free.
-- **Refused** for a language it's in already, one the site hasn't ("“Blog” isn't in de: add it to its Languages first"), and one its group has already: "“About” has a translation in fr already". A member whose layout or record is gone doesn't count.
+- **Refused** for a language it's in already, one the site hasn't ("“Blog” isn't in de: add it to its Languages first"), and one its group has already: "“About” has a translation in fr already: “About (fr)”". A member whose layout or record is gone doesn't count.
 
 **Set Translation** (`set_translation`) sets a Page's or a post's language, and its original (`of`; none, a page of its own), to link pages made apart. A draft Page moves under its new language's prefix, and a post's record's address follows. A draft Page's parent stays in its language: it goes under its parent's translation in the new one, or, with none, to the top. Published pages in the group have their heads, Language Switchers and links brought up to date. It's refused for:
 
@@ -96,7 +97,7 @@ A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An olde
 - **Its own language** is shown marked, not linked, or left out (**Current** off).
 - **A language the page has no version in is left out**, rather than linking that language's home. A reader switching languages expects the same page, and one that isn't there would be a surprise; a Menu or a Link can name each language's home.
 - **Unlisted versions are linked too**: a reader on a page may go to any version of it. Only the `hreflang` and the sitemap leave them out.
-- **Its Label**, read out, is empty at first, and reads *Languages* in the page's language.
+- **Its Label**, read out, is empty at first, and reads *Languages* in the page's language, not JIG's: *Langues* on a French page. A published page has no translation catalogue, so the word is a table by the tag's language (`site-links.ts`' `languagesWord`); for a language not in it, the switcher is read out as its languages' own names.
 - **Drawn as it's published**, from the versions the engine gives the page, as plain links: it needs no script. The page keeps them among its links, so it's drawn again when one is published, moved or unpublished.
 - **On the canvas** it shows the site's languages, the Page's own marked, linking nowhere; a layout of no site's shows JIG's language and one beside it.
 
@@ -117,4 +118,4 @@ In the Add menu's Design › Sites, with the Sites skill's tools ([Nodes](a-site
 | **Set Translation** | A Page's or a post's language and original set, a draft Page moved under its prefix | `POST /api/sites/{id}/translations/set` |
 | **Published Posts** | What a Posts list would show, of one language by its **Language** | `GET /api/sites/{id}/posts/listed` |
 
-**In the Sites editor**, a row's right-click and the Page menu offer **New Translation**, a language each, the group's own greyed, once the site has other languages; it's an undo step that deletes the copy. The sidebar sets a row's language and original with Set Translation, and lists its other versions. Each row shows its language, and the header's filter narrows the lists to one ([Languages](../../editors/sites/list-and-sidebar.md#languages)).
+**In the Sites editor**, a row's right-click and the Page menu offer **New Translation**, a language each, the group's own greyed, once the site has other languages; it's an undo step that deletes the copy. The sidebar sets a row's language and original with Set Translation, greying the languages the group has, and lists its other versions by language name. Each row shows its language, and the header's filter narrows the lists to one ([Languages](../../editors/sites/list-and-sidebar.md#languages)).

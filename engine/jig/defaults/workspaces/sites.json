@@ -16,7 +16,7 @@
     "kind": "split",
     "id": "sites-s1",
     "dir": "row",
-    "ratio": 0.4,
+    "ratio": 0.46,
     "a": {
       "kind": "area",
       "id": "sites-a1",
@@ -31,6 +31,11 @@
           "toolbar": true,
           "sidebar": false,
           "tab": "row"
+        }
+      },
+      "settings": {
+        "sites": {
+          "sidebar_width": 220
         }
       }
     },
@@ -55,7 +60,7 @@
         },
         "settings": {
           "layout": {
-            "sidebar_width": 293,
+            "sidebar_width": 264,
             "open": false
           }
         }

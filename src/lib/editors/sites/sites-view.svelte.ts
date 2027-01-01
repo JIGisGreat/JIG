@@ -336,8 +336,9 @@ export class SitesView {
 	async move(r: SiteRow, to: string): Promise<void> {
 		const s = this.site;
 		if (!s || !to.trim() || to === r.address) return;
-		const ok = r.post ? !!(await movePost(s, r.post, to)) : await movePage(s, r.address, to);
-		if (ok && !r.post) this.space.selected = to.startsWith('/') ? to : `/${to}`;
+		if (r.post) return void (await movePost(s, r.post, to));
+		const placed = await movePage(s, r.address, to);
+		if (placed) this.space.selected = placed;
 	}
 
 	/** The published pages selected made public or unlisted, one step. A draft's is its record's,

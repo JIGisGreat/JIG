@@ -125,8 +125,9 @@ class SiteDraftOps(OperationsBase):
     ) -> dict[str, Any]:
         """A new Page in a site, a draft there until it's published: named `name` (Page at
         first), to be published at `address`, or with none its name made an address
-        (`/about/`); with a `parent` Page of the site, under it, its name made an address under
-        the parent's (`/about/team/`). Its layout's key, the site's and the address."""
+        (`/about/`), in the language the address is under; with a `parent` Page of the site,
+        under it, its name made an address under the parent's (`/about/team/`). Its layout's
+        key, the site's and the address."""
         s = self._site(site)
         at = _address(address) if str(address or "").strip() else ""
         up = str(parent or "").strip()
@@ -172,9 +173,18 @@ class SiteDraftOps(OperationsBase):
             raise Invalid("Only a Page belongs to a site: “{name}” isn't one", name=w.name)
         to = self._site(site) if str(site or "").strip() else None
         at = _address(address) if str(address or "").strip() else ""
-        if at and to is not None:
-            at = self._placed_in(to, f"page:{w.key}", at)
         owner = self._page_owners().get(w.key)
+        # A Page joining a site with no translation entry takes the language its address is
+        # under (docs/library/sites/languages.md#addresses).
+        tongue = ""
+        if at and to is not None:
+            mine = f"page:{w.key}"
+            if owner != to.id and mine not in to.translations:
+                tongue = translations.language_at(to, at)
+                if tongue:
+                    entry = sites.Translation(language=tongue)
+                    to.translations = {**to.translations, mine: entry}
+            at = self._placed_in(to, mine, at)
         was = self.sites.get(owner) if owner is not None else None
         published = was is not None and any(p.layout == w.key and _is_page(p) for p in was.pages)
         if published and was is not None:
@@ -201,6 +211,9 @@ class SiteDraftOps(OperationsBase):
             return {"layout": w.key, "site": "", "address": ""}
         async with self._site_lock(to.id):
             s = self._site(to.id)
+            if tongue:
+                entry = sites.Translation(language=tongue)
+                s.translations = {**s.translations, f"page:{w.key}": entry}
             now = s.draft(w.key)
             at = at or (now.address if now is not None else self._draft_address(s, w.name, w.key))
             moved: list = []

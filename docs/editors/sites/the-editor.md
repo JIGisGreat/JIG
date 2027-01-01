@@ -10,7 +10,7 @@ This page covers starting a site, the editor's header, toolbar and sidebar, its 
 
 New Simple Site asks for the site's name first, which its templates, header, footer and welcome are given; Cancel makes nothing. Both are in the Site menu and the header's browser. An editor with no site offers them in its empty view, Simple Site first. File › Add has Site and Simple Site. The new site is shown in Pages, its samples there as drafts.
 
-**The Sites workspace**, a default one, lays out building a site: the Sites editor on the left, two fifths of the window, the Layout Editor on the right, where a page or template opened from the list is shown, and Info under it. The Layout Editor has the wider share so its toolbar and sidebar fit beside its canvas in a window 1,400 pixels wide.
+**The Sites workspace**, a default one, lays out building a site: the Sites editor on the left, a little under half the window, the Layout Editor on the right, where a page or template opened from the list is shown, and Info under it. Both sidebars are narrower than usual there, so in a window 1,400 pixels wide the Sites editor's (N) fits beside its toolbar and list, and the Layout Editor's toolbar and sidebar beside its canvas.
 
 ## Layout
 

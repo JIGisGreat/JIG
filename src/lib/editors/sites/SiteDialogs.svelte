@@ -14,7 +14,7 @@
     import { layouts, unsavedLayout } from '../layout/layouts.svelte.ts';
     import { siteOfPage } from './page-template.ts';
     import { schedulePost } from './site-posts.svelte.ts';
-    import { sameAddress } from './site-rows.ts';
+    import { placedAt, sameAddress } from './site-rows.ts';
     import { publishPage } from './sites.svelte.ts';
     import type { SitesView } from './sites-view.svelte.ts';
     import WhenField from './WhenField.svelte';
@@ -39,6 +39,9 @@
     const there = $derived(sv.site?.pages.find((p) => sameAddress(p.address, address)));
     const over = $derived(there && (there.post || there.tag || there.index) ? there : undefined);
     const replaced = $derived(there && !over && there.layout !== page ? there : undefined);
+
+    /** Where Move… will put a translation typed without its language's prefix; '' to say nothing. */
+    const moved_to = $derived(sv.moving && sv.site ? placedAt(sv.site, sv.moving.language, to) : '');
 
     // Each opens with what it acts on.
     $effect(() => {
@@ -118,6 +121,9 @@
     <Modal open title={t('Move “{title}”', { title: r.title || r.address })} size="sm" onclose={() => (sv.moving = null)}>
         <div class="sd">
             <TextField caret label={t('New Address')} bind:value={to} helper={r.page ? tip('A redirect is left at {address}', { address: r.address }) : undefined} />
+            {#if moved_to}
+                <div class="sd-muted" role="status">{t('It goes to {address}', { address: moved_to })}</div>
+            {/if}
         </div>
         {#snippet footer()}
             <Button variant="ghost" onclick={() => (sv.moving = null)}>{t('Cancel')}</Button>

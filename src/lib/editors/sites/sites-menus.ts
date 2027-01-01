@@ -10,14 +10,15 @@ import { openContextMenu } from '#lib/app/context-menu.svelte.ts';
 import { layout } from '#lib/app/layout.svelte.ts';
 import { sortItems } from '#lib/app/list-view.ts';
 import { typing } from '#lib/app/undo.svelte.ts';
+import { toast } from '#lib/state/toast.svelte.ts';
 import { overlayOpen } from '#lib/utils/overlay_open.ts';
 import { showLayout } from '../layout/layouts.svelte.ts';
 import { parentChoices } from './page-tree.ts';
-import { POSTS, targetOf, translationsOf, type SiteRow, type SiteView } from './site-rows.ts';
+import { EVERY_LANGUAGE, POSTS, targetOf, translationsOf, type SiteRow, type SiteView } from './site-rows.ts';
 import { renamable, startRename } from './site-row-edits.ts';
 import type { TagRow } from './site-tags.ts';
 import type { TemplateRow } from './site-templates.ts';
-import { deleteTag } from './site-posts.svelte.ts';
+import { deleteTag, loadPosts } from './site-posts.svelte.ts';
 import { setPageParent, updateSite, type SiteInfo } from './sites.svelte.ts';
 import { newTranslation } from './translations.svelte.ts';
 import { simpleSiteAbout } from './site-words.ts';
@@ -141,9 +142,27 @@ function translationItem(sv: SitesView, r: SiteRow | undefined): MenuButtonItem 
 		description: others.length ? tip('A copy in another of the site’s languages, a draft to translate') : tip('The site’s other languages are set in its Settings'),
 		children: can && s && r ? tags.filter((tag) => tag !== mine).map((tag): MenuButtonItem => {
 			const named = tag || s.language || '';
-			return { id: `translate-${tag || 'main'}`, label: nativeName(named), description: named, disabled: taken.has(named), onclick: () => void newTranslation(s, targetOf(r), named) };
+			return { id: `translate-${tag || 'main'}`, label: nativeName(named), description: named, disabled: taken.has(named), onclick: () => void translate(sv, s, targetOf(r), named) };
 		}) : []
 	};
+}
+
+/** New Translation, then its row selected, and a toast saying what's left to do, with the ways
+    to do it: its name is what readers see, and its text is still the original's. */
+async function translate(sv: SitesView, s: SiteInfo, of: string, language: string): Promise<void> {
+	const made = await newTranslation(s, of, language);
+	const key = made?.layout ?? made?.post;
+	if (!made || !key || sv.site?.key !== s.key) return;
+	if (made.post) await loadPosts(s);
+	// A filter on another language, or a search, would hide it.
+	const hidden = sv.language !== EVERY_LANGUAGE && sv.language !== made.language;
+	Object.assign(sv.space, { selected: key, picked: [], query: '', ...(hidden ? { language: EVERY_LANGUAGE } : {}) });
+	const here = () => sv.all.find((r) => r.key === key);
+	const show = () => Object.assign(sv.space, { view: made.post ? 'posts' : 'pages', selected: key, picked: [], writing: null });
+	const rename = { label: t('Rename'), onclick: () => (show(), startRename(sv, key)) };
+	const open = { label: made.post ? t('Write') : t('Open in Layout Editor'), onclick: () => { const r = here(); if (r) sv.open(r); } };
+	const name = (() => { const r = here(); return (r && sv.title(r)) || t('(No title)'); })();
+	toast.info(t('Made “{name}”, a copy to translate: rename it and translate its text.', { name }), 10000, made.post ? [open] : [rename, open]);
 }
 
 /** Move Under's choices: the top, then every Page the row's Page can be under, by address

@@ -69,10 +69,13 @@ Pages and Posts are each a list (`site-rows.ts`): a row for each page, post, ind
 
 ### Languages
 
-**In a site of more than one language** ([library/sites](../../library/sites/languages.md)), each row shows its language's tag as a badge beside its title (`FR`), its name in its own language in the tooltip: a page's is where it's published, a draft's or a post's not yet published the language it's in.
+**In a site of more than one language** ([library/sites](../../library/sites/languages.md)), each row shows its language as a small badge beside its title (`FR`: the tag's language alone, or the whole tag where two of the site's share one, `PT-BR`), its name in its own language in the tooltip: a page's is where it's published, a draft's or a post's not yet published the language it's in.
 
+- **The title still keeps its room**: at least 11rem here, the badge inside it.
+- **New Translation** selects the new row, clearing a search or a language filter that would hide it, and a toast says to rename and translate it, with **Rename** and **Open in Layout Editor** (a post's: **Write**).
+- **Move…** on a translation, typed without its language's prefix, says where it'll go ("It goes to /fr/a-propos/"). Undo and redo move it between the addresses the engine placed it at.
 - **The header's filter** has **Language**: Every Language at first, or one of the site's, which narrows Pages and Posts to its rows. Pages' tree stays whole, as a Page's parent is in its own language. The filter is kept in the area.
-- **The Page tab** of a Page or a post has **Language**, one of the site's, and **Translation Of**, the original it's a translation of, or None. Each is a Set Translation and an undo step. A published one's Language is greyed, as it's where it's published; Translation Of is greyed for one with translations of its own. **Other Versions** lists the rest of its group, each chosen by a click.
+- **The Page tab** of a Page or a post has **Language**, one of the site's, those its group has already greyed, and **Translation Of**, the original it's a translation of, or None. Each is a Set Translation and an undo step. A published one's Language is greyed, as it's where it's published; Translation Of is greyed for one with translations of its own. **Other Versions** lists the rest of its group by title and language name, each chosen by a click.
 - A site in one language has none of these.
 
 ## The sidebar

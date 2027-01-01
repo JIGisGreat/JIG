@@ -41,6 +41,10 @@ test('Other Languages in Settings, and a Page’s translation made from its righ
 	await page.getByRole('menuitem', { name: /^Français/ }).click();
 	await expect(row('About (fr)')).toContainText('/fr/about/');
 	expect((await got()).drafts.map((d) => d.address).sort()).toEqual(['/about/', '/fr/about/']);
+	// Its row is selected, and a toast offers to rename it or open it.
+	await expect(row('About (fr)')).toHaveAttribute('aria-selected', 'true');
+	await expect(page.getByText('Made “About (fr)”, a copy to translate')).toBeVisible();
+	await expect(page.locator('.toast-action', { hasText: 'Open in Layout Editor' })).toBeVisible();
 
 	// Undone, the copy is gone; redone, it's the same Page again, and its language set.
 	const made_as = (await got()).drafts.find((d) => d.title === 'About (fr)')!.layout;
@@ -58,7 +62,7 @@ test('Other Languages in Settings, and a Page’s translation made from its righ
 	if (!(await page.getByRole('combobox', { name: /^Translation Of/ }).isVisible())) await page.keyboard.press('n');
 	await expect(page.getByRole('combobox', { name: /^Language/ })).toContainText('Français');
 	await expect(page.getByRole('combobox', { name: /^Translation Of/ })).toContainText('About');
-	await expect(page.getByRole('group', { name: 'Other Versions' })).toContainText('About (en-CA)');
+	await expect(page.getByRole('group', { name: 'Other Versions' })).toContainText('About · English (Canada)');
 
 	// No longer a translation: Set Translation, and undone.
 	const of = async () => Object.values((await got()).translations)[0]?.of;
@@ -91,6 +95,9 @@ test('a Language Switcher links a page’s versions, and the Sites editor marks 
 	const french = await raw(page, site.folder, '/fr/');
 	expect(french).toMatch(/<a[^>]*href="\.\.\/"[^>]*hreflang="en-CA"/);
 	expect(french).toMatch(/aria-current="page"[^>]*>Français</);
+	// Read out in the page's language.
+	expect(french).toContain('aria-label="Langues"');
+	expect(await raw(page, site.folder, '/')).toContain('aria-label="Languages"');
 
 	// On the canvas, the site's languages, the Page's own marked.
 	await page.getByRole('button', { name: 'Editor type: Node Editor' }).click();
@@ -110,11 +117,38 @@ test('a Language Switcher links a page’s versions, and the Sites editor marks 
 	await page.getByRole('menuitem', { name: 'Switching', exact: true }).click();
 	const row = (title: string) => area.getByRole('option').filter({ has: page.locator('.sr-title').getByText(title, { exact: true }) });
 	await expect(row('Welcome (fr)').getByText('FR', { exact: true })).toBeVisible();
-	await expect(row('Welcome').getByText('EN-CA', { exact: true })).toBeVisible();
+	await expect(row('Welcome').getByText('EN', { exact: true })).toBeVisible();
 	await header.getByRole('button', { name: 'Filter', exact: true }).click();
 	await page.getByRole('dialog', { name: 'Filter' }).getByRole('combobox', { name: /^Language/ }).click();
 	await page.getByRole('option', { name: 'Français', exact: true }).click();
 	await page.keyboard.press('Escape');
 	await expect(row('Welcome')).toHaveCount(0);
 	await expect(row('Welcome (fr)')).toBeVisible();
+});
+
+test('a translation moved to an address typed without its prefix is undone and redone', async ({ page }) => {
+	const site = (await (await page.request.post('/api/sites', { data: { name: 'Moving', language: 'en-CA', languages: ['fr'] } })).json()) as Site & { pages: { address: string }[] };
+	const got = async () => (await (await page.request.get(`/api/sites/${site.id}`)).json()) as Site & { pages: { address: string }[] };
+	const layout = await page.request.post('/api/layouts', { data: { type: 'page', name: 'À propos', components: [{ id: 't', type: 'text', props: { text: s('Bonjour') } }] } });
+	const key = ((await layout.json()) as { key: string }).key;
+	// A new Page's site and address under /fr/ make it French.
+	expect((await page.request.post('/api/sites/page-site', { data: { layout: key, site: site.id, address: '/fr/about/' } })).ok()).toBe(true);
+	expect((await page.request.post(`/api/sites/${site.id}/pages`, { data: { layout: key, address: '/fr/about/' } })).ok()).toBe(true);
+	const addresses = async () => (await got()).pages.map((p) => p.address);
+	const area = await openSites(page);
+	const header = page.getByRole('toolbar', { name: 'Sites header' });
+	await header.getByRole('button', { name: /^Browse sites$/i }).click();
+	await page.getByRole('menuitem', { name: 'Moving', exact: true }).click();
+	await area.getByRole('option').filter({ hasText: 'À propos' }).click({ button: 'right' });
+	await page.getByRole('menuitem', { name: 'Move…' }).click();
+	const dialog = page.getByRole('dialog', { name: /^Move/ });
+	await dialog.getByRole('textbox', { name: 'New Address' }).fill('/a-propos/');
+	await expect(dialog.getByRole('status')).toHaveText('It goes to /fr/a-propos/');
+	await dialog.getByRole('button', { name: 'Move', exact: true }).click();
+	await expect.poll(addresses).toEqual(['/fr/a-propos/']);
+	await area.hover();
+	await page.keyboard.press('Control+z');
+	await expect.poll(addresses).toEqual(['/fr/about/']);
+	await page.keyboard.press('Control+Shift+z');
+	await expect.poll(addresses).toEqual(['/fr/a-propos/']);
 });

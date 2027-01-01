@@ -128,9 +128,9 @@ def test_a_pages_translation_is_a_copy_under_its_languages_prefix(tmp_path):
         # Its language can't change while it's published; a language with pages stays.
         with pytest.raises(Invalid, match="unpublish it first"):
             call(c, ops.set_translation, key, made["layout"], "", "")
-        with pytest.raises(Invalid, match="fr has pages"):
+        with pytest.raises(Invalid, match="fr has a published page"):
             call(c, ops.update_site, key, {"languages": []})
-        with pytest.raises(Invalid, match="can't change once a page is published in another"):
+        with pytest.raises(Invalid, match="can't change while a page is published in another"):
             call(c, ops.update_site, key, {"language": "en-GB"})
         with pytest.raises(Invalid, match="a Page's parent is in its own"):
             call(c, ops.set_page_parent, key, fr_team["layout"], about)

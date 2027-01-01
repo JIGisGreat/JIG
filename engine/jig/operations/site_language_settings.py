@@ -44,7 +44,9 @@ class SiteLanguageSettingsOps(OperationsBase):
             try:
                 tag = sites.language_of(raw)
             except Wrong as e:
-                raise Invalid(e.key, **e.values) from e
+                raise Invalid(
+                    "Other Languages are language tags, fr or pt-BR, not {tag}", **e.values
+                ) from e
             if prefix(tag) not in {prefix(t) for t in out}:
                 out.append(tag)
         if len(out) > LANGUAGES_MOST:
@@ -68,26 +70,34 @@ class SiteLanguageSettingsOps(OperationsBase):
         others = [p for p in made.pages if translations.language_at(was, p.address)]
         if main.casefold() != made.language.casefold() and others:
             raise Invalid(
-                "The site's main Language can't change once a page is published in another: "
-                "{address} is",
+                "The site's main Language can't change while a page is published in another "
+                "language: {address} is one",
                 address=others[0].address,
             )
         kept = {prefix(t) for t in made.languages}
         for tag in was.languages:
             if prefix(tag) in kept:
                 continue
-            mine = [p.address for p in made.pages if p.address.casefold().startswith(prefix(tag))]
+            published = [
+                p.address for p in made.pages if p.address.casefold().startswith(prefix(tag))
+            ]
             # A draft whose layout is deleted is no page, and can't be given another language.
             theirs = [
                 d for d in made.drafts if translations.language_in(made, f"{PAGE}{d.layout}") == tag
             ]
-            mine += [d.address for d in theirs if self.layouts.get(d.layout) is not None]
-            if mine:
+            drafts = [d.address for d in theirs if self.layouts.get(d.layout) is not None]
+            if published:
                 raise Invalid(
-                    "{tag} has pages, {address} among them: unpublish them or give them another "
-                    "language first (Set Translation)",
+                    "{tag} has a published page, {address}: unpublish it first",
                     tag=tag,
-                    address=mine[0],
+                    address=published[0],
+                )
+            if drafts:
+                raise Invalid(
+                    "{tag} has a draft Page, {address}: delete it, or choose another Language "
+                    "for it",
+                    tag=tag,
+                    address=drafts[0],
                 )
             made.drafts = [d for d in made.drafts if d not in theirs]
             gone = {k for k, v in made.translations.items() if v.language == tag}

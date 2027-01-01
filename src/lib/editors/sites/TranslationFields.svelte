@@ -26,7 +26,13 @@
     /** Whether others are translations of it, so it can't be another's. */
     const original = $derived(Object.values(site.translations ?? {}).some((v) => v.of === target));
     const published = $derived(row.status === 'published' || row.status === 'unlisted');
-    const language_options = $derived(sv.languages.map((tag) => ({ value: tag, label: nativeName(tag) })));
+    // Those its group has already are greyed, each naming the version.
+    const language_options = $derived(sv.languages.map((tag) => {
+        const other = group.others.find((r) => r.language === tag);
+        return other && tag !== row.language
+            ? { value: tag, label: nativeName(tag), disabled: true, description: sv.title(other) || t('(No title)') }
+            : { value: tag, label: nativeName(tag) };
+    }));
     // The originals it could be a translation of: Pages for a Page, its type's posts for a post,
     // those of no other's whose group has none in its language.
     const original_options = $derived.by(() => {
@@ -56,7 +62,7 @@
         {#each group.others as r (r.key)}
             <Button size="xs" compact variant="ghost" icon="lucide:languages" tooltip={nativeName(r.language)}
                 onclick={() => Object.assign(sv.space, { selected: r.key, picked: [] })}>
-                <span translate="no">{sv.title(r) || t('(No title)')} ({r.language})</span>
+                <span translate="no">{sv.title(r) || t('(No title)')} · {nativeName(r.language)}</span>
             </Button>
         {/each}
     </div>

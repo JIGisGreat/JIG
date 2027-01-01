@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { counted, narrowed, rowDate, sameAddress, siteAddress, siteRows, siteTypes, sortRows, type PostInfo, type PublishedPage, type SiteInfo, translationsOf } from './site-rows.ts';
+import { counted, narrowed, placedAt, rowDate, sameAddress, shortTag, siteAddress, siteRows, siteTypes, sortRows, type PostInfo, type PublishedPage, type SiteInfo, translationsOf } from './site-rows.ts';
 
 const page = (address: string, more: Partial<PublishedPage> = {}): PublishedPage => ({
 	address, layout: 'layout:p', title: address, values: {}, published: '2026-01-01T00:00:00Z', still: [], post: '', description: '',
@@ -124,4 +124,14 @@ test('in a site of more than one language, each row is in one, and the lists nar
 	const of = translationsOf(s, rows, rows.find((r) => r.key === 'posts:b')!);
 	assert.deepEqual([of.of, of.others.map((r) => r.key)], ['post:posts:a', ['posts:a']]);
 	assert.deepEqual(translationsOf(s, rows, rows[0]).others.map((r) => r.key), ['posts:b']);
+});
+
+test('a Move typed without its language’s prefix is previewed with it, and a row’s mark is short', () => {
+	const s = { languages: ['fr', 'pt-BR'] } as SiteInfo;
+	assert.equal(placedAt(s, 'fr', '/a-propos/'), '/fr/a-propos/');
+	assert.equal(placedAt(s, 'fr', 'a-propos'), '/fr/a-propos/');
+	assert.equal(placedAt(s, 'fr', '/fr/a-propos/'), '');
+	assert.equal(placedAt(s, 'en-CA', '/about/'), '');
+	assert.equal(shortTag('en-CA', ['en-CA', 'fr']), 'EN');
+	assert.equal(shortTag('pt-BR', ['pt-PT', 'pt-BR']), 'PT-BR');
 });
