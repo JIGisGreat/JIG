@@ -14,7 +14,7 @@ from helpers import make_ops
 from spreadsheet_files import write_ods, write_xlsx
 from test_spreadsheet_editing import rows, run
 
-from jig import sheet_data, spreadsheet_view, spreadsheets
+from jig import sheet_data, sheet_filters, spreadsheet_view, spreadsheets
 from jig.operations.errors import Invalid
 
 
@@ -268,3 +268,45 @@ def test_sorting_filtering_and_bringing_in_100000_rows(home):
     times = (sorted_at - start, filtered - sorted_at, imported - filtered)
     print("sort, filter, import:", times)
     assert all(t < 15 for t in times), times
+
+
+def test_text_never_passes_a_number_condition(home):
+    path = write_xlsx(
+        home / "files" / "a.xlsx",
+        {"S": [["Age"], [56], ["n/a"], [40], [True], ["60"], [None]]},
+    )
+    ops = make_ops(home)
+    for operation, shown in (("greater", [56]), ("less_equal", [40])):
+        condition = {"operation": operation, "value": "50"}
+        asyncio.run(ops.filter_sheet(path, {"A": condition}, "S"))
+        kept = [v for r, [v] in enumerate(rows(path, "S"), 1) if r > 1 and r not in hidden(path)]
+        assert kept == shown, operation
+    # Text compared with text is Filter Rows' order still, and Not Equal shows it.
+    asyncio.run(ops.filter_sheet(path, {"A": {"operation": "not_equal", "value": "40"}}, "S"))
+    assert hidden(path) == [4]
+
+
+def test_a_columns_values_are_searched_past_those_listed(home, monkeypatch):
+    monkeypatch.setattr(sheet_data, "MOST_VALUES", 3)
+    path = write_xlsx(
+        home / "files" / "a.xlsx", {"S": [["Name"], ["ant"], ["bee"], ["cat"], ["Dog 9999"]]}
+    )
+    ops = make_ops(home)
+    asyncio.run(ops.filter_sheet(path, {}, "S"))
+    listed = sheet_data.filter_values(path, "S", 0)
+    assert listed["more"] and [v["text"] for v in listed["values"]] == ["ant", "bee", "cat"]
+    found = sheet_data.filter_values(path, "S", 0, "9999")
+    assert [v["text"] for v in found["values"]] == ["Dog 9999"] and not found["more"]
+
+
+def test_a_wrong_encoding_is_named_as_the_dialog_names_it(home):
+    path = people(home)
+    (home / "files" / "w.csv").write_bytes("a\nZoë\n".encode("cp1252"))
+    with pytest.raises(Invalid, match="The file isn't in UTF-8"):
+        asyncio.run(make_ops(home).import_csv(path, "w.csv", "W", encoding="utf-8"))
+
+
+@pytest.mark.parametrize("either", [False, True])
+def test_a_filter_as_read_back_is_taken_as_given(either: bool) -> None:
+    given = {"conditions": [{"operation": "greater", "value": "10"}], "any": either}
+    assert sheet_filters.criterion(given) == given

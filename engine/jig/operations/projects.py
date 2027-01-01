@@ -379,13 +379,13 @@ class ProjectOps(OperationsBase):
             cause,
         )
 
-    def _files_gone(self, path: Path, cause: Cause | None = None) -> None:
-        """A file or folder deleted in JIG: its pointers go, and those inside a folder."""
-        where = os.path.normpath(path)
+    def _files_gone(self, *paths: Path, cause: Cause | None = None) -> None:
+        """Files or folders deleted in JIG: their pointers go, and those inside a folder."""
+        where = [os.path.normpath(p) for p in paths]
         self._unpoint_in(
             self.projects.all().values(),
             lambda _: False,
-            lambda x: projects.inside(x, where),
+            lambda x: any(projects.inside(x, w) for w in where),
             cause,
         )
 

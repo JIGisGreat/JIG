@@ -7,7 +7,6 @@
      `dialog` it's Blender's file dialog (file-dialog.svelte.ts): a file name bar at the bottom, and
      the request's options in the sidebar. Its state is a Browser (browser.svelte.ts). -->
 <script lang="ts">
-
     import EditorToolbar from '#lib/app/EditorToolbar.svelte';
     import EditorSidebar from '#lib/app/EditorSidebar.svelte';
     import { tick, untrack } from 'svelte';
@@ -45,6 +44,7 @@
     import PlacesPanel from './PlacesPanel.svelte';
     import TrashList from './TrashList.svelte';
     import { parent, sniffText } from './files.svelte.ts';
+    import { working } from './trash.svelte.ts';
 
     interface Props {
         area:    AreaLeaf;
@@ -238,9 +238,9 @@
         {:else}
             <FileGrid {b} />
         {/if}
-        {#if b.reading}
-            <!-- A big folder's rest, read after its first page (docs/editors/file-browser/browsing.md#big-folders). -->
-            <div class="fb-reading" role="status">{t('Listed {n} of {total}…', { n: b.entries.length.toLocaleString(locale()), total: b.total.toLocaleString(locale()) })}</div>
+        {#if b.reading || working.of === b}
+            <!-- A slow deletion, or a big folder's rest (docs/editors/file-browser/browsing.md#big-folders). -->
+            <div class="fb-reading" role="status">{working.of === b ? working.say : t('Listed {n} of {total}…', { n: b.entries.length.toLocaleString(locale()), total: b.total.toLocaleString(locale()) })}</div>
         {/if}
     </div>
 
@@ -310,7 +310,6 @@
 {/if}
 
 <style>
-
     .fb-trash { padding-inline: var(--space-xs); font-weight: var(--font-weight-semibold); }
 
     .fb-reading {

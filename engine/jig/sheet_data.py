@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from . import (
+    matching,
     ods_editing,
     sheet_filters,
     sheet_sorting,
@@ -32,6 +33,13 @@ from .table_rows import numbers
 from .xlsx_package import Package
 
 _EPOCH = datetime(1899, 12, 30)
+# The encodings as the CSV dialog names them.
+_ENCODINGS = {
+    "utf-8": "UTF-8",
+    "cp1252": "Windows-1252",
+    "utf-16": "UTF-16",
+    "latin-1": "ISO-8859-1",
+}
 # The most distinct values a column's AutoFilter lists.
 MOST_VALUES = 10_000
 
@@ -176,10 +184,11 @@ def _show(data: Any, tag: Any, first: int, last: int, shown: Any) -> int:
     return hidden
 
 
-def filter_values(path: Path, sheet: str, col: int) -> dict[str, Any]:
+def filter_values(path: Path, sheet: str, col: int, query: str = "") -> dict[str, Any]:
     """What a column's AutoFilter lists: each text its cells show, once, in sorted order, and
     whether its rows pass the column's own filter; `empty`, whether there are empty cells and
-    whether they pass; `more`, past `MOST_VALUES`."""
+    whether they pass; `more`, past `MOST_VALUES`. With `query`, only the values it finds, as
+    the app's other searches do (`matching.matches`), among all the column's."""
     _, found = spreadsheet_view.sheet(path, sheet)
     auto = spreadsheet_view.auto_filter(found.layout)
     if auto is None or not auto["left"] <= col <= auto["right"]:
@@ -194,8 +203,9 @@ def filter_values(path: Path, sheet: str, col: int) -> dict[str, Any]:
             empty = True
             continue
         text = spreadsheet_view.text_at(found, r, col)
-        if text.casefold() not in seen and len(seen) < MOST_VALUES + 1:
-            seen[text.casefold()] = (text, value)
+        folded = text.casefold()
+        if folded not in seen and len(seen) < MOST_VALUES + 1 and matching.matches(query, text):
+            seen[folded] = (text, value)
     listed = sorted(seen.values(), key=lambda tv: sheet_sorting._key(tv[1]))
     return {
         "values": [
@@ -220,7 +230,8 @@ def decoded(data: bytes, encoding: str) -> str:
         except LookupError as e:
             raise SpreadsheetError("There's no encoding {encoding}", encoding=encoding) from e
         except UnicodeDecodeError as e:
-            raise SpreadsheetError("The file isn't in {encoding}", encoding=encoding) from e
+            named = _ENCODINGS.get(encoding.strip().lower(), encoding)
+            raise SpreadsheetError("The file isn't in {encoding}", encoding=named) from e
     if data.startswith((b"\xff\xfe", b"\xfe\xff")):
         return data.decode("utf-16")
     try:

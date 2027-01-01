@@ -90,7 +90,7 @@ Shortcuts go to the File Browser under the pointer when no text field has focus.
 | Double-click, Enter | Enter a folder, open a file |
 | Backspace, Alt+Up | Parent folder |
 | Alt+Left, Alt+Right | Back, forward |
-| Click, Ctrl+click, Shift+click; Up, Down | Select; add to the selection; select a range; move the selection |
+| Click, Ctrl+click, Shift+click; Up, Down, Home, End (with Shift) | Select; add to the selection; select a range; move the selection (extend it) |
 | Right, Left | In the tree: open the selected folder, then go into it; go to the folder holding it, then close it |
 | A, Alt+A | Select all, none |
 | Drag from empty space; with Shift, Ctrl | Select what a box touches; add it; take it away ([window/area-header.md](../window/area-header.md#selecting-many)) |

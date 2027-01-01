@@ -255,7 +255,7 @@ class FileOps(OperationsBase):
         with self._fs():
             files.delete(target, contents)
         self._files_changed(f"Deleted {target}", cause, target)
-        self._files_gone(target, cause)
+        self._files_gone(target, cause=cause)
         return target
 
     def make_folder(self, path: str | Path, cause: Cause | None = None) -> Path:

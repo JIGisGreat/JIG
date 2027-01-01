@@ -20,9 +20,17 @@ class OnlineOps(OperationsBase):
         o = Online(self.log, announce)
 
         def heard(event: dict[str, Any]) -> None:
-            # An account changed or removed: what its servers did no longer counts.
-            if event.get("what") == "accounts":
+            # An account changed or removed: what its servers did no longer counts; nor does a
+            # deleted calendar's, address book's or task list's.
+            what, action = event.get("what"), event.get("action")
+            if what == "accounts":
                 o.forget()
+            elif what == "calendars" and action == "deleted":
+                o.gone(f"calendar:{event.get('id')}")
+            elif what == "address_books" and action == "deleted":
+                o.gone(f"book:{event.get('id')}")
+            elif what == "tasks" and action == "list" and event.get("list") not in self.tasks.lists:
+                o.gone(f"tasks:{event.get('list')}")
 
         self.listeners.add(heard)
         return o

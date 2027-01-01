@@ -103,7 +103,7 @@
     }
 
     function handle_keydown(e: KeyboardEvent) {
-        if (open && e.key === 'Escape') close();
+        if (open && e.key === 'Escape' && !e.defaultPrevented) close();
     }
 
 </script>

@@ -63,6 +63,14 @@ class TrashItems(BaseModel):
     ids: list[str]
 
 
+class Deletion(BaseModel):
+    """Several files and folders to delete at once."""
+
+    paths: list[str]
+    contents: bool = False
+    permanently: bool = False
+
+
 class NewFolder(BaseModel):
     path: str
 
@@ -263,6 +271,11 @@ def add(app: FastAPI, e: Engine) -> None:
             return {"path": str(op(ops.delete_file, path, contents, permanently=True))}
         item = op(ops.trash_file, path, contents)
         return {"path": item["from"], "trash": item}
+
+    @app.post("/api/files/delete")
+    def delete_files(body: Deletion) -> dict:
+        """Several at once, as one DELETE does each: what can be goes, and the rest is said."""
+        return op(ops.delete_files, body.paths, body.contents, permanently=body.permanently)
 
     # ── The trash (docs/editors/file-browser/trash.md) ─────────────────────────
 

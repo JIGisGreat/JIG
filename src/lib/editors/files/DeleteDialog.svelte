@@ -27,11 +27,11 @@
     );
 
     const description = $derived.by(() => {
-        if (d.why) return tip("{why}. This can't be undone.", { why: d.why });
+        if (d.why) return tip("{why}. This can’t be undone.", { why: d.why });
         if (d.permanently) {
             return d.inside
-                ? tip(["Everything inside goes too: {n} item. Nothing goes to the trash, and this can't be undone.", "Everything inside goes too: {n} items. Nothing goes to the trash, and this can't be undone."], { n: d.inside })
-                : tip("It doesn't go to the trash, and this can't be undone.");
+                ? tip(["Everything inside goes too: {n} item. Nothing goes to the trash, and this can’t be undone.", "Everything inside goes too: {n} items. Nothing goes to the trash, and this can’t be undone."], { n: d.inside })
+                : tip("It doesn’t go to the trash, and this can’t be undone.");
         }
         return d.inside
             ? tip(['Everything inside goes too: {n} item. It all goes to the trash, kept {days} days, where you can restore it.', 'Everything inside goes too: {n} items. It all goes to the trash, kept {days} days, where you can restore it.'], { n: d.inside, days })

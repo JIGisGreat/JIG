@@ -1767,6 +1767,7 @@
 	"Couldn't delete the catalogue: {error}": "Impossible de supprimer le catalogue : {error}",
 	"Couldn't delete the workflow: {error}": "Impossible de supprimer le flux de travail : {error}",
 	"Couldn't delete {name}: {error}": "Impossible de supprimer {name} : {error}",
+	"Couldn't delete {n} items. {name}: {error}": "Impossible de supprimer {n} éléments. {name} : {error}",
 	"Couldn't delete “{name}”: {error}": "Impossible de supprimer « {name} » : {error}",
 	"Couldn't dictate: {error}": "Impossible de dicter : {error}",
 	"Couldn't discard {name}: {error}": "Impossible d'abandonner {name} : {error}",
@@ -2185,6 +2186,10 @@
 	},
 	"Delete…": "Supprimer…",
 	"Deleting": "Suppression",
+	"Deleting {n} item…": {
+		"one": "Suppression de {n} élément…",
+		"other": "Suppression de {n} éléments…"
+	},
 	"Deleting…": "Suppression…",
 	"Deleting a template, a theme or a published Page’s layout that a site uses asks first, naming the site, and takes it out of the site in the same step: the site falls back to no template or no theme, and the page is unpublished. Undo puts it all back.": "Supprimer un gabarit, un thème ou la mise en page d’une page publiée qu’un site utilise demande d’abord, en nommant le site, et le retire du site dans la même étape : le site revient à aucun gabarit ou aucun thème, et la page est dépubliée. Annuler remet tout.",
 	"Deleting what a site uses asks first": "Supprimer ce qu’un site utilise demande d’abord",
@@ -4110,6 +4115,10 @@
 	"Moving": "En mouvement",
 	"Moving it leaves a redirect at the old address": "La déplacer laisse une redirection à l'ancienne adresse",
 	"Moving the database to SurrealDB 3.3": "Migration de la base de données vers SurrealDB 3.3",
+	"Moving {n} item to the trash…": {
+		"one": "Mise de {n} élément à la corbeille…",
+		"other": "Mise de {n} éléments à la corbeille…"
+	},
 	"Multi Select": "Sélection multiple",
 	"Multimedia": "Multimédia",
 	"Music": "Musique",
@@ -5679,6 +5688,7 @@
 	"Restore Layout": "Restaurer la disposition",
 	"Restore Shipped Assets": "Restaurer les actifs livrés",
 	"Restore shipped assets?": "Restaurer les actifs livrés?",
+	"Restored “{name}” to {folder}.": "« {name} » restauré dans {folder}.",
 	"Restoring faces": "Restaurer des visages",
 	"Result cache": "Cache des résultats",
 	"Result cached": "Résultat en cache",
@@ -8351,6 +8361,7 @@
 	"engine\u0004Deleted": "Supprimé",
 	"engine\u0004Deleted the event on {day}": "A supprimé l'événement du {day}",
 	"engine\u0004Deleted the events from {day}": "A supprimé les événements à partir du {day}",
+	"engine\u0004Deleted {done} of {count}. Couldn't delete {names}: {reason}": "{done} sur {count} supprimés. Impossible de supprimer {names} : {reason}",
 	"engine\u0004Delimiter is {delimiter}: it must be one character": "Délimiteur vaut {delimiter} : il doit faire un seul caractère",
 	"engine\u0004Depth is one of {list}, not {depth}": "Profondeur est l'un de {list}, pas {depth}",
 	"engine\u0004Describe Asset failed: {error}": "Décrire l'actif a échoué : {error}",
@@ -8635,6 +8646,7 @@
 	"engine\u0004Mode is one of {modes}, not {mode}": "Mode est l'un de {modes}, pas {mode}",
 	"engine\u0004Model {model} isn't installed in Ollama. Pull it with `ollama pull {name}`.": "Le modèle {model} n'est pas installé dans Ollama. Récupérez-le avec `ollama pull {name}`.",
 	"engine\u0004Mon": "lun.",
+	"engine\u0004More is a list of paths": "Plus est une liste de chemins",
 	"engine\u0004More is a list of paths, not {value}": "Plus est une liste de chemins, pas {value}",
 	"engine\u0004Moved from the group “{was}” to “{group}”": "Déplacé du groupe « {was} » vers « {group} »",
 	"engine\u0004Moved to “{book}”": "Déplacé vers « {book} »",
@@ -13950,6 +13962,7 @@
 	"node\u0004More": "Plus",
 	"node\u0004More FFmpeg output options, as on its command line (-r 30, -b:a 320k), after Save Media's own so they win: encoding and stream options only, never inputs, filters or files (give Media a list to join, and use Filter). Empty for none": "D'autres options de sortie de FFmpeg, comme dans sa ligne de commande (-r 30, -b:a 320k), après celles d'Enregistrer le média pour qu'elles l'emportent : options d'encodage et de flux seulement, jamais d'entrées, de filtres ni de fichiers (donnez une liste à Média pour joindre, et utilisez Filtre). Vide pour aucune",
 	"node\u0004More arguments, as a list. Each is passed as it is": "D'autres arguments, en liste. Chacun est passé tel quel",
+	"node\u0004More files or folders to delete with it, a list of paths; [] for none. One that can't be deleted stops the run once the others are": "D'autres fichiers ou dossiers à supprimer avec, une liste de chemins; [] pour aucun. Si l'un ne peut pas l'être, l'exécution s'arrête une fois les autres supprimés",
 	"node\u0004More files or folders to put in the same archive beside it, a list of paths; [] for none. Two can't share a name": "D'autres fichiers ou dossiers à mettre dans la même archive à côté, une liste de chemins; [] pour aucun. Deux ne peuvent pas avoir le même nom",
 	"node\u0004More records' ids to start from too": "Les ids d'autres enregistrements d'où partir aussi",
 	"node\u0004More spreads the channels apart": "Plus écarte les canaux",
@@ -17992,11 +18005,11 @@
 		"one": "Tout ce qu’il contient part aussi : {n} élément. Le tout va dans la corbeille, conservé {days} jours, où vous pouvez le restaurer.",
 		"other": "Tout ce qu’il contient part aussi : {n} éléments. Le tout va dans la corbeille, conservé {days} jours, où vous pouvez le restaurer."
 	},
-	"Everything inside goes too: {n} item. Nothing goes to the trash, and this can't be undone.": {
+	"Everything inside goes too: {n} item. Nothing goes to the trash, and this can’t be undone.": {
 		"one": "Tout ce qu’il contient part aussi : {n} élément. Rien ne va dans la corbeille, et cette action est irréversible.",
 		"other": "Tout ce qu’il contient part aussi : {n} éléments. Rien ne va dans la corbeille, et cette action est irréversible."
 	},
-	"It doesn't go to the trash, and this can't be undone.": "Cela ne va pas dans la corbeille, et cette action est irréversible.",
+	"It doesn’t go to the trash, and this can’t be undone.": "Cela ne va pas dans la corbeille, et cette action est irréversible.",
 	"It goes to the trash, kept {days} days, where you can restore it.": {
 		"one": "Il va dans la corbeille, conservé {days} jours, où vous pouvez le restaurer.",
 		"other": "Ils vont dans la corbeille, conservés {days} jours, où vous pouvez les restaurer."
@@ -18030,7 +18043,7 @@
 	"engine\u0004“{name}” is on another disk than JIG's trash and over 1 GB, too big to copy into it, so it can only be deleted for good": "« {name} » est sur un autre disque que la corbeille de JIG et dépasse 1 Go, trop gros pour y être copié, il ne peut donc qu’être supprimé définitivement",
 	"key\u0004Shift+Delete": "Maj+Suppr",
 	"node\u0004An item's id in the trash, from List Trash's Items or Delete File or Folder's Trash Item": "L’identifiant d’un élément de la corbeille, issu des Éléments de Lister la corbeille ou de l’Élément de corbeille de Supprimer un fichier ou un dossier",
-	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit. It goes to JIG's trash, kept 30 days and restored with Restore from Trash, unless\nPermanently is on; workflows made before JIG had a trash delete into it too. Outputs the\npath deleted, and its Trash Item's id.": "Supprimer un fichier, ou un dossier : un dossier vide, ou avec Contenu du dossier un dossier avec\ntout ce qu’il contient. Il va dans la corbeille de JIG, conservé 30 jours et restauré avec\nRestaurer depuis la corbeille, sauf si Définitivement est activé; les flux de travail créés avant que JIG\nait une corbeille y suppriment aussi. Renvoie le chemin supprimé, et\nl’identifiant de son Élément de corbeille.",
+	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit, and any more given. It goes to JIG's trash, kept 30 days and restored with Restore from\nTrash, unless Permanently is on; workflows made before JIG had a trash delete into it too.\nOutputs the path deleted, and its Trash Item's id.": "Supprimer un fichier, ou un dossier : un dossier vide, ou avec Contenu du dossier un dossier avec\ntout ce qu’il contient, et tous ceux donnés en plus. Il va dans la corbeille de JIG, conservé 30 jours et restauré avec\nRestaurer depuis la corbeille, sauf si Définitivement est activé; les flux de travail créés avant que JIG\nait une corbeille y suppriment aussi. Renvoie le chemin supprimé, et\nl’identifiant de son Élément de corbeille.",
 	"node\u0004Delete an item in JIG's trash for good, which can't be undone. Outputs its id.": "Supprimer définitivement un élément de la corbeille de JIG, ce qui est irréversible. Renvoie son identifiant.",
 	"node\u0004Delete everything in JIG's trash for good, which can't be undone. Outputs how many items\nwent.": "Supprimer définitivement tout ce qui est dans la corbeille de JIG, ce qui est irréversible.\nRenvoie combien d’éléments sont partis.",
 	"node\u0004Delete from Trash": "Supprimer de la corbeille",
@@ -18049,7 +18062,7 @@
 	"node\u0004Restores a file": "Restaure un fichier",
 	"node\u0004Trash Item": "Élément de corbeille",
 	"node\u0004What's in JIG's trash, the latest deleted first: each item's id, name, where it came from\n(from, and its folder), when it was deleted, its kind (file, folder or link) and size. Items\nare kept 30 days, then deleted for good.": "Ce qui est dans la corbeille de JIG, le dernier supprimé en premier : l’identifiant de chaque\nélément, son nom, sa provenance (from, et son dossier), quand il a été supprimé, son type\n(fichier, dossier ou lien) et sa taille. Les éléments sont conservés 30 jours, puis supprimés\ndéfinitivement.",
-	"{why}. This can't be undone.": "{why}. Cette action est irréversible.",
+	"{why}. This can’t be undone.": "{why}. Cette action est irréversible.",
 	"(Empty)": "(Vide)",
 	"Ascending": "Croissant",
 	"AutoFilter": "Filtre automatique",
@@ -18062,7 +18075,7 @@
 	"Ends With": "Se termine par",
 	"Filter this column": "Filtrer cette colonne",
 	"Filtered: change the filter": "Filtrée : modifier le filtre",
-	"Find It": "Le trouver",
+	"Find It": "Détection automatique",
 	"Find values": "Trouver des valeurs",
 	"Greater Than": "Plus grand que",
 	"Greater Than or Equal": "Plus grand ou égal",

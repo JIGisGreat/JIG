@@ -20,7 +20,8 @@
     interface Props {
         view:    SheetView;
         column:  number;
-        onclose: () => void;
+        /** Close it, focus back on its button with `refocus`. */
+        onclose: (refocus?: boolean) => void;
     }
 
     let { view, column, onclose }: Props = $props();
@@ -47,11 +48,50 @@
     const { path, sheet } = view.space;
     // svelte-ignore state_referenced_locally
     const name = view.meta?.sheet ?? sheet;
+    const read = (search: string) =>
+        api<Listed>(`/api/spreadsheets/filter-values?${q({ path: path ?? '', sheet: name, column: String(column), query: search })}`);
+
+    // The values typing found past those listed, asked of the engine, and the values already
+    // decided on (ticked or not), so a search's new ones start as the column shows them.
+    let searched = $state<Listed | null>(null);
+    const known = new Set<string>();
+    let cleared = false;
+
+    $effect(() => {
+        const search = query.trim();
+        if (!listed?.more || !search) return void (searched = null);
+        let stale = false;
+        const wait = setTimeout(() => {
+            void read(search).then((got) => {
+                if (stale) return;
+                const fresh = got.values.filter((v) => !known.has(v.text));
+                for (const v of fresh) known.add(v.text);
+                if (!cleared) ticked = new Set([...ticked, ...fresh.filter((v) => v.shown).map((v) => v.text)]);
+                searched = got;
+            }, () => {});
+        }, 250);
+        return () => {
+            stale = true;
+            clearTimeout(wait);
+        };
+    });
+
     // svelte-ignore state_referenced_locally
-    api<Listed>(`/api/spreadsheets/filter-values?${q({ path: path ?? '', sheet: name, column: String(column) })}`).then(
+    read('').then(
         (got) => {
             listed = got;
+            for (const v of got.values) known.add(v.text);
             ticked = new Set(got.values.filter((v) => v.shown).map((v) => v.text));
+            // A value filtered to that's past those listed stays ticked.
+            if (got.more && got.filter && 'values' in got.filter) {
+                const listed_as = new Set(got.values.map((v) => v.text.toLowerCase()));
+                for (const v of got.filter.values) {
+                    if (v === null || listed_as.has(v.toLowerCase())) continue;
+                    known.add(v);
+                    ticked.add(v);
+                }
+                ticked = new Set(ticked);
+            }
             empty = got.empty?.shown ?? true;
             const f = got.filter;
             if (f && 'conditions' in f) [operation, value] = [f.conditions[0].operation, f.conditions[0].value];
@@ -75,11 +115,13 @@
     ]);
     const needs_value = $derived(!!operation && operation !== 'empty' && operation !== 'not_empty');
 
-    const found = $derived(listed ? listed.values.filter((v) => matches(query, v.text)) : []);
-    const all = $derived(!!listed && listed.values.every((v) => ticked.has(v.text)) && (empty || !listed.empty));
+    const found = $derived(searched ? searched.values : listed ? listed.values.filter((v) => matches(query, v.text)) : []);
+    const more = $derived(found.length > DRAWN || (searched ? searched.more : !!listed?.more && !query));
+    const all = $derived(!!listed && listed.values.every((v) => ticked.has(v.text)) && [...ticked, ...known].every((v) => ticked.has(v)) && (empty || !listed.empty));
 
     function tick_all(on: boolean) {
-        ticked = new Set(on ? (listed?.values ?? []).map((v) => v.text) : []);
+        ticked = new Set(on ? known : []);
+        cleared = !on;
         empty = on;
     }
 
@@ -94,9 +136,18 @@
         onclose();
         if (operation) return void filterColumn(view, column, { conditions: [{ operation, value }], any: false });
         if (all) return void filterColumn(view, column, null);
-        const values: (string | null)[] = (listed?.values ?? []).filter((v) => ticked.has(v.text)).map((v) => v.text);
+        const values: (string | null)[] = [...ticked];
         if (empty && listed?.empty) values.push(null);
         void filterColumn(view, column, { values });
+    }
+
+    /** Escape closes it, as Cancel does, once a search typed is cleared and no picker is open. */
+    function escape(e: KeyboardEvent) {
+        if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.picker-panel')) return;
+        if (query && (e.target as Element).closest?.('.fp input')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onclose(true);
     }
 
     function sort(descending: boolean) {
@@ -106,6 +157,8 @@
     }
 
 </script>
+
+<svelte:window onkeydowncapture={escape} />
 
 <div class="fp">
     <Button variant="ghost" size="sm" icon="lucide:arrow-down-a-z" onclick={() => sort(false)}>{t('Sort Ascending')}</Button>
@@ -126,7 +179,7 @@
             {#if listed.empty && !query}
                 <Checkbox compact label={t('(Empty)')} checked={empty} disabled={!!operation} onchange={(on) => (empty = on)} />
             {/if}
-            {#if found.length > DRAWN || listed.more}
+            {#if more}
                 <div class="fp-note">{t('More values: type to find them.')}</div>
             {/if}
         {/if}
@@ -139,7 +192,7 @@
         {#if listed?.filter}
             <Button variant="ghost" size="sm" icon="lucide:filter-x" onclick={() => { onclose(); void filterColumn(view, column, null); }}>{t('Clear Filter')}</Button>
         {/if}
-        <Button variant="outline" size="sm" onclick={onclose}>{t('Cancel')}</Button>
+        <Button variant="outline" size="sm" onclick={() => onclose()}>{t('Cancel')}</Button>
         <Button size="sm" disabled={!listed} onclick={apply}>{t('OK')}</Button>
     </div>
 </div>

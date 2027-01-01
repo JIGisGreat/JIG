@@ -10,9 +10,9 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from .. import projects
+from .. import archives, files, projects
 from ..files import trash
-from ..messages import msg
+from ..messages import msg, said_of
 from .base import Cause, Invalid, NotFound, OperationsBase, by_run_or_agent, describe, user
 from .errors import Unconfirmed
 
@@ -48,15 +48,32 @@ class TrashOps(OperationsBase):
     def _trash_changed(self, cause: Cause | None) -> None:
         self._changed("trash", by=describe(cause or user()))
 
-    def _points_into(self, path: Path) -> dict[str, list[str]]:
-        """Each project's and collection's pointers into `path`, kept to put back on restoring."""
-        where = os.path.normpath(path)
-        found: dict[str, list[str]] = {}
-        for r in self.projects.all().values():
-            inside = [x for x in r.paths if projects.inside(x, where)]
-            if inside:
-                found[r.id] = inside
-        return found
+    def _trash_pointers(self) -> dict[str, list[str]]:
+        """Each project's and collection's pointers, read once for a batch."""
+        return {r.id: list(r.paths) for r in self.projects.all().values() if r.paths}
+
+    def _trash_one(
+        self, target: Path, contents: bool, pointers: dict[str, list[str]], cause: Cause | None
+    ) -> dict[str, Any]:
+        """Move `target` into the trash, unannounced; its record, keeping the `pointers` into it
+        to put back on restoring."""
+        self._keep_out(cause, target, holding=True)
+        where = os.path.normpath(target)
+        into = {
+            id: found
+            for id, paths in pointers.items()
+            if (found := [x for x in paths if projects.inside(x, where)])
+        }
+        try:
+            with self._fs():
+                record = trash.put(target, self._bins(), contents, into)
+        except trash.OnlyForGood as e:
+            why = FOR_GOOD_RUN if by_run_or_agent(cause) else FOR_GOOD
+            raise Unconfirmed(why[e.reason], name=e.path.name) from e
+        # Told now, not with the rest of a batch: heard from the watcher before that, a move
+        # would be taken for one from outside, which projects' pointers follow.
+        self._wrote_files(cause, target, Path(record["bin"]) / record["id"])
+        return record
 
     def trash_file(
         self, path: str | Path, contents: bool = False, cause: Cause | None = None
@@ -64,19 +81,69 @@ class TrashOps(OperationsBase):
         """Move a file, or a folder (with `contents`, one that isn't empty), into the trash; its
         record. Refused (`Unconfirmed`) for what can only be deleted for good."""
         target = self.path(path)
-        self._keep_out(cause, target, holding=True)
-        pointers = self._points_into(target)
-        try:
-            with self._fs():
-                record = trash.put(target, self._bins(), contents, pointers)
-        except trash.OnlyForGood as e:
-            why = FOR_GOOD_RUN if by_run_or_agent(cause) else FOR_GOOD
-            raise Unconfirmed(why[e.reason], name=e.path.name) from e
+        record = self._trash_one(target, contents, self._trash_pointers(), cause)
         bin = Path(record["bin"])
         self._files_changed(f"Moved {target} to the trash", cause, target, bin / record["id"])
-        self._files_gone(target, cause)
+        self._files_gone(target, cause=cause)
         self._trash_changed(cause)
         return _shown(record)
+
+    def delete_files(
+        self,
+        paths: Iterable[str | Path],
+        contents: bool = False,
+        cause: Cause | None = None,
+        permanently: bool = False,
+    ) -> dict[str, Any]:
+        """Delete several at once, as `delete_file` does one, leaving out any inside another:
+        announced and logged once for them all. Those that can be are, and the rest said: the
+        paths `deleted` (and into the trash, their `items`), `for_good` those that can only be
+        deleted for good, and why, and those that `failed`, and why."""
+        gone: list[Path] = []
+        records: list[dict[str, Any]] = []
+        for_good: list[dict[str, Any]] = []
+        failed: list[dict[str, Any]] = []
+        sources: list[Path] = []
+        for p in paths:
+            try:
+                sources.append(self.path(p))
+            except Invalid as e:
+                failed.append(_why(p, e))
+        pointers = {} if permanently else self._trash_pointers()
+        for target in archives.outermost(sources):
+            try:
+                if permanently:
+                    self._keep_out(cause, target, holding=True)
+                    with self._fs():
+                        files.delete(target, contents)
+                    self._wrote_files(cause, target)
+                else:
+                    records.append(self._trash_one(target, contents, pointers, cause))
+                gone.append(target)
+            except Unconfirmed as e:
+                for_good.append(_why(target, e))
+            except (Invalid, NotFound) as e:
+                failed.append(_why(target, e))
+        if gone:
+            self._deleted(gone, records, cause)
+        return {
+            "deleted": [str(p) for p in gone],
+            "items": [_shown(r) for r in records],
+            "for_good": for_good,
+            "failed": failed,
+        }
+
+    def _deleted(
+        self, gone: list[Path], records: list[dict[str, Any]], cause: Cause | None
+    ) -> None:
+        """A batch's one log line and announcement."""
+        what = str(gone[0]) if len(gone) == 1 else f"{len(gone):,} items"
+        message = f"Moved {what} to the trash" if records else f"Deleted {what}"
+        bins = {Path(r["bin"]) for r in records}
+        self._files_changed(message, cause, *gone, *bins)
+        self._files_gone(*gone, cause=cause)
+        if records:
+            self._trash_changed(cause)
 
     def list_trash(self) -> list[dict[str, Any]]:
         """What's in the trash, the latest deleted first: each item's id, name, where it came
@@ -178,6 +245,11 @@ class TrashOps(OperationsBase):
             self._done(f"Emptied {gone} items kept in the trash past {trash.KEPT_DAYS} days", None)
             self._trash_changed(None)
         return gone
+
+
+def _why(path: str | Path, e: Invalid | NotFound) -> dict[str, Any]:
+    """A path of a batch that wasn't deleted, and why, as the API sends a kept error."""
+    return {"path": str(path), "error": str(e), "error_said": said_of(e)}
 
 
 def _shown(record: dict[str, Any]) -> dict[str, Any]:

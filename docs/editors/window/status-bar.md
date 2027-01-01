@@ -36,7 +36,7 @@ When the network goes, every background sync fails at once: each account's mail 
 - **Every server at once.** It appears offline while each server asked in the last ten minutes couldn't be reached. One server down while the others answer isn't offline: its syncs' warnings are held ten minutes, in case the rest follow, then logged as before. A sync that gets through meanwhile says nothing, so a short drop leaves no trace.
 - **One server.** When every sync set up asks the one server, JIG can't tell the network from that server, so the notice names it, *Can't reach mail.example.com*, rather than guess.
 - **What isn't counted.** What's asked for directly, such as a chat's online model, an MCP server's tool or a download, says its own error where it was asked for.
-- **In the engine,** the syncs tell `Online` how each request went; it works out the notice, logs it, and announces it on `/api/events` as `offline`, with the servers, which the window keeps (`engine.offline`). A window that opens is told it with the rest. It's held in memory, and an account changed or removed starts it afresh.
+- **In the engine,** the syncs tell `Online` how each request went; it works out the notice, logs it, and announces it on `/api/events` as `offline`, with the servers, which the window keeps (`engine.offline`). A window that opens is told it with the rest. It's held in memory, and an account changed or removed starts it afresh; a deleted calendar's, address book's or task list's server stops counting, unless another sync asks it.
 
 ## System Notifications
 

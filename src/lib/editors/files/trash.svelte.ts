@@ -3,10 +3,11 @@
    to it: restoring, deleting for good and emptying it. None of it is an undo step, as no file
    operation is. */
 
-import { onDataChange, report } from '#lib/app/engine.svelte.ts';
+import { onDataChange } from '#lib/app/engine.svelte.ts';
 import { api } from '#lib/graph/workflow.svelte.ts';
 import { rpt } from '#lib/i18n/i18n.svelte.ts';
 import { coalesced } from '#lib/utils/coalesced.ts';
+import type { Browser } from './browser.svelte.ts';
 import { failed } from './files.svelte.ts';
 
 /** An item in the trash (`operations/trash.py`'s `_shown`). */
@@ -51,6 +52,19 @@ export function followTrash(): () => void {
 	});
 }
 
+/** A slow deletion, said in the File Browser it was asked in until it's done. */
+export const working = $state<{ of: Browser | null; say: string }>({ of: null, say: '' });
+
+/** Says `say` there if what's started now takes more than a moment; call what's returned once
+    it's done. */
+export function underWay(of: Browser, say: string): () => void {
+	const slow = setTimeout(() => Object.assign(working, { of, say }), 400);
+	return () => {
+		clearTimeout(slow);
+		if (working.of === of) Object.assign(working, { of: null, say: '' });
+	};
+}
+
 async function busy<T>(run: () => Promise<T>): Promise<T | undefined> {
 	trash.busy = true;
 	try {
@@ -65,8 +79,6 @@ export async function restoreItems(ids: string[]): Promise<string[]> {
 	if (!ids.length) return [];
 	try {
 		const r = await busy(() => api<{ paths: string[] }>('/api/files/trash/restore', { method: 'POST', body: JSON.stringify({ ids }) }));
-		const n = r?.paths.length ?? 0;
-		report('info', rpt(['Restored {n} item.', 'Restored {n} items.'], { n }), {}, 2500);
 		return r?.paths ?? [];
 	} catch (e) {
 		failed(e, (error) => rpt("Couldn't restore: {error}", { error }));

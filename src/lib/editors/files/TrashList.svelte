@@ -36,12 +36,20 @@
     ]);
 
     const icon = (kind: string) => (kind === 'folder' ? 'lucide:folder' : kind === 'link' ? 'lucide:link' : 'lucide:file');
+    function row_key(e: KeyboardEvent) {
+        const row = (e.target as HTMLElement).closest<HTMLElement>('[data-path]');
+        if (!row || !view.keydown(e, row.dataset.path)) return;
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
     const count = $derived(view.shown.length);
     const picked = $derived(view.picked);
 
 </script>
 
-<div class="tl">
+<!-- Its rows' keys, wherever the pointer is; the rest are the File Browser's (`view.keydown`). -->
+<div class="tl" role="presentation" bind:this={view.root} onkeydown={row_key}>
     <div class="tl-bar">
         <Icon icon="lucide:trash-2" size="1rem" colour="var(--colour-text-secondary)" />
         <div class="tl-note">{t('What you delete in JIG is kept here for {days} days, then deleted for good.', { days: trash.kept_days })}</div>
@@ -56,6 +64,7 @@
         </div>
     {:else}
         <ListView
+            bind:this={view.list}
             label={t('Trash')}
             multiselectable
             columns={COLUMNS}
@@ -74,14 +83,14 @@
                     aria-selected={selected}
                     aria-setsize={count}
                     aria-posinset={i + 1}
-                    tabindex={-1}
+                    tabindex={0}
                     data-tooltip={item.from}
                     onclick={(e) => view.click(e, item)}
                     oncontextmenu={(e) => view.openMenu(e, item)}
                 >
                     <Icon icon={icon(item.kind)} size="1rem" colour={item.kind === 'folder' ? 'var(--colour-primary)' : 'currentColor'} />
                     <ListCell primary text={item.name} />
-                    <ListCell text={item.folder} />
+                    <ListCell text={view.place(item.folder)} />
                     <ListCell text={fmtDate(item.deleted)} align="right" />
                     <ListCell text={item.size == null ? '' : bytes(item.size)} align="right" />
                 </ListRow>
@@ -108,7 +117,7 @@
     <ConfirmDialog
         open
         title={c.all ? t('Empty the trash?') : named ? t('Delete “{name}” permanently?', { name: named }) : t(['Delete {n} item permanently?', 'Delete {n} items permanently?'], { n: c.ids.length })}
-        description={c.all ? tip(['The {n} item in the trash is deleted for good. This can’t be undone.', 'The {n} items in the trash are deleted for good. This can’t be undone.'], { n: trash.items.length }) : tip("It doesn't go to the trash, and this can't be undone.")}
+        description={c.all ? tip(['The {n} item in the trash is deleted for good. This can’t be undone.', 'The {n} items in the trash are deleted for good. This can’t be undone.'], { n: trash.items.length }) : tip("It doesn’t go to the trash, and this can’t be undone.")}
         variant="danger"
         confirm_label={c.all ? t('Empty Trash') : t('Delete Permanently')}
         onconfirm={() => void view.confirmed()}

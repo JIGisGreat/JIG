@@ -96,6 +96,8 @@ class Online:
     clock: Callable[[], float] = time.time
     # Each server's host: when it was last asked, and whether it was reached.
     heard: dict[str, tuple[float, bool]] = field(default_factory=dict)
+    # The syncs that asked each host, so a host none uses any more is forgotten.
+    users: dict[str, set[str]] = field(default_factory=dict)
     # Each sync's warning held back: since when, what it says, and its entry's fields.
     held: dict[str, tuple[float, str, dict[str, Any]]] = field(default_factory=dict)
     # The servers that can't be reached while JIG appears offline; empty while it doesn't.
@@ -104,7 +106,7 @@ class Online:
     def reached(self, where: str, key: str) -> None:
         """The sync `key` reached the server at `where`."""
         if host := host_of(where):
-            self.heard[host] = (self.clock(), True)
+            self._heard(host, key, True)
         self.held.pop(key, None)
         self.settle()
 
@@ -117,20 +119,39 @@ class Online:
         host = host_of(where)
         if not unreachable(e) or not host:
             if host:
-                self.heard[host] = (self.clock(), True)
+                self._heard(host, key, True)
             self.held.pop(key, None)
             if warning:
                 self.log.warning(warning, source="jig", **fields)
         else:
-            self.heard[host] = (self.clock(), False)
+            self._heard(host, key, False)
             if warning and key not in self.held:
                 self.held[key] = (self.clock(), warning, fields)
+        self.settle()
+
+    def _heard(self, host: str, key: str, reached: bool) -> None:
+        self.heard[host] = (self.clock(), reached)
+        self.users.setdefault(host, set()).add(key)
+
+    def gone(self, key: str) -> None:
+        """What the sync `key` asked no longer counts (its calendar, address book or task list
+        was deleted), unless another sync asks the same server."""
+        self.held.pop(key, None)
+        for host, keys in list(self.users.items()):
+            keys.discard(key)
+            if not keys:
+                del self.users[host]
+                self.heard.pop(host, None)
+        if self.down and not self.heard:  # nothing left to be offline from, nor back online
+            self.down = []
+            self.announce({"type": "offline", "hosts": []})
         self.settle()
 
     def forget(self) -> None:
         """What servers did no longer counts (an account changed or went): it's heard afresh,
         and the notice goes without saying JIG is back online."""
         self.heard.clear()
+        self.users.clear()
         if self.down:
             self.down = []
             self.announce({"type": "offline", "hosts": []})

@@ -77,9 +77,9 @@ def add(app: FastAPI, e: Engine) -> None:
         return await aop(ops.spreadsheet_window, path, sheet, top, left, rows, columns)
 
     @app.get("/api/spreadsheets/filter-values")
-    async def filter_values(path: str, column: int, sheet: str = "") -> dict:
+    async def filter_values(path: str, column: int, sheet: str = "", query: str = "") -> dict:
         """What a column's AutoFilter lists, and which of them it shows."""
-        return await aop(ops.spreadsheet_filter_values, path, column, sheet)
+        return await aop(ops.spreadsheet_filter_values, path, column, sheet, query=query)
 
     @app.post("/api/spreadsheets")
     async def new_spreadsheet(body: NewSpreadsheet) -> dict:

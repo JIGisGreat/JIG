@@ -66,6 +66,8 @@ export class SheetView {
 	/** Changes under way that take a while (a big sheet's sort, filter or import), shown in the
 	    footer until they're made. */
 	working = $state(0);
+	/** An AutoFilter panel is open, whose keys aren't the grid's. */
+	filtering = $state(false);
 	/** The Data dialog open: Sort…, or Insert Sheet from CSV… with the file picked. */
 	dialog = $state<{ kind: 'sort' } | { kind: 'csv'; path: string } | null>(null);
 	/** Rows the grid shows at once, for Page Up and Page Down. */

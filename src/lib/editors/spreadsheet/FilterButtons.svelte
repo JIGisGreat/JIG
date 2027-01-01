@@ -25,6 +25,19 @@
     const columns = $derived(filter ? shown.filter((c) => c >= filter.left && c <= filter.right) : []);
     /** The column whose panel is open. */
     let opened = $state<number | null>(null);
+    /** The button that opened it, which has focus again once Escape closes it. */
+    let button: HTMLElement | null = null;
+
+    // The grid's keys are left alone while a panel is open.
+    $effect(() => {
+        view.filtering = opened !== null;
+        return () => (view.filtering = false);
+    });
+
+    function close(refocus = false) {
+        opened = null;
+        if (refocus) button?.focus({ preventScroll: true });
+    }
 
 </script>
 
@@ -32,7 +45,8 @@
     {#each columns as c (c)}
         {@const on = String(c) in filter.columns}
         <div class="fb" style:inset-inline-start="{lefts[c + 1] - h}px" style:inset-block-start="{y}px" style:width="{h}px" style:height="{h}px">
-            <Popover width="16rem" align="end" bind:open={() => opened === c, (v) => (opened = v ? c : opened === c ? null : opened)} label={tip('Filter this column')}>
+            <!-- `nested`: its Condition is a picker of its own, portaled after the panel. -->
+            <Popover nested width="16rem" align="end" bind:open={() => opened === c, (v) => (opened = v ? c : opened === c ? null : opened)} label={tip('Filter this column')}>
                 {#snippet trigger()}
                     <button
                         type="button"
@@ -41,9 +55,11 @@
                         aria-label={on ? tip('Filtered: change the filter') : tip('Filter this column')}
                         data-tooltip={on ? tip('Filtered: change the filter') : tip('Filter this column')}
                         onpointerdown={(e) => e.stopPropagation()}
+                        onclick={(e) => (button = e.currentTarget)}
+                        onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation()}
                     ><Icon icon={on ? 'lucide:filter' : 'lucide:chevron-down'} size="0.75rem" /></button>
                 {/snippet}
-                <FilterPanel {view} column={c} onclose={() => (opened = null)} />
+                <FilterPanel {view} column={c} onclose={close} />
             </Popover>
         </div>
     {/each}

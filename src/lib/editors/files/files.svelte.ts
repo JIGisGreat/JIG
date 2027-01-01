@@ -2,7 +2,7 @@
    engine's file operations (`/api/files…`), the file clipboard, and where files are opened. The
    engine does the work; paths are the engine's, not the browser's. */
 
-import { ApiError, failure } from '#lib/app/errors.ts';
+import { ApiError, failure, type KeptError } from '#lib/app/errors.ts';
 import { api } from '#lib/graph/workflow.svelte.ts';
 import { clientHeaders, report } from '#lib/app/engine.svelte.ts';
 import { layout, type AreaLeaf } from '#lib/app/layout.svelte.ts';
@@ -112,9 +112,12 @@ export async function makeFolder(path: string): Promise<string> {
 	return (await api<{ path: string }>('/api/files/folder', { method: 'POST', body: JSON.stringify({ path }) })).path;
 }
 
+/** What a deletion of several did: the paths gone, and those left, with why. */
+export type Deleted = { deleted: string[] } & Record<'for_good' | 'failed', (KeptError & { path: string })[]>;
+
 /** Into JIG's trash, or with `permanently` for good (docs/editors/file-browser/trash.md). */
-export async function deleteFile(path: string, contents: boolean, permanently = false): Promise<void> {
-	await api(`/api/files?${q({ path, contents, permanently })}`, { method: 'DELETE' });
+export async function deleteFiles(paths: string[], contents: boolean, permanently = false): Promise<Deleted> {
+	return api('/api/files/delete', { method: 'POST', body: JSON.stringify({ paths, contents, permanently }) });
 }
 
 // Archives and encryption (docs/editors/file-browser/nodes.md#archives-and-encryption). Each writes

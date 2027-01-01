@@ -203,3 +203,31 @@ def test_the_syncs_failing_together_are_one_offline_notice(tmp_path, server, fee
         assert c.post(f"/api/calendars/{work['id']}/sync").status_code == 200
         assert c.post(f"/api/calendars/{sub['id']}/sync").status_code == 200
         assert ops.online.down == [] and "error" not in cal(c, work["id"])
+
+
+def test_a_deleted_syncs_server_stops_counting_unless_another_asks_it():
+    o, log, said, clock = tracker()
+    o.failed("https://a.test/x.ics", "calendar:a", ValueError("answered 500"), None)
+    o.failed("https://b.test/y.ics", "calendar:b", DOWN, "Couldn't fetch the calendar “B”")
+    o.failed("https://b.test/z.ics", "calendar:c", DOWN, "Couldn't fetch the calendar “C”")
+    assert o.down == []  # a.test answers
+    o.gone("calendar:a")
+    assert o.down == ["b.test"]
+    o.gone("calendar:b")  # the other still asks it
+    assert o.down == ["b.test"] and list(o.held) == ["calendar:c"]
+    o.gone("calendar:c")
+    assert o.down == [] and said[-1] == {"type": "offline", "hosts": []}
+    assert not any("Back online" in e["message"] for e in log.entries)
+
+
+def test_deleting_a_subscribed_calendar_forgets_its_server(tmp_path, server, feed_down):
+    with connected(tmp_path) as c:
+        ops = state(c).ops
+        sub = c.post(
+            "/api/calendars", json={"kind": "subscribed", "url": "https://feed.test/h.ics"}
+        ).json()
+        feed_down["how"] = "down"
+        assert c.post(f"/api/calendars/{sub['id']}/sync").status_code == 400
+        assert ops.online.down == ["feed.test"]
+        assert c.delete(f"/api/calendars/{sub['id']}").status_code == 200
+        assert ops.online.down == []

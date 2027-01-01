@@ -79,11 +79,9 @@ def _walk(source: Path, skip: set[Path]) -> Iterator[tuple[Path, str]]:
 def outermost(sources: list[Path]) -> list[Path]:
     """Each source once, in the order given, leaving out any inside another: a folder carries
     what's in it already."""
-    kept: list[Path] = []
-    for one in sources:
-        if one not in kept and not any(o != one and one.is_relative_to(o) for o in sources):
-            kept.append(one)
-    return kept
+    kept = list(dict.fromkeys(sources))
+    every = set(kept)
+    return [one for one in kept if not any(up in every for up in one.parents)]
 
 
 def compress(

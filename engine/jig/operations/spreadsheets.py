@@ -90,12 +90,18 @@ class SpreadsheetOps(OperationsBase):
         return await self._sheet_read(job, found, sheet, top, left, rows, columns)
 
     async def spreadsheet_filter_values(
-        self, path: str | Path, column: int, sheet: str = "", cause: Cause | None = None
+        self,
+        path: str | Path,
+        column: int,
+        sheet: str = "",
+        cause: Cause | None = None,
+        query: str = "",
     ) -> dict[str, Any]:
         """What a column's AutoFilter lists (`sheet_data.filter_values`): the texts its cells
-        show, each once, and whether they pass its filter; `column` from 0."""
+        show, each once, and whether they pass its filter; `column` from 0, and with `query`,
+        only the values it finds."""
         found = self._spreadsheet(path, cause)
-        return await self._sheet_read(sheet_data.filter_values, found, sheet, column)
+        return await self._sheet_read(sheet_data.filter_values, found, sheet, column, query)
 
     async def spreadsheet_csv(self, path: str | Path, cause: Cause | None = None) -> str:
         """A spreadsheet's first sheet as CSV text, as Load File reads one."""

@@ -14,6 +14,7 @@ import { columnItems as listColumnItems, fitItem, sortItems } from '#lib/app/lis
 import { onWall } from '#lib/app/wall/wall-mode.svelte.ts';
 import { COLUMNS, type Browser } from './browser.svelte.ts';
 import { compressing } from './compressing.ts';
+import { step } from './list-keys.ts';
 import {
 	askDelete, compressTo, copy, copyPath, extractAll, newFolder, paste, startRename
 } from './file-ops.ts';
@@ -161,17 +162,19 @@ export function keydown(b: Browser, e: KeyboardEvent): void {
 	else if (key === 'r') void b.load();
 	else if (key === 't') b.places = !b.places;
 	else if (key === 'n') b.sidebar = !b.sidebar;
-	else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') move_selection(b, e.key === 'ArrowDown' ? 1 : -1);
+	else if (move_selection(b, e)) handled = true;
 	else if (b.tree && active && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) step_in_tree(b, active, e.key === 'ArrowRight');
 	else handled = false;
 	if (handled) e.preventDefault();
 }
 
-function move_selection(b: Browser, by: number) {
-	const { shown, active } = b;
-	if (!shown.length) return;
-	const at = active ? shown.findIndex((x) => x.path === active.path) : -1;
-	b.reveal(shown[Math.max(0, Math.min(shown.length - 1, at < 0 ? 0 : at + by))].path);
+function move_selection(b: Browser, e: KeyboardEvent): boolean {
+	const to = step(e, b.shown.map((x) => x.path), { keys: b.space.selected, anchor: b.anchor });
+	if (!to) return false;
+	b.reveal(to.at);
+	b.space.selected = to.keys;
+	b.anchor = to.anchor;
+	return true;
 }
 
 /** Right opens a folder, then goes into it; Left closes one, then goes to the folder holding it. */

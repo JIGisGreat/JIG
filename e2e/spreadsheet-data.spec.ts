@@ -94,3 +94,50 @@ test('brings a CSV in as a new sheet, formulas as text (E156)', async ({ page })
 	await page.keyboard.press('Control+z');
 	await expect(page.getByRole('tab', { name: 'prices' })).toHaveCount(0);
 });
+
+test('an AutoFilter condition is set, by pointer and by keys, and Escape closes the panel', async ({ page }) => {
+	await openBook(page);
+	await page.getByRole('grid', { name: 'Cells' }).hover();
+	await page.keyboard.press('Control+Shift+L');
+	const button = page.getByRole('button', { name: 'Filter this column' }).nth(2);
+	await button.click();
+	const panel = page.getByRole('dialog', { name: 'Filter this column' });
+
+	// Escape: a search typed is cleared first, then the panel closes, focus back on its button.
+	await panel.getByRole('searchbox', { name: 'Find values' }).fill('2');
+	await page.keyboard.press('Escape');
+	await expect(panel).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(panel).toHaveCount(0);
+	await expect(button).toBeFocused();
+
+	await button.click();
+	await panel.getByRole('combobox', { name: 'Condition' }).click();
+	await page.getByRole('option', { name: 'Greater Than', exact: true }).click();
+	await expect(panel).toBeVisible();
+	await panel.getByRole('textbox', { name: 'Value' }).fill('10');
+	await panel.getByRole('button', { name: 'OK' }).click();
+	// Prices 0, 11, 22, 3, 14 and 25.
+	await expect.poll(() => hidden(page)).toEqual([1, 4]);
+
+	const filtered = page.getByRole('button', { name: 'Filtered: change the filter' });
+	await filtered.click();
+	await expect(panel.getByRole('textbox', { name: 'Value' })).toHaveValue('10');
+	await page.keyboard.press('Escape');
+	await expect(panel).toHaveCount(0);
+	await expect(filtered).toBeFocused();
+
+	// By keys, a condition is found and picked, and the keys leave the grid's cursor where it is.
+	const cell = await page.getByRole('textbox', { name: 'Name Box' }).inputValue();
+	await page.keyboard.press('Enter');
+	await expect(panel.getByRole('textbox', { name: 'Value' })).toHaveValue('10');
+	await panel.getByRole('combobox', { name: 'Condition' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('textbox', { name: 'Search Condition' })).toBeFocused();
+	await page.keyboard.type('greater or equal');
+	await page.keyboard.press('Enter');
+	await expect(panel).toBeVisible();
+	await expect(panel.getByRole('combobox', { name: 'Condition' })).toContainText('Greater Than or Equal');
+	await page.keyboard.press('ArrowDown');
+	await expect(page.getByRole('textbox', { name: 'Name Box' })).toHaveValue(cell);
+});

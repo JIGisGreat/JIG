@@ -149,7 +149,7 @@
     const composing = (e: KeyboardEvent) => e.key === 'Dead' || e.key === 'Process' || e.isComposing || e.keyCode === 229;
 
     function keydown(e: KeyboardEvent) {
-        if (layout.hovered !== area.id || e.defaultPrevented || in_field(e.target)) return;
+        if (layout.hovered !== area.id || e.defaultPrevented || in_field(e.target) || view.filtering) return;
         const key = e.key.toLowerCase();
         const mod = e.ctrlKey || e.metaKey;
         const shift = e.shiftKey;
@@ -199,7 +199,7 @@
 
     /** Ctrl+V: what's on the clipboard pasted, as the browser hands it over. */
     function pasted(e: ClipboardEvent) {
-        if (layout.hovered !== area.id || in_field(e.target) || !changes(space.path)) return;
+        if (layout.hovered !== area.id || in_field(e.target) || view.filtering || !changes(space.path)) return;
         const text = e.clipboardData?.getData('text/plain');
         if (!text) return;
         e.preventDefault();

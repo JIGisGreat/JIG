@@ -23,7 +23,7 @@ The browser, the Text Editor and the nodes go through the same operations (`Oper
 | **Save Text** | Text, Folder, File, If Exists, Delimiter, Padding, Separator, Encoding | Text (passed through), Path, Folder, File Name. For text, Markdown and anything plain, in UTF-8 unless Encoding says otherwise |
 | **Save JSON** | Value, Folder, File, Indent, If Exists, Delimiter, Padding | Value (passed through), Path, Folder, File Name |
 | **Copy File or Folder**, **Move File or Folder** | Path, To Folder (empty: the same folder), Name (empty: the same name), Overwrite | Path of the copy, or the new path. Move renames too. Folders are copied or moved with what's in them |
-| **Delete File or Folder** | Path, Folder Contents (needed to delete a folder that isn't empty), Permanently (off: into JIG's trash, [trash.md](trash.md); on: for good) | Path, Trash Item (its id in the trash; empty when deleted for good) |
+| **Delete File or Folder** | Path, Folder Contents (needed to delete a folder that isn't empty), More (more paths, a list, deleted with it; what can't be stops the run once the rest are), Permanently (off: into JIG's trash, [trash.md](trash.md); on: for good) | Path, Trash Item (its id in the trash; empty when deleted for good), the first's when More is given |
 | **List Trash**, **Restore from Trash**, **Delete from Trash**, **Empty Trash** | JIG's trash: none; an Item's id; an Item's id; none ([trash.md](trash.md#operations-and-nodes)) | Items and Count; the Path restored to; the Item; Count |
 | **Make Folder** | Path | Path. One that's there already is fine |
 

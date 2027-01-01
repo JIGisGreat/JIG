@@ -563,6 +563,7 @@ PARITY: tuple[Capability, ...] = (
             "POST /api/files/copy",
             "POST /api/files/move",
             "DELETE /api/files",
+            "POST /api/files/delete",
             "POST /api/files/folder",
         ),
         ("file.copy", "file.move", "file.delete", "file.make_folder"),

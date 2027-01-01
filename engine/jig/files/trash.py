@@ -33,6 +33,9 @@ KEPT_DAYS = 30
 KEPT_FOR = KEPT_DAYS * 24 * 3600
 # The most copied into the trash from another disk, in bytes.
 COPY_LIMIT = 1 << 30
+# The most entries of a folder looked at to show its size: past it, it's shown without one,
+# since a move into the trash is quick whatever's inside.
+SIZED = 100_000
 # A record whose item never arrived (an engine stopped mid-copy) is swept after this.
 STRAY_FOR = 24 * 3600
 
@@ -121,6 +124,24 @@ def _size_within(path: Path, limit: int) -> bool:
     return True
 
 
+def _folder_size(path: Path) -> int | None:
+    """What a folder's files take, in bytes; None past `SIZED` entries."""
+    total = seen = 0
+    stack: list[str] = [os.fspath(path)]
+    while stack:
+        with contextlib.suppress(OSError), os.scandir(stack.pop()) as it:
+            for e in it:
+                seen += 1
+                if seen > SIZED:
+                    return None
+                if e.is_dir(follow_symlinks=False):
+                    stack.append(e.path)
+                else:
+                    with contextlib.suppress(OSError):
+                        total += e.stat(follow_symlinks=False).st_size
+    return total
+
+
 def _now() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
@@ -171,7 +192,7 @@ def put(
         "from": os.path.abspath(path),
         "deleted": _now(),
         "kind": "folder" if folder else "link" if path.is_symlink() else "file",
-        "size": None if folder else st.st_size,
+        "size": _folder_size(path) if folder else st.st_size,
         "pointers": pointers or {},
     }
     for bin in bins:

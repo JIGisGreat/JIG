@@ -9351,6 +9351,11 @@
 			"src/lib/editors/preferences/store.svelte.ts"
 		]
 	},
+	"Couldn't delete {n} items. {name}: {error}": {
+		"used": [
+			"src/lib/editors/files/file-ops.ts"
+		]
+	},
 	"Couldn't delete “{name}”: {error}": {
 		"used": [
 			"src/lib/editors/automations/automations.svelte.ts"
@@ -11355,6 +11360,12 @@
 	"Deleting what a site uses asks first": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Deleting {n} item…": {
+		"plural": "Deleting {n} items…",
+		"used": [
+			"src/lib/editors/files/file-ops.ts"
 		]
 	},
 	"Deleting…": {
@@ -13684,8 +13695,8 @@
 			"src/lib/editors/files/DeleteDialog.svelte"
 		]
 	},
-	"Everything inside goes too: {n} item. Nothing goes to the trash, and this can't be undone.": {
-		"plural": "Everything inside goes too: {n} items. Nothing goes to the trash, and this can't be undone.",
+	"Everything inside goes too: {n} item. Nothing goes to the trash, and this can’t be undone.": {
+		"plural": "Everything inside goes too: {n} items. Nothing goes to the trash, and this can’t be undone.",
 		"used": [
 			"src/lib/editors/files/DeleteDialog.svelte"
 		]
@@ -17399,7 +17410,7 @@
 			"src/lib/editors/dashboard/PlacementWires.svelte"
 		]
 	},
-	"It doesn't go to the trash, and this can't be undone.": {
+	"It doesn’t go to the trash, and this can’t be undone.": {
 		"used": [
 			"src/lib/editors/files/DeleteDialog.svelte",
 			"src/lib/editors/files/TrashList.svelte"
@@ -21640,6 +21651,12 @@
 	"Moving the database to SurrealDB 3.3": {
 		"used": [
 			"src/lib/editors/database/DatabaseEditor.svelte"
+		]
+	},
+	"Moving {n} item to the trash…": {
+		"plural": "Moving {n} items to the trash…",
+		"used": [
+			"src/lib/editors/files/file-ops.ts"
 		]
 	},
 	"Multi Select": {
@@ -30354,7 +30371,12 @@
 	"Restored {n} item.": {
 		"plural": "Restored {n} items.",
 		"used": [
-			"src/lib/editors/files/trash.svelte.ts"
+			"src/lib/editors/files/trash-view.svelte.ts"
+		]
+	},
+	"Restored “{name}” to {folder}.": {
+		"used": [
+			"src/lib/editors/files/trash-view.svelte.ts"
 		]
 	},
 	"Restoring faces": {
@@ -33207,6 +33229,7 @@
 		"used": [
 			"src/lib/editors/containers/ContainersEditor.svelte",
 			"src/lib/editors/files/file-menus.ts",
+			"src/lib/editors/files/trash-view.svelte.ts",
 			"src/lib/editors/tasks/TasksEditor.svelte"
 		]
 	},
@@ -44515,6 +44538,11 @@
 			"engine/jig/operations/events.py"
 		]
 	},
+	"engine\u0004Deleted {done} of {count}. Couldn't delete {names}: {reason}": {
+		"used": [
+			"engine/jig/nodes/files/manage.py"
+		]
+	},
 	"engine\u0004Delimiter is {delimiter}: it must be one character": {
 		"used": [
 			"engine/jig/table_rows.py"
@@ -45980,6 +46008,11 @@
 	"engine\u0004Mon": {
 		"used": [
 			"engine/jig/automations/words.py"
+		]
+	},
+	"engine\u0004More is a list of paths": {
+		"used": [
+			"engine/jig/nodes/files/manage.py"
 		]
 	},
 	"engine\u0004More is a list of paths, not {value}": {
@@ -55770,7 +55803,8 @@
 	"folder\u0004Home": {
 		"used": [
 			"src/lib/editors/files/PathField.svelte",
-			"src/lib/editors/files/PlacesPanel.svelte"
+			"src/lib/editors/files/PlacesPanel.svelte",
+			"src/lib/editors/files/trash-view.svelte.ts"
 		]
 	},
 	"font": {
@@ -66299,7 +66333,7 @@
 			"node:dashboards.delete"
 		]
 	},
-	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit. It goes to JIG's trash, kept 30 days and restored with Restore from Trash, unless\nPermanently is on; workflows made before JIG had a trash delete into it too. Outputs the\npath deleted, and its Trash Item's id.": {
+	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit, and any more given. It goes to JIG's trash, kept 30 days and restored with Restore from\nTrash, unless Permanently is on; workflows made before JIG had a trash delete into it too.\nOutputs the path deleted, and its Trash Item's id.": {
 		"used": [
 			"node:file.delete"
 		]
@@ -76957,7 +76991,8 @@
 	"node\u0004More": {
 		"used": [
 			"node:database.get_related",
-			"node:file.compress"
+			"node:file.compress",
+			"node:file.delete"
 		]
 	},
 	"node\u0004More FFmpeg output options, as on its command line (-r 30, -b:a 320k), after Save Media's own so they win: encoding and stream options only, never inputs, filters or files (give Media a list to join, and use Filter). Empty for none": {
@@ -76969,6 +77004,11 @@
 		"used": [
 			"node:system.run_command",
 			"node:system.run_in_container"
+		]
+	},
+	"node\u0004More files or folders to delete with it, a list of paths; [] for none. One that can't be deleted stops the run once the others are": {
+		"used": [
+			"node:file.delete"
 		]
 	},
 	"node\u0004More files or folders to put in the same archive beside it, a list of paths; [] for none. Two can't share a name": {
@@ -97755,7 +97795,7 @@
 			"src/lib/app/ImportUpdate.svelte"
 		]
 	},
-	"{why}. This can't be undone.": {
+	"{why}. This can’t be undone.": {
 		"used": [
 			"src/lib/editors/files/DeleteDialog.svelte"
 		]

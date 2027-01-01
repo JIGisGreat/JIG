@@ -3,7 +3,7 @@
    through its operation's endpoint (`/api/spreadsheets/sort`, `filter`, `import`) and each an undo
    step, as `sheet-edits.ts` makes the editor's other changes. */
 
-import { engineCall, report } from '#lib/app/engine.svelte.ts';
+import { engineCallOrThrow, report } from '#lib/app/engine.svelte.ts';
 import { rpt, t } from '#lib/i18n/i18n.svelte.ts';
 import { baseName } from '../files/files.svelte.ts';
 import { cellName, columnName } from './cells.ts';
@@ -52,7 +52,7 @@ export function sortRows(view: SheetView, keys: SortKey[], header: boolean, area
 	if (!area || !keys.length) return Promise.resolve();
 	const by = keys.map((k) => ({ column: columnName(k.column), descending: k.descending }));
 	const body = { path, sheet: view.meta?.sheet ?? sheet, range: rangeOf(area), by, header };
-	return busy(view, change(view, t('Sort'), () => engineCall('POST', '/api/spreadsheets/sort', body)));
+	return busy(view, change(view, t('Sort'), () => engineCallOrThrow('POST', '/api/spreadsheets/sort', body)));
 }
 
 /** Sort Ascending or Descending: by the selected cell's column, the header guessed. The
@@ -76,7 +76,7 @@ export function toggleFilter(view: SheetView): Promise<void> {
 	const name = view.meta?.sheet ?? sheet;
 	if (view.meta?.filter) {
 		const body = { path, sheet: name, remove: true };
-		return busy(view, change(view, t('Remove AutoFilter'), () => engineCall('POST', '/api/spreadsheets/filter', body)));
+		return busy(view, change(view, t('Remove AutoFilter'), () => engineCallOrThrow('POST', '/api/spreadsheets/filter', body)));
 	}
 	const area = dataArea(view);
 	if (!area) {
@@ -84,7 +84,7 @@ export function toggleFilter(view: SheetView): Promise<void> {
 		return Promise.resolve();
 	}
 	const body = { path, sheet: name, range: rangeOf(area), filters: {} };
-	return busy(view, change(view, t('AutoFilter'), () => engineCall('POST', '/api/spreadsheets/filter', body)));
+	return busy(view, change(view, t('AutoFilter'), () => engineCallOrThrow('POST', '/api/spreadsheets/filter', body)));
 }
 
 /** A column's filter set (null clears it), the others kept: an undo step. */
@@ -107,7 +107,7 @@ function setFilters(view: SheetView, filters: Record<string, ColumnFilter>, name
 	const { path, sheet } = view.space;
 	if (!f) return Promise.resolve();
 	const body = { path, sheet: view.meta?.sheet ?? sheet, range: rangeOf(f), filters };
-	return busy(view, change(view, name, () => engineCall('POST', '/api/spreadsheets/filter', body)));
+	return busy(view, change(view, name, () => engineCallOrThrow('POST', '/api/spreadsheets/filter', body)));
 }
 
 // ── A CSV brought in ─────────────────────────────────────────────────────────
@@ -122,8 +122,10 @@ export function importCsv(view: SheetView, csv: string, sheetName: string, delim
 		view.space.sheet = name;
 		view.space.cell = [0, 0];
 	};
-	const send = () => engineCall('POST', '/api/spreadsheets/import', body);
-	return busy(view, change(view, t('Insert Sheet from CSV'), send, shown(sheetName), shown(was)));
+	const send = () => engineCallOrThrow('POST', '/api/spreadsheets/import', body);
+	// Back on the sheet shown before as it's undone, before the file loses the new one, or the
+	// change would be read for a sheet that's gone.
+	return busy(view, change(view, t('Insert Sheet from CSV'), send, shown(sheetName), undefined, false, shown(was)));
 }
 
 /** A name for a sheet from a CSV's file name that the workbook hasn't, as Calc names one. */

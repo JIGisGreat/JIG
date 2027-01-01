@@ -3,7 +3,8 @@ filtering): a header row's columns each with the values it shows, or one or two 
 LibreOffice Calc's and Excel's AutoFilters have them, kept in the file's `autoFilter` so either
 program opens it filtered. The rows that don't pass are hidden, as both programs hide them, and
 nothing in a cell changes. A value is matched by the text its cell shows, without regard to case;
-a condition is Filter Rows' test (`table_rows.keep`), numbers compared as numbers."""
+a condition is Filter Rows' test (`table_rows.keep`), numbers compared as numbers, and a
+condition of less or greater than a number passed by numbers only."""
 
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ from lxml import etree  # pyright: ignore[reportAttributeAccessIssue] (compiled,
 
 from .formula_references import column, letters
 from .spreadsheets import SpreadsheetError
-from .table_rows import FILTERS, keep
+from .table_rows import FILTERS, ORDERED, keep, number
 
 OPERATIONS = {k for k, _ in FILTERS}
 # Filter Rows' tests as XLSX's custom filters' operators; the rest are wildcards on equal.
@@ -76,6 +77,9 @@ def criterion(given: Any) -> Criterion | None:
         if not isinstance(given, list):
             raise SpreadsheetError("A column's values are a list")
         return {"values": [None if v in (None, "") else str(v) for v in given]}
+    if isinstance(given, dict) and "conditions" in given:
+        # As a filter is read back (`plain`), and as the editor's panel sends one.
+        given = {"any" if given.get("any") else "all": given["conditions"]}
     if isinstance(given, dict) and ("any" in given or "all" in given):
         conditions = given.get("any", given.get("all"))
         if not isinstance(conditions, list):
@@ -115,8 +119,17 @@ def passes(found: Criterion, text: str, value: Any) -> bool:
             return None in found["values"]
         wanted = found.setdefault("_folded", {v.casefold() for v in found["values"] if v})
         return text.casefold() in wanted
-    tests = (keep(value, c["operation"], c["value"], True) for c in found["conditions"])
+    tests = (_test(value, c["operation"], c["value"]) for c in found["conditions"])
     return any(tests) if found.get("any") else all(tests)
+
+
+def _test(value: Any, operation: str, wanted: str) -> bool:
+    """Filter Rows' test, but a number condition (greater than 50) is only a number's to pass,
+    as Calc's and Excel's are: text such as n/a, TRUE or FALSE never is."""
+    numeric = isinstance(value, int | float) and not isinstance(value, bool)
+    if operation in ORDERED and not numeric and number(wanted.strip()) is not None:
+        return False
+    return keep(value, operation, wanted, True)
 
 
 def plain(found: Criterion) -> Criterion:
