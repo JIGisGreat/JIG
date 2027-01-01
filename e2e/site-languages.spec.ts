@@ -7,7 +7,7 @@
 import type { Page } from '@playwright/test';
 import { expect, openLayout, test } from './fixtures.ts';
 
-type Site = { id: string; languages: string[]; drafts: { layout: string; address: string; title: string }[] };
+type Site = { id: string; languages: string[]; translations: Record<string, { language: string; of: string }>; drafts: { layout: string; address: string; title: string }[] };
 
 async function openSites(page: Page) {
 	await openLayout(page);
@@ -42,11 +42,33 @@ test('Other Languages in Settings, and a Page’s translation made from its righ
 	await expect(row('About (fr)')).toContainText('/fr/about/');
 	expect((await got()).drafts.map((d) => d.address).sort()).toEqual(['/about/', '/fr/about/']);
 
-	// Undone, the copy is gone.
+	// Undone, the copy is gone; redone, it's the same Page again, and its language set.
+	const made_as = (await got()).drafts.find((d) => d.title === 'About (fr)')!.layout;
 	await area.hover();
 	await page.keyboard.press('Control+z');
 	await expect(row('About (fr)')).toHaveCount(0);
 	expect((await got()).drafts.map((d) => d.title)).toEqual(['About']);
+	await page.keyboard.press('Control+Shift+z');
+	await expect(row('About (fr)')).toContainText('/fr/about/');
+	expect((await got()).drafts.find((d) => d.title === 'About (fr)')!.layout).toBe(made_as);
+
+	// The sidebar shows its language and original, and lists its other version.
+	await row('About (fr)').click();
+	await area.hover();
+	if (!(await page.getByRole('combobox', { name: /^Translation Of/ }).isVisible())) await page.keyboard.press('n');
+	await expect(page.getByRole('combobox', { name: /^Language/ })).toContainText('Français');
+	await expect(page.getByRole('combobox', { name: /^Translation Of/ })).toContainText('About');
+	await expect(page.getByRole('group', { name: 'Other Versions' })).toContainText('About (en-CA)');
+
+	// No longer a translation: Set Translation, and undone.
+	const of = async () => Object.values((await got()).translations)[0]?.of;
+	await page.getByRole('combobox', { name: /^Translation Of/ }).click();
+	await page.getByRole('option', { name: 'None', exact: true }).click();
+	await expect.poll(of).toBe('');
+	await area.hover();
+	await page.keyboard.press('Control+z');
+	await expect.poll(of).toMatch(/^page:/);
+	await expect.poll(async () => (await got()).drafts.map((d) => d.address).sort()).toEqual(['/about/', '/fr/about/']);
 });
 
 const s = (value: unknown) => ({ kind: 'static', value });

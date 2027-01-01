@@ -9,6 +9,8 @@ import { matches } from '#lib/utils/search.ts';
     `behind` from Get Site). Its `values` only from Get Site: List Sites leaves them out. */
 export interface PublishedPage {
 	address: string;
+	/** The language it's in, by its tag: the site's Language for the main one. */
+	language?: string;
 	layout: string;
 	title: string;
 	values?: Record<string, unknown>;
@@ -60,6 +62,8 @@ export interface TagTemplate {
 export interface DraftPage {
 	layout: string;
 	address: string;
+	/** As a published page's. */
+	language?: string;
 	title: string;
 }
 
@@ -111,6 +115,8 @@ export interface SiteInfo {
 	/** Each Page's Order, by layout key; a Page with none is 0 (docs/library/sites/a-site.md#order). */
 	order?: Record<string, number>;
 	redirects: Record<string, string>;
+	/** The language each redirect's address is in, as a page's. */
+	redirect_languages?: Record<string, string>;
 	url: string;
 	folder: string;
 	/** The other sites with the same address, which only one of is read at
@@ -197,14 +203,24 @@ export interface SiteRow {
 	language: string;
 }
 
-/** The language a page at `address` of the site is in: the other language whose prefix it's
-    under, else the main one (`sites/translations.py`'s `language_at`); a Page's or post's
-    `target` says its own before it's published. */
-export function languageOf(site: SiteInfo, address: string, target = ''): string {
-	const kept = target ? site.translations?.[target]?.language : undefined;
-	if (kept) return kept;
-	const low = address.toLowerCase();
-	return (site.languages ?? []).find((tag) => low.startsWith(`/${tag.toLowerCase()}/`)) ?? site.language ?? '';
+/** What a row is a translation of or in, as the site keeps it: `page:<key>` or `post:<id>`; ''
+    for a tag page, an index page or a redirect, which have no translations. */
+export const targetOf = (r: SiteRow): string => (r.kind === 'post' ? `post:${r.key}` : r.kind === 'page' ? `page:${r.layout}` : '');
+
+/** The language a post or a Page's draft says it's in before it's published: the one the site
+    keeps for it, else its main one. */
+const kept = (site: SiteInfo, target: string): string => site.translations?.[target]?.language || site.language || '';
+
+/** A row's group (docs/library/sites/languages.md#translations): the original it's a translation
+    of, as the site keeps it ('' for none), and the group's other members there are rows of, the
+    original first. */
+export function translationsOf(site: SiteInfo, rows: SiteRow[], row: SiteRow): { of: string; others: SiteRow[] } {
+	const target = targetOf(row);
+	const of = site.translations?.[target]?.of ?? '';
+	const first = of || target;
+	const group = [first, ...Object.entries(site.translations ?? {}).filter(([, v]) => v.of === first).map(([t]) => t)];
+	const others = group.filter((t) => t !== target).map((t) => rows.find((r) => targetOf(r) === t)).filter((r): r is SiteRow => !!r);
+	return { of, others };
 }
 
 /** A row's date as the list shows it: the day in the viewer's time zone (`zone` for a test), in
@@ -229,7 +245,7 @@ export function siteRows(site: SiteInfo, posts: PostInfo[]): SiteRow[] {
 		out.push({
 			key: post.id, kind: 'post', title: post.title, address: page?.address ?? post.address, status: shown,
 			layout: page?.layout ?? post.template, template: '', date: post.date, changed: post.changed, behind: post.behind, to: '',
-			type: post.type ?? POSTS, page, post, language: languageOf(site, page?.address ?? post.address, `post:${post.id}`)
+			type: post.type ?? POSTS, page, post, language: page?.language ?? kept(site, `post:${post.id}`)
 		});
 	}
 	for (const page of site.pages) {
@@ -237,18 +253,18 @@ export function siteRows(site: SiteInfo, posts: PostInfo[]): SiteRow[] {
 		out.push({
 			key: page.address, kind: page.tag ? 'tag' : page.index ? 'index' : 'page', title: page.title, address: page.address,
 			status: page.unlisted ? 'unlisted' : 'published', layout: page.layout, template: page.template ?? '', date: page.published,
-			changed: false, behind: page.behind, to: '', type: page.index || (page.tag ? POSTS : ''), page, language: languageOf(site, page.address)
+			changed: false, behind: page.behind, to: '', type: page.index || (page.tag ? POSTS : ''), page, language: page.language ?? site.language ?? ''
 		});
 	}
 	for (const d of site.drafts ?? []) {
 		out.push({
 			key: d.layout, kind: 'page', title: d.title, address: d.address, status: 'draft', layout: d.layout, template: '',
-			date: '', changed: false, behind: false, to: '', type: '', draft: d, language: languageOf(site, d.address, `page:${d.layout}`)
+			date: '', changed: false, behind: false, to: '', type: '', draft: d, language: d.language ?? kept(site, `page:${d.layout}`)
 		});
 	}
 	for (const [at, to] of Object.entries(site.redirects)) {
 		const nowhere = !site.pages.some((p) => p.address === to);
-		out.push({ key: at, kind: 'redirect', title: '', address: at, status: 'redirect', layout: '', template: '', date: '', changed: false, behind: false, to, type: '', nowhere, language: languageOf(site, at) });
+		out.push({ key: at, kind: 'redirect', title: '', address: at, status: 'redirect', layout: '', template: '', date: '', changed: false, behind: false, to, type: '', nowhere, language: site.redirect_languages?.[at] ?? site.language ?? '' });
 	}
 	return out;
 }

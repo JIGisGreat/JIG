@@ -6,6 +6,7 @@ main one's, which the operations keep true as they publish and move (`SiteLangua
 
 from __future__ import annotations
 
+from . import links
 from .language import prefix
 from .store import Published, Site
 
@@ -48,13 +49,20 @@ def group(s: Site, target: str) -> list[str]:
 
 def versions(s: Site) -> dict[tuple[str, str], str]:
     """Each group's member in each language, by its original and the language ('' the main one);
-    an original with no entry is in the main language."""
+    an original with no entry is in the main language. Of two in one language (one deleted, its
+    entry kept), one published in it is chosen, else a draft Page, else the first."""
+    published = {(links.target_of(p), language_at(s, p.address)) for p in s.pages}
+    drafts = {f"page:{d.layout}" for d in s.drafts}
+    members = [(tr.of, tr.language, t) for t, tr in s.translations.items() if tr.of]
+    members += [(t, tr.language, t) for t, tr in s.translations.items() if not tr.of]
+    # Each original with no entry, named by its translations: the main language's.
+    members += [(of, "", of) for of, _, _ in members if of not in s.translations]
     out: dict[tuple[str, str], str] = {}
-    for t, tr in s.translations.items():
-        if tr.of:
-            out.setdefault((tr.of, tr.language), t)
-    for t, tr in s.translations.items():
-        out.setdefault((t, tr.language), t)
+    ranks: dict[tuple[str, str], int] = {}
+    for first, language, t in members:
+        rank = 0 if (t, language) in published else 1 if t in drafts else 2
+        if rank < ranks.get((first, language), 3):
+            out[(first, language)], ranks[(first, language)] = t, rank
     return out
 
 
@@ -64,8 +72,6 @@ def version_in(s: Site, target: str, language: str, known: dict | None = None) -
     if language_in(s, target) == language:
         return target
     first = original(s, target)
-    if language_in(s, first) == language and first != target:
-        return first
     return (versions(s) if known is None else known).get((first, language), "")
 
 
@@ -103,6 +109,8 @@ def placed(s: Site, language: str, address: str) -> tuple[str, str]:
 
 
 def unprefixed(s: Site, address: str) -> str:
-    """An address with its language's prefix taken off: `/fr/about/` is `/about/`."""
-    there = language_at(s, address)
-    return "/" + address[len(prefix(there)) :] if there else address
+    """An address with every language's prefix taken off its front: `/fr/about/` is `/about/`,
+    and a French page's `/fr/de/x/` is `/x/`."""
+    while there := language_at(s, address):
+        address = "/" + address[len(prefix(there)) :]
+    return address

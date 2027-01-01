@@ -70,17 +70,17 @@ class SiteMoveOps(OperationsBase):
                 raise NotFound(
                     "No page is published at {address} in “{site}”", address=at, site=s.name
                 )
-            # Kept under its language's prefix (docs/library/sites/languages.md#addresses).
-            to = self._placed_in(s, links.target_of(p), to)
-            if at == to:
-                return {**self.site_info(s), "redirects_left": []}
-            if p.tag:
+            if at != to and p.tag:
                 raise Invalid("A tag page's address is its tag's: it can't be moved")
-            if p.index:
+            if at != to and p.index:
                 raise Invalid(
                     "An index page is at its post type's Index Address: change that in the "
                     "site's Settings (Update Site's post_types or index_address)"
                 )
+            # Kept under its language's prefix (docs/library/sites/languages.md#addresses).
+            to = self._placed_in(s, links.target_of(p), to)
+            if at == to:
+                return {**self.site_info(s), "redirects_left": []}
             # The Pages under it whose addresses are under its move with it
             # (docs/library/sites/a-site.md#subpages).
             moves, drafts = (

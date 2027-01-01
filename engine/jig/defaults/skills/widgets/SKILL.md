@@ -326,7 +326,7 @@ Each component's type, its name in the Layout Editor and what it is; a container
 - `pagination`, Pagination: Page numbers with Previous and Next; it holds the page shown. Its value: int. Events: `change`.
   `pages` int = 10; `value` int = 1; `round` bool = false.
 - `languageswitch`, Language Switcher: Links to a published page’s versions in the site’s other languages, each named in its own language; a language the page has no version in is left out.
-  `label` string = "Languages": Read out, naming the links; `show` enum ("names" | "tags") = "names": Each language’s own name, Français, or its tag, FR; `current` bool = true: Show the page’s own language too, marked, not linked.
+  `label` string: Read out, naming the links; empty, Languages in the page’s language; `show` enum ("names" | "tags") = "names": Each language’s own name, Français, or its tag, FR; `current` bool = true: Show the page’s own language too, marked, not linked.
 
 ### Every component’s Layout
 

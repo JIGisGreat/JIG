@@ -167,7 +167,7 @@ export async function publishPage(s: SiteInfo, layout: string, address: string, 
 /** Where a Page is: the site it belongs to, by key ('' for none), and its draft address there. */
 type PageSite = { layout: string; site: string; address: string };
 
-const pageSite = (layout: string, site: string, address: string, quiet = false) =>
+export const pageSite = (layout: string, site: string, address: string, quiet = false) =>
 	siteCall<PageSite>('POST', '/api/sites/page-site', { layout, site, address }, quiet);
 
 /** A new Page in a site, a draft there at its name's address until it's published; undoing
@@ -188,34 +188,6 @@ export async function newPage(s: SiteInfo, name = newName('Page'), parent = ''):
 			await siteCall('POST', '/api/layouts', { id, type: 'page', name }, true);
 			await pageSite(made.layout, s.key, made.address, true);
 			if (parent) await siteCall('POST', at(s.id, '/pages/parent'), { layout: made.layout, parent, address: made.address }, true);
-			await refresh(s.id);
-		}
-	});
-	return made;
-}
-
-/** What New Translation made: what it is, its Page's key or its post's id, and its address. */
-export interface Translated { target: string; layout?: string; post?: string; language: string; of: string; address: string }
-
-/** A Page's or a post's translation in another of the site's languages, a copy to translate, a
-    draft (docs/library/sites/languages.md#translations); undoing takes it out of the site and
-    deletes it, redoing makes it again. */
-export async function newTranslation(s: SiteInfo, of: string, language: string): Promise<Translated | null> {
-	const make = (quiet = false) => siteCall<Translated>('POST', at(s.id, '/translations/new'), { of, language }, quiet);
-	let made = await make();
-	if (!made) return null;
-	await refresh(s.id);
-	history.push({
-		name: t('New Translation'),
-		undo: async () => {
-			if (made?.layout) {
-				await pageSite(made.layout, '', '', true);
-				await siteCall('DELETE', `/api/layouts/${encodeURIComponent(made.layout.replace(/^layout:/, ''))}`, undefined, true);
-			} else if (made?.post) await siteCall('DELETE', recordUrl(made.post), undefined, true);
-			await refresh(s.id);
-		},
-		redo: async () => {
-			made = await make(true);
 			await refresh(s.id);
 		}
 	});

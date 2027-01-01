@@ -13,12 +13,13 @@ import { typing } from '#lib/app/undo.svelte.ts';
 import { overlayOpen } from '#lib/utils/overlay_open.ts';
 import { showLayout } from '../layout/layouts.svelte.ts';
 import { parentChoices } from './page-tree.ts';
-import { POSTS, type SiteRow, type SiteView } from './site-rows.ts';
+import { POSTS, targetOf, translationsOf, type SiteRow, type SiteView } from './site-rows.ts';
 import { renamable, startRename } from './site-row-edits.ts';
 import type { TagRow } from './site-tags.ts';
 import type { TemplateRow } from './site-templates.ts';
 import { deleteTag } from './site-posts.svelte.ts';
-import { newTranslation, setPageParent, updateSite, type SiteInfo } from './sites.svelte.ts';
+import { setPageParent, updateSite, type SiteInfo } from './sites.svelte.ts';
+import { newTranslation } from './translations.svelte.ts';
 import { simpleSiteAbout } from './site-words.ts';
 import type { SitesView } from './sites-view.svelte.ts';
 
@@ -97,7 +98,7 @@ export function rowItems(sv: SitesView, rows: SiteRow[]): MenuButtonItem[] {
 		{ id: 'new-subpage', label: t('New Subpage'), icon: 'lucide:file-plus-2', disabled: !a_page, description: tip('A Page under this one, its address under this one’s'), onclick: () => a_page && void sv.newPage(a_page) },
 		{ id: 'new-post', label: newPostLabel(sv), icon: 'lucide:file-pen-line', disabled: !sv.site, onclick: () => void sv.newPost() },
 		{ id: 'publish-page', label: t('Publish a Page…'), icon: 'lucide:send', disabled: !sv.site, onclick: () => (sv.adding = true) },
-		translationItem(sv.site, one),
+		translationItem(sv, one),
 		{
 			id: 'open', label: one?.kind === 'post' ? t('Write') : t('Open in Layout Editor'), icon: one?.kind === 'post' ? 'lucide:pencil' : 'lucide:layout-template',
 			separator: true, disabled: !one || one.kind === 'redirect', onclick: () => one && sv.open(one)
@@ -125,23 +126,22 @@ export function rowItems(sv: SitesView, rows: SiteRow[]): MenuButtonItem[] {
 	];
 }
 
-/** What a row is a translation of or in, as the site keeps it: `page:<key>` or `post:<id>`. */
-const targetOf = (r: SiteRow): string => (r.kind === 'post' ? `post:${r.key}` : `page:${r.layout}`);
-
 /** New Translation: the row's Page or post copied into another of the site's languages, a draft
     to translate (docs/library/sites/languages.md#translations); offered once the site has more
-    than one. */
-function translationItem(s: SiteInfo | undefined, r: SiteRow | undefined): MenuButtonItem {
+    than one, the languages the row's group has already disabled. */
+function translationItem(sv: SitesView, r: SiteRow | undefined): MenuButtonItem {
+	const s = sv.site;
 	const others = s?.languages ?? [];
 	const can = !!s && !!r && (r.kind === 'post' || (r.kind === 'page' && !r.page?.elsewhere)) && others.length > 0;
 	const mine = s && r ? (s.translations?.[targetOf(r)]?.language ?? '') : '';
+	const taken = new Set(s && r && can ? translationsOf(s, sv.all, r).others.map((x) => x.language) : []);
 	const tags = s?.language ? ['', ...others] : others;
 	return {
 		id: 'translate', label: t('New Translation'), icon: 'lucide:languages', disabled: !can,
 		description: others.length ? tip('A copy in another of the site’s languages, a draft to translate') : tip('The site’s other languages are set in its Settings'),
 		children: can && s && r ? tags.filter((tag) => tag !== mine).map((tag): MenuButtonItem => {
 			const named = tag || s.language || '';
-			return { id: `translate-${tag || 'main'}`, label: nativeName(named), description: named, onclick: () => void newTranslation(s, targetOf(r), named) };
+			return { id: `translate-${tag || 'main'}`, label: nativeName(named), description: named, disabled: taken.has(named), onclick: () => void newTranslation(s, targetOf(r), named) };
 		}) : []
 	};
 }

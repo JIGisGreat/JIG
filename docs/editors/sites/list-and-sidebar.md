@@ -72,7 +72,8 @@ Pages and Posts are each a list (`site-rows.ts`): a row for each page, post, ind
 **In a site of more than one language** ([library/sites](../../library/sites/languages.md)), each row shows its language's tag as a badge beside its title (`FR`), its name in its own language in the tooltip: a page's is where it's published, a draft's or a post's not yet published the language it's in.
 
 - **The header's filter** has **Language**: Every Language at first, or one of the site's, which narrows Pages and Posts to its rows. Pages' tree stays whole, as a Page's parent is in its own language. The filter is kept in the area.
-- A site in one language has neither.
+- **The Page tab** of a Page or a post has **Language**, one of the site's, and **Translation Of**, the original it's a translation of, or None. Each is a Set Translation and an undo step. A published one's Language is greyed, as it's where it's published; Translation Of is greyed for one with translations of its own. **Other Versions** lists the rest of its group, each chosen by a click.
+- A site in one language has none of these.
 
 ## The sidebar
 

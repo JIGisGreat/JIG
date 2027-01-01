@@ -48,8 +48,8 @@ class NewTranslation(Node):
 class SetTranslation(Node):
     """Set a Page's or a post's language in its site, and the original it's a translation of, to
     link pages made apart as one; with no Original, it's a page of its own. A draft Page moves
-    under its language's prefix; one published is unpublished first, as its language is where
-    it's published. Outputs what it is and its address."""
+    under its language's prefix. Changing a published one's language is refused: unpublish it
+    first, as its language is where it's published. Outputs what it is and its address."""
 
     site = Input(str, suggest="sites", description=SITE)
     item = Input(str, id="target", name="Page or Post", description=ITEM)

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { counted, narrowed, rowDate, sameAddress, siteAddress, siteRows, siteTypes, sortRows, type PostInfo, type PublishedPage, type SiteInfo } from './site-rows.ts';
+import { counted, narrowed, rowDate, sameAddress, siteAddress, siteRows, siteTypes, sortRows, type PostInfo, type PublishedPage, type SiteInfo, translationsOf } from './site-rows.ts';
 
 const page = (address: string, more: Partial<PublishedPage> = {}): PublishedPage => ({
 	address, layout: 'layout:p', title: address, values: {}, published: '2026-01-01T00:00:00Z', still: [], post: '', description: '',
@@ -109,10 +109,10 @@ test('Order sorts Pages by their Order then title, and posts the latest first', 
 
 test('in a site of more than one language, each row is in one, and the lists narrow to one', () => {
 	const s: SiteInfo = {
-		...site([page('/'), page('/fr/'), page('/fr/tags/chats/', { tag: 'Chats' })]),
+		...site([page('/'), page('/fr/', { language: 'fr' }), page('/fr/tags/chats/', { tag: 'Chats', language: 'fr' })]),
 		language: 'en-CA', languages: ['fr'],
 		translations: { 'post:posts:b': { language: 'fr', of: 'post:posts:a' }, 'page:layout:d': { language: 'fr', of: '' } },
-		drafts: [{ layout: 'layout:d', address: '/fr/about/', title: 'About (fr)' }]
+		drafts: [{ layout: 'layout:d', address: '/fr/about/', title: 'About (fr)', language: 'fr' }]
 	};
 	const rows = siteRows(s, [post('posts:a'), post('posts:b')]);
 	assert.deepEqual(rows.map((r) => [r.key, r.language]), [
@@ -121,4 +121,7 @@ test('in a site of more than one language, each row is in one, and the lists nar
 	assert.deepEqual(narrowed(rows, '', 'pages', 'posts', 'fr').map((r) => r.key), ['/fr/', 'layout:d']);
 	assert.deepEqual(narrowed(rows, '', 'posts', 'posts', 'en-CA').map((r) => r.key), ['posts:a']);
 	assert.equal(narrowed(rows, '', 'pages').length, 3);
+	const of = translationsOf(s, rows, rows.find((r) => r.key === 'posts:b')!);
+	assert.deepEqual([of.of, of.others.map((r) => r.key)], ['post:posts:a', ['posts:a']]);
+	assert.deepEqual(translationsOf(s, rows, rows[0]).others.map((r) => r.key), ['posts:b']);
 });

@@ -24,6 +24,7 @@
     import ListPageFields from './ListPageFields.svelte';
     import PageFields from './PageFields.svelte';
     import PostParameters from './PostParameters.svelte';
+    import TranslationFields from './TranslationFields.svelte';
     import WhenField from './WhenField.svelte';
 
     interface Props {
@@ -89,6 +90,11 @@
                 <TextField compact label={t('Address')} value={row.address} disabled={row.kind === 'tag' || row.kind === 'index'} placeholder={t('Its post type’s address when published')}
                     helper={out ? tip('Moving it leaves a redirect at the old address') : undefined}
                     onchange={(e) => void sv.move(row, text(e))} onkeydown={stop} />
+            {/key}
+        {/if}
+        {#if sv.languages.length && (row.kind === 'post' || (row.kind === 'page' && !row.page?.elsewhere))}
+            {#key row.key}
+                <TranslationFields {sv} {site} {row} />
             {/key}
         {/if}
         {#if !row.draft}

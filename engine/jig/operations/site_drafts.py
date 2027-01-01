@@ -7,6 +7,7 @@ in; the others keep it published, drawn again with them, but publish it no more.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable, Coroutine
 from typing import Any
 
 from .. import sites
@@ -229,10 +230,25 @@ class SiteDraftOps(OperationsBase):
         it, in a worker thread)."""
         if was == now:
             return
+        self._on_loop(lambda: self._draft_follows(key, was, now, cause))
+
+    def _layout_deleted(self, key: str, cause: Cause | None) -> None:
+        """A layout deleted: gone from projects, and a Page's translation entries dropped, on the
+        event loop as a rename is followed, unless it's there again by then (undone)."""
+        self._forget(key, cause=cause)
+
+        async def dropped() -> None:
+            if self.layouts.get(key) is None:
+                await self._translations_gone(f"page:{key}".__eq__, cause)
+
+        self._on_loop(dropped)
+
+    def _on_loop(self, task_of: Callable[[], Coroutine[Any, Any, None]]) -> None:
+        """A change that follows a layout's, made as a task on the event loop."""
         tasks: set[asyncio.Task] = self.__dict__.setdefault("_renaming", set())
 
         def start(loop: asyncio.AbstractEventLoop) -> None:
-            task = loop.create_task(self._draft_follows(key, was, now, cause))
+            task = loop.create_task(task_of())
             tasks.add(task)
             task.add_done_callback(tasks.discard)
 
@@ -244,7 +260,7 @@ class SiteDraftOps(OperationsBase):
                 loop.call_soon_threadsafe(start, loop)
 
     async def renames_settled(self) -> None:
-        """Wait for drafts' addresses to follow their Pages' names (the tests')."""
+        """Wait for what follows layouts' changes (`_on_loop`, the tests')."""
         while tasks := [t for t in self.__dict__.get("_renaming", set()) if not t.done()]:
             await asyncio.gather(*tasks, return_exceptions=True)
 

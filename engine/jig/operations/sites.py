@@ -158,6 +158,7 @@ class SiteOps(OperationsBase):
             mine = mine_of.get(page.layout, s.id) if not own else s.id
             p["elsewhere"] = "" if mine == s.id else f"{sites.SITE_PREFIX}{mine}"
         out["drafts"] = self._drafts_info(s)
+        self._languages_said(s, out)
         # Each Page's parent among the Pages there are (docs/library/sites/a-site.md#subpages).
         out["parents"] = self._site_parents(s)
         shared = sharing_address(self.sites.list()) if sharing is None else sharing
@@ -284,7 +285,9 @@ class SiteOps(OperationsBase):
         except ValidationError as e:
             raise Invalid(_first_error(e)) from e
         self._indexes_apart(made)
-        return self._languages_fit(data, made) if {"language", "languages"} & set(changes) else made
+        # Its addresses too, which a language's prefix can't hold.
+        fits = {"language", "languages", "post_address", "index_address", "post_types"}
+        return self._languages_fit(data, made) if fits & set(changes) else made
 
     def _site_saved(
         self, s: sites.Site, message: str, cause: Cause | None, action: str, later: bool = False

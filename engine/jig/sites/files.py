@@ -299,10 +299,11 @@ def write_own(folder: Path, name: str, text: str | None) -> None:
 
 
 def sweep(folder: Path, used: set[str]) -> None:
-    """Every file in `assets/` no page uses removed."""
+    """Every file in `assets/` no page uses removed, but for another write's file on its way in
+    (a `.jig-tmp`, which its rename makes one of them)."""
     kept = folder / ASSETS
     if not kept.is_dir():
         return
     for f in kept.iterdir():
-        if f.is_file() and f.name not in used:
+        if f.is_file() and f.name not in used and not f.name.endswith(".jig-tmp"):
             f.unlink()

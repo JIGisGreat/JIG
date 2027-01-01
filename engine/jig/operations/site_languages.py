@@ -1,132 +1,23 @@
-"""A site in more than one language (docs/library/sites/languages.md): its other languages set by
-Update Site, each under a prefix of its tag; a Page's or a post's translation made as a copy of it
-in another language (New Translation), or a Page's or post's language and original set (Set
-Translation); and every address a page is given kept under its language's prefix."""
+"""A site's Pages' and posts' translations (docs/library/sites/languages.md#translations): one
+made as a copy in another language (New Translation), or a Page's or post's language and original
+set (Set Translation), and their entries dropped when what they name is deleted. The site's
+languages are `site_language_settings.py`'s."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from .. import database, sites
-from ..messages import Wrong
 from ..sites import links, translations, tree
-from ..sites.language import LANGUAGES_MOST, Translation, prefix
-from .base import Cause, Invalid, OperationsBase
+from ..sites.language import Translation
+from .base import Cause, Invalid
+from .site_language_settings import PAGE, SiteLanguageSettingsOps
 
-PAGE, POST = "page:", "post:"
-# A language's own files beside its pages, under its prefix: its feeds and search index
-# (docs/library/sites/languages.md#published-in-each-language).
-LANGUAGE_FILES = ("feed.xml", "feeds", "search.json")
+POST = "post:"
 
 
-def _tags(value: Any) -> list[str]:
-    """Languages as Update Site is given them: a list, or text separated by commas or spaces."""
-    raw = value if isinstance(value, list) else str(value or "").replace(",", " ").split()
-    return [str(v or "").strip() for v in raw if str(v or "").strip()]
-
-
-class SiteLanguageOps(OperationsBase):
-    # ── The site's languages (docs/library/sites/languages.md#a-sites-languages) ──
-
-    def _languages_tidied(self, changes: dict[str, Any]) -> None:
-        """Update Site's `language` and `languages`, when it's given them, as they're kept."""
-        if "language" in changes:
-            try:
-                changes["language"] = sites.language_of(changes["language"])
-            except Wrong as e:
-                raise Invalid(e.key, **e.values) from e
-        if "languages" in changes:
-            changes["languages"] = self._languages_of(changes["languages"])
-
-    def _languages_of(self, value: Any) -> list[str]:
-        """A site's other languages as they're kept: each a language tag, tidied, once."""
-        out: list[str] = []
-        for raw in _tags(value):
-            try:
-                tag = sites.language_of(raw)
-            except Wrong as e:
-                raise Invalid(e.key, **e.values) from e
-            if prefix(tag) not in {prefix(t) for t in out}:
-                out.append(tag)
-        if len(out) > LANGUAGES_MOST:
-            raise Invalid("A site has at most {n} other languages", n=LANGUAGES_MOST)
-        return out
-
-    def _languages_fit(self, data: dict[str, Any], made: sites.Site) -> sites.Site:
-        """A site's languages checked against what it has, `data` as it was: the main Language
-        needed beside others and not among them, and unchanged once a page is published in
-        another; a language added with no page of the main one under its prefix, and one removed
-        with none of its own (its posts not yet published are the main language's again)."""
-        if made.languages and not made.language:
-            raise Invalid("A site in more than one language needs its main Language first")
-        if made.language and prefix(made.language) in {prefix(t) for t in made.languages}:
-            raise Invalid(
-                "{tag} is the site's main Language: its other languages are beside it",
-                tag=made.language,
-            )
-        was = sites.Site.model_validate({"id": made.id, "languages": data.get("languages") or []})
-        main = str(data.get("language") or "")
-        others = [p for p in made.pages if translations.language_at(was, p.address)]
-        if main.casefold() != made.language.casefold() and others:
-            raise Invalid(
-                "The site's main Language can't change once a page is published in another: "
-                "{address} is",
-                address=others[0].address,
-            )
-        kept = {prefix(t) for t in made.languages}
-        for tag in was.languages:
-            if prefix(tag) in kept:
-                continue
-            mine = [p.address for p in made.pages if p.address.casefold().startswith(prefix(tag))]
-            mine += [
-                d.address
-                for d in made.drafts
-                if translations.language_in(made, f"{PAGE}{d.layout}") == tag
-            ]
-            if mine:
-                raise Invalid(
-                    "{tag} has pages, {address} among them: unpublish them or give them another "
-                    "language first (Set Translation)",
-                    tag=tag,
-                    address=mine[0],
-                )
-            made.translations = {k: v for k, v in made.translations.items() if v.language != tag}
-        added = [t for t in made.languages if prefix(t) not in {prefix(w) for w in was.languages}]
-        for tag in added:
-            at = prefix(tag)
-            there = [p.address for p in made.pages] + [d.address for d in made.drafts]
-            clash = next((a for a in there if a.casefold().startswith(at)), None)
-            if clash is not None:
-                raise Invalid(
-                    "There's a page at {address} already: a site's {tag} pages are under {prefix}",
-                    address=clash,
-                    tag=tag,
-                    prefix=at,
-                )
-        return made
-
-    def _language_named(self, s: sites.Site, language: Any) -> str:
-        """One of the site's languages by its tag, '' for the main one."""
-        raw = str(language or "").strip()
-        try:
-            tag = sites.language_of(raw) if raw else ""
-        except Wrong as e:
-            raise Invalid(e.key, **e.values) from e
-        if not tag or (s.language and prefix(tag) == prefix(s.language)):
-            return ""
-        got = next((t for t in s.languages if prefix(t) == prefix(tag)), None)
-        if got is None:
-            raise Invalid(
-                "“{site}” isn't in {tag}: add it to its Languages first (Update Site's languages)",
-                site=s.name,
-                tag=tag,
-            )
-        return got
-
-    def _language_said(self, s: sites.Site, language: str) -> str:
-        """A language as a message names it: its tag, or the main one's."""
-        return language or s.language or "the main language"
-
+class SiteLanguageOps(SiteLanguageSettingsOps):
     # ── Its pages' and posts' targets ────────────────────────────────────────────
 
     async def _translatable(self, s: sites.Site, ref: Any) -> tuple[str, str]:
@@ -157,29 +48,6 @@ class SiteLanguageOps(OperationsBase):
             if t != but and translations.language_in(s, t) == language and await self._alive(s, t):
                 return t
         return ""
-
-    def _placed_in(self, s: sites.Site, target: str, at: str) -> str:
-        """The address a page of `target` is given, under its language's prefix (`/about/` is
-        `/fr/about/` for a French one); one under another language's is refused."""
-        language = translations.language_in(s, target)
-        got, there = translations.placed(s, language, at)
-        if there:
-            raise Invalid(
-                "{address} is under {prefix}, where “{site}”'s {tag} pages are: this one is in "
-                "{language}",
-                address=at,
-                prefix=prefix(there),
-                site=s.name,
-                tag=there,
-                language=self._language_said(s, language),
-            )
-        inside = translations.unprefixed(s, got).strip("/").split("/")[0].lower()
-        if language and inside in LANGUAGE_FILES:
-            raise Invalid(
-                "An address can't start with /{part}/: the site's own files are there",
-                part=prefix(language).strip("/") + "/" + inside,
-            )
-        return s.known(got)
 
     def _free_at(self, s: sites.Site, at: str) -> str:
         """`at`, or with `-2` and on after its last part when a page, redirect or draft has it."""
@@ -301,6 +169,15 @@ class SiteLanguageOps(OperationsBase):
                 language=self._language_said(s, language),
                 other=other,
             )
+        # An original keeps its group, so it can't take a language the group has.
+        keeps = not first and translations.original(s, mine) == mine
+        if keeps and (other := await self._taken_in(s, mine, language, mine)):
+            raise Invalid(
+                "“{name}” has a translation in {language} already: {other}",
+                name=name,
+                language=self._language_said(s, language),
+                other=other,
+            )
         now = translations.language_in(s, mine)
         page = next((p for p in s.pages if links.target_of(p) == mine), None)
         if page is not None and now != language:
@@ -320,16 +197,34 @@ class SiteLanguageOps(OperationsBase):
             )
         async with self._site_lock(s.id):
             s = self._site(s.id)
+            before = translations.group(s, mine)
             kept = {k: v for k, v in s.translations.items() if k != mine}
             if language or first:
                 kept[mine] = Translation(language=language, of=first)
             s.translations = kept
+            if now != language and mine.startswith(PAGE):
+                self._parent_in(s, key, language)
+            group = {*before, *translations.group(s, mine)}
+            published = any(links.target_of(p) in group for p in s.pages)
             said = self._language_said(s, language)
             self._site_saved(
                 s, f"Set “{name}”'s language to {said} in “{s.name}”", cause, "updated"
             )
         at = await self._translation_moved(s, mine, now, language, cause)
+        if published:
+            self._spread_soon(s.id)  # their heads, switchers and links name the group
         return self._translation_done(s, mine, first or mine, language, at)
+
+    def _parent_in(self, s: sites.Site, key: str, language: str) -> None:
+        """A draft Page's parent kept in its own language: its parent's version in `language`,
+        or none (the top of the language) when there's none; `s` changed in place."""
+        up = s.parents.get(key, "")
+        if not up or translations.language_in(s, f"{PAGE}{up}") == language:
+            return
+        theirs = translations.version_in(s, f"{PAGE}{up}", language).removeprefix(PAGE)
+        s.parents = {k: v for k, v in s.parents.items() if k != key}
+        if theirs and theirs != key and theirs in tree.members(s):
+            s.parents = {**s.parents, key: theirs}
 
     async def _translation_moved(
         self, s: sites.Site, target: str, was: str, now: str, cause: Cause | None
@@ -349,3 +244,40 @@ class SiteLanguageOps(OperationsBase):
             return d.address if d is not None else ""
         at = translations.placed(s, now, translations.unprefixed(s, d.address))[0]
         return (await self.set_page_site(d.layout, s.key, self._free_at(s, at), cause))["address"]
+
+    # ── When what it names is deleted (#when-an-original-goes) ───────────────────
+
+    async def _translations_gone(self, gone: Callable[[str], bool], cause: Cause | None) -> None:
+        """The entries of the deleted Pages or posts `gone` names dropped from every site. An
+        original other members name keeps its own, so its group stays one; a page still at an
+        address (published, or a Page's draft) keeps its language, out of its group."""
+        for found in self.sites.list():
+            if not any(gone(t) for t in found.translations):
+                continue
+            async with self._site_lock(found.id):
+                s = self._site(found.id)
+                was = dict(s.translations)
+                for target in [t for t in s.translations if gone(t)]:
+                    first = translations.original(s, target)
+                    self._entry_gone(s, target)
+                    # The last member of a deleted original's group takes its entry with it.
+                    if first != target and not await self._alive(s, first):
+                        self._entry_gone(s, first)
+                if s.translations == was:
+                    continue
+                self._site_saved(s, f"Dropped deleted translations in “{s.name}”", cause, "updated")
+            if found.pages:
+                self._spread_soon(found.id)
+
+    def _entry_gone(self, s: sites.Site, target: str) -> None:
+        """One deleted Page's or post's entry dropped, or kept as `_translations_gone` says; `s`
+        changed in place."""
+        got = s.translations.get(target)
+        if got is None or any(t.of == target for t in s.translations.values()):
+            return
+        here = any(links.target_of(p) == target for p in s.pages)
+        here = here or (target.startswith(PAGE) and s.draft(target.removeprefix(PAGE)) is not None)
+        rest = {k: v for k, v in s.translations.items() if k != target}
+        if got.language and here:
+            rest[target] = Translation(language=got.language)
+        s.translations = rest

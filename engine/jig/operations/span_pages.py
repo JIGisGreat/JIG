@@ -10,7 +10,6 @@ import asyncio
 
 from .. import sites
 from ..sites import language_links, posts, spans, translations
-from ..sites.language import prefix
 from ..sites.language_lists import each_language
 from ..sites.post_types import PostType
 from .base import OperationsBase
@@ -81,10 +80,12 @@ class SpanPageOps(OperationsBase):
             mine = [p for p in translations.pages_in(s, s.pages, lang) if not p.index]
             if not mine:
                 continue
-            home = prefix(lang).rstrip("/") if lang else ""
             for t in s.types():
                 if t.index_template and t.index_address:
-                    want[home + t.index_address] = t
+                    # Never under another language's prefix (a site saved before it was refused).
+                    at, there = translations.placed(s, lang, t.index_address)
+                    if not there:
+                        want[at] = t
         done: list[str] = []
         for p in [p for p in s.pages if p.index]:
             t = want.get(p.address)

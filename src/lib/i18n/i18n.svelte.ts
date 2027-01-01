@@ -21,18 +21,25 @@ export const CATALOGUES: readonly string[] = [...fileOf.keys()].sort();
     and while developing the pseudo-languages. */
 export const LANGUAGES: readonly string[] = [ENGLISH, ...CATALOGUES, ...(PSEUDO_OFFERED ? [PSEUDO, PSEUDO_RTL] : [])];
 
+/** Each tag's name in itself, made once: `Intl.DisplayNames` costs too much to make per row. */
+const native_names = new Map<string, string>();
+
 /** A language's name in itself, as Blender's menu gives them: "Français (Canada)". */
 export function nativeName(tag: string): string {
 	if (tag === ENGLISH) return 'English (Canada)';
 	if (tag === PSEUDO) return 'Pseudo-language';
 	if (tag === PSEUDO_RTL) return 'Pseudo-language (right to left)';
+	const known = native_names.get(tag);
+	if (known !== undefined) return known;
 	let name = tag;
 	try {
 		name = new Intl.DisplayNames([tag], { type: 'language' }).of(tag) ?? tag;
 	} catch {
 		/* not a tag the browser knows */
 	}
-	return name.charAt(0).toLocaleUpperCase(tag) + name.slice(1);
+	const said = name.charAt(0).toLocaleUpperCase(tag) + name.slice(1);
+	native_names.set(tag, said);
+	return said;
 }
 
 /** The browser's languages, most wanted first. */

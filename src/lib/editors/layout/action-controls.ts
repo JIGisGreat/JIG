@@ -68,7 +68,7 @@ const LANGUAGE_SWITCH: ComponentDesc = {
 	category: 'navigation',
 	get description() { return tip('Links to a published page’s versions in the site’s other languages, each named in its own language; a language the page has no version in is left out'); },
 	props: [
-		{ id: 'label', get name() { return t('Label'); }, type: 'string', default: 'Languages', get description() { return tip('Read out, naming the links'); } },
+		{ id: 'label', get name() { return t('Label'); }, type: 'string', default: '', get description() { return tip('Read out, naming the links; empty, Languages in the page’s language'); } },
 		{ id: 'show', get name() { return t('Show'); }, type: 'enum', default: 'names', options: choices(['names', () => t('Names')], ['tags', () => t('Tags')]), get description() { return tip('Each language’s own name, Français, or its tag, FR'); } },
 		{ id: 'current', get name() { return t('Current'); }, type: 'bool', default: true, get description() { return tip('Show the page’s own language too, marked, not linked'); } }
 	]
