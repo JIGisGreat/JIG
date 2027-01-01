@@ -172,7 +172,7 @@ With a **Tag Template**, or [one of its own](#tag-templates), every tag a publis
 
 **The search index**, `search.json`, holds every published post's title, summary, tags, date and address: about 150 KB for 500 posts with summaries of 200 characters.
 
-Both are written whenever what they hold changes.
+Both are written whenever what they hold changes. In a site of more than one language, each language has its own, beside its home (`fr/feed.xml`, `fr/search.json`), as it has its own tag and index pages ([Published in each language](languages.md#published-in-each-language)).
 
 ### Search
 

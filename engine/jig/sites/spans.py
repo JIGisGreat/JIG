@@ -1,8 +1,8 @@
 """What spans a site's pages (docs/library/sites/posts.md#what-spans-pages): its latest posts, a
 post's related ones, its tags and a tag's posts, given to the parameters of a page or a template
-that are named for them; the tag pages; the feed; and the search index. Worked out from what each
-post page was published with, never its record as it is now, so what a list shows is what's
-published."""
+that are named for them; the tag pages; and the search index (the feeds are `feeds.py`). Worked
+out from what each post page was published with, never its record as it is now, so what a list
+shows is what's published."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
-from xml.sax.saxutils import escape, quoteattr
 
 from . import field_pictures, post_lists
 from .files import up
@@ -211,6 +210,10 @@ class Lists:
         for e in self.entries:
             self.by_type.setdefault(e.type, []).append(e)
 
+    def tag_page(self, name: str) -> str:
+        """Where a tag's page is in these pages' language: `/tags/cats/`, `/fr/tags/cats/`."""
+        return self.home.rstrip("/") + tag_address(name)
+
     def related(self, own: Entry) -> list[Entry]:
         """The posts sharing the most tags with `own`, the nearest in date first among those
         sharing as many, so a new post changes only its neighbours' lists, not every one that
@@ -267,7 +270,7 @@ class Lists:
                 out[pid] = [item(e, at) for e in self.related(me)] if me else []
             elif what == "all_tags":
                 out[pid] = [
-                    {"label": name, "link": link(at, tag_address(name)), "badge": len(posts)}
+                    {"label": name, "link": link(at, self.tag_page(name)), "badge": len(posts)}
                     for name, posts in self.by_tag.values()
                 ]
             elif what == "tag":
@@ -332,55 +335,6 @@ def given_hash(given: dict[str, Any]) -> str:
     """What spanning parameters were given, as a hash: a page is drawn again when it differs."""
     text = json.dumps(given, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(text.encode()).hexdigest()[:16]
-
-
-def _stamp(text: str) -> str:
-    got = when(text)
-    return (got or datetime.now(UTC)).isoformat().replace("+00:00", "Z")
-
-
-def feed(
-    name: str,
-    base: str,
-    es: list[Entry],
-    file: str = FEED_FILE,
-    home: str = "/",
-    lang: str = "",
-) -> str:
-    """An Atom feed of a post type's latest posts, `base` the site's address, whole as a feed
-    needs: Posts' at `feed.xml`, another's at its `file`, its `home` its index page; in `lang`,
-    the site's Language, when it has one."""
-    top = base.rstrip("/")
-    shown = es[:FEED]
-    said = f" xml:lang={quoteattr(lang)}" if lang else ""
-    updated = max((_stamp(e.published) for e in shown), default=_stamp(""))
-    out = [
-        '<?xml version="1.0" encoding="utf-8"?>',
-        f'<feed xmlns="http://www.w3.org/2005/Atom"{said}>',
-        f"<title>{escape(name)}</title>",
-        f"<id>{escape(top + home)}</id>",
-        f'<link rel="alternate" href={quoteattr(top + home)}/>',
-        f'<link rel="self" href={quoteattr(f"{top}/{file}")}/>',
-        f"<updated>{updated}</updated>",
-        f"<author><name>{escape(name)}</name></author>",
-        "<generator>JIG</generator>",
-    ]
-    for e in shown:
-        url = top + e.address
-        out += [
-            "<entry>",
-            f"<title>{escape(e.title)}</title>",
-            f"<id>{escape(url)}</id>",
-            f'<link rel="alternate" href={quoteattr(url)}/>',
-            f"<published>{_stamp(e.date.isoformat() if e.date else e.published)}</published>",
-            f"<updated>{_stamp(e.published)}</updated>",
-        ]
-        if e.summary:
-            out.append(f"<summary>{escape(e.summary)}</summary>")
-        out += [f"<category term={quoteattr(t)}/>" for t in e.tags]
-        out.append("</entry>")
-    out.append("</feed>")
-    return "\n".join(out) + "\n"
 
 
 def index(es: list[Entry]) -> str:

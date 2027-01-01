@@ -14,6 +14,9 @@ from ..sites.language import LANGUAGES_MOST, Translation, prefix
 from .base import Cause, Invalid, OperationsBase
 
 PAGE, POST = "page:", "post:"
+# A language's own files beside its pages, under its prefix: its feeds and search index
+# (docs/library/sites/languages.md#published-in-each-language).
+LANGUAGE_FILES = ("feed.xml", "feeds", "search.json")
 
 
 def _tags(value: Any) -> list[str]:
@@ -169,6 +172,12 @@ class SiteLanguageOps(OperationsBase):
                 site=s.name,
                 tag=there,
                 language=self._language_said(s, language),
+            )
+        inside = translations.unprefixed(s, got).strip("/").split("/")[0].lower()
+        if language and inside in LANGUAGE_FILES:
+            raise Invalid(
+                "An address can't start with /{part}/: the site's own files are there",
+                part=prefix(language).strip("/") + "/" + inside,
             )
         return s.known(got)
 

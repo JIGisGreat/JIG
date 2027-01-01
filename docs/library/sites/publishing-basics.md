@@ -49,7 +49,7 @@ Both pictures are copied into `assets/` by their contents, as a page's pictures 
 
 ## Sitemap and robots
 
-**`sitemap.xml`**, beside the pages, lists every page that isn't unlisted by its whole address, with the day it was last published. A sitemap needs whole addresses, so it's written only once the site has an address, and removed without one, as the feed is.
+**`sitemap.xml`**, beside the pages, lists every page that isn't unlisted by its whole address, with the day it was last published, and in a site of more than one language its versions in the others ([Versions and `hreflang`](languages.md#versions-and-hreflang)). A sitemap needs whole addresses, so it's written only once the site has an address, and removed without one, as the feed is.
 
 **`robots.txt`** lets every search engine in and, with the address, names the sitemap. An unlisted page asks not to be indexed in its own head instead, which a search engine has to read the page to see. A site served under a path (`https://example.com/blog`) has its `robots.txt` there, which search engines don't read: the host's own is where to name its sitemap.
 

@@ -192,6 +192,19 @@ export interface SiteRow {
 	post?: PostInfo;
 	/** A draft Page's. */
 	draft?: DraftPage;
+	/** The language it's in, by its tag: the site's Language for the main one, '' for a site
+	    without one (docs/library/sites/languages.md). */
+	language: string;
+}
+
+/** The language a page at `address` of the site is in: the other language whose prefix it's
+    under, else the main one (`sites/translations.py`'s `language_at`); a Page's or post's
+    `target` says its own before it's published. */
+export function languageOf(site: SiteInfo, address: string, target = ''): string {
+	const kept = target ? site.translations?.[target]?.language : undefined;
+	if (kept) return kept;
+	const low = address.toLowerCase();
+	return (site.languages ?? []).find((tag) => low.startsWith(`/${tag.toLowerCase()}/`)) ?? site.language ?? '';
 }
 
 /** A row's date as the list shows it: the day in the viewer's time zone (`zone` for a test), in
@@ -216,7 +229,7 @@ export function siteRows(site: SiteInfo, posts: PostInfo[]): SiteRow[] {
 		out.push({
 			key: post.id, kind: 'post', title: post.title, address: page?.address ?? post.address, status: shown,
 			layout: page?.layout ?? post.template, template: '', date: post.date, changed: post.changed, behind: post.behind, to: '',
-			type: post.type ?? POSTS, page, post
+			type: post.type ?? POSTS, page, post, language: languageOf(site, page?.address ?? post.address, `post:${post.id}`)
 		});
 	}
 	for (const page of site.pages) {
@@ -224,18 +237,18 @@ export function siteRows(site: SiteInfo, posts: PostInfo[]): SiteRow[] {
 		out.push({
 			key: page.address, kind: page.tag ? 'tag' : page.index ? 'index' : 'page', title: page.title, address: page.address,
 			status: page.unlisted ? 'unlisted' : 'published', layout: page.layout, template: page.template ?? '', date: page.published,
-			changed: false, behind: page.behind, to: '', type: page.index || (page.tag ? POSTS : ''), page
+			changed: false, behind: page.behind, to: '', type: page.index || (page.tag ? POSTS : ''), page, language: languageOf(site, page.address)
 		});
 	}
 	for (const d of site.drafts ?? []) {
 		out.push({
 			key: d.layout, kind: 'page', title: d.title, address: d.address, status: 'draft', layout: d.layout, template: '',
-			date: '', changed: false, behind: false, to: '', type: '', draft: d
+			date: '', changed: false, behind: false, to: '', type: '', draft: d, language: languageOf(site, d.address, `page:${d.layout}`)
 		});
 	}
 	for (const [at, to] of Object.entries(site.redirects)) {
 		const nowhere = !site.pages.some((p) => p.address === to);
-		out.push({ key: at, kind: 'redirect', title: '', address: at, status: 'redirect', layout: '', template: '', date: '', changed: false, behind: false, to, type: '', nowhere });
+		out.push({ key: at, kind: 'redirect', title: '', address: at, status: 'redirect', layout: '', template: '', date: '', changed: false, behind: false, to, type: '', nowhere, language: languageOf(site, at) });
 	}
 	return out;
 }
@@ -258,12 +271,15 @@ export function viewOf(r: SiteRow, posted: Map<string, string>): 'pages' | 'post
 	return list === 'pages' || list === 'tags' ? list : 'posts';
 }
 
-/** The rows a view, a post type (in Posts) and a search leave: a row's title, address and tags
-    (a post's own, or its page's) are searched. */
-export function narrowed(rows: SiteRow[], query: string, view: SiteView, type: string = POSTS): SiteRow[] {
+/** Every language, as the editor's language filter has it. */
+export const EVERY_LANGUAGE = 'all';
+
+/** The rows a view, a post type (in Posts), a language (by its tag, or `EVERY_LANGUAGE`) and a
+    search leave: a row's title, address and tags (a post's own, or its page's) are searched. */
+export function narrowed(rows: SiteRow[], query: string, view: SiteView, type: string = POSTS, language: string = EVERY_LANGUAGE): SiteRow[] {
 	const posted = new Map(rows.filter(posts_list).map((r) => [r.address, r.type || POSTS]));
 	const want = view === 'posts' ? type : view;
-	return rows.filter((r) => listOf(r, posted) === want && matches(query, r.title, r.address, r.to, ...(r.post?.tags ?? r.page?.tags ?? [])));
+	return rows.filter((r) => listOf(r, posted) === want && (language === EVERY_LANGUAGE || r.language === language) && matches(query, r.title, r.address, r.to, ...(r.post?.tags ?? r.page?.tags ?? [])));
 }
 
 /** How many rows each list has: `pages`, and each post type's by its id. */

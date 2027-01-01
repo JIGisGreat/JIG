@@ -1,6 +1,6 @@
 /* The controls that act or step (./components.ts), drawn by ./ActionWidget.svelte: the Icon Button,
    Button Group and Split Button beside the Button (./controls.ts), each firing Press, the Theme
-   Switch, and the Stepper and Pagination, each holding a number. Kept apart from ./controls.ts for
+   Switch, the Stepper and Pagination, each holding a number, and the Language Switcher. Kept apart from ./controls.ts for
    length. */
 
 import { t, tip } from '#lib/i18n/i18n.svelte.ts';
@@ -54,6 +54,23 @@ const THEME_SWITCH: ComponentDesc = {
 		{ id: 'label', get name() { return t('Label'); }, type: 'string', default: 'Light or dark', get description() { return tip('Shown as its tooltip, and read out'); } },
 		{ ...STYLE, default: 'ghost' },
 		SIZE
+	]
+};
+
+/** A published page's links to its versions in the site's other languages, each by its language's
+    own name (docs/library/sites/languages.md#the-language-switcher); on the canvas, the site's
+    languages, linking nowhere. */
+const LANGUAGE_SWITCH: ComponentDesc = {
+	type: 'languageswitch',
+	get label() { return t('Language Switcher'); },
+	icon: 'lucide:languages',
+	group: 'Controls',
+	category: 'navigation',
+	get description() { return tip('Links to a published page’s versions in the site’s other languages, each named in its own language; a language the page has no version in is left out'); },
+	props: [
+		{ id: 'label', get name() { return t('Label'); }, type: 'string', default: 'Languages', get description() { return tip('Read out, naming the links'); } },
+		{ id: 'show', get name() { return t('Show'); }, type: 'enum', default: 'names', options: choices(['names', () => t('Names')], ['tags', () => t('Tags')]), get description() { return tip('Each language’s own name, Français, or its tag, FR'); } },
+		{ id: 'current', get name() { return t('Current'); }, type: 'bool', default: true, get description() { return tip('Show the page’s own language too, marked, not linked'); } }
 	]
 };
 
@@ -127,10 +144,10 @@ const PAGINATION: ComponentDesc = {
 /** After the Button, in Actions. */
 export const ACTION_CONTROLS = [ICON_BUTTON, BUTTON_GROUP, SPLIT_BUTTON, THEME_SWITCH];
 /** Their own category, Navigation, last. */
-export const STEP_CONTROLS = [STEPPER, PAGINATION];
+export const STEP_CONTROLS = [STEPPER, PAGINATION, LANGUAGE_SWITCH];
 
 /** What ./ActionWidget.svelte draws. */
-export const ACTED = new Set(['button', 'iconbutton', 'buttongroup', 'splitbutton', 'themeswitch', 'stepper', 'pagination']);
+export const ACTED = new Set(['button', 'iconbutton', 'buttongroup', 'splitbutton', 'themeswitch', 'stepper', 'pagination', 'languageswitch']);
 
 /** Those coloured by their Colour, as a Button is, so with no Background (./layout.ts). */
 export const FILLED = new Set(['button', 'iconbutton', 'buttongroup']);

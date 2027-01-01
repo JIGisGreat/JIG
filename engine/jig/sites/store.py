@@ -87,6 +87,10 @@ class Published(BaseModel):
     # (docs/library/sites/posts.md#post-types).
     post_type: str = ""
     index: str = ""
+    # What its head names as its versions in the site's other languages, by `hreflang`, as a
+    # hash, '' for none: said again in place once they change
+    # (docs/library/sites/languages.md#published-in-each-language).
+    alternates: str = ""
 
 
 class Draft(BaseModel):

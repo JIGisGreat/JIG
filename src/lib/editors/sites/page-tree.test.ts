@@ -6,7 +6,7 @@ import { branch, pageTree, parentChoices, reordered } from './page-tree.ts';
 import type { SiteRow } from './site-rows.ts';
 
 const row = (key: string, layout = `layout:${key}`, more: Partial<SiteRow> = {}): SiteRow => ({
-	key, kind: 'page', title: key, address: `/${key}/`, status: 'published', layout, template: '', date: '', changed: false, behind: false, to: '', type: '', ...more
+	key, kind: 'page', title: key, address: `/${key}/`, status: 'published', layout, template: '', date: '', changed: false, behind: false, to: '', type: '', language: '', ...more
 });
 const shown = (t: ReturnType<typeof pageTree>) => t.rows.map((r) => `${'  '.repeat(t.depth.get(r.key) ?? 0)}${r.key}`);
 

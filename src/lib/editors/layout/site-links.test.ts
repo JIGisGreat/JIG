@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { linkItems } from './display-items.ts';
-import { relative, siteLink, up, type SitePlace } from './site-links.ts';
+import { relative, siteLink, up, versionLinks, type SitePlace } from './site-links.ts';
 
 const place = (at: string): SitePlace => ({ at, links: { 'page:layout:about': '/about/', 'post:posts:1': '/2026/hello/' }, used: new Set() });
 
@@ -45,4 +45,14 @@ test("a link list on a published page links the site's pages in the same tab", (
 	const [about, web] = linkItems([{ label: 'About', link: 'page:layout:about', current: true }, 'https://a.example'], place('/2026/hello/'));
 	assert.deepEqual(about, { label: 'About', href: '../../about/', icon: undefined, badge: undefined, external: false, disabled: undefined, current: true });
 	assert.equal(web.external, true);
+});
+
+test("a Language Switcher links a page's versions from where it is, its own marked, and says it used them", () => {
+	const p: SitePlace = { at: '/fr/about/', links: {}, used: new Set(), home: '/fr/', versions: { 'en-CA': '/about/', fr: '/fr/about/' } };
+	assert.deepEqual(versionLinks(p), [
+		{ tag: 'en-CA', href: '../../about/', current: false },
+		{ tag: 'fr', href: '../../fr/about/', current: true }
+	]);
+	assert.deepEqual([...p.used], ['versions']);
+	assert.deepEqual(versionLinks(null), []);
 });

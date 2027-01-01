@@ -1,8 +1,8 @@
 # More than one language
 
-> Status: Implemented: a site's other languages, Pages' and posts' translations, their addresses under each language's prefix, and each language's own lists (`sites/translations.py`, `sites/language_lists.py`, `operations/site_languages.py`); Planned: each language published as its own, with a language switcher, `hreflang`, feeds, sitemap and the Sites editor's lists by language.
+> Status: Implemented: a site's other languages, Pages' and posts' translations, their addresses under each language's prefix, each language's own lists, and each published as its own, with its links, `hreflang`, tag and index pages, feeds, search index and sitemap, a Language Switcher and the Sites editor's lists by language (`sites/translations.py`, `sites/language_lists.py`, `sites/language_links.py`, `operations/site_languages.py`).
 
-A site can be written in several languages: its main one, and others beside it. This page covers a site's languages, where each one's pages are, a Page's or a post's translations, what happens when an original goes, the lists each language's pages are given, and the nodes. A site's main language is its [Language](publishing-basics.md#language).
+A site can be written in several languages: its main one, and others beside it. This page covers a site's languages, where each one's pages are, a Page's or a post's translations, what happens when an original goes, the lists each language's pages are given, each language published as its own, the Language Switcher, and the nodes. A site's main language is its [Language](publishing-basics.md#language).
 
 WordPress with Polylang is the reference: each translation is a page or post of its own, in a language, linked to the others as one group.
 
@@ -64,19 +64,43 @@ A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An olde
 **Each language's pages are given its own lists** (`sites/language_lists.py`): a French page's Latest, Related and Posts lists are of French posts, its Breadcrumbs of French Pages from the French home, and its **Pages** of French Pages. A page with no version in a language is left out of that language's lists, rather than shown in another.
 
 - **A Menu names originals** (or any page), and each language's Pages shows each item's version in that language, in the Menu's order; an item with none there is left out. With no Menu, it's every top Page of the language by Order then title.
-- **The tag pages, the index pages, the feeds and the search index** are the main language's for now, and so is Published Posts.
-- **Links** to a page of the site (`page:<key>`) go to that page, whatever the language of the page they're on; a translation's copied links go to the originals until they're changed.
+- **Published Posts** lists one language's posts, given its tag (`language`), the main language's without one; the Layout Editor's canvas shows a translated Page's lists in its language.
+
+## Published in each language
+
+**Each language is published as a site of its own under its prefix**, beside the others (`sites/language_links.py`).
+
+- **Links.** A link to a page of the site (`page:<key>`, `post:<id>`) goes to that page's version in the language of the page it's on, where one is published, else to the page itself. So a translation's copied links go to the translations once there are some, without changing them. A link to a tag page (`tag:<tag>`) or an index page (`index:<type>`) goes to its language's own, else the main language's.
+- **Tag pages** are each language's own, under its prefix (`/fr/tags/chats/`), listing its posts with the tag; its All Tags link them.
+- **Index pages** too (`/fr/posts/`), once the language has something else published, as the main language's are once the site has.
+- **Feeds** are each language's own, beside its home (`fr/feed.xml`, `fr/feeds/<id>.xml`, `fr/feeds/all.xml`), saying its language (`xml:lang`); a page's head names its language's. So is the **search index** (`fr/search.json`), which a page's Search reads. An address under a prefix can't start with these: "An address can't start with /fr/feeds/".
+
+**Drawn again only where it's needed.** A page keeps where each link went as it was drawn. When a translation is published, moved or unpublished, the next spread draws again only the pages of its language that link its group, whose links now go elsewhere; the rest are as they were.
+
+### Versions and `hreflang`
+
+**A page's versions** are its group's members published in each of the site's languages, its own among them.
+
+- **Its head names them**, whole addresses once the site has one: `<link rel="alternate" hreflang="fr" href="…/fr/about/">` for each, and `x-default` the main language's, so a search engine sends each reader to theirs. A page with no other version names none.
+- **The sitemap** names them beside each page's address (`xhtml:link`, in the sitemap's `xhtml` namespace).
+- **Unlisted** versions are named in neither, and an unlisted page's head names none, as a search engine is told of no unlisted page.
+- **Kept true in place.** Each page keeps what its head names, as a hash (`alternates`). When a version is published, moved, unpublished or made unlisted, the heads that name it are said again at the end of the spread, without drawing the pages again.
+
+### The Language Switcher
+
+**A Language Switcher** (Controls › Navigation, in the Layout Editor) links a published page's versions, each named in its own language (*Français*), or by its tag (**Show**: Names or Tags).
+
+- **Its own language** is shown marked, not linked, or left out (**Current** off).
+- **A language the page has no version in is left out**, rather than linking that language's home. A reader switching languages expects the same page, and one that isn't there would be a surprise; a Menu or a Link can name each language's home.
+- **Drawn as it's published**, from the versions the engine gives the page, as plain links: it needs no script. The page keeps them among its links, so it's drawn again when one is published, moved or unpublished.
+- **On the canvas** it shows the site's languages, the Page's own marked, linking nowhere; a layout of no site's shows JIG's language and one beside it.
 
 ## Publishing
 
 - **Its `<html lang>`** is its language's tag, or the site's Language for the main one, as it's drawn and whenever the heads are said again ([Language](publishing-basics.md#language)).
 - **Nothing is drawn again** when a language is added: nothing is under its prefix yet.
 
-**At scale:** in a site of 600 Pages, 200 in each of three languages, working out every language's lists takes about 3 ms, New Translation about 0.1 s, and a spread with nothing to draw about 0.25 s, against 0.7 s for 600 Pages in one language, whose lists are three times as long.
-
-## Planned: published in each language
-
-**Each language published as its own.** A language switcher component linking a page's versions; `<link rel="alternate" hreflang>` between them; each language's feed, tag and index pages and search index; the sitemap naming each page's alternates; and the Sites editor's Pages and Posts lists by language, each row marked with its language.
+**At scale:** in a site of 600 Pages, 200 in each of three languages, working out every language's lists takes about 3 ms, New Translation about 0.1 s, and a spread with nothing to draw about 0.25 s, against 0.7 s for 600 Pages in one language, whose lists are three times as long. With those 600 published, each linking a Page of the main language, and 60 posts: a spread with nothing to draw takes about 0.04 s, the sitemap (240 KB, each page with its versions) about 10 ms, and every page's versions about 2 ms. Publishing that Page's French translation draws again the 200 French pages that link it and nothing else, and the heads of its two versions are said again in place.
 
 ## Nodes
 
@@ -86,5 +110,6 @@ In the Add menu's Design › Sites, with the Sites skill's tools ([Nodes](a-site
 |---|---|---|
 | **New Translation** | A Page's or a post's translation in another of the site's languages, a copy, a draft in its group | `POST /api/sites/{id}/translations/new` |
 | **Set Translation** | A Page's or a post's language and original set, a draft Page moved under its prefix | `POST /api/sites/{id}/translations/set` |
+| **Published Posts** | What a Posts list would show, of one language by its **Language** | `GET /api/sites/{id}/posts/listed` |
 
-**In the Sites editor**, a row's right-click and the Page menu offer **New Translation**, a language each, once the site has other languages; it's an undo step that deletes the copy ([the editor](../../editors/sites/list-and-sidebar.md)).
+**In the Sites editor**, a row's right-click and the Page menu offer **New Translation**, a language each, once the site has other languages; it's an undo step that deletes the copy ([the editor](../../editors/sites/list-and-sidebar.md)). Each row shows its language, and the header's filter narrows the lists to one ([Languages](../../editors/sites/list-and-sidebar.md#languages)).

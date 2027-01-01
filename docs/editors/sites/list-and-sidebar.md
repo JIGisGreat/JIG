@@ -2,7 +2,7 @@
 
 > Status: Implemented.
 
-This page covers the Pages and Posts lists: their rows, dates, statuses and marks, opening and publishing a row, the tree of subpages, Pages' Order, and the sidebar's Page tab.
+This page covers the Pages and Posts lists: their rows, dates, statuses and marks, opening and publishing a row, the tree of subpages, Pages' Order, their languages, and the sidebar's Page tab.
 
 ## The list
 
@@ -66,6 +66,13 @@ Pages and Posts are each a list (`site-rows.ts`): a row for each page, post, ind
 - A drag onto a Page of another parent, a post or a redirect isn't taken: Move Under or Parent changes a Page's parent.
 
 **At scale:** with 300 Pages in a tree four levels deep, Templates to Pages settles in about 0.1 s, as the flat list did. Folding a top Page with 74 under it, or showing them again, takes under 0.1 s. A search for a Page three levels down, shown with its three above it, takes about 50 ms.
+
+### Languages
+
+**In a site of more than one language** ([library/sites](../../library/sites/languages.md)), each row shows its language's tag as a badge beside its title (`FR`), its name in its own language in the tooltip: a page's is where it's published, a draft's or a post's not yet published the language it's in.
+
+- **The header's filter** has **Language**: Every Language at first, or one of the site's, which narrows Pages and Posts to its rows. Pages' tree stays whole, as a Page's parent is in its own language. The filter is kept in the area.
+- A site in one language has neither.
 
 ## The sidebar
 

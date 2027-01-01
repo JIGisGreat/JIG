@@ -11,7 +11,15 @@ from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
 from .. import layouts, rendering, sites
-from ..sites import language_lists, links, post_lists, post_types, spans, translations
+from ..sites import (
+    feeds,
+    language_links,
+    language_lists,
+    post_lists,
+    post_types,
+    spans,
+    translations,
+)
 from .base import Cause, OperationsBase, describe
 from .layout_filling import TEMPLATE, template_value
 
@@ -128,16 +136,16 @@ class SpanOps(OperationsBase):
     async def _spread(self, sid: str) -> list[str]:
         s = self._site(sid)
         lists = language_lists.site_lists(s)
-        known = links.targets(s.pages)
+        vs = language_links.Versions(s)
         todo = []
         for p in s.pages:
             # Tag and index pages are drawn by their own passes, in their templates as they are.
             if p.tag or p.index or not (p.spans or p.links):
                 continue
             given = lists.values(p.spans, p.address, p.post, kind=spans.kind_of(p))
-            # What it lists, or where a page it links to is now, differs: a page moved, say.
-            moved = links.resolved(list(p.links), known) != p.links
-            if moved or (p.spans and spans.given_hash(given) != p.spanned):
+            # What it lists, or where a page it links to is now, differs: a page moved, say, or
+            # its version in this page's language published.
+            if self._links_moved(vs, p) or (p.spans and spans.given_hash(given) != p.spanned):
                 todo.append((p, given))
         done = await self._drawn_together(
             s.id,
@@ -146,20 +154,32 @@ class SpanOps(OperationsBase):
                 for p, g in todo
             ],
         )
-        done += await self._tag_pages(s.id, lists, known)
-        done += await self._index_pages(s.id, lists, known)
+        done += await self._tag_pages(s.id, lists, vs)
+        done += await self._index_pages(s.id, lists, vs)
         s = self._site(sid)
         folder = self.sites.files(s.id)
-        # The main language's posts: each language's feed and index are for later.
-        es = spans.listed(spans.entries(translations.pages_in(s, s.pages, "")))
-        index = spans.index(es) if es else None
+        # Each language's posts, its feeds and search index beside its pages (`fr/feed.xml`).
+        tongues = ["", *s.languages]
         async with self._site_lock(s.id):
-            await asyncio.to_thread(_feeds_written, s, folder, es)
-            await asyncio.to_thread(sites.write_own, folder, spans.INDEX_FILE, index)
+            for lang in tongues:
+                here = folder / language_links.folder_of(lang) if lang else folder
+                es = spans.listed(spans.entries(translations.pages_in(s, s.pages, lang)))
+                index = spans.index(es) if es else None
+                await asyncio.to_thread(_feeds_written, s, here, es, lang)
+                await asyncio.to_thread(sites.write_own, here, spans.INDEX_FILE, index)
         # Its icon and share picture, its pages' heads, sitemap, robots.txt and missing page.
         await self._saved_later(s.id)
         await self._site_own(s.id)
         return done
+
+    def _links_moved(self, vs: language_links.Versions, p: sites.Published) -> bool:
+        """Whether a page's links go elsewhere now than when it was drawn: where a page it links
+        to is, in its language (docs/library/sites/languages.md#published-in-each-language), and
+        its versions, when it draws a Language Switcher."""
+        if not p.links:
+            return False
+        found = vs.of(p) if language_links.VERSIONS in p.links else {}
+        return language_links.resolved(list(p.links), vs.for_page(p.address), found) != p.links
 
     async def _drawn_together(
         self,
@@ -280,20 +300,24 @@ class SpanOps(OperationsBase):
         return target is not None
 
 
-def _feeds_written(s: sites.Site, folder: Any, es: list[spans.Entry]) -> None:
-    """Each post type's feed written, of its posts, the latest first: Posts' at `feed.xml`, any
-    other's at `feeds/<id>.xml`, its index page as its home; one with no posts, or a site with no
-    address, which a feed needs, has none, and a feed of a type that's gone is removed. A site
-    with more than one type has a feed of all their posts together, at `feeds/all.xml`."""
+def _feeds_written(s: sites.Site, folder: Any, es: list[spans.Entry], language: str = "") -> None:
+    """Each post type's feed of a language ('' the main one) written into `folder`, its own, of
+    its posts, the latest first: Posts' at `feed.xml`, any other's at `feeds/<id>.xml`, its index
+    page as its home; one with no posts, or a site with no address, which a feed needs, has none,
+    and a feed of a type that's gone is removed. A site with more than one type has a feed of all
+    their posts together, at `feeds/all.xml`. Each says its language."""
     wanted: set[str] = set()
+    under = language_links.folder_of(language)
+    home = f"/{under}"
+    lang = language or s.language
     for t in s.types():
         mine = spans.of_type(es, t.id)
         file = post_types.feed_file(t.id)
         wanted.add(file)
         name = s.name if t.id == post_types.POSTS else f"{t.name} · {s.name}"
-        home = t.index_address if t.index_template else "/"
+        start = home.rstrip("/") + t.index_address if t.index_template else home
         text = (
-            spans.feed(name, s.address, mine, file, home, s.language)
+            feeds.feed(name, s.address, mine, under + file, start, lang)
             if s.address and mine
             else None
         )
@@ -302,16 +326,17 @@ def _feeds_written(s: sites.Site, folder: Any, es: list[spans.Entry]) -> None:
     everything = post_types.all_feed_file()
     if len(s.types()) > 1:
         wanted.add(everything)
+        name = f"{s.name} · Everything"
         text = (
-            spans.feed(f"{s.name} · Everything", s.address, es, everything, lang=s.language)
+            feeds.feed(name, s.address, es, under + everything, home, lang)
             if s.address and es
             else None
         )
         sites.write_own(folder, everything, text)
-    feeds = folder / post_types.FEEDS
-    if feeds.is_dir():
-        for f in feeds.iterdir():
+    kept = folder / post_types.FEEDS
+    if kept.is_dir():
+        for f in kept.iterdir():
             if f.is_file() and f"{post_types.FEEDS}/{f.name}" not in wanted:
                 f.unlink()
-        if not any(feeds.iterdir()):
-            feeds.rmdir()
+        if not any(kept.iterdir()):
+            kept.rmdir()

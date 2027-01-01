@@ -106,3 +106,19 @@ test('Order sorts Pages by their Order then title, and posts the latest first', 
 	assert.deepEqual(pages({ 'layout:z': -1, 'layout:a': 2 }), ['Zed', 'Beta', 'Alpha']);
 	assert.deepEqual(sortRows(rows, 'order', false).filter((r) => r.kind === 'post').map((r) => r.key), ['posts:b', 'posts:a']);
 });
+
+test('in a site of more than one language, each row is in one, and the lists narrow to one', () => {
+	const s: SiteInfo = {
+		...site([page('/'), page('/fr/'), page('/fr/tags/chats/', { tag: 'Chats' })]),
+		language: 'en-CA', languages: ['fr'],
+		translations: { 'post:posts:b': { language: 'fr', of: 'post:posts:a' }, 'page:layout:d': { language: 'fr', of: '' } },
+		drafts: [{ layout: 'layout:d', address: '/fr/about/', title: 'About (fr)' }]
+	};
+	const rows = siteRows(s, [post('posts:a'), post('posts:b')]);
+	assert.deepEqual(rows.map((r) => [r.key, r.language]), [
+		['posts:a', 'en-CA'], ['posts:b', 'fr'], ['/', 'en-CA'], ['/fr/', 'fr'], ['/fr/tags/chats/', 'fr'], ['layout:d', 'fr']
+	]);
+	assert.deepEqual(narrowed(rows, '', 'pages', 'posts', 'fr').map((r) => r.key), ['/fr/', 'layout:d']);
+	assert.deepEqual(narrowed(rows, '', 'posts', 'posts', 'en-CA').map((r) => r.key), ['posts:a']);
+	assert.equal(narrowed(rows, '', 'pages').length, 3);
+});

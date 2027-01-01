@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from .. import layouts, sites
-from ..sites import language_lists, post_lists, posts, spans
+from ..sites import language_lists, post_lists, posts, spans, translations
 from .base import Invalid, OperationsBase
 from .layout_filling import MOST_INNER
 from .post_keys import listed_fields
@@ -68,17 +68,21 @@ class PostListOps(OperationsBase):
         count: Any = post_lists.COUNT,
         order: str = "newest",
         status: str = post_lists.PUBLISHED,
+        language: str = "",
     ) -> dict[str, Any]:
         """The posts a Posts list with these settings shows, as it gives them: each a Title, Link
         (from the site's home), Date, Summary, Tags, Address and Type, and the record fields its
         template takes, by its parameters' names, with its record's Id and its Status; of a post
         type by its id or name, or every type's; with a tag, or any; newest, oldest or by title;
         5 at first, 100 at most. Published, as its pages were published; Drafts, Scheduled or
-        All (those three) read from the posts' records, for JIG itself and never a page."""
+        All (those three) read from the posts' records, for JIG itself and never a page. Of one
+        of the site's languages, by its tag; the main one's for none
+        (docs/library/sites/languages.md#published-in-each-language)."""
         s = self._site(site)
         q = post_lists.query(type, tag, count, order, False, status)
+        lang = self._language_named(s, language)
         published = (
-            language_lists.site_lists(s).entries
+            language_lists.each_language(language_lists.site_lists(s))[lang].entries
             if q["status"] in (post_lists.PUBLISHED, post_lists.ALL)
             else []
         )
@@ -86,6 +90,8 @@ class PostListOps(OperationsBase):
         said = {e.post: posts.PUBLISHED for e in published}
         if q["status"] != post_lists.PUBLISHED:
             for e, st in await self._unpublished_entries(s, SHOWN[q["status"]]):
+                if translations.language_in(s, f"post:{e.post}") != lang:
+                    continue
                 found.append(e)
                 said[e.post] = st
         names = {t.id: t.name for t in s.types()}

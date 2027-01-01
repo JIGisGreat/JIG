@@ -12,7 +12,7 @@ from typing import Any
 
 from .. import layouts, rendering, sites
 from ..account.gate import COOKIE_PREFIX
-from ..sites import field_pictures, head, links, spans, translations
+from ..sites import field_pictures, head, language_links, links, spans, translations
 from .base import Cause, Invalid, NotFound, OperationsBase, Unavailable
 from .sites import _address
 
@@ -179,9 +179,15 @@ class SitePageOps(OperationsBase):
         slots given what `copy["slots"]` has (a post's Body). It's given where it's published,
         `own`'s address, and where each of the site's pages is, `own` among them, for its links
         (docs/library/sites/publishing.md#links-to-the-sites-pages)."""
+        at = own.address if own is not None else "/"
+        vs = language_links.Versions(s, links.with_own(s.pages, own))
         job = {
-            "at": own.address if own is not None else "/",
-            "links": links.targets(links.with_own(s.pages, own)),
+            "at": at,
+            "links": vs.for_page(at),
+            # Its language's home, and its versions in the site's languages, for its Search and
+            # Language Switcher (docs/library/sites/languages.md#published-in-each-language).
+            "language_home": language_links.home_of(s, at),
+            "versions": vs.of(own) if own is not None else {},
             "publish": True,
             "layout": w.key,
             "copies": [copy],
@@ -245,6 +251,8 @@ class SitePageOps(OperationsBase):
                 record = record.model_copy(update={"unlisted": now.unlisted})
             folder = self.sites.files(s.id)
             record = record.model_copy(update={"description": description})
+            vs = language_links.Versions(s, links.with_own(s.pages, record))
+            text, named = self._page_head(s, record, vs)
             own = [s.kept["icon"]] if "icon" in s.kept else []
             for picture in pictures:
                 await asyncio.to_thread(sites.write_asset, folder, *picture)
@@ -256,7 +264,7 @@ class SitePageOps(OperationsBase):
                 folder,
                 at,
                 shot,
-                self._page_head(s, record),
+                text,
                 record.unlisted,
                 own,
                 head.foot(s),
@@ -264,9 +272,8 @@ class SitePageOps(OperationsBase):
             )
             record = record.model_copy(
                 update={
-                    "links": links.resolved(
-                        shot.links, links.targets(links.with_own(s.pages, record))
-                    ),
+                    "links": language_links.resolved(shot.links, vs.for_page(at), vs.of(record)),
+                    "alternates": named,
                     "assets": assets,
                     "drawn": self._drawn_from(s, record.layout, record.template),
                     "published": record.published or datetime.now(UTC).isoformat(),
@@ -306,7 +313,7 @@ class SitePageOps(OperationsBase):
         target."""
         out = []
         for t, address in record.links.items():
-            if address:
+            if address or not links.is_target(t):
                 continue
             w = self.layouts.get(t.removeprefix("page:")) if t.startswith("page:") else None
             out.append(w.name if w is not None else t)

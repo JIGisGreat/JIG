@@ -15,6 +15,23 @@ export interface SitePlace {
 	at: string;
 	links: Record<string, string>;
 	used: Set<string>;
+	/** Its language's home (`/`, `/fr/`), where its Search reads its language's index, and its
+	    versions in the site's languages, each tag's address, its own among them, for a Language
+	    Switcher (docs/library/sites/languages.md#published-in-each-language). */
+	home?: string;
+	versions?: Record<string, string>;
+}
+
+/** What a page that draws a Language Switcher tells the engine it used, so it's drawn again once
+    one of its versions is published, moved or unpublished. */
+export const VERSIONS = 'versions';
+
+/** A published page's versions as a Language Switcher links them, each language's tag and the way
+    to it from the page, its own marked; none in the app. */
+export function versionLinks(place: SitePlace | null): { tag: string; href: string; current: boolean }[] {
+	if (!place) return [];
+	place.used.add(VERSIONS);
+	return Object.entries(place.versions ?? {}).map(([tag, to]) => ({ tag, href: relative(place.at, to), current: to === place.at }));
 }
 
 export interface Linked {

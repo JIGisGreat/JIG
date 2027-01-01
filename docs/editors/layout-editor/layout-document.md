@@ -65,7 +65,7 @@ A layout also has:
     - It has a Fit; a Max Size in pixels for its longer side; and an Aspect Ratio: the design system's, a Custom Ratio such as `5:4`, or the picture's own.
     - With a Max Size its box is the picture; with none it fills the width.
   - **Controls:**
-    - Button (a label, an icon from the icon picker, a style, a size and a colour), with the Icon Button, Button Group and Split Button ([The other controls](components.md#the-other-controls)), and the Theme Switch, a published page's switch between its site's light and dark sides ([library/sites](../../library/sites/publishing-basics.md#light-and-dark)).
+    - Button (a label, an icon from the icon picker, a style, a size and a colour), with the Icon Button, Button Group and Split Button ([The other controls](components.md#the-other-controls)), and the Theme Switch, a published page's switch between its site's light and dark sides ([library/sites](../../library/sites/publishing-basics.md#light-and-dark)), and the Language Switcher, links to a published page's versions in its site's other languages ([library/sites](../../library/sites/languages.md#the-language-switcher)).
     - Text Field: its Kind is Text, Email or Web Address, the input's type, so a phone shows the right keyboard and the browser offers autofill; what's typed is [checked](components.md#checking-whats-typed).
     - Text Area; Password (hidden as it's typed, with no Starts With, and [kept out of the record](running-and-rendering.md#running)); Code (a one-time code, a box per character); Phone (the whole number, `+15551234567`); Search.
     - Number Field, Counter, Slider, Range (a low and a high), Rating, Switch, Colour.

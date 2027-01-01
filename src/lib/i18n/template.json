@@ -1854,7 +1854,7 @@
 			"src/lib/editors/prompts/PromptBody.svelte"
 		]
 	},
-	"A site can have other languages beside its main one, set in its Settings as Other Languages. Each one’s pages are under its tag, /fr/about/, so the addresses you’ve given out never change. Right-click a Page or a post and choose New Translation to make a copy in another language to translate, linked to the original; it publishes under that language’s address and says its language. A page’s menu, breadcrumbs and lists of posts show only pages in its own language. Nodes can do each: New Translation and Set Translation.": {
+	"A site can have other languages beside its main one, set in its Settings as Other Languages. Each one’s pages are under its tag, /fr/about/, so the addresses you’ve given out never change. Right-click a Page or a post and choose New Translation to make a copy in another language to translate, linked to the original; it publishes under that language’s address and says its language. A page’s menu, breadcrumbs and lists of posts show only pages in its own language, and its links to the site’s other pages go to their versions in its language once they’re published. Each language has its own tag pages, feeds and search, and each page tells search engines of its versions in the others. Add a Language Switcher to a header to link a page’s versions, each named in its own language. In the Sites editor each row shows its language, and the filter shows one language at a time. Nodes can do each: New Translation and Set Translation, and Published Posts lists one language’s posts.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -9991,6 +9991,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Current": {
+		"used": [
+			"src/lib/editors/layout/action-controls.ts"
+		]
+	},
 	"Cursors": {
 		"used": [
 			"src/lib/components/icon-tabs.ts"
@@ -12582,6 +12587,11 @@
 			"src/lib/editors/layout/NestedPanel.svelte"
 		]
 	},
+	"Each language’s own name, Français, or its tag, FR": {
+		"used": [
+			"src/lib/editors/layout/action-controls.ts"
+		]
+	},
 	"Each material’s base colour": {
 		"used": [
 			"src/lib/editors/view3d/view3d-menus.ts"
@@ -13442,6 +13452,11 @@
 	"Every Interval": {
 		"used": [
 			"src/lib/editors/automations/trigger-choices.ts"
+		]
+	},
+	"Every Language": {
+		"used": [
+			"src/lib/editors/sites/SitesEditor.svelte"
 		]
 	},
 	"Every Weekday (Monday to Friday)": {
@@ -16909,6 +16924,11 @@
 			"src/lib/editors/spreadsheet/SpreadsheetSidebar.svelte"
 		]
 	},
+	"In {language}": {
+		"used": [
+			"src/lib/editors/sites/SiteRows.svelte"
+		]
+	},
 	"In {location}": {
 		"used": [
 			"src/lib/editors/preferences/DatabasePage.svelte"
@@ -18924,12 +18944,23 @@
 	"Language": {
 		"used": [
 			"src/lib/editors/preferences/InterfacePage.svelte",
-			"src/lib/editors/sites/SiteSettings.svelte"
+			"src/lib/editors/sites/SiteSettings.svelte",
+			"src/lib/editors/sites/SitesEditor.svelte"
+		]
+	},
+	"Language Switcher": {
+		"used": [
+			"src/lib/editors/layout/action-controls.ts"
 		]
 	},
 	"Language models from safetensors": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Languages": {
+		"used": [
+			"src/lib/editors/layout/LanguageSwitch.svelte"
 		]
 	},
 	"Large": {
@@ -19549,6 +19580,11 @@
 	"Links between records (RELATE)": {
 		"used": [
 			"src/lib/editors/database/DbTablesPanel.svelte"
+		]
+	},
+	"Links to a published page’s versions in the site’s other languages, each named in its own language; a language the page has no version in is left out": {
+		"used": [
+			"src/lib/editors/layout/action-controls.ts"
 		]
 	},
 	"Links to a site’s pages": {
@@ -21879,7 +21915,8 @@
 	},
 	"Names": {
 		"used": [
-			"src/lib/editors/automations/FileTriggerFields.svelte"
+			"src/lib/editors/automations/FileTriggerFields.svelte",
+			"src/lib/editors/layout/action-controls.ts"
 		]
 	},
 	"Names, proxies and the system’s settings": {
@@ -28593,6 +28630,11 @@
 			"src/lib/editors/assets/ResourceManager.svelte"
 		]
 	},
+	"Read out, naming the links": {
+		"used": [
+			"src/lib/editors/layout/action-controls.ts"
+		]
+	},
 	"Read replies aloud in the agent's voice as they come": {
 		"used": [
 			"src/lib/editors/chat/ChatHeader.svelte"
@@ -33261,6 +33303,7 @@
 			"src/lib/editors/containers/ContainersEditor.svelte",
 			"src/lib/editors/files/file-menus.ts",
 			"src/lib/editors/files/trash-view.svelte.ts",
+			"src/lib/editors/layout/action-controls.ts",
 			"src/lib/editors/tasks/TasksEditor.svelte"
 		]
 	},
@@ -33748,6 +33791,11 @@
 	"Show the list’s usual icon": {
 		"used": [
 			"src/lib/editors/tasks/TaskIconDialog.svelte"
+		]
+	},
+	"Show the page’s own language too, marked, not linked": {
+		"used": [
+			"src/lib/editors/layout/action-controls.ts"
 		]
 	},
 	"Show the sidebar (N)": {
@@ -35893,6 +35941,7 @@
 			"src/lib/editors/assets/AssetFields.svelte",
 			"src/lib/editors/containers/ItemPanel.svelte",
 			"src/lib/editors/containers/container-words.ts",
+			"src/lib/editors/layout/action-controls.ts",
 			"src/lib/editors/layout/choice-controls.ts",
 			"src/lib/editors/sites/RowFields.svelte",
 			"src/lib/editors/sites/TagRows.svelte",
@@ -43814,6 +43863,7 @@
 	},
 	"engine\u0004An address can't start with /{part}/: the site's own files are there": {
 		"used": [
+			"engine/jig/operations/site_languages.py",
 			"engine/jig/sites/page_address.py"
 		]
 	},
@@ -74801,6 +74851,7 @@
 			"node:media.transcribe_audio",
 			"node:sites.create",
 			"node:sites.new_translation",
+			"node:sites.published_posts",
 			"node:sites.set_translation",
 			"node:sites.update",
 			"node:web.search"
@@ -78355,6 +78406,11 @@
 	"node\u0004One of the site's languages, a tag (fr, pt-BR); its main Language's is the main one; empty, the main one": {
 		"used": [
 			"node:sites.set_translation"
+		]
+	},
+	"node\u0004One of the site's languages, by its tag (fr): its posts; empty, the main language's": {
+		"used": [
+			"node:sites.published_posts"
 		]
 	},
 	"node\u0004One of the window's workspaces, by its name as its tab shows it (or its id), from the layout as the window last saved it": {

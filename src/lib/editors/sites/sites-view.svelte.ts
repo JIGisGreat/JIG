@@ -16,7 +16,7 @@ import { PostDraft } from './post-draft.svelte.ts';
 import { loadPosts, movePost, newPost, posts, publishPost } from './site-posts.svelte.ts';
 import { askDeletePages, askDeletePosts, askRemove, askUnpublish } from './sites-asks.ts';
 import { branch, pageTree, type PageTree } from './page-tree.ts';
-import { counted, narrowed, POSTS, sameAddress, siteRows, siteTypes, sortRows, type SiteRow, type SiteView } from './site-rows.ts';
+import { counted, EVERY_LANGUAGE, narrowed, POSTS, sameAddress, siteRows, siteTypes, sortRows, type SiteRow, type SiteView } from './site-rows.ts';
 import { searchedTags, tagRows, type TagRow } from './site-tags.ts';
 import { searchedTemplates, templateRows, type TemplateRow } from './site-templates.ts';
 import { createSite, deleteSite, findSite, movePage, newPage, publishAgain, publishPage, setVisibility, sites, type SiteInfo } from './sites.svelte.ts';
@@ -50,6 +50,9 @@ export interface SitesSpace extends Record<string, unknown> {
 	/** In Pages, the Pages whose subpages are folded away, by layout key, for each site by its key
 	    (docs/editors/sites/list-and-sidebar.md#the-tree). */
 	folded?: Record<string, string[]>;
+	/** The language the Pages and Posts lists show, by its tag; every language's at first
+	    (`EVERY_LANGUAGE`, docs/editors/sites/list-and-sidebar.md#languages). */
+	language?: string;
 }
 
 export const sitesSpace = (area: AreaLeaf) =>
@@ -118,6 +121,10 @@ export class SitesView {
 	sort = $derived(String(viewFor(this.area).sort ?? 'order'));
 	/** A row's title as the list shows it: a Page's, its layout's name as the Layout Editor has it. */
 	title = (r: SiteRow): string => (r.kind === 'page' ? editedName(r.layout) : undefined) || r.title;
+	/** The site's languages, main first, when it has more than one; and the one the lists show,
+	    every one's while it's none of them. */
+	languages = $derived(this.site?.languages?.length && this.site.language ? [this.site.language, ...this.site.languages] : []);
+	language = $derived(this.languages.includes(this.space.language ?? '') ? (this.space.language as string) : EVERY_LANGUAGE);
 	/** The site's post types, Posts first; and the one Posts shows, Posts if it's gone. */
 	types = $derived(this.site ? siteTypes(this.site, t('Posts')) : []);
 	kind = $derived(this.types.find((k) => k.id === this.space.type) ?? this.types[0]);
@@ -128,7 +135,7 @@ export class SitesView {
 	tree = $derived.by((): PageTree | null => {
 		if (this.view !== 'pages') return null;
 		const v = viewFor(this.area);
-		const listed = sortRows(narrowed(this.all, '', 'pages'), this.sort, !!v.reverse, this.site?.order, this.title);
+		const listed = sortRows(narrowed(this.all, '', 'pages', POSTS, this.language), this.sort, !!v.reverse, this.site?.order, this.title);
 		const q = this.space.query;
 		const shown = q.trim() ? new Set(narrowed(listed, q, 'pages').map((r) => r.key)) : undefined;
 		return pageTree(listed, this.site?.parents ?? {}, this.folded, shown);
@@ -138,7 +145,7 @@ export class SitesView {
 		if (this.tree) return this.tree.rows;
 		if (this.view !== 'posts') return [];
 		const v = viewFor(this.area);
-		return sortRows(narrowed(this.all, this.space.query, this.view, this.kind?.id ?? POSTS), this.sort, !!v.reverse, this.site?.order, this.title);
+		return sortRows(narrowed(this.all, this.space.query, this.view, this.kind?.id ?? POSTS, this.language), this.sort, !!v.reverse, this.site?.order, this.title);
 	});
 	/** How many each list has, for the views' counts: `pages`, and each post type's by its id. */
 	counts = $derived(counted(this.all));
