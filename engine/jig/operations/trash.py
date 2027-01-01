@@ -13,7 +13,7 @@ from typing import Any
 from .. import projects
 from ..files import trash
 from ..messages import msg
-from .base import Cause, NotFound, OperationsBase, describe, user
+from .base import Cause, Invalid, NotFound, OperationsBase, by_run_or_agent, describe, user
 from .errors import Unconfirmed
 
 # Why something can only be deleted for good, by `trash.OnlyForGood.reason`.
@@ -23,6 +23,19 @@ FOR_GOOD = {
     "big": msg(
         "“{name}” is on another disk than JIG's trash and over 1 GB, too big to copy into it, "
         "so it can only be deleted for good"
+    ),
+}
+# The same for a run or an agent, which asks with the node's input. (What's in a bin, it can't
+# delete at all.)
+FOR_GOOD_RUN = {
+    "in": FOR_GOOD["in"],
+    "holds": msg(
+        "“{name}” holds JIG's trash, so it can only be deleted for good: turn on Delete File "
+        "or Folder's Permanently input"
+    ),
+    "big": msg(
+        "“{name}” is on another disk than JIG's trash and over 1 GB, too big to copy into it, "
+        "so it can only be deleted for good: turn on Delete File or Folder's Permanently input"
     ),
 }
 
@@ -57,7 +70,8 @@ class TrashOps(OperationsBase):
             with self._fs():
                 record = trash.put(target, self._bins(), contents, pointers)
         except trash.OnlyForGood as e:
-            raise Unconfirmed(FOR_GOOD[e.reason], name=e.path.name) from e
+            why = FOR_GOOD_RUN if by_run_or_agent(cause) else FOR_GOOD
+            raise Unconfirmed(why[e.reason], name=e.path.name) from e
         bin = Path(record["bin"])
         self._files_changed(f"Moved {target} to the trash", cause, target, bin / record["id"])
         self._files_gone(target, cause)
@@ -80,26 +94,53 @@ class TrashOps(OperationsBase):
     ) -> list[Path]:
         """Put items back where they came from, making the folders they were in; one whose place
         is taken now is numbered beside what's there. Their projects' pointers come back too.
-        Where each went."""
+        Where each went. Of several, those that can be are restored, and the rest said."""
+        given = [ids] if isinstance(ids, str) else list(ids)
         out: list[Path] = []
-        for id in [ids] if isinstance(ids, str) else list(ids):
-            record = self._in_trash(id)
-            source = Path(record["from"])
-            self._keep_out(cause, source, holding=True)
-            with self._fs():
-                target = trash.restore(record)
-            self._files_changed(f"Restored {target} from the trash", cause, target)
-            self._point_again(record.get("pointers") or {}, source, target, cause)
-            out.append(target)
+        failed: list[tuple[str, Invalid | NotFound]] = []
+        for id in given:
+            name = str(id)
+            try:
+                record = self._in_trash(id)
+                name = record["name"]
+                out.append(self._restore(record, cause))
+            except (Invalid, NotFound) as e:
+                if len(given) == 1:
+                    raise
+                failed.append((name, e))
         if out:
             self._trash_changed(cause)
+        if failed:
+            raise Invalid(
+                "Restored {done} of {count}. Couldn't restore {names}: {reason}",
+                done=len(out),
+                count=len(given),
+                names=", ".join(n for n, _ in failed),
+                reason=str(failed[0][1]),
+            )
         return out
+
+    def _restore(self, record: dict[str, Any], cause: Cause | None) -> Path:
+        source = Path(record["from"])
+        self._keep_out(cause, source, holding=True)
+        # The data folder's trash is among JIG's own files as a whole; the files folder's is
+        # where runs write, so what's taken from it is checked too.
+        if Path(record["bin"]) != self.paths.trash:
+            item = Path(record["bin"]) / record["id"] / record["name"]
+            self._keep_out(cause, item, holding=True, reading=True)
+        with self._fs():
+            target = trash.restore(record)
+        self._files_changed(f"Restored {target} from the trash", cause, target)
+        self._point_again(record.get("pointers") or {}, source, target, cause)
+        return target
 
     def _point_again(
         self, pointers: dict[str, Any], source: Path, target: Path, cause: Cause | None
     ) -> None:
         """The pointers a trashed item had, into where it's restored, in the records still here."""
         src, dest = os.path.normpath(source), os.path.normpath(target)
+        if not isinstance(pointers, dict):
+            return
         for key, paths in pointers.items():
             r = self.projects.get(str(key))
             if r is None or not isinstance(paths, list):

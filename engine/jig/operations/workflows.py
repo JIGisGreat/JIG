@@ -293,10 +293,14 @@ class WorkflowOps(OperationsBase):
         elif "name" in update:
             self._done(f"Renamed “{g.name or wf.name}” to “{label}”", cause, workflow=where)
         place = {"name": new_name} if new_name and new_name != wf.name else {}
-        if set_asset and group_id == wf.root and g.asset and asset:
-            # Filed as an asset, and nothing else changed: its catalogue is its place.
-            same = asset.model_copy(update={"catalogue": g.asset.catalogue}) == g.asset
-            place = {**place, "catalogue": asset.catalogue} if same and not place else {}
+        if set_asset:
+            # Read again by open windows, unless only filed: an asset's catalogue is its place.
+            as_filed = None
+            if group_id == wf.root and g.asset and asset and not place:
+                as_filed = asset.model_copy(update={"catalogue": g.asset.catalogue})
+            place = {}
+            if asset and as_filed and as_filed == g.asset:
+                place = {"catalogue": asset.catalogue}
         self._workflow_placed(wf.id, cause, was, place)
         return changed
 

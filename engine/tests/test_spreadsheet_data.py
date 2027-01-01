@@ -3,6 +3,7 @@
 CSV, their operations, endpoints and nodes, and each at scale."""
 
 import asyncio
+import re
 import time
 import zipfile
 from pathlib import Path
@@ -105,6 +106,53 @@ def test_a_filter_hides_rows_and_is_saved(home):
     assert hidden(path) == [] and "autoFilter" not in sheet_xml(path)
 
 
+def test_sorting_filtered_cells_hides_the_same_rows_wherever_they_went(home):
+    path = people(home)
+    ops = make_ops(home)
+    asyncio.run(ops.filter_sheet(path, {"City": ["Paris"]}, "S"))
+    asyncio.run(ops.sort_cells(path, "Name", "S"))
+    got = rows(path, "S")
+    assert [r[0] for r in got[1:]] == ["Al", "bea", "cy", "Di"]
+    assert hidden(path) == [3, 4, 5]
+    asyncio.run(ops.sort_cells(path, "Name desc", "S"))
+    assert hidden(path) == [2, 3, 4]
+    # A filter JIG can't read (a top ten): each row stays as it was, where it goes.
+    with zipfile.ZipFile(path) as z:
+        parts = {n: z.read(n) for n in z.namelist()}
+    sheet = parts["xl/worksheets/sheet1.xml"].decode()
+    start, end = sheet.index("<filters"), sheet.index("</filters>") + len("</filters>")
+    sheet = sheet[:start] + '<top10 val="2"/>' + sheet[end:]
+    parts["xl/worksheets/sheet1.xml"] = sheet.encode()
+    with zipfile.ZipFile(path, "w") as z:
+        for name, data in parts.items():
+            z.writestr(name, data)
+    asyncio.run(ops.sort_cells(path, "Name", "S"))
+    assert hidden(path) == [3, 4, 5]
+
+
+def test_a_filters_name_goes_where_the_format_has_names(home):
+    path = people(home)
+    with zipfile.ZipFile(path) as z:
+        parts = {n: z.read(n) for n in z.namelist()}
+    book = parts["xl/workbook.xml"].decode()
+    outside = (
+        '<externalReferences><externalReference xmlns:r="http://schemas.openxmlformats.org/'
+        'officeDocument/2006/relationships" r:id="rId99"/></externalReferences>'
+    )
+    book = re.sub(r"<definedNames\s*/>|<definedNames>.*?</definedNames>", "", book)
+    if "<calcPr" not in book:
+        book = book.replace("</workbook>", "<calcPr/></workbook>")
+    parts["xl/workbook.xml"] = book.replace("</sheets>", "</sheets>" + outside).encode()
+    with zipfile.ZipFile(path, "w") as z:
+        for name, data in parts.items():
+            z.writestr(name, data)
+    asyncio.run(make_ops(home).filter_sheet(path, {"City": ["Paris"]}, "S"))
+    with zipfile.ZipFile(path) as z:
+        book = z.read("xl/workbook.xml").decode()
+    at = [book.index(t) for t in ("<sheets", "<externalReferences", "<definedNames", "<calcPr")]
+    assert at == sorted(at), book
+
+
 def test_a_filter_read_back_as_excel_writes_one():
     from lxml import etree  # pyright: ignore[reportAttributeAccessIssue] (compiled, no stubs)
 
@@ -150,6 +198,23 @@ def test_a_csv_is_brought_in_as_a_new_sheet(home):
     ods = write_ods(home / "files" / "a.ods", {"S": [[1]]})
     out = run(home, "document.import_csv", path=str(ods), csv="more.csv", sheet="T")
     assert out == str(ods) and rows(ods, "T")[1][1] == "Zoë"
+
+
+def test_a_new_sheet_is_matched_by_name_never_by_number(home):
+    path = people(home)
+    (home / "files" / "1.csv").write_text("x,y\n1,2\n")
+    ops = make_ops(home)
+    asyncio.run(ops.import_csv(path, "1.csv", "1"))
+    assert [s["name"] for s in spreadsheets.info(path)["sheets"]] == ["S", "1"]
+    assert rows(path, "S")[0] == ["Name", "City", "Age", "Twice"]
+    # Its name in another case is the sheet that's there, as a workbook has them.
+    asyncio.run(ops.import_csv(path, "1.csv", "s", "F1"))
+    assert [s["name"] for s in spreadsheets.info(path)["sheets"]] == ["S", "1"]
+    assert rows(path, "S")[0][5:] == ["x", "y"]
+    ods = write_ods(home / "files" / "a.ods", {"S": [[1]]})
+    asyncio.run(ops.import_csv(ods, "1.csv", "1"))
+    asyncio.run(ops.import_csv(ods, "1.csv", "s", "C1"))
+    assert [s["name"] for s in spreadsheets.info(ods)["sheets"]] == ["S", "1"]
 
 
 def test_the_endpoints_sort_filter_and_bring_in(home):

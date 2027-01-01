@@ -55,6 +55,42 @@ def _item(bin: Path, record: dict[str, Any]) -> Path:
     return bin / record["id"] / record["name"]
 
 
+def _one_part(text: Any) -> bool:
+    """Whether `text` is a single name within a folder, which can't climb out of it."""
+    return (
+        isinstance(text, str)
+        and text not in ("", ".", "..")
+        and "\0" not in text
+        and not any(s and s in text for s in ("/", os.sep, os.altsep))
+    )
+
+
+def _record(bin: Path, id: str) -> dict[str, Any] | None:
+    """The record `id` of a bin, its item there; None for anything else, such as one written
+    by hand to reach outside its own folder: a bin in the files folder is where runs write."""
+    if not _one_part(id):
+        return None
+    try:
+        record = json.loads(_record_file(bin, id).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(record, dict) or record.get("id") != id:
+        return None
+    source = record.get("from")
+    if not _one_part(record.get("name")) or not isinstance(source, str):
+        return None
+    folder, item = bin / id, _item(bin, record)
+    if not os.path.isabs(source) or not (item.exists() or item.is_symlink()):
+        return None
+    real = os.path.join(os.path.realpath(bin), id)
+    if folder.is_symlink() or os.path.realpath(folder) != real:
+        return None
+    # A link is moved as itself, wherever it points.
+    if not item.is_symlink() and os.path.realpath(item) != os.path.join(real, record["name"]):
+        return None
+    return record
+
+
 def _inside(path: Path, folder: Path) -> bool:
     a, b = os.path.abspath(path), os.path.abspath(folder)
     return a == b or a.startswith(b.rstrip(os.sep) + os.sep)
@@ -105,6 +141,8 @@ def _write_record(bin: Path, record: dict[str, Any]) -> None:
 def _drop(bin: Path, id: str) -> None:
     """A record and its folder gone, whatever's left in it."""
     _forget(bin)
+    if not _one_part(id):  # `..` would be the folder the bin is in
+        return
     _record_file(bin, id).unlink(missing_ok=True)
     folder = bin / id
     if folder.is_dir() and not folder.is_symlink():
@@ -146,12 +184,14 @@ def put(
     bin.mkdir(parents=True, exist_ok=True)
     (bin / record["id"]).mkdir()
     _write_record(bin, record)
-    target = _item(bin, record)
+    # Under another name until it's whole, so a copy under way isn't listed, or emptied.
+    part = bin / record["id"] / f"{record['id']}.part"
     try:
         if folder:
-            shutil.copytree(path, target, symlinks=True)
+            shutil.copytree(path, part, symlinks=True)
         else:
-            shutil.copy2(path, target, follow_symlinks=False)
+            shutil.copy2(path, part, follow_symlinks=False)
+        os.replace(part, _item(bin, record))
     except BaseException:
         _drop(bin, record["id"])
         raise
@@ -205,16 +245,7 @@ def _read_bin(bin: Path) -> list[dict[str, Any]]:
         if not name.endswith(".json"):
             continue
         id = name[: -len(".json")]
-        if id not in have:
-            continue
-        try:
-            record = json.loads((bin / name).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if not isinstance(record, dict) or record.get("id") != id or not record.get("name"):
-            continue
-        item = _item(bin, record)
-        if not (item.exists() or item.is_symlink()):
+        if id not in have or (record := _record(bin, id)) is None:
             continue
         out.append({**record, "bin": str(bin)})
     with _cache_lock:
@@ -225,20 +256,13 @@ def _read_bin(bin: Path) -> list[dict[str, Any]]:
 def listing(bins: list[Path]) -> list[dict[str, Any]]:
     """Everything in the trash, the latest deleted first, each with its `bin`."""
     out = [r for b in bins for r in _read_bin(b)]
-    return sorted(out, key=lambda r: str(r.get("deleted") or ""), reverse=True)
+    return sorted(out, key=_deleted_at, reverse=True)
 
 
 def find(bins: list[Path], id: str) -> dict[str, Any]:
-    if id and "/" not in id and "\\" not in id and id not in (".", ".."):
-        for bin in bins:
-            f = _record_file(bin, id)
-            if f.is_file():
-                with contextlib.suppress(OSError, ValueError):
-                    record = json.loads(f.read_text(encoding="utf-8"))
-                    if isinstance(record, dict) and record.get("name"):
-                        item = _item(bin, record)
-                        if item.exists() or item.is_symlink():
-                            return {**record, "id": id, "bin": str(bin)}
+    for bin in bins:
+        if (record := _record(bin, id)) is not None:
+            return {**record, "bin": str(bin)}
     raise FileNotFoundError(f"Nothing in the trash has the id {id}")
 
 
@@ -278,7 +302,8 @@ def _deleted_at(record: dict[str, Any]) -> float:
 
 def sweep(bins: list[Path], kept: float = KEPT_FOR) -> int:
     """Delete for good what's been in the trash longer than `kept` seconds (0: everything, Empty
-    Trash), and what an engine stopped part way left; how many items went."""
+    Trash), and what an engine stopped part way left, after `STRAY_FOR` whatever `kept` is,
+    since a move into the trash may be under way; how many items went."""
     now = time.time()
     gone = 0
     for bin in bins:
@@ -297,7 +322,7 @@ def sweep(bins: list[Path], kept: float = KEPT_FOR) -> int:
             ]
         for e in strays:
             with contextlib.suppress(OSError):
-                if now - e.stat(follow_symlinks=False).st_mtime >= min(kept, STRAY_FOR):
+                if now - e.stat(follow_symlinks=False).st_mtime >= STRAY_FOR:
                     _drop(bin, e.name.removesuffix(".json.part").removesuffix(".json"))
                     Path(e.path).unlink(missing_ok=True)
     return gone

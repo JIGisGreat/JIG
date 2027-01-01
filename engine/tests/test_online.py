@@ -58,6 +58,15 @@ def test_what_counts_as_the_network_failing():
         assert not unreachable(e), e
 
 
+def test_a_certificate_refused_is_the_server_answering_however_its_wrapped():
+    # As the client raises it: httpcore's ConnectError holds the ssl error, under httpx's.
+    req = httpx.Request("GET", "https://cal.test/")
+    refused = ssl.SSLCertVerificationError("certificate verify failed")
+    wrapped = _chained(httpx.ConnectError(str(refused), request=req), refused)
+    assert not unreachable(wrapped)
+    assert not unreachable(_chained(DavError("Can't reach it"), wrapped))
+
+
 class Clock:
     def __init__(self) -> None:
         self.now = 1000.0

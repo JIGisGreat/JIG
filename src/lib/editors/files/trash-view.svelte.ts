@@ -34,7 +34,7 @@ export class TrashView {
 		const order: Record<TrashSort, (a: TrashItem, b: TrashItem) => number> = {
 			name: (a, b) => names.compare(a.name, b.name),
 			from: (a, b) => names.compare(a.folder, b.folder) || names.compare(a.name, b.name),
-			deleted: (a, b) => a.deleted.localeCompare(b.deleted),
+			deleted: (a, b) => Date.parse(a.deleted) - Date.parse(b.deleted),
 			size: (a, b) => (a.size ?? -1) - (b.size ?? -1)
 		};
 		return trash.items.filter((i) => matches(query, i.name, i.from)).sort((a, b) => dir * order[by](a, b));

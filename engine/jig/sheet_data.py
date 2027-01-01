@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import io
+from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -47,10 +48,67 @@ def sort(path: Path, sheet: str, cells: str, by: Any, header: bool) -> tuple[byt
     many rows were sorted."""
     _xlsx_only(path, "sorts")
     values = sheet_sorting.values(path, sheet)
-    data, (name, count) = _xlsx(
-        path, lambda pkg: sheet_sorting.sort(pkg, values, sheet, cells, by, header)
-    )
+
+    def change(pkg: Package) -> tuple[str, int]:
+        name, count, moved = sheet_sorting.sort(pkg, values, sheet, cells, by, header)
+        if moved is not None:
+            _filter_again(pkg, path, sheet, *moved)
+        return name, count
+
+    data, (name, count) = _xlsx(path, change)
     return data, name, count
+
+
+def _filter_again(
+    pkg: Package,
+    path: Path,
+    sheet: str,
+    first: int,
+    left: int,
+    right: int,
+    new: list[int],
+) -> None:
+    """The rows hidden by a sheet's AutoFilter worked out again once `sheet_sorting.sort` has
+    moved them, from the file at `path`, as it was before. Where the filter has a column JIG can't
+    read (Excel's by colour, say), each row stays hidden or shown as it moves."""
+    tag = pkg.tag
+    root = pkg.xml(pkg.sheet_part(pkg.find(sheet)[1]))
+    auto = root.find(tag("autoFilter"))
+    data = root.find(tag("sheetData"))
+    if auto is None or data is None:
+        return
+    _, found = spreadsheet_view.sheet(path, sheet)
+    ref, own = sheet_filters.read(auto)
+    top, bottom, start, _ = sheet_sorting.area(found.cells, ref)
+    columns = {start + c: f for c, f in own.items()}
+
+    def source(r: int, c: int) -> int:
+        """The row the cell now at `r`, `c` was in."""
+        return new[r - first] if 0 <= r - first < len(new) and left <= c <= right else r
+
+    if len(columns) < len(auto.findall(tag("filterColumn"))):
+        was = {
+            int(r.get("r")) - 1 for r in data.iter(tag("row")) if r.get("hidden") in ("1", "true")
+        }
+        _show(data, tag, top + 1, bottom, lambda r: source(r, left) not in was)
+        return
+    _show(data, tag, top + 1, bottom, _passing(found, columns, source))
+
+
+def _passing(
+    found: Any,
+    columns: dict[int, sheet_filters.Criterion],
+    source: Callable[[int, int], int],
+) -> Callable[[int], bool]:
+    """Whether a row passes every column's filter, its cells read from `source`'s rows."""
+
+    def passes(r: int, c: int, f: sheet_filters.Criterion) -> bool:
+        at = source(r, c)
+        row = found.cells[at] if at < len(found.cells) else []
+        value = row[c] if c < len(row) else None
+        return sheet_filters.passes(f, spreadsheet_view.text_at(found, at, c), value)
+
+    return lambda r: all(passes(r, c, f) for c, f in columns.items())
 
 
 # ── Filtering ────────────────────────────────────────────────────────────────
@@ -91,14 +149,7 @@ def filter(
     if old and old != ref:
         _show(data, tag, *sheet_sorting.area(found.cells, old)[:2], None)
 
-    def shown(r: int) -> bool:
-        row = found.cells[r] if r < len(found.cells) else []
-        return all(
-            sheet_filters.passes(
-                f, spreadsheet_view.text_at(found, r, c), row[c] if c < len(row) else None
-            )
-            for c, f in columns.items()
-        )
+    shown = _passing(found, columns, lambda r, c: r)
 
     hidden = _show(data, tag, top + 1, bottom, shown)
     sheet_filters.put(root, tag, sheet_filters.element(tag, ref, columns, left))
@@ -199,7 +250,8 @@ def csv_rows(text: str, delimiter: str) -> list[list[Any]]:
 
 def import_csv(path: Path, rows: list[list[Any]], sheet: str, cell: str) -> tuple[bytes, str, int]:
     """`rows` set from `cell` of a sheet, which is added at the end when the workbook hasn't one
-    of that name; the bytes, the sheet's name and how many rows."""
+    of that name, whatever its case (a number is a name here: sheet "1" isn't the first sheet);
+    the bytes, the sheet's name and how many rows."""
     top, left = xlsx_editing.address(cell or "A1")
     table, _ = grid(rows, False, False)
     if kind(path) == "ods":
@@ -208,21 +260,24 @@ def import_csv(path: Path, rows: list[list[Any]], sheet: str, cell: str) -> tupl
         def change(root: Any) -> Any:
             names = [t.get(ods_editing.NAME) for t in ods_editing.spreadsheet(root)]
             names = [n for n in names if n is not None]
-            if sheet.strip() and not _has(names, sheet):
-                root = ods_editing.add_sheet(root, sheet_name(sheet), 1 << 30)
-            found.append(ods_editing.find(root, sheet).get(ods_editing.NAME, ""))
-            return ods_editing.set_cells(root, sheet, top, left, table)
+            to = _named(names, sheet)
+            if to is None:
+                to = sheet_name(sheet)
+                root = ods_editing.add_sheet(root, to, 1 << 30)
+            found.append(ods_editing.find(root, to).get(ods_editing.NAME, ""))
+            return ods_editing.set_cells(root, to, top, left, table)
 
         return rewrite(path, change), found[0], len(rows)
     pkg = Package(path)
     names = [s.get("name", "") for s in pkg.sheets()]
-    if sheet.strip() and not _has(names, sheet):
+    to = _named(names, sheet)
+    if to is None:
         name = sheet_name(sheet)
         pkg.add_sheet(name, 1 << 30)
         part = pkg.sheet_part(pkg.find(name)[1])
         pkg.data[part] = _sheet_part(pkg, table, top, left)
     else:
-        name = xlsx_editing.set_cells(pkg, sheet, top, left, table)
+        name = xlsx_editing.set_cells(pkg, to, top, left, table)
     return computed(pkg.save()), name, len(rows)
 
 
@@ -257,7 +312,12 @@ def _sheet_part(pkg: Package, table: list[list[Any]], top: int, left: int) -> by
     return f'{head}<worksheet xmlns="{pkg.ns}"><sheetData>{body}</sheetData></worksheet>'.encode()
 
 
-def _has(names: list[str], sheet: str) -> bool:
-    """Whether `sheet` names one of the workbook's sheets, or is a number among them."""
+def _named(names: list[str], sheet: str) -> str | None:
+    """The workbook's sheet of that name, ignoring case as `add_sheet` does; empty for an empty
+    `sheet`, the first shown; None when there's none of it."""
     text = sheet.strip()
-    return text in names or (text.isdigit() and 1 <= int(text) <= len(names))
+    if not text:
+        return ""
+    if sheet in names:
+        return sheet
+    return next((n for n in names if n.casefold() == text.casefold()), None)

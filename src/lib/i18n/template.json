@@ -11337,7 +11337,7 @@
 			"src/lib/app/sounds/words.ts"
 		]
 	},
-	"Deleting a file or folder in the File Browser, or with Delete File or Folder, moves it into JIG’s own trash, shown under Places. It’s kept there 30 days, where Restore puts it back where it was, and then deleted for good. Shift+Delete, Delete Permanently or the node’s Permanently skip the trash, and Empty Trash empties it. Nodes can list, restore and delete what’s in it too.": {
+	"Deleting a file or folder in the File Browser, or with Delete File or Folder, moves it into JIG’s own trash, shown under Places. It’s kept there 30 days, where Restore puts it back where it was, and then deleted for good. Shift+Delete, Delete Permanently or the node’s Permanently skip the trash, and Empty Trash empties it. Nodes can list, restore and delete what’s in it too. Delete File or Folder in workflows you already have now deletes into the trash; turn on Permanently where you want it deleted for good.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -46876,6 +46876,11 @@
 			"engine/jig/music/synth.py"
 		]
 	},
+	"engine\u0004Restored {done} of {count}. Couldn't restore {names}: {reason}": {
+		"used": [
+			"engine/jig/operations/trash.py"
+		]
+	},
 	"engine\u0004Reverb's Impulse has no sound to convolve with": {
 		"used": [
 			"engine/jig/media/effects.py"
@@ -55293,6 +55298,11 @@
 			"engine/jig/operations/trash.py"
 		]
 	},
+	"engine\u0004“{name}” holds JIG's trash, so it can only be deleted for good: turn on Delete File or Folder's Permanently input": {
+		"used": [
+			"engine/jig/operations/trash.py"
+		]
+	},
 	"engine\u0004“{name}” is a collection: its project's settings are used": {
 		"used": [
 			"engine/jig/operations/project_settings.py"
@@ -55346,6 +55356,11 @@
 		]
 	},
 	"engine\u0004“{name}” is on another disk than JIG's trash and over 1 GB, too big to copy into it, so it can only be deleted for good": {
+		"used": [
+			"engine/jig/operations/trash.py"
+		]
+	},
+	"engine\u0004“{name}” is on another disk than JIG's trash and over 1 GB, too big to copy into it, so it can only be deleted for good: turn on Delete File or Folder's Permanently input": {
 		"used": [
 			"engine/jig/operations/trash.py"
 		]
@@ -66284,7 +66299,7 @@
 			"node:dashboards.delete"
 		]
 	},
-	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit. It goes to JIG's trash, kept 30 days and restored with Restore from Trash, unless\nPermanently is on. Outputs the path deleted, and its Trash Item's id.": {
+	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit. It goes to JIG's trash, kept 30 days and restored with Restore from Trash, unless\nPermanently is on; workflows made before JIG had a trash delete into it too. Outputs the\npath deleted, and its Trash Item's id.": {
 		"used": [
 			"node:file.delete"
 		]

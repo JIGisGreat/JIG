@@ -235,7 +235,7 @@ def add(app: FastAPI, e: Engine) -> None:
         sent = patch.model_fields_set
         with revisions.held:  # the revisions either side of it, as `resource_catalogue`'s
             was = op(ops.store.revision, wf_id)
-            op(
+            wf = op(
                 ops.update_group,
                 wf_id,
                 group_id,
@@ -243,7 +243,8 @@ def add(app: FastAPI, e: Engine) -> None:
                 asset=patch.asset,
                 set_asset="asset" in sent,
             )
-            return {"ok": True, "was": was, "revision": ops.store.revision(wf_id)}
+            name = wf.name if group_id == wf.root else wf.groups[group_id].name
+            return {"ok": True, "was": was, "revision": ops.store.revision(wf_id), "name": name}
 
     @app.post("/api/workflows/{wf_id}/groups/{group_id}/move")
     def move_group(wf_id: str, group_id: str, move: GroupMove) -> dict:

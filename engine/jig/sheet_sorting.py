@@ -143,19 +143,20 @@ def order(grid: list[list[Any]], rows: range, by: list[tuple[int, bool]]) -> lis
 
 def sort(
     pkg: Package, grid: list[list[Any]], sheet: str, cells: str, by: Any, header: bool
-) -> tuple[str, int]:
+) -> tuple[str, int, tuple[int, int, int, list[int]] | None]:
     """The rows of `cells` (A1 notation; empty, those in use) sorted by `by`, the first row left
-    where it is with `header`; the sheet's name and how many rows were sorted."""
+    where it is with `header`; the sheet's name, how many rows were sorted, and what moved: the
+    first row, the first and last column, and the row each came from, or None."""
     top, bottom, left, right = area(grid, cells)
     first = top + 1 if header else top
     head = grid[top] if header and top < len(grid) else []
     by_columns = keys(by, head[left : right + 1], left, right)
     if bottom - first < 1 or right < left:
-        return pkg.find(sheet)[1].get("name", ""), max(bottom - first + 1, 0)
+        return pkg.find(sheet)[1].get("name", ""), max(bottom - first + 1, 0), None
     new = order(grid, range(first, bottom + 1), by_columns)
     _, found = pkg.find(sheet)
     _move(pkg, pkg.sheet_part(found), first, left, right, new)
-    return found.get("name", ""), len(new)
+    return found.get("name", ""), len(new), (first, left, right, new)
 
 
 def _refused(root: Any, tag: Any, top: int, bottom: int, left: int, right: int) -> None:

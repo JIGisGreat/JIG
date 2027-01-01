@@ -45,6 +45,8 @@ def unreachable(e: BaseException) -> bool:
     """Whether `e`, or what caused it, is the network failing: a connection refused, reset or
     timed out, a name that doesn't resolve, no route. A server's own refusal, a certificate
     refused, or an answer that couldn't be read, isn't."""
+    if _certificate(e):  # the server answered, whatever the client wrapped its refusal in
+        return False
     seen: set[int] = set()
     at: BaseException | None = e
     while at is not None and id(at) not in seen:
@@ -55,11 +57,25 @@ def unreachable(e: BaseException) -> bool:
     return False
 
 
+def _certificate(e: BaseException) -> bool:
+    """Whether TLS failed anywhere behind `e`: httpcore wraps `ssl.SSLError` in the
+    `ConnectError` a refused connection gives."""
+    seen: set[int] = set()
+    stack: list[BaseException | None] = [e]
+    while stack:
+        at = stack.pop()
+        if at is None or id(at) in seen:
+            continue
+        if isinstance(at, (ssl.SSLError, ssl.CertificateError)):
+            return True
+        seen.add(id(at))
+        stack += [at.__cause__, at.__context__]
+    return False
+
+
 def _network(e: BaseException) -> bool:
     if isinstance(e, (httpx.NetworkError, httpx.TimeoutException, aioimaplib.CommandTimeout)):
         return True
-    if isinstance(e, ssl.SSLError):
-        return False
     if isinstance(e, (ConnectionError, TimeoutError, socket.gaierror)):
         return True
     return isinstance(e, OSError) and e.errno in NO_ROUTE

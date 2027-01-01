@@ -115,7 +115,7 @@ An XLSX's or XLSM's cells can be sorted and filtered, as Calc's Data menu does; 
 
 - Numbers, dates and TRUE or FALSE come before text, text is in alphabetical order ignoring case, and empty cells come last. Descending turns the order round, empty cells still last. Rows that tie keep their order.
 - A row's cells move together. A formula's relative references move with its row (`=B5*2` moved to row 2 is `=B2*2`), and references to the sorted cells from elsewhere stay where they point, as Calc's default has them.
-- Rows keep their heights where they are. Merged cells or an array formula in the cells refuse the sort, saying so.
+- Rows keep their heights where they are. Merged cells or an array formula in the cells refuse the sort, saying so. An AutoFilter is applied again after the sort, so it shows the same rows.
 
 **AutoFilter.** AutoFilter puts a filter on the same cells, its first row the header, each header cell with a button; again takes it off, showing every row. A column's button opens a list of its values as they're shown, each ticked, with (Empty), a search, Sort Ascending and Descending, and a condition (Filter Rows' comparisons: equals, contains, greater than…). Untick some, or give a condition, and OK hides the rows that don't match; the data stays as it is. A filtered column's button is marked. Reset Filter shows every row, keeping the buttons.
 

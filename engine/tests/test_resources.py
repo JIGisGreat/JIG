@@ -157,3 +157,17 @@ def test_renaming_or_filing_a_workflow_says_which_revisions_it_went_between(tmp_
         # As an asset, its catalogue is its place.
         c.put("/api/resources/catalogue", json={"key": "lib:plain:root", "catalogue": None})
         assert heard[-1]["place"] == {"catalogue": None}
+
+
+def test_a_rename_with_an_asset_changed_too_is_read_whole(tmp_path):
+    with client(tmp_path) as c:
+        save(c, plain_workflow())
+        heard: list[dict] = []
+        state(c).ops.listeners.add(heard.append)
+        url = "/api/workflows/plain/groups/root"
+        for change in ({"name": "Marked", "asset": {}}, {"name": "Cleared", "asset": None}):
+            assert c.patch(url, json=change).is_success
+            assert "place" not in heard[-1], change
+        # The answer has the name as it was kept.
+        assert c.patch(url, json={"name": "  Tidied\u200b "}).json()["name"] == "Tidied"
+        assert heard[-1]["place"] == {"name": "Tidied"}

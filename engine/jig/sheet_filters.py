@@ -33,6 +33,8 @@ _BEFORE = ("sheetData", "sheetCalcPr", "sheetProtection", "protectedRanges", "sc
 _SNIPPET = re.compile(rb"<(\w+:)?autoFilter\b[^>]*?(?:/>|>.*?</(?:\w+:)?autoFilter>)", re.S)
 _PARSER = etree.XMLParser(resolve_entities=False, no_network=True)
 _FILTER_DATABASE = "_xlnm._FilterDatabase"
+# What comes before `definedNames` in a workbook, in the order the format sets.
+_BEFORE_NAMES = ("sheets", "functionGroups", "externalReferences")
 _TRUE = ("1", "true")
 
 Criterion = dict[str, Any]
@@ -271,10 +273,10 @@ def name_range(book: Any, tag: Callable[[str], str], index: int, sheet: str, ref
         return
     if names is None:
         names = etree.Element(tag("definedNames"))
-        holder = book.find(tag("sheets"))
-        if holder is None:
+        before = [c for c in book if etree.QName(c).localname in _BEFORE_NAMES]
+        if not before:
             return
-        holder.addnext(names)
+        before[-1].addnext(names)
     if there is None:
         there = etree.SubElement(names, tag("definedName"))
         there.set("name", _FILTER_DATABASE)

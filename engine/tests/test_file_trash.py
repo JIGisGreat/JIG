@@ -6,6 +6,7 @@ import errno
 import json
 import os
 import time
+import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
@@ -240,3 +241,121 @@ def test_the_trash_endpoints(tmp_path):
     assert c.post("/api/files/trash/delete", json={"ids": [item["id"]]}).json()["deleted"] == 1
     r = c.delete("/api/files", params={"path": "missing", "permanently": True})
     assert r.status_code == 404
+
+
+def test_a_forged_record_reaches_nothing_outside_its_own_folder(tmp_path):
+    """The files folder's trash is in the files folder, where runs write: nothing there that a
+    trash operation didn't put moves JIG's own files, and runs can't write it."""
+    ops = make_ops(tmp_path, SETTINGS)
+    run = {"kind": "run", "id": "r"}
+    base = ops.paths.files
+    secret = ops.paths.config / "secret.txt"
+    secret.parent.mkdir(parents=True, exist_ok=True)
+    secret.write_text("s")
+
+    # A run can't write, make, move or delete in either trash by the file operations.
+    base.mkdir(parents=True, exist_ok=True)
+    (base / "a.txt").write_text("a")
+    for refused in (
+        lambda: ops.make_folder(".jig-trash/abc", run),
+        lambda: ops.write_file(".jig-trash/abc.json", "{}", cause=run),
+        lambda: ops.move_file("a.txt", ".jig-trash", cause=run),
+        lambda: ops.copy_file("a.txt", ".jig-trash", cause=run),
+        lambda: ops.delete_file(".jig-trash", True, run, permanently=True),
+        lambda: ops.write_file(str(ops.paths.trash / "abc.json"), "{}", cause=run),
+    ):
+        with pytest.raises(Invalid, match="only the user does"):
+            refused()
+    with zipfile.ZipFile(base / "forged.zip", "w") as z:
+        z.writestr(".jig-trash/abc.json", "{}")
+    with pytest.raises(Invalid, match="only the user does"):
+        ops.extract("forged.zip", ".", cause=run)
+    assert not ops.paths.files_trash.exists()
+
+    # Written by other means (a program a run starts), it's no item at all.
+    def forge(id, **fields):
+        (ops.paths.files_trash / id).mkdir(parents=True, exist_ok=True)
+        record = {"id": id, "from": str(base / "loot.txt"), "deleted": "2026-01-01", **fields}
+        (ops.paths.files_trash / f"{id}.json").write_text(json.dumps(record))
+
+    forge("abc", name=os.path.relpath(secret, ops.paths.files_trash / "abc"))
+    forge("abs", name=str(secret))
+    forge("dots", name="..")
+    (ops.paths.files_trash / "linked").symlink_to(ops.paths.config)
+    (ops.paths.files_trash / "linked.json").write_text(
+        json.dumps({"id": "linked", "name": "secret.txt", "from": str(base / "loot.txt")})
+    )
+    assert ops.list_trash() == []
+    for id in ("abc", "abs", "dots", "linked"):
+        with pytest.raises(NotFound):
+            ops.restore_from_trash(id, run)
+    assert secret.read_text() == "s" and not (base / "loot.txt").exists()
+
+    # A stray named for the folder above is only a file to remove.
+    (ops.paths.files_trash / "...json").write_text("{}")
+    for entry in os.scandir(ops.paths.files_trash):
+        os.utime(entry.path, (0, 0), follow_symlinks=False)
+    ops.empty_trash()
+    assert (base / "a.txt").exists() and secret.read_text() == "s"
+    assert os.listdir(ops.paths.files_trash) == []
+
+
+def test_empty_trash_leaves_a_move_under_way(tmp_path):
+    ops = make_ops(tmp_path, SETTINGS)
+    bin = ops.paths.trash
+    (bin / "moving").mkdir(parents=True)
+    (bin / "moving.json").write_text('{"id": "moving", "name": "a", "from": "/a"}')
+    assert ops.empty_trash() == 0
+    assert (bin / "moving").is_dir() and (bin / "moving.json").is_file()
+
+
+def test_restoring_several_says_which_failed_and_announces_the_rest(tmp_path):
+    ops = make_ops(tmp_path, SETTINGS)
+    base = tmp_path / "files"
+    (base / "sub").mkdir(parents=True)
+    (base / "a.txt").write_text("a")
+    (base / "sub" / "b.txt").write_text("b")
+    a, b = ops.trash_file("a.txt"), ops.trash_file("sub/b.txt")
+    (base / "sub").rmdir()
+    (base / "sub").write_text("a file where b's folder was")
+    seen = []
+    ops.listeners.add(seen.append)
+    with pytest.raises(Invalid, match=r"Restored 1 of 2. Couldn't restore b.txt"):
+        ops.restore_from_trash([a["id"], b["id"]])
+    assert (base / "a.txt").read_text() == "a"
+    assert {"trash", "files"} <= {e["what"] for e in seen}
+    assert [i["name"] for i in ops.list_trash()] == ["b.txt"]
+
+
+def test_the_latest_deleted_is_first_whatever_its_time_zone(tmp_path):
+    ops = make_ops(tmp_path, SETTINGS)
+    base = tmp_path / "files"
+    base.mkdir(exist_ok=True)
+    # As an autumn night's clocks go back: the later moment reads earlier as text.
+    for name, when in (
+        ("first", "2026-11-01T01:30:00-04:00"),
+        ("then", "2026-11-01T01:10:00-05:00"),
+    ):
+        (base / name).write_text(name)
+        record = ops.paths.trash / f"{ops.trash_file(name)['id']}.json"
+        record.write_text(json.dumps({**json.loads(record.read_text()), "deleted": when}))
+        trash._forget(ops.paths.trash)
+    assert [i["name"] for i in ops.list_trash()] == ["then", "first"]
+
+
+def test_a_runs_delete_that_can_only_be_for_good_names_the_nodes_input(tmp_path, monkeypatch):
+    ops = make_ops(tmp_path, SETTINGS)
+    base = tmp_path / "files"
+    base.mkdir(exist_ok=True)
+    (base / "big.txt").write_text("x" * 100)
+
+    def rename(src, dst):
+        raise OSError(errno.EXDEV, "Invalid cross-device link")
+
+    monkeypatch.setattr(trash.os, "rename", rename)
+    monkeypatch.setattr(trash, "COPY_LIMIT", 50)
+    with pytest.raises(Unconfirmed, match="Permanently input"):
+        ops.trash_file("big.txt", cause={"kind": "run"})
+    with pytest.raises(Unconfirmed) as e:
+        ops.trash_file("big.txt")
+    assert "Permanently" not in str(e.value)

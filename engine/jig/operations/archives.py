@@ -78,7 +78,10 @@ class ArchiveOps(OperationsBase):
         self._keep_out(cause, src, into or beside, holding=True)
         made = self._made(into or beside)
         with self._fs():
-            where, contents = archives.extract(src, into, overwrite)
+            # What's at its top too: an archive holding `.jig-trash` would write the trash.
+            where, contents = archives.extract(
+                src, into, overwrite, lambda p: self._keep_out(cause, p)
+            )
         self._files_changed(f"Extracted {src} into {where}", cause, where, *contents, made=made)
         return where, contents
 

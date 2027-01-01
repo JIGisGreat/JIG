@@ -70,7 +70,8 @@ class MoveFile(Node):
 class DeleteFile(Node):
     """Delete a file, or a folder: an empty one, or with Folder Contents one with everything in
     it. It goes to JIG's trash, kept 30 days and restored with Restore from Trash, unless
-    Permanently is on. Outputs the path deleted, and its Trash Item's id."""
+    Permanently is on; workflows made before JIG had a trash delete into it too. Outputs the
+    path deleted, and its Trash Item's id."""
 
     path = Input(str, subtype="file_path", description=f"The file or folder to delete. {RELATIVE}")
     contents = Input(

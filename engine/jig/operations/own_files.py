@@ -10,6 +10,8 @@
 - **Read, not changed:** what JIG keeps there as the values runs pass on (`results`): a picture a
   run made, a synth's or a voice's sound, a Media recipe, a geometry, a material, an image
   resource. Images to Video, Save Media and the like read them by path.
+- **Read, not changed:** the files folder's own trash (`.jig-trash`), which only the trash's
+  operations change.
 
 JIG's own writes there don't come through here: they're the engine's, with no cause.
 """
@@ -61,6 +63,10 @@ def refuse(
     for p in targets:
         if p is None:
             continue
+        # The files folder's own trash is changed only by the trash's operations: a record
+        # written there would say where Restore puts things.
+        if not reading and files.overlaps(p, paths.files_trash):
+            raise _refused(p, "JIG's trash", paths.files_trash)
         for folder, what in own:
             if files.overlaps(p, folder, holding):
                 raise _refused(p, what, folder)

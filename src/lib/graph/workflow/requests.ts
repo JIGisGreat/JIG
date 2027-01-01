@@ -28,6 +28,8 @@ export async function getWorkflow(id: string): Promise<WorkflowDoc> {
 export interface Placed {
 	was?: string;
 	revision?: string;
+	/** A rename's name as the engine kept it, tidied (docs/graph/model.md#names). */
+	name?: string;
 }
 
 /** Rename a saved workflow, or file it (`catalogue`), through the engine. What's returned says

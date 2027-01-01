@@ -42,8 +42,8 @@ function placeWorkflow(r: Resource, place: Place, step: string, failed: (error: 
 	const saved = workflows.saved.find((s) => s.id === w.id);
 	const was: Place = place.name !== undefined ? { name: saved?.name ?? r.name } : { catalogue: saved?.catalogue ?? r.catalogue ?? null };
 	const write = async (p: Place) => {
-		const { was: before, revision } = await writePlace(w.id, w.group, p);
-		findOpen(w.id)?.takePlace(p, before, revision);
+		const { was: before, revision, name } = await writePlace(w.id, w.group, p);
+		findOpen(w.id)?.takePlace(name === undefined ? p : { name }, before, revision);
 		await refreshSaved();
 	};
 	const into = history.into;
