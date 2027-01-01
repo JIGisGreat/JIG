@@ -239,15 +239,23 @@ class FileOps(OperationsBase):
         return target
 
     def delete_file(
-        self, path: str | Path, contents: bool = False, cause: Cause | None = None
+        self,
+        path: str | Path,
+        contents: bool = False,
+        cause: Cause | None = None,
+        permanently: bool = False,
     ) -> Path:
-        """Delete a file, or a folder (with `contents`, one that isn't empty)."""
+        """Delete a file, or a folder (with `contents`, one that isn't empty): into JIG's trash
+        (`trash_file`), or with `permanently` for good."""
+        if not permanently:
+            self.trash_file(path, contents, cause)
+            return self.path(path)
         target = self.path(path)
         self._keep_out(cause, target, holding=True)
         with self._fs():
             files.delete(target, contents)
         self._files_changed(f"Deleted {target}", cause, target)
-        self._files_gone(target, cause)
+        self._files_gone(target, cause=cause)
         return target
 
     def make_folder(self, path: str | Path, cause: Cause | None = None) -> Path:

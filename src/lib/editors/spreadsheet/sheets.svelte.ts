@@ -40,6 +40,25 @@ export interface SheetInfo {
 	chart: boolean;
 }
 
+/** One condition of a column's filter: Filter Rows' operations. */
+export interface FilterCondition {
+	operation: string;
+	value: string;
+}
+
+/** A column's filter: the values it shows (null for empty cells), or one or two conditions. */
+export type ColumnFilter = { values: (string | null)[] } | { conditions: FilterCondition[]; any: boolean };
+
+/** A sheet's AutoFilter: its cells from 0, the first row the header, and each column's filter
+    by the column's place from 0. */
+export interface SheetFilter {
+	top: number;
+	left: number;
+	bottom: number;
+	right: number;
+	columns: Record<string, ColumnFilter>;
+}
+
 /** What every window says of its sheet and workbook. */
 export interface SheetMeta {
 	sheet: string;
@@ -55,6 +74,7 @@ export interface SheetMeta {
 	height: number;
 	format: string;
 	metadata: Record<string, string>;
+	filter: SheetFilter | null;
 }
 
 export interface SheetWindow extends SheetMeta {

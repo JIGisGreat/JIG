@@ -223,6 +223,12 @@ class DataPaths:
         return self.data / "runtimes"
 
     @property
+    def trash(self) -> Path:
+        """JIG's trash: files and folders deleted in JIG, each with where it came from, kept 30
+        days (docs/editors/file-browser/trash.md)."""
+        return self.data / "trash"
+
+    @property
     def models(self) -> Path:
         """The models JIG runs itself, a folder for each kind (docs/ai/models/runtime.md):
         `llm/` and the image kinds' (`IMAGE_MODEL_KINDS`)."""

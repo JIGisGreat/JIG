@@ -265,7 +265,7 @@ def test_file_endpoints_browse_read_write_and_change_files(tree, tmp_path, monke
     }
     ops = app.state.ops
     assert any(
-        e["message"].startswith("Deleted") and e["by"]["kind"] == "user" for e in ops.log.entries
+        e["message"].endswith("to the trash") and e["by"]["kind"] == "user" for e in ops.log.entries
     )
 
 

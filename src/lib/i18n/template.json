@@ -4,6 +4,11 @@
 			"src/lib/editors/layout/controls.ts"
 		]
 	},
+	"(Empty)": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
 	"(No name)": {
 		"used": [
 			"src/lib/editors/contacts/ContactCards.svelte",
@@ -2135,6 +2140,11 @@
 			"src/lib/editors/theme/GalleryMenus.svelte"
 		]
 	},
+	"A trash for files": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"A trusted signer: nothing in it changed since they signed it.": {
 		"used": [
 			"src/lib/app/SignatureLine.svelte"
@@ -3769,6 +3779,7 @@
 			"src/lib/editors/info/InfoEditor.svelte",
 			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
 			"src/lib/editors/view3d/view3d-menus.ts",
 			"src/lib/graph/NodeHeader.svelte"
 		]
@@ -4942,6 +4953,11 @@
 			"src/lib/editors/preferences/DatabasePage.svelte"
 		]
 	},
+	"Ascending": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
+		]
+	},
 	"Ask": {
 		"used": [
 			"src/lib/app/interface.svelte.ts",
@@ -5305,6 +5321,12 @@
 			"src/lib/editors/preferences/ModelSettings.svelte"
 		]
 	},
+	"AutoFilter": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-data.ts",
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
 	"Automatic": {
 		"used": [
 			"src/lib/editors/document/DocumentViewer.svelte",
@@ -5582,7 +5604,8 @@
 	},
 	"Bar": {
 		"used": [
-			"src/lib/editors/layout/chart-starts.ts"
+			"src/lib/editors/layout/chart-starts.ts",
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Barcodes": {
@@ -6303,6 +6326,9 @@
 			"src/lib/editors/sequencer/RenderDialog.svelte",
 			"src/lib/editors/sites/PostTypesSection.svelte",
 			"src/lib/editors/sites/SiteDialogs.svelte",
+			"src/lib/editors/spreadsheet/CsvDialog.svelte",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
+			"src/lib/editors/spreadsheet/SortDialog.svelte",
 			"src/lib/editors/tasks/StatusesDialog.svelte",
 			"src/lib/graph/RunControls.svelte"
 		]
@@ -6400,6 +6426,16 @@
 	"Can’t be told.": {
 		"used": [
 			"src/lib/editors/agents/ModelFit.svelte"
+		]
+	},
+	"Can’t reach {servers}. Mail, calendars, contacts and tasks sync again on their own once they can.": {
+		"used": [
+			"src/lib/app/StatusBar.svelte"
+		]
+	},
+	"Can’t reach {server}": {
+		"used": [
+			"src/lib/app/StatusBar.svelte"
 		]
 	},
 	"Can’t use tools": {
@@ -7619,6 +7655,7 @@
 			"src/lib/editors/chat/ChatSidebar.svelte",
 			"src/lib/editors/contacts/ContactForm.svelte",
 			"src/lib/editors/dashboard/DashboardBackground.svelte",
+			"src/lib/editors/spreadsheet/sheet-files.ts",
 			"src/lib/editors/text/SaveAsDocument.svelte"
 		]
 	},
@@ -8006,6 +8043,12 @@
 	"Clear Field": {
 		"used": [
 			"src/lib/editors/database/RecordSidebar.svelte"
+		]
+	},
+	"Clear Filter": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
+			"src/lib/editors/spreadsheet/sheet-data.ts"
 		]
 	},
 	"Clear In and Out": {
@@ -8434,6 +8477,11 @@
 			"src/lib/editors/layout/layout.ts"
 		]
 	},
+	"Column {letter}": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
+		]
+	},
 	"Columns": {
 		"used": [
 			"src/lib/app/list-view.ts",
@@ -8458,6 +8506,11 @@
 	"Coming": {
 		"used": [
 			"src/lib/editors/contacts/ContactActivity.svelte"
+		]
+	},
+	"Comma": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Command": {
@@ -8610,6 +8663,11 @@
 	"Computer": {
 		"used": [
 			"src/lib/editors/files/PlacesPanel.svelte"
+		]
+	},
+	"Condition": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Conditions": {
@@ -8819,6 +8877,11 @@
 	"Containers, images, networks, volumes": {
 		"used": [
 			"src/lib/app/editors.ts"
+		]
+	},
+	"Contains": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Contents": {
@@ -9262,6 +9325,11 @@
 			"src/lib/app/sharing.svelte.ts"
 		]
 	},
+	"Couldn't delete it for good: {error}": {
+		"used": [
+			"src/lib/editors/files/trash.svelte.ts"
+		]
+	},
 	"Couldn't delete the SSH key “{name}”: {error}": {
 		"used": [
 			"src/lib/editors/preferences/SshKeyLine.svelte"
@@ -9281,6 +9349,11 @@
 		"used": [
 			"src/lib/editors/files/file-ops.ts",
 			"src/lib/editors/preferences/store.svelte.ts"
+		]
+	},
+	"Couldn't delete {n} items. {name}: {error}": {
+		"used": [
+			"src/lib/editors/files/file-ops.ts"
 		]
 	},
 	"Couldn't delete “{name}”: {error}": {
@@ -9306,6 +9379,11 @@
 	"Couldn't edit {name} as Markdown: {error}": {
 		"used": [
 			"src/lib/editors/document/edit-markdown.svelte.ts"
+		]
+	},
+	"Couldn't empty the trash: {error}": {
+		"used": [
+			"src/lib/editors/files/trash.svelte.ts"
 		]
 	},
 	"Couldn't encrypt {name}: {error}": {
@@ -9371,6 +9449,11 @@
 	"Couldn't list the assets: {error}": {
 		"used": [
 			"src/lib/app/ShareDialog.svelte"
+		]
+	},
+	"Couldn't list the trash: {error}": {
+		"used": [
+			"src/lib/editors/files/trash.svelte.ts"
 		]
 	},
 	"Couldn't list them: {error}": {
@@ -9600,6 +9683,11 @@
 			"src/lib/app/defaults.ts"
 		]
 	},
+	"Couldn't restore: {error}": {
+		"used": [
+			"src/lib/editors/files/trash.svelte.ts"
+		]
+	},
 	"Couldn't rotate the SSH key “{name}”: {error}": {
 		"used": [
 			"src/lib/editors/preferences/SshKeyLine.svelte"
@@ -9607,7 +9695,7 @@
 	},
 	"Couldn't save a copy: {error}": {
 		"used": [
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+			"src/lib/editors/spreadsheet/sheet-files.ts"
 		]
 	},
 	"Couldn't save the draft": {
@@ -9822,7 +9910,7 @@
 			"src/lib/editors/containers/ContainerDialogs.svelte",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
 			"src/lib/editors/sites/sites.svelte.ts",
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+			"src/lib/editors/spreadsheet/sheet-files.ts"
 		]
 	},
 	"Created": {
@@ -10100,7 +10188,8 @@
 			"src/lib/editors/layout/edits.svelte.ts",
 			"src/lib/editors/preferences/MachineSection.svelte",
 			"src/lib/editors/preferences/PathsPage.svelte",
-			"src/lib/editors/preferences/pages.ts"
+			"src/lib/editors/preferences/pages.ts",
+			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
 		]
 	},
 	"Data Menu": {
@@ -10345,7 +10434,6 @@
 			"src/lib/editors/database/DatabaseEditor.svelte",
 			"src/lib/editors/database/DbTablesPanel.svelte",
 			"src/lib/editors/database/database-menus.ts",
-			"src/lib/editors/files/FileBrowser.svelte",
 			"src/lib/editors/files/file-menus.ts",
 			"src/lib/editors/layout/component-menu.ts",
 			"src/lib/editors/layout/layout-menu.ts",
@@ -10602,6 +10690,14 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Delete Permanently": {
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte",
+			"src/lib/editors/files/TrashList.svelte",
+			"src/lib/editors/files/file-menus.ts",
+			"src/lib/editors/files/trash-view.svelte.ts"
+		]
+	},
 	"Delete Picture": {
 		"used": [
 			"src/lib/app/canvas/notes.svelte.ts"
@@ -10760,6 +10856,11 @@
 	"Delete a tag": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Delete everything in the trash for good": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
 		]
 	},
 	"Delete everything you've made and keep only what JIG ships, as on a first start: workflows, agents, skills, prompts, dashboards, layouts, automations, tasks, chats, every database table, catalogues, saved workspaces, the window's layout and the Preferences kept with it. The log is kept.": {
@@ -11124,11 +11225,18 @@
 			"src/lib/editors/chat/ChatList.svelte"
 		]
 	},
+	"Delete {n} item permanently?": {
+		"plural": "Delete {n} items permanently?",
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte",
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
 	"Delete {n} item?": {
 		"plural": "Delete {n} items?",
 		"used": [
 			"src/lib/app/wall/wall-undo.svelte.ts",
-			"src/lib/editors/files/FileBrowser.svelte"
+			"src/lib/editors/files/DeleteDialog.svelte"
 		]
 	},
 	"Delete {n} message for good?": {
@@ -11172,6 +11280,12 @@
 			"src/lib/editors/tasks/StatusesDialog.svelte"
 		]
 	},
+	"Delete “{name}” permanently?": {
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte",
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
 	"Delete “{name}”, the dashboard Home shows?": {
 		"used": [
 			"src/lib/editors/dashboard/dashboard-home.svelte.ts"
@@ -11182,7 +11296,7 @@
 			"src/lib/app/wall/wall-undo.svelte.ts",
 			"src/lib/editors/chat/ChatHeader.svelte",
 			"src/lib/editors/chat/ChatList.svelte",
-			"src/lib/editors/files/FileBrowser.svelte",
+			"src/lib/editors/files/DeleteDialog.svelte",
 			"src/lib/editors/preferences/ModelDetails.svelte",
 			"src/lib/editors/preferences/SshKeyLine.svelte",
 			"src/lib/editors/sites/sites-asks.ts",
@@ -11192,12 +11306,8 @@
 	"Deleted": {
 		"used": [
 			"src/lib/editors/automations/FileTriggerFields.svelte",
+			"src/lib/editors/files/TrashList.svelte",
 			"src/lib/editors/preferences/DefaultsPage.svelte"
-		]
-	},
-	"Deleted files don't go to the trash, and this can't be undone.": {
-		"used": [
-			"src/lib/editors/files/FileBrowser.svelte"
 		]
 	},
 	"Deleted from the Trash, it's gone from its server too. This can't be undone.": {
@@ -11232,6 +11342,11 @@
 			"src/lib/app/sounds/words.ts"
 		]
 	},
+	"Deleting a file or folder in the File Browser, or with Delete File or Folder, moves it into JIG’s own trash, shown under Places. It’s kept there 30 days, where Restore puts it back where it was, and then deleted for good. Shift+Delete, Delete Permanently or the node’s Permanently skip the trash, and Empty Trash empties it. Nodes can list, restore and delete what’s in it too. Delete File or Folder in workflows you already have now deletes into the trash; turn on Permanently where you want it deleted for good.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Deleting a template, a theme or a published Page’s layout that a site uses asks first, naming the site, and takes it out of the site in the same step: the site falls back to no template or no theme, and the page is unpublished. Undo puts it all back.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -11245,6 +11360,12 @@
 	"Deleting what a site uses asks first": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Deleting {n} item…": {
+		"plural": "Deleting {n} items…",
+		"used": [
+			"src/lib/editors/files/file-ops.ts"
 		]
 	},
 	"Deleting…": {
@@ -11290,6 +11411,11 @@
 	"Depth model": {
 		"used": [
 			"src/lib/editors/preferences/model-words.ts"
+		]
+	},
+	"Descending": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
 		]
 	},
 	"Describe Asset": {
@@ -12940,6 +13066,8 @@
 	},
 	"Empty Trash": {
 		"used": [
+			"src/lib/editors/files/TrashList.svelte",
+			"src/lib/editors/files/trash-view.svelte.ts",
 			"src/lib/editors/mail/mail-menus.ts",
 			"src/lib/editors/mail/mail-view.svelte.ts"
 		]
@@ -12964,6 +13092,11 @@
 	"Empty the files folder": {
 		"used": [
 			"src/lib/editors/preferences/DefaultsPage.svelte"
+		]
+	},
+	"Empty the trash?": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
 		]
 	},
 	"Empty until there are chats": {
@@ -13014,6 +13147,7 @@
 	"Encoding": {
 		"used": [
 			"src/lib/editors/sequencer/RenderDialog.svelte",
+			"src/lib/editors/spreadsheet/CsvDialog.svelte",
 			"src/lib/editors/text/TextEditor.svelte",
 			"src/lib/editors/text/TextSidebar.svelte"
 		]
@@ -13075,6 +13209,11 @@
 	"End time": {
 		"used": [
 			"src/lib/editors/calendar/EventFields.svelte"
+		]
+	},
+	"Ends With": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Ends every published page with a small link to where JIG’s source code is. JIG’s licence, the GNU AGPL, asks anyone who changes JIG and lets others use it over a network to offer them its source.": {
@@ -13148,7 +13287,8 @@
 	},
 	"Equal": {
 		"used": [
-			"src/lib/editors/layout/components.ts"
+			"src/lib/editors/layout/components.ts",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Erase Annotation": {
@@ -13549,10 +13689,16 @@
 			"src/lib/editors/sequencer/sequencer-menus.ts"
 		]
 	},
-	"Everything inside goes too: {n} item. Deleted files don't go to the trash, and this can't be undone.": {
-		"plural": "Everything inside goes too: {n} items. Deleted files don't go to the trash, and this can't be undone.",
+	"Everything inside goes too: {n} item. It all goes to the trash, kept {days} days, where you can restore it.": {
+		"plural": "Everything inside goes too: {n} items. It all goes to the trash, kept {days} days, where you can restore it.",
 		"used": [
-			"src/lib/editors/files/FileBrowser.svelte"
+			"src/lib/editors/files/DeleteDialog.svelte"
+		]
+	},
+	"Everything inside goes too: {n} item. Nothing goes to the trash, and this can’t be undone.": {
+		"plural": "Everything inside goes too: {n} items. Nothing goes to the trash, and this can’t be undone.",
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte"
 		]
 	},
 	"Everything it published is deleted, and that can’t be undone. Its Pages and templates stay in the library as layouts, Pages of no site, open where they’re open; its posts and submissions stay in their tables.": {
@@ -14213,12 +14359,23 @@
 	},
 	"Filter": {
 		"used": [
-			"src/lib/components/FilterButton.svelte"
+			"src/lib/components/FilterButton.svelte",
+			"src/lib/editors/spreadsheet/sheet-data.ts"
 		]
 	},
 	"Filter takes only filters that read and write no files, and refuses those that do, such as movie, subtitles and lut3d. Save Media’s Extra Arguments take only the encoding and stream options its documentation lists, each with its value.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Filter this column": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterButtons.svelte"
+		]
+	},
+	"Filtered: change the filter": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterButtons.svelte"
 		]
 	},
 	"Filters": {
@@ -14249,6 +14406,11 @@
 	"Find Anything finds themes, the built-in ones too, and fonts by name, description and tags, and the command palette opens a theme in the Theme Editor and a font selected in the Resource Manager.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Find It": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Find Node Types and Describe Node Type, under Add › Library › Workflows, find the nodes a workflow can use by words and give each one’s sockets, types and defaults, and Check Workflow says what a run would refuse without saving or running it, so an agent building a workflow can get it right first.": {
@@ -14289,6 +14451,11 @@
 	"Find one, or type its id": {
 		"used": [
 			"src/lib/editors/database/RelateDialog.svelte"
+		]
+	},
+	"Find values": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Finding what uses it…": {
@@ -15447,6 +15614,16 @@
 	"Graph, beside Records and Query in the Database editor, draws records as points coloured by table and edges as lines named by theirs, from the record selected or a whole table. Click a point to show it in the sidebar, and double-click it to add the records its edges reach. Show in Graph, in a record’s menu, starts there.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Greater Than": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
+	"Greater Than or Equal": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Green": {
@@ -16866,6 +17043,7 @@
 	"Insert": {
 		"used": [
 			"src/lib/editors/chat/PromptFill.svelte",
+			"src/lib/editors/spreadsheet/CsvDialog.svelte",
 			"src/lib/editors/tasks/TaskNotes.svelte"
 		]
 	},
@@ -16919,6 +17097,22 @@
 		"used": [
 			"src/lib/editors/spreadsheet/sheet-edits.ts",
 			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
+	"Insert Sheet from CSV": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-data.ts",
+			"src/lib/editors/spreadsheet/sheet-files.ts"
+		]
+	},
+	"Insert Sheet from CSV…": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
+	"Insert Sheet from “{name}”": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Insert a picture at the caret, from the files or the resources": {
@@ -17134,6 +17328,16 @@
 			"src/lib/editors/layout/BindingField.svelte"
 		]
 	},
+	"Is Empty": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
+	"Is Not Empty": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
 	"It can't run: {problem}.": {
 		"used": [
 			"src/lib/graph/WorkflowTarget.svelte"
@@ -17206,6 +17410,12 @@
 			"src/lib/editors/dashboard/PlacementWires.svelte"
 		]
 	},
+	"It doesn’t go to the trash, and this can’t be undone.": {
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte",
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
 	"It failed": {
 		"used": [
 			"src/lib/editors/dashboard/runs.svelte.ts"
@@ -17224,6 +17434,12 @@
 	"It flows in the page’s column, under what has a place. Drag it on the page, or place it.": {
 		"used": [
 			"src/lib/editors/layout/PlaceSection.svelte"
+		]
+	},
+	"It goes to the trash, kept {days} days, where you can restore it.": {
+		"plural": "They go to the trash, kept {days} days, where you can restore them.",
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte"
 		]
 	},
 	"It has changes the Layout Editor hasn’t saved: publishing saves them first": {
@@ -18079,6 +18295,11 @@
 	"JIG runs without Docker on macOS, with the Mac’s GPU, and on Windows.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"JIG sorts and filters XLSX and XLSM files": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
 		]
 	},
 	"JIG wrote a setup code of ten letters and digits to its log, so only someone who can read this machine's log can set it up. Use the last one written: it's in the console JIG was started from, in {file} in its logs folder, or in {command}.": {
@@ -18946,6 +19167,16 @@
 			"src/lib/editors/preferences/SshKeyLine.svelte"
 		]
 	},
+	"Less Than": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
+	"Less Than or Equal": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
 	"Letter": {
 		"used": [
 			"src/lib/editors/layout/PageSizeSection.svelte"
@@ -19590,6 +19821,7 @@
 			"src/lib/editors/docs/DocHeadings.svelte",
 			"src/lib/editors/docs/DocTab.svelte",
 			"src/lib/editors/document/DocumentViewer.svelte",
+			"src/lib/editors/files/TrashList.svelte",
 			"src/lib/editors/info/RunActivity.svelte",
 			"src/lib/editors/layout/WidgetView.svelte",
 			"src/lib/editors/layout/nesting.ts",
@@ -20920,6 +21152,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"More values: type to find them.": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
 	"More wait their turn.": {
 		"used": [
 			"src/lib/editors/preferences/LimitsSection.svelte"
@@ -21301,6 +21538,11 @@
 			"src/lib/graph/canvas/node-menu.ts"
 		]
 	},
+	"Move to Trash": {
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte"
+		]
+	},
 	"Move to Window": {
 		"used": [
 			"src/lib/app/EditorPopup.svelte"
@@ -21369,6 +21611,12 @@
 			"src/lib/graph/workflow/move-group.svelte.ts"
 		]
 	},
+	"Moved {n} item to the trash.": {
+		"plural": "Moved {n} items to the trash.",
+		"used": [
+			"src/lib/editors/files/file-ops.ts"
+		]
+	},
 	"Move…": {
 		"used": [
 			"src/lib/editors/sites/sites-menus.ts"
@@ -21403,6 +21651,12 @@
 	"Moving the database to SurrealDB 3.3": {
 		"used": [
 			"src/lib/editors/database/DatabaseEditor.svelte"
+		]
+	},
+	"Moving {n} item to the trash…": {
+		"plural": "Moving {n} items to the trash…",
+		"used": [
+			"src/lib/editors/files/file-ops.ts"
 		]
 	},
 	"Multi Select": {
@@ -22079,7 +22333,8 @@
 	},
 	"New Spreadsheet": {
 		"used": [
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
+			"src/lib/editors/spreadsheet/sheet-files.ts"
 		]
 	},
 	"New Status": {
@@ -23680,6 +23935,8 @@
 			"src/lib/editors/sites/PageFields.svelte",
 			"src/lib/editors/sites/TagRows.svelte",
 			"src/lib/editors/sites/template-options.ts",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
+			"src/lib/editors/spreadsheet/SortDialog.svelte",
 			"src/lib/editors/tasks/TaskSidebar.svelte",
 			"src/lib/editors/view3d/view3d-menus.ts",
 			"src/lib/graph/ImageOverlay.svelte",
@@ -23839,6 +24096,11 @@
 	"North of the equator, in degrees; south is negative": {
 		"used": [
 			"src/lib/editors/layout/media.ts"
+		]
+	},
+	"Not Equal": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Not JSON yet, so it isn’t saved": {
@@ -24345,6 +24607,7 @@
 			"src/lib/editors/assets/ResourceManager.svelte",
 			"src/lib/editors/containers/ItemRows.svelte",
 			"src/lib/editors/files/FileBrowser.svelte",
+			"src/lib/editors/files/TrashList.svelte",
 			"src/lib/editors/info/ActivityLog.svelte",
 			"src/lib/editors/info/ContainerLog.svelte",
 			"src/lib/editors/sites/SiteRows.svelte",
@@ -24569,7 +24832,8 @@
 	},
 	"OK": {
 		"used": [
-			"src/lib/components/AlertDialog.svelte"
+			"src/lib/components/AlertDialog.svelte",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Objects": {
@@ -25148,7 +25412,7 @@
 			"src/lib/editors/layout/TemplateParentSection.svelte",
 			"src/lib/editors/layout/ThemeSection.svelte",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
+			"src/lib/editors/spreadsheet/sheet-files.ts",
 			"src/lib/editors/tasks/StatusesDialog.svelte",
 			"src/lib/editors/tasks/TaskFilters.svelte",
 			"src/lib/editors/text/TextEditor.svelte",
@@ -25244,7 +25508,7 @@
 	},
 	"Open Spreadsheet": {
 		"used": [
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+			"src/lib/editors/spreadsheet/sheet-files.ts"
 		]
 	},
 	"Open Template": {
@@ -25821,7 +26085,8 @@
 			"src/lib/app/editors.ts",
 			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sites/PageFields.svelte",
-			"src/lib/editors/sites/SiteRows.svelte"
+			"src/lib/editors/sites/SiteRows.svelte",
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
 		]
 	},
 	"Order on a canvas": {
@@ -25850,6 +26115,11 @@
 	"Original": {
 		"used": [
 			"src/lib/app/top-menus.svelte.ts"
+		]
+	},
+	"Original Folder": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
 		]
 	},
 	"Orthographic": {
@@ -27943,6 +28213,11 @@
 			"src/lib/app/top-menus.svelte.ts"
 		]
 	},
+	"Put what’s selected back where it was": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
 	"Python": {
 		"used": [
 			"src/lib/app/AboutDialog.svelte"
@@ -28190,6 +28465,11 @@
 			"src/lib/editors/timeline/TimelineSidebar.svelte"
 		]
 	},
+	"Range contains column labels": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
+		]
+	},
 	"Rating": {
 		"used": [
 			"src/lib/editors/layout/choice-controls.ts"
@@ -28358,6 +28638,11 @@
 	"Reading spreadsheets": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Reading the column…": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Reading the geometry…": {
@@ -28740,6 +29025,11 @@
 	"Remove Annotation Layer": {
 		"used": [
 			"src/lib/editors/image/image-annotations.svelte.ts"
+		]
+	},
+	"Remove AutoFilter": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-data.ts"
 		]
 	},
 	"Remove Avatar": {
@@ -29544,6 +29834,16 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Renaming a workflow in the Resource Manager, or moving it to another catalogue, is saved at once, even while it’s open in a node editor, and no longer marks it unsaved. Changes you haven’t saved there stay unsaved, and saving them keeps the new name and catalogue. Renaming it in the node editor’s header is still a change you save.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Renaming an open workflow needs no save": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Renaming it renames it in every post that has it": {
 		"used": [
 			"src/lib/editors/sites/TagFields.svelte"
@@ -29843,6 +30143,12 @@
 			"src/lib/components/CurveMapping.svelte"
 		]
 	},
+	"Reset Filter": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-data.ts",
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
 	"Reset Filters": {
 		"used": [
 			"src/lib/editors/assets/ResourceManager.svelte"
@@ -30037,6 +30343,8 @@
 	},
 	"Restore": {
 		"used": [
+			"src/lib/editors/files/TrashList.svelte",
+			"src/lib/editors/files/trash-view.svelte.ts",
 			"src/lib/editors/preferences/DefaultsPage.svelte"
 		]
 	},
@@ -30058,6 +30366,17 @@
 	"Restore shipped assets?": {
 		"used": [
 			"src/lib/editors/preferences/DefaultsPage.svelte"
+		]
+	},
+	"Restored {n} item.": {
+		"plural": "Restored {n} items.",
+		"used": [
+			"src/lib/editors/files/trash-view.svelte.ts"
+		]
+	},
+	"Restored “{name}” to {folder}.": {
+		"used": [
+			"src/lib/editors/files/trash-view.svelte.ts"
 		]
 	},
 	"Restoring faces": {
@@ -31048,7 +31367,7 @@
 			"src/lib/editors/preferences/LimitsSection.svelte",
 			"src/lib/editors/preferences/SshKeyLine.svelte",
 			"src/lib/editors/prompts/PromptsEditor.svelte",
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
+			"src/lib/editors/spreadsheet/sheet-files.ts",
 			"src/lib/editors/text/SaveAsDocument.svelte",
 			"src/lib/editors/text/TextBody.svelte",
 			"src/lib/editors/text/TextEditor.svelte",
@@ -31138,7 +31457,7 @@
 	},
 	"Save a Copy of “{name}”": {
 		"used": [
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
+			"src/lib/editors/spreadsheet/sheet-files.ts",
 			"src/lib/editors/text/SaveAsDocument.svelte"
 		]
 	},
@@ -31307,7 +31626,7 @@
 	},
 	"Saved a copy as {name}.": {
 		"used": [
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+			"src/lib/editors/spreadsheet/sheet-files.ts"
 		]
 	},
 	"Saved as the environment variable {name}, which the system sets.": {
@@ -32363,6 +32682,11 @@
 			"src/lib/editors/layout/text.ts"
 		]
 	},
+	"Semicolon": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
+		]
+	},
 	"Send": {
 		"used": [
 			"src/lib/app/editors.ts",
@@ -32486,6 +32810,11 @@
 	"Separated by commas, or a list: text, or items with a Label and an Icon": {
 		"used": [
 			"src/lib/editors/layout/action-controls.ts"
+		]
+	},
+	"Separator": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Sequence": {
@@ -32834,6 +33163,11 @@
 			"src/lib/editors/spreadsheet/SpreadsheetSidebar.svelte"
 		]
 	},
+	"Sheet name": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
+		]
+	},
 	"Sheets": {
 		"used": [
 			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
@@ -32895,6 +33229,7 @@
 		"used": [
 			"src/lib/editors/containers/ContainersEditor.svelte",
 			"src/lib/editors/files/file-menus.ts",
+			"src/lib/editors/files/trash-view.svelte.ts",
 			"src/lib/editors/tasks/TasksEditor.svelte"
 		]
 	},
@@ -32998,6 +33333,11 @@
 	"Show More": {
 		"used": [
 			"src/lib/editors/calendar/ScheduleList.svelte"
+		]
+	},
+	"Show Original Folder": {
+		"used": [
+			"src/lib/editors/files/trash-view.svelte.ts"
 		]
 	},
 	"Show Pictures": {
@@ -33971,6 +34311,7 @@
 			"src/lib/editors/containers/container-words.ts",
 			"src/lib/editors/document/DocSidebar.svelte",
 			"src/lib/editors/files/FileSidebar.svelte",
+			"src/lib/editors/files/TrashList.svelte",
 			"src/lib/editors/files/browser.svelte.ts",
 			"src/lib/editors/image/ImageSidebar.svelte",
 			"src/lib/editors/layout/LayoutPanel.svelte",
@@ -34258,11 +34599,34 @@
 			"src/lib/components/ErrorPage.svelte"
 		]
 	},
+	"Sort": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte",
+			"src/lib/editors/spreadsheet/sheet-data.ts"
+		]
+	},
+	"Sort Ascending": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
 	"Sort By": {
 		"used": [
 			"src/lib/app/editors.ts",
 			"src/lib/editors/assets/resource-menus.ts",
 			"src/lib/editors/files/file-menus.ts"
+		]
+	},
+	"Sort Descending": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
+	"Sort Key {n}": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
 		]
 	},
 	"Sort by it; again to reverse": {
@@ -34273,6 +34637,16 @@
 	"Sort the other way": {
 		"used": [
 			"src/lib/app/editors.ts"
+		]
+	},
+	"Sort, filter and bring in a CSV": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Sort…": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
 		]
 	},
 	"Sound": {
@@ -34685,7 +35059,8 @@
 	"Starts With": {
 		"used": [
 			"src/lib/editors/layout/choice-controls.ts",
-			"src/lib/editors/layout/controls.ts"
+			"src/lib/editors/layout/controls.ts",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Starts again when it ends": {
@@ -35369,6 +35744,11 @@
 	"System prompt": {
 		"used": [
 			"src/lib/editors/agents/AgentSidebar.svelte"
+		]
+	},
+	"Tab": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Tab navigation": {
@@ -36258,6 +36638,11 @@
 		]
 	},
 	"The Spreadsheet editor": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"The Spreadsheet editor has a Data menu: Sort Ascending and Descending by the selected cell’s column, Sort… by up to three columns, and AutoFilter (Ctrl+Shift+L), which puts a button on each header cell to pick the values or a condition a column shows, hiding the other rows. The filter is saved in the file. Sheet › Insert Sheet from CSV… brings a CSV in as a new sheet, its separator and encoding found for you, and text that looks like a formula stays text. Nodes can do each: Sort Cells, Filter Sheet and Import CSV.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -37504,6 +37889,11 @@
 			"src/lib/editors/calendar/EventEditor.svelte"
 		]
 	},
+	"The sheet has no cells to filter.": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-data.ts"
+		]
+	},
 	"The shell exited with code {code}.": {
 		"used": [
 			"src/lib/editors/terminal/TerminalEditor.svelte"
@@ -37690,6 +38080,11 @@
 			"src/lib/app/interface.svelte.ts"
 		]
 	},
+	"The trash is empty.": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
 	"The tray": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -37866,6 +38261,11 @@
 			"src/lib/app/StatusBar.svelte"
 		]
 	},
+	"The workbook has a sheet of that name.": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
+		]
+	},
 	"The workflow": {
 		"used": [
 			"src/lib/graph/run.svelte.ts"
@@ -37894,6 +38294,12 @@
 	"The {kind} “{name}” runs {uses}, which was imported: it {done}.": {
 		"used": [
 			"src/lib/app/sharing.svelte.ts"
+		]
+	},
+	"The {n} item in the trash is deleted for good. This can’t be undone.": {
+		"plural": "The {n} items in the trash are deleted for good. This can’t be undone.",
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
 		]
 	},
 	"Their Post Type’s": {
@@ -39115,6 +39521,13 @@
 			"src/lib/components/icon-tabs.ts"
 		]
 	},
+	"Trash": {
+		"used": [
+			"src/lib/editors/files/FileBrowser.svelte",
+			"src/lib/editors/files/PlacesPanel.svelte",
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
 	"Travel": {
 		"used": [
 			"src/lib/components/icon-tabs.ts"
@@ -40155,6 +40568,7 @@
 			"src/lib/editors/layout/components.ts",
 			"src/lib/editors/layout/display.ts",
 			"src/lib/editors/preferences/EnvironmentPage.svelte",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
 			"src/lib/graph/InterfaceSettings.svelte"
 		]
 	},
@@ -41070,6 +41484,16 @@
 			"src/lib/editors/preferences/TokensSection.svelte"
 		]
 	},
+	"What you delete in JIG is kept here for {days} days, then deleted for good.": {
+		"used": [
+			"src/lib/editors/files/TrashList.svelte"
+		]
+	},
+	"What you delete in JIG, kept for a while": {
+		"used": [
+			"src/lib/editors/files/PlacesPanel.svelte"
+		]
+	},
 	"What you make with JIG, and what you have your agents do, is yours and your responsibility.": {
 		"used": [
 			"src/lib/app/account/FirstStartNotice.svelte"
@@ -41203,6 +41627,11 @@
 		]
 	},
 	"When the engine restarts while a window is open, the window reads everything again once it’s back: node types, the library, asset libraries and the files viewers show, beside the lists that did already.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"When the network goes, the status bar says once that you appear to be offline, and Info has one line naming the servers that can’t be reached, rather than a warning from each account, calendar, address book and task list. Each still keeps what went wrong, and tries again on its own; the first sync to get through takes the notice away. A server that answers with an error of its own is still said at once, and when everything is on one server, the notice names it.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -41866,6 +42295,11 @@
 			"src/lib/editors/chat/open-chat.svelte.ts"
 		]
 	},
+	"Working…": {
+		"used": [
+			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+		]
+	},
 	"Workspace": {
 		"used": [
 			"src/lib/app/AddWorkspaceMenu.svelte",
@@ -42119,6 +42553,11 @@
 			"src/lib/editors/tasks/TaskFilters.svelte",
 			"src/lib/editors/tasks/TaskSidebar.svelte",
 			"src/lib/editors/tasks/rows.ts"
+		]
+	},
+	"You appear to be offline": {
+		"used": [
+			"src/lib/app/StatusBar.svelte"
 		]
 	},
 	"You are offline": {
@@ -42687,6 +43126,31 @@
 	"engine\u0004A colour is #rrggbb, not {value}": {
 		"used": [
 			"engine/jig/media/sequences.py"
+		]
+	},
+	"engine\u0004A column takes one or two conditions, as an AutoFilter does": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
+	"engine\u0004A column's conditions are a list": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
+	"engine\u0004A column's filter is a list of values, or a condition": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
+	"engine\u0004A column's values are a list": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
+	"engine\u0004A condition is an operation ({list}) and a value": {
+		"used": [
+			"engine/jig/sheet_filters.py"
 		]
 	},
 	"engine\u0004A contact in “{name}” can't be read: {error}": {
@@ -43468,6 +43932,11 @@
 			"engine/jig/operations/doc_search.py"
 		]
 	},
+	"engine\u0004By is the columns to sort by, as C, A desc": {
+		"used": [
+			"engine/jig/sheet_sorting.py"
+		]
+	},
 	"engine\u0004CMX 3600 can't list it: {error}": {
 		"used": [
 			"engine/jig/sequences/lists.py"
@@ -43757,6 +44226,11 @@
 	"engine\u0004Colour strips are listed as black: CMX 3600 has no colours": {
 		"used": [
 			"engine/jig/sequences/lists.py"
+		]
+	},
+	"engine\u0004Column {column} has no AutoFilter": {
+		"used": [
+			"engine/jig/sheet_data.py"
 		]
 	},
 	"engine\u0004Combine Colour needs at least one channel": {
@@ -44064,9 +44538,14 @@
 			"engine/jig/operations/events.py"
 		]
 	},
+	"engine\u0004Deleted {done} of {count}. Couldn't delete {names}: {reason}": {
+		"used": [
+			"engine/jig/nodes/files/manage.py"
+		]
+	},
 	"engine\u0004Delimiter is {delimiter}: it must be one character": {
 		"used": [
-			"engine/jig/nodes/data/csv_text.py"
+			"engine/jig/table_rows.py"
 		]
 	},
 	"engine\u0004Depth is one of {list}, not {depth}": {
@@ -44327,6 +44806,11 @@
 	"engine\u0004Filter's {name} is one chain of filters, separated by commas, with no ; and no [labels]": {
 		"used": [
 			"engine/jig/media/user_filters.py"
+		]
+	},
+	"engine\u0004Filters is an object keyed by column, as {\"C\": [\"Paris\"]}": {
+		"used": [
+			"engine/jig/sheet_filters.py"
 		]
 	},
 	"engine\u0004Flash Attention": {
@@ -45148,6 +45632,11 @@
 			"engine/jig/sharing/signers.py"
 		]
 	},
+	"engine\u0004JIG {doing} an XLSX's or XLSM's cells, not {name}'s": {
+		"used": [
+			"engine/jig/sheet_data.py"
+		]
+	},
 	"engine\u0004JIG's own connection is always there, as it is": {
 		"used": [
 			"engine/jig/providers/connections.py"
@@ -45521,6 +46010,11 @@
 			"engine/jig/automations/words.py"
 		]
 	},
+	"engine\u0004More is a list of paths": {
+		"used": [
+			"engine/jig/nodes/files/manage.py"
+		]
+	},
 	"engine\u0004More is a list of paths, not {value}": {
 		"used": [
 			"engine/jig/nodes/files/archive.py"
@@ -45591,6 +46085,11 @@
 			"engine/jig/nodes/library/chats.py"
 		]
 	},
+	"engine\u0004No CSV file was given": {
+		"used": [
+			"engine/jig/operations/spreadsheet_edits.py"
+		]
+	},
 	"engine\u0004No Docker or Podman socket was found. JIG runs in a container: mount /var/run/docker.sock into it (compose.yaml has the line), then recreate it with docker compose up -d --force-recreate, since a restart, and sometimes up -d, keeps the old container without the mount.": {
 		"used": [
 			"engine/jig/containers/discovery.py"
@@ -45651,6 +46150,11 @@
 	"engine\u0004No column of words to use": {
 		"used": [
 			"engine/jig/nodes/data/chart_spread.py"
+		]
+	},
+	"engine\u0004No column to sort by was given": {
+		"used": [
+			"engine/jig/sheet_sorting.py"
 		]
 	},
 	"engine\u0004No columns to use for the axes": {
@@ -45858,6 +46362,11 @@
 	"engine\u0004Nothing imported is an earlier version of the package {id}: import it": {
 		"used": [
 			"engine/jig/operations/updates.py"
+		]
+	},
+	"engine\u0004Nothing in the trash has the id {id}": {
+		"used": [
+			"engine/jig/operations/trash.py"
 		]
 	},
 	"engine\u0004Nothing is published at {address} in “{site}”": {
@@ -46400,6 +46909,11 @@
 			"engine/jig/music/synth.py"
 		]
 	},
+	"engine\u0004Restored {done} of {count}. Couldn't restore {names}: {reason}": {
+		"used": [
+			"engine/jig/operations/trash.py"
+		]
+	},
 	"engine\u0004Reverb's Impulse has no sound to convolve with": {
 		"used": [
 			"engine/jig/media/effects.py"
@@ -46622,6 +47136,11 @@
 	"engine\u0004Sheet is {sheet}: a sheet's name is 31 characters at most, without [ ] : * ? / \\ or a control character, and not starting or ending with '": {
 		"used": [
 			"engine/jig/spreadsheet_writing.py"
+		]
+	},
+	"engine\u0004Sheet {sheet} has no cells to filter": {
+		"used": [
+			"engine/jig/sheet_data.py"
 		]
 	},
 	"engine\u0004Sheet {sheet} has no cells to set": {
@@ -47056,6 +47575,11 @@
 			"engine/jig/nodes/geometry/common.py"
 		]
 	},
+	"engine\u0004The CSV can't be read: {error}": {
+		"used": [
+			"engine/jig/sheet_data.py"
+		]
+	},
 	"engine\u0004The GPU it runs on with Split Mode none, or that holds the context with row": {
 		"used": [
 			"engine/jig/runtimes/offered.py"
@@ -47201,6 +47725,16 @@
 		"used": [
 			"engine/jig/ods_editing.py",
 			"engine/jig/xlsx_editing.py"
+		]
+	},
+	"engine\u0004The cells sorted have an array formula ({cell}), which can't be sorted": {
+		"used": [
+			"engine/jig/sheet_sorting.py"
+		]
+	},
+	"engine\u0004The cells sorted have merged cells ({cells}), which can't be sorted": {
+		"used": [
+			"engine/jig/sheet_sorting.py"
 		]
 	},
 	"engine\u0004The connection to {name} dropped mid-reply ({type}). Try again.": {
@@ -47366,6 +47900,11 @@
 	"engine\u0004The file isn't encrypted with age: its text is damaged": {
 		"used": [
 			"engine/jig/age.py"
+		]
+	},
+	"engine\u0004The file isn't in {encoding}": {
+		"used": [
+			"engine/jig/sheet_data.py"
 		]
 	},
 	"engine\u0004The file isn't text": {
@@ -47722,6 +48261,11 @@
 			"engine/jig/mcp/sessions.py"
 		]
 	},
+	"engine\u0004The sheet has no cells to filter": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
 	"engine\u0004The signature of {name} is broken, so the library isn't added: {why}": {
 		"used": [
 			"engine/jig/operations/asset_libraries.py"
@@ -47948,6 +48492,16 @@
 			"engine/jig/runtimes/__init__.py"
 		]
 	},
+	"engine\u0004There's no column {column} in the cells filtered, {first} to {last}": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
+	"engine\u0004There's no column {column} in the cells sorted, {first} to {last}": {
+		"used": [
+			"engine/jig/sheet_sorting.py"
+		]
+	},
 	"engine\u0004There's no container {name}": {
 		"used": [
 			"engine/jig/containers/client.py"
@@ -47966,6 +48520,11 @@
 	"engine\u0004There's no download of {name}": {
 		"used": [
 			"engine/jig/operations/downloads.py"
+		]
+	},
+	"engine\u0004There's no encoding {encoding}": {
+		"used": [
+			"engine/jig/sheet_data.py"
 		]
 	},
 	"engine\u0004There's no exec instance {name}": {
@@ -47987,6 +48546,7 @@
 			"engine/jig/operations/images.py",
 			"engine/jig/operations/materials.py",
 			"engine/jig/operations/pdfs.py",
+			"engine/jig/operations/spreadsheet_edits.py",
 			"engine/jig/operations/spreadsheets.py"
 		]
 	},
@@ -52951,6 +53511,11 @@
 			"engine/jig/media/encoding.py"
 		]
 	},
+	"engine\u0004{name} is over 500 MB, more than JIG brings into a sheet": {
+		"used": [
+			"engine/jig/operations/spreadsheet_edits.py"
+		]
+	},
 	"engine\u0004{name} is part of a model: download it from its repository, which has its other parts": {
 		"used": [
 			"engine/jig/operations/store.py"
@@ -54761,6 +55326,16 @@
 			"engine/jig/operations/outgoing.py"
 		]
 	},
+	"engine\u0004“{name}” holds JIG's trash, so it can only be deleted for good": {
+		"used": [
+			"engine/jig/operations/trash.py"
+		]
+	},
+	"engine\u0004“{name}” holds JIG's trash, so it can only be deleted for good: turn on Delete File or Folder's Permanently input": {
+		"used": [
+			"engine/jig/operations/trash.py"
+		]
+	},
 	"engine\u0004“{name}” is a collection: its project's settings are used": {
 		"used": [
 			"engine/jig/operations/project_settings.py"
@@ -54791,6 +55366,11 @@
 			"engine/jig/operations/themes.py"
 		]
 	},
+	"engine\u0004“{name}” is in JIG's trash already, so it can only be deleted for good": {
+		"used": [
+			"engine/jig/operations/trash.py"
+		]
+	},
 	"engine\u0004“{name}” is kept on its account's server, which lets it only be read: its tasks can be given assignees, links and workflows in JIG, but not changed": {
 		"used": [
 			"engine/jig/operations/task_sync.py"
@@ -54806,6 +55386,16 @@
 	"engine\u0004“{name}” is linked from another workflow: make it local first.": {
 		"used": [
 			"engine/jig/operations/workflows.py"
+		]
+	},
+	"engine\u0004“{name}” is on another disk than JIG's trash and over 1 GB, too big to copy into it, so it can only be deleted for good": {
+		"used": [
+			"engine/jig/operations/trash.py"
+		]
+	},
+	"engine\u0004“{name}” is on another disk than JIG's trash and over 1 GB, too big to copy into it, so it can only be deleted for good: turn on Delete File or Folder's Permanently input": {
+		"used": [
+			"engine/jig/operations/trash.py"
 		]
 	},
 	"engine\u0004“{name}” is open with unsaved changes, so it wasn't changed. Ask the user to save or close it first, then try again.": {
@@ -55213,7 +55803,8 @@
 	"folder\u0004Home": {
 		"used": [
 			"src/lib/editors/files/PathField.svelte",
-			"src/lib/editors/files/PlacesPanel.svelte"
+			"src/lib/editors/files/PlacesPanel.svelte",
+			"src/lib/editors/files/trash-view.svelte.ts"
 		]
 	},
 	"font": {
@@ -55981,6 +56572,11 @@
 			"src/lib/graph/RunControls.svelte"
 		]
 	},
+	"key\u0004Ctrl+Shift+L": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
 	"key\u0004Ctrl+Shift+Space": {
 		"used": [
 			"src/lib/app/top-menus.svelte.ts"
@@ -56151,6 +56747,7 @@
 	"key\u0004Delete": {
 		"used": [
 			"src/lib/app/canvas/menus.ts",
+			"src/lib/editors/files/trash-view.svelte.ts",
 			"src/lib/editors/spreadsheet/sheet-menus.ts"
 		]
 	},
@@ -57028,6 +57625,11 @@
 			"src/lib/editors/layout/component-menu.ts",
 			"src/lib/graph/NodeHeader.svelte",
 			"src/lib/graph/canvas/node-menu.ts"
+		]
+	},
+	"key\u0004Shift+Delete": {
+		"used": [
+			"src/lib/editors/files/file-menus.ts"
 		]
 	},
 	"key\u0004Shift+Enter": {
@@ -59261,6 +59863,11 @@
 			"node:document.read_spreadsheet"
 		]
 	},
+	"node\u0004A sheet's name, added at the end when the workbook hasn't it, or its number from 1. Empty: the first sheet shown": {
+		"used": [
+			"node:document.import_csv"
+		]
+	},
 	"node\u0004A sheet's name, or its number from 1. Empty reads the first sheet shown": {
 		"used": [
 			"node:document.read_spreadsheet"
@@ -59269,8 +59876,10 @@
 	"node\u0004A sheet's name, or its number from 1. Empty: the first sheet shown": {
 		"used": [
 			"node:document.delete_rows",
+			"node:document.filter_sheet",
 			"node:document.insert_rows",
-			"node:document.set_cells"
+			"node:document.set_cells",
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004A single node supporting 2D Perlin, Cell, Worley or Fractal noise in a unified interface.": {
@@ -60604,8 +61213,11 @@
 			"node:document.add_sheet",
 			"node:document.delete_rows",
 			"node:document.delete_sheet",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
-			"node:document.set_cells"
+			"node:document.set_cells",
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004An XLSX, XLSM, XLSB, XLS or ODS file. Relative paths start in {files}": {
@@ -60894,6 +61506,12 @@
 	"node\u0004An instance of a group definition. Its sockets are the definition's interface.": {
 		"used": [
 			"node:core.group"
+		]
+	},
+	"node\u0004An item's id in the trash, from List Trash's Items or Delete File or Folder's Trash Item": {
+		"used": [
+			"node:file.delete_from_trash",
+			"node:file.restore"
 		]
 	},
 	"node\u0004An object of the fields to fill, their names from Read PDF Form": {
@@ -62086,6 +62704,11 @@
 			"node:media.dynamics"
 		]
 	},
+	"node\u0004Bring a CSV or TSV file into a spreadsheet's sheet, from Cell across and down. A column\nof numbers is numbers, the rest text, and text starting with = stays text.": {
+		"used": [
+			"node:document.import_csv"
+		]
+	},
 	"node\u0004Bring a remote branch's new commits into the branch checked out, and its files up to\ndate, its progress on the node. Mode says what to do when both have new commits: Fast-Forward\nOnly stops with an error, Merge makes a merge commit, Rebase puts this branch's commits after\nthe remote's. A merge or rebase that conflicts is undone, leaving things as they were, and is\nan error. Outputs its folder, to link to the next step's, the commit checked out and whether\nit changed.": {
 		"used": [
 			"node:git.pull"
@@ -62153,7 +62776,8 @@
 		"used": [
 			"node:chats.search",
 			"node:database.search",
-			"node:docs.search"
+			"node:docs.search",
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004By Title": {
@@ -62164,6 +62788,11 @@
 	"node\u0004By Vector: a list of numbers, from Embed. By Text: the words to find": {
 		"used": [
 			"node:database.search"
+		]
+	},
+	"node\u0004By column (letters or the header's name): the values shown, as {\"C\": [\"Paris\", \"Lyon\", null]}, null for empty cells; or a condition, as {\"D\": {\"operation\": \"greater\", \"value\": 10}}, Filter Rows' operations. Empty: filter nothing yet": {
+		"used": [
+			"node:document.filter_sheet"
 		]
 	},
 	"node\u0004Bytes of KV cache each token of context takes, at its type": {
@@ -62430,6 +63059,7 @@
 	},
 	"node\u0004Cell": {
 		"used": [
+			"node:document.import_csv",
 			"node:document.set_cells",
 			"node:material.unifiednoise2d",
 			"node:material.unifiednoise3d"
@@ -62810,9 +63440,12 @@
 			"node:document.add_sheet",
 			"node:document.delete_rows",
 			"node:document.delete_sheet",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
 			"node:document.recalculate",
-			"node:document.set_cells"
+			"node:document.set_cells",
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004Changes a font": {
@@ -64722,6 +65355,8 @@
 			"node:document.delete_rows",
 			"node:document.insert_rows",
 			"node:document.split_pdf",
+			"node:file.empty_trash",
+			"node:file.list_trash",
 			"node:file.load_folder",
 			"node:fonts.list",
 			"node:geometry.mesh_line",
@@ -65040,6 +65675,11 @@
 	"node\u0004Crosshatch": {
 		"used": [
 			"node:material.crosshatch"
+		]
+	},
+	"node\u0004Csv": {
+		"used": [
+			"node:document.import_csv"
 		]
 	},
 	"node\u0004Cube": {
@@ -65693,7 +66333,7 @@
 			"node:dashboards.delete"
 		]
 	},
-	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit. It doesn't go to the system's trash. Outputs the path deleted.": {
+	"node\u0004Delete a file, or a folder: an empty one, or with Folder Contents one with everything in\nit, and any more given. It goes to JIG's trash, kept 30 days and restored with Restore from\nTrash, unless Permanently is on; workflows made before JIG had a trash delete into it too.\nOutputs the path deleted, and its Trash Item's id.": {
 		"used": [
 			"node:file.delete"
 		]
@@ -65820,6 +66460,11 @@
 			"node:library.delete_image"
 		]
 	},
+	"node\u0004Delete an item in JIG's trash for good, which can't be undone. Outputs its id.": {
+		"used": [
+			"node:file.delete_from_trash"
+		]
+	},
 	"node\u0004Delete every dangling image: untagged, and used by no container.": {
 		"used": [
 			"node:system.prune_container_images"
@@ -65828,6 +66473,21 @@
 	"node\u0004Delete every volume no container uses, and its data: on Docker 23 and newer only\nanonymous ones, unless Named Too.": {
 		"used": [
 			"node:system.prune_container_volumes"
+		]
+	},
+	"node\u0004Delete everything in JIG's trash for good, which can't be undone. Outputs how many items\nwent.": {
+		"used": [
+			"node:file.empty_trash"
+		]
+	},
+	"node\u0004Delete from Trash": {
+		"used": [
+			"node:file.delete_from_trash"
+		]
+	},
+	"node\u0004Delete it for good rather than into JIG's trash, which can't be undone. Something in the trash already, or holding it, can only be deleted so": {
+		"used": [
+			"node:file.delete"
 		]
 	},
 	"node\u0004Delete its anonymous volumes and their data too": {
@@ -65921,6 +66581,11 @@
 	"node\u0004Deletes a file": {
 		"used": [
 			"node:file.delete"
+		]
+	},
+	"node\u0004Deletes a file for good": {
+		"used": [
+			"node:file.delete_from_trash"
 		]
 	},
 	"node\u0004Deletes a font": {
@@ -66058,6 +66723,11 @@
 			"node:database.unrelate"
 		]
 	},
+	"node\u0004Deletes files for good": {
+		"used": [
+			"node:file.empty_trash"
+		]
+	},
 	"node\u0004Deletes mail": {
 		"used": [
 			"node:communication.delete_messages"
@@ -66105,6 +66775,7 @@
 			"node:document.encrypt_pdf",
 			"node:document.extract_pages",
 			"node:document.fill_pdf_form",
+			"node:document.import_csv",
 			"node:document.make_pdf",
 			"node:document.merge_pdfs",
 			"node:document.rotate_pages",
@@ -66499,6 +67170,8 @@
 			"node:document.encrypt_pdf",
 			"node:document.extract_pages",
 			"node:document.fill_pdf_form",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
 			"node:document.make_pdf",
 			"node:document.merge_pdfs",
@@ -66512,6 +67185,7 @@
 			"node:document.rotate_pages",
 			"node:document.set_cells",
 			"node:document.set_pdf_metadata",
+			"node:document.sort_cells",
 			"node:document.split_pdf",
 			"node:document.spreadsheet_info",
 			"node:document.write_document",
@@ -66899,6 +67573,11 @@
 			"node:geometry.info"
 		]
 	},
+	"node\u0004Each item: id, name, from, folder, deleted, kind, size": {
+		"used": [
+			"node:file.list_trash"
+		]
+	},
 	"node\u0004Each mail account's folders, or one account's: each one's id (its path on the server),\naccount, name, path (as read), role (inbox, drafts, sent, archive, junk, trash, or none),\nwhether it's synced, how many messages and unread the index has, its last sync and\nerror.": {
 		"used": [
 			"node:communication.list_folders"
@@ -67140,6 +67819,11 @@
 			"node:image.empty_latent"
 		]
 	},
+	"node\u0004Empty Trash": {
+		"used": [
+			"node:file.empty_trash"
+		]
+	},
 	"node\u0004Empty Video Latent": {
 		"used": [
 			"node:image.empty_video_latent"
@@ -67220,6 +67904,7 @@
 	},
 	"node\u0004Encoding": {
 		"used": [
+			"node:document.import_csv",
 			"node:file.load",
 			"node:file.save_text",
 			"node:media.save"
@@ -68094,14 +68779,18 @@
 			"node:file.copy",
 			"node:file.decrypt",
 			"node:file.delete",
+			"node:file.delete_from_trash",
+			"node:file.empty_trash",
 			"node:file.encrypt",
 			"node:file.extract",
 			"node:file.hash",
 			"node:file.info",
+			"node:file.list_trash",
 			"node:file.load",
 			"node:file.load_folder",
 			"node:file.make_folder",
 			"node:file.move",
+			"node:file.restore",
 			"node:file.save_json",
 			"node:file.save_text",
 			"node:fonts.remove_file",
@@ -68276,6 +68965,11 @@
 			"node:data.filter_rows"
 		]
 	},
+	"node\u0004Filter Sheet": {
+		"used": [
+			"node:document.filter_sheet"
+		]
+	},
 	"node\u0004Filter Type": {
 		"used": [
 			"node:material.blur",
@@ -68292,6 +68986,11 @@
 	"node\u0004Filter by Regex": {
 		"used": [
 			"node:text.filter_regex"
+		]
+	},
+	"node\u0004Filters": {
+		"used": [
+			"node:document.filter_sheet"
 		]
 	},
 	"node\u0004Find": {
@@ -70104,6 +70803,7 @@
 			"node:data.parse_csv",
 			"node:document.make_pdf",
 			"node:document.read_spreadsheet",
+			"node:document.sort_cells",
 			"node:document.write_spreadsheet"
 		]
 	},
@@ -70713,6 +71413,16 @@
 	"node\u0004How many items a list has.": {
 		"used": [
 			"node:data.list_length"
+		]
+	},
+	"node\u0004How many items are in the trash": {
+		"used": [
+			"node:file.list_trash"
+		]
+	},
+	"node\u0004How many items were deleted": {
+		"used": [
+			"node:file.empty_trash"
 		]
 	},
 	"node\u0004How many lines or items were kept": {
@@ -71733,6 +72443,11 @@
 			"node:sharing.reset_import"
 		]
 	},
+	"node\u0004Import CSV": {
+		"used": [
+			"node:document.import_csv"
+		]
+	},
 	"node\u0004Import Calendar": {
 		"used": [
 			"node:communication.import_calendar"
@@ -72676,6 +73391,8 @@
 	},
 	"node\u0004Item": {
 		"used": [
+			"node:file.delete_from_trash",
+			"node:file.restore",
 			"node:logic.first_non_empty",
 			"node:logic.index_switch",
 			"node:logic.menu_switch",
@@ -72689,6 +73406,7 @@
 	"node\u0004Items": {
 		"used": [
 			"node:communication.agenda",
+			"node:file.list_trash",
 			"node:layouts.render",
 			"node:logic.first_non_empty",
 			"node:logic.index_switch",
@@ -72952,6 +73670,11 @@
 			"node:system.resume_container",
 			"node:system.start_container",
 			"node:system.stop_container"
+		]
+	},
+	"node\u0004Its id in the trash, for Restore from Trash; empty when deleted for good": {
+		"used": [
+			"node:file.delete"
 		]
 	},
 	"node\u0004Its id, for a Connection input; empty for none": {
@@ -74654,6 +75377,11 @@
 			"node:themes.list"
 		]
 	},
+	"node\u0004List Trash": {
+		"used": [
+			"node:file.list_trash"
+		]
+	},
 	"node\u0004List Trusted Signers": {
 		"used": [
 			"node:sharing.list_trusted_signers"
@@ -76263,7 +76991,8 @@
 	"node\u0004More": {
 		"used": [
 			"node:database.get_related",
-			"node:file.compress"
+			"node:file.compress",
+			"node:file.delete"
 		]
 	},
 	"node\u0004More FFmpeg output options, as on its command line (-r 30, -b:a 320k), after Save Media's own so they win: encoding and stream options only, never inputs, filters or files (give Media a list to join, and use Filter). Empty for none": {
@@ -76275,6 +77004,11 @@
 		"used": [
 			"node:system.run_command",
 			"node:system.run_in_container"
+		]
+	},
+	"node\u0004More files or folders to delete with it, a list of paths; [] for none. One that can't be deleted stops the run once the others are": {
+		"used": [
+			"node:file.delete"
 		]
 	},
 	"node\u0004More files or folders to put in the same archive beside it, a list of paths; [] for none. Two can't share a name": {
@@ -78258,6 +78992,8 @@
 			"node:document.encrypt_pdf",
 			"node:document.extract_pages",
 			"node:document.fill_pdf_form",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
 			"node:document.make_pdf",
 			"node:document.merge_pdfs",
@@ -78271,6 +79007,7 @@
 			"node:document.rotate_pages",
 			"node:document.set_cells",
 			"node:document.set_pdf_metadata",
+			"node:document.sort_cells",
 			"node:document.split_pdf",
 			"node:document.spreadsheet_info",
 			"node:document.write_document",
@@ -78287,6 +79024,7 @@
 			"node:file.load_folder",
 			"node:file.make_folder",
 			"node:file.move",
+			"node:file.restore",
 			"node:file.save_json",
 			"node:file.save_text",
 			"node:fonts.add",
@@ -78405,6 +79143,11 @@
 		"used": [
 			"node:material.unifiednoise2d",
 			"node:material.unifiednoise3d"
+		]
+	},
+	"node\u0004Permanently": {
+		"used": [
+			"node:file.delete"
 		]
 	},
 	"node\u0004Permissions": {
@@ -79275,6 +80018,11 @@
 			"node:system.run_next"
 		]
 	},
+	"node\u0004Put an item in JIG's trash back where it came from, making the folders it was in. If\nsomething has its name there now, both are kept, the restored one numbered (notes.001.txt).\nOutputs where it went.": {
+		"used": [
+			"node:file.restore"
+		]
+	},
 	"node\u0004Put contacts back as they were before Delete Contacts or Move Contacts: their vCards, in\ntheir address books. Outputs how many changed.": {
 		"used": [
 			"node:communication.restore_contacts"
@@ -79622,7 +80370,9 @@
 	},
 	"node\u0004Range": {
 		"used": [
+			"node:document.filter_sheet",
 			"node:document.read_spreadsheet",
+			"node:document.sort_cells",
 			"node:geometry.attribute_statistic",
 			"node:material.range"
 		]
@@ -80018,7 +80768,8 @@
 	},
 	"node\u0004Remove": {
 		"used": [
-			"node:communication.group_contacts"
+			"node:communication.group_contacts",
+			"node:document.filter_sheet"
 		]
 	},
 	"node\u0004Remove Account": {
@@ -80706,6 +81457,16 @@
 	"node\u0004Restore Faces": {
 		"used": [
 			"node:image.restore_faces"
+		]
+	},
+	"node\u0004Restore from Trash": {
+		"used": [
+			"node:file.restore"
+		]
+	},
+	"node\u0004Restores a file": {
+		"used": [
+			"node:file.restore"
 		]
 	},
 	"node\u0004Result": {
@@ -82132,6 +82893,11 @@
 			"node:document.set_pdf_metadata"
 		]
 	},
+	"node\u0004Set a sheet's AutoFilter, in an XLSX or XLSM: the rows whose cells don't pass are\nhidden, and the filter is saved in the file, so a spreadsheet program opens it filtered.\nNothing in a cell changes.": {
+		"used": [
+			"node:document.filter_sheet"
+		]
+	},
 	"node\u0004Set a spreadsheet's cells, from Cell across and down: Values is a table, a JSON list of\nrows, each a list (or an object, its values in order), or a single value for one cell. A null\nclears its cell. Numbers, true and false, and ISO dates (2026-11-15) are set as such, the rest\nas text; a cell keeps its style. An XLSX's formulas are computed again and saved.": {
 		"used": [
 			"node:document.set_cells"
@@ -82320,9 +83086,12 @@
 		"used": [
 			"node:document.delete_rows",
 			"node:document.delete_sheet",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
 			"node:document.read_spreadsheet",
 			"node:document.set_cells",
+			"node:document.sort_cells",
 			"node:document.write_spreadsheet"
 		]
 	},
@@ -82799,9 +83568,19 @@
 			"node:tasks.update_list"
 		]
 	},
+	"node\u0004Sort Cells": {
+		"used": [
+			"node:document.sort_cells"
+		]
+	},
 	"node\u0004Sort Rows": {
 		"used": [
 			"node:data.sort_rows"
+		]
+	},
+	"node\u0004Sort a sheet's rows by one or more columns, in an XLSX or XLSM: numbers (and dates)\nbefore text, text without regard to case, empty cells last. The cells move with their\nstyles, and a formula's references to its own row move with it.": {
+		"used": [
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004Sort from highest to lowest": {
@@ -84091,6 +84870,11 @@
 			"node:workflows.import"
 		]
 	},
+	"node\u0004Take the filter off, showing every row again": {
+		"used": [
+			"node:document.filter_sheet"
+		]
+	},
 	"node\u0004Take the foreground's colour as straight, not premultiplied": {
 		"used": [
 			"node:image.alpha_over"
@@ -84638,6 +85422,11 @@
 			"node:material.noise3d",
 			"node:material.unifiednoise3d",
 			"node:material.worleynoise3d"
+		]
+	},
+	"node\u0004The CSV or TSV file. Relative paths start in {files}": {
+		"used": [
+			"node:document.import_csv"
 		]
 	},
 	"node\u0004The CSV text, such as Load File's": {
@@ -85250,6 +86039,12 @@
 			"node:document.read_spreadsheet"
 		]
 	},
+	"node\u0004The cells, in A1 notation (A1:F200), the first row the header. Empty: every cell in use": {
+		"used": [
+			"node:document.filter_sheet",
+			"node:document.sort_cells"
+		]
+	},
 	"node\u0004The centre coordinate of the circle": {
 		"used": [
 			"node:material.circle"
@@ -85313,6 +86108,11 @@
 	"node\u0004The character between cells: \\t is a tab, and empty finds , tab ; or |": {
 		"used": [
 			"node:data.parse_csv"
+		]
+	},
+	"node\u0004The character between cells: \\t is a tab. Empty finds , tab ; or |": {
+		"used": [
+			"node:document.import_csv"
 		]
 	},
 	"node\u0004The chart, an ECharts option": {
@@ -85590,6 +86390,11 @@
 	"node\u0004The columns of values, separated by commas, a series each (a radar's or parallel chart's axes, a bullet's bar then its bands); empty for every column of numbers. Most types use the first": {
 		"used": [
 			"node:data.chart"
+		]
+	},
+	"node\u0004The columns to sort by, in turn, by letters (C) or the header's name, desc after one for largest first: C, Name desc": {
+		"used": [
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004The columns' names, a list of text. Empty without Header": {
@@ -86001,6 +86806,11 @@
 			"node:workflows.export"
 		]
 	},
+	"node\u0004The file's encoding (utf-8, cp1252). Empty: UTF-8, else Windows-1252": {
+		"used": [
+			"node:document.import_csv"
+		]
+	},
 	"node\u0004The file's full path": {
 		"used": [
 			"node:file.load"
@@ -86277,6 +87087,11 @@
 		"used": [
 			"node:data.parse_csv",
 			"node:document.read_spreadsheet"
+		]
+	},
+	"node\u0004The first row names the columns, and stays": {
+		"used": [
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004The first row's number (5), or the first column's letters (C) or number": {
@@ -88491,9 +89306,12 @@
 			"node:document.add_sheet",
 			"node:document.delete_rows",
 			"node:document.delete_sheet",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
 			"node:document.recalculate",
-			"node:document.set_cells"
+			"node:document.set_cells",
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004The square root of the incoming value.": {
@@ -89995,6 +90813,11 @@
 		"used": [
 			"node:agents.add_mcp_server",
 			"node:agents.change_mcp_server"
+		]
+	},
+	"node\u0004Trash Item": {
+		"used": [
+			"node:file.delete"
 		]
 	},
 	"node\u0004Treemap": {
@@ -92552,6 +93375,11 @@
 			"node:geometry.geometry_proximity"
 		]
 	},
+	"node\u0004What's in JIG's trash, the latest deleted first: each item's id, name, where it came from\n(from, and its folder), when it was deleted, its kind (file, folder or link) and size. Items\nare kept 30 days, then deleted for good.": {
+		"used": [
+			"node:file.list_trash"
+		]
+	},
 	"node\u0004What's in a folder: its path, the paths and names of its contents, and metadata. Filter by\nkind, by file type (extensions such as `md, txt`), and hidden files; Recursive lists\neverything below too. Limit lists the first so many (1000 unless set; 0 for all), and Total\nand Truncated say how many there are and whether some were left out.": {
 		"used": [
 			"node:file.load_folder"
@@ -92867,6 +93695,11 @@
 	"node\u0004Where the code is: File, a .py file (Script), or Code, written here": {
 		"used": [
 			"node:system.python_script"
+		]
+	},
+	"node\u0004Where the first row's first cell goes: B2": {
+		"used": [
+			"node:document.import_csv"
 		]
 	},
 	"node\u0004Where the item is, counted from the start (-1 gives the last's). Index as given when there's no item": {
@@ -95991,6 +96824,7 @@
 		"used": [
 			"src/lib/editors/assets/CollectionFolders.svelte",
 			"src/lib/editors/calendar/calendar-menus.ts",
+			"src/lib/editors/files/TrashList.svelte",
 			"src/lib/editors/files/file-ops.ts",
 			"src/lib/graph/preview-summary.ts"
 		]
@@ -96961,6 +97795,11 @@
 			"src/lib/app/ImportUpdate.svelte"
 		]
 	},
+	"{why}. This can’t be undone.": {
+		"used": [
+			"src/lib/editors/files/DeleteDialog.svelte"
+		]
+	},
 	"{why}. Undo its delete, or remove it in Edit mode.": {
 		"used": [
 			"src/lib/editors/dashboard/WidgetPlacement.svelte"
@@ -97020,6 +97859,11 @@
 	"×{n}": {
 		"used": [
 			"src/lib/components/Toaster.svelte"
+		]
+	},
+	"“You appear to be offline”": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"“{field}” isn't valid JSON, so it wasn't saved": {

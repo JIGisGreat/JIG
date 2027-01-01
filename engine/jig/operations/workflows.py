@@ -280,6 +280,7 @@ class WorkflowOps(OperationsBase):
             top["name"] = update["name"]
         changed = wf.model_copy(update={"groups": groups, **top})
         new_name = top.get("name")
+        was = self.store.revision(wf_id)
         self.store.put(changed)
         label = new_name or groups[group_id].name or wf.name
         where = {"id": wf.id, "name": changed.name}
@@ -291,8 +292,27 @@ class WorkflowOps(OperationsBase):
             self._done(f"Changed the asset “{label}”", cause, workflow=where)
         elif "name" in update:
             self._done(f"Renamed “{g.name or wf.name}” to “{label}”", cause, workflow=where)
-        self._changed("workflow", id=wf.id, action="saved", by=describe(cause or user()))
+        place = {"name": new_name} if new_name and new_name != wf.name else {}
+        if set_asset:
+            # Read again by open windows, unless only filed: an asset's catalogue is its place.
+            as_filed = None
+            if group_id == wf.root and g.asset and asset and not place:
+                as_filed = asset.model_copy(update={"catalogue": g.asset.catalogue})
+            place = {}
+            if asset and as_filed and as_filed == g.asset:
+                place = {"catalogue": asset.catalogue}
+        self._workflow_placed(wf.id, cause, was, place)
         return changed
+
+    def _workflow_placed(
+        self, wf_id: str, cause: Cause | None, was: str, place: dict[str, Any]
+    ) -> None:
+        """Announce a saved workflow changed, and, for a rename or a filing and nothing else
+        (`place`), the revision it replaced and the one it has now, so a window with it open
+        takes it in without reading it again, its unsaved edits kept
+        (docs/editors/window/saving-and-undo.md#saving)."""
+        more = {"place": place, "was": was, "revision": self.store.revision(wf_id)} if place else {}
+        self._changed("workflow", id=wf_id, action="saved", by=describe(cause or user()), **more)
 
     def move_to_new_workflow(
         self,

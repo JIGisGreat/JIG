@@ -8,11 +8,14 @@ import type { MenuButtonItem } from '#lib/components/MenuButton.svelte';
 import { rpt, t, tip } from '#lib/i18n/i18n.svelte.ts';
 import { canReadClipboard } from '#lib/utils/clipboard.ts';
 import { copy, cut, paste } from './sheet-clipboard.ts';
+import { quickSort, resetFilter, sorts, toggleFilter } from './sheet-data.ts';
 import { changes, clear, deleteLines, deleteSheet, insertable, insertLines, insertSheet, shifts } from './sheet-edits.ts';
+import { askCsv } from './sheet-files.ts';
 import type { SheetView } from './sheet-view.svelte.ts';
 
 const READ_ONLY = () => tip('JIG changes XLSX, XLSM and ODS files; this one is shown as it is');
 const NO_SHIFTS = () => tip('JIG inserts and deletes rows and columns in XLSX and XLSM files');
+const NO_SORTS = () => tip('JIG sorts and filters XLSX and XLSM files');
 
 /** Paste from the menu, the clipboard read where the browser lets a page read it. */
 async function pasteHere(view: SheetView): Promise<void> {
@@ -73,7 +76,22 @@ export function sheetItems(view: SheetView): MenuButtonItem[] {
 	const description = off ? READ_ONLY() : undefined;
 	return [
 		{ id: 'sheet-insert', label: t('Insert Sheet'), icon: 'lucide:plus', disabled: off || !view.meta, description, onclick: () => void insertSheet(view) },
-		{ id: 'sheet-delete', label: t('Delete Sheet'), icon: 'lucide:trash-2', disabled: off || !view.meta, description, onclick: () => void deleteSheet(view) }
+		{ id: 'sheet-delete', label: t('Delete Sheet'), icon: 'lucide:trash-2', disabled: off || !view.meta, description, onclick: () => void deleteSheet(view) },
+		{ id: 'sheet-csv', label: t('Insert Sheet from CSV…'), icon: 'lucide:file-input', disabled: off || !view.meta, description, onclick: () => askCsv(view) }
+	];
+}
+
+/** The Data menu: sorting and the AutoFilter, as Calc's. */
+export function dataItems(view: SheetView): MenuButtonItem[] {
+	const off = !sorts(view.space.path) || !view.meta;
+	const description = off ? NO_SORTS() : undefined;
+	const f = view.meta?.filter;
+	return [
+		{ id: 'sort-up', label: t('Sort Ascending'), icon: 'lucide:arrow-down-a-z', disabled: off, description, onclick: () => void quickSort(view, false) },
+		{ id: 'sort-down', label: t('Sort Descending'), icon: 'lucide:arrow-down-z-a', disabled: off, description, onclick: () => void quickSort(view, true) },
+		{ id: 'sort', label: t('Sort…'), icon: 'lucide:arrow-down-wide-narrow', disabled: off, description, onclick: () => (view.dialog = { kind: 'sort' }) },
+		{ id: 'filter', label: t('AutoFilter'), icon: 'lucide:filter', keys: t('Ctrl+Shift+L', null, 'key'), checked: !!f, separator: true, disabled: off, description, onclick: () => void toggleFilter(view) },
+		{ id: 'filter-reset', label: t('Reset Filter'), icon: 'lucide:filter-x', disabled: off || !f || !Object.keys(f.columns).length, description, onclick: () => void resetFilter(view) }
 	];
 }
 

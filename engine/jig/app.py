@@ -179,7 +179,7 @@ def create_app(
             try:
                 sweeps = (ops.sweep_images, ops.sweep_media, ops.sweep_mcp_audio, ops.sweep_spoken)
                 sweeps += (ops.sweep_music, ops.sweep_tensors, ops.sweep_geometry)
-                sweeps += (ops.sweep_materials, ops.sweep_deleted_kept)
+                sweeps += (ops.sweep_materials, ops.sweep_deleted_kept, ops.sweep_trash)
                 for sweep in sweeps:
                     await sweep()
                 ops.sweep_uploads()

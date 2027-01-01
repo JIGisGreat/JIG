@@ -212,6 +212,9 @@ async function followChange(change: DataChange): Promise<void> {
 	for (const w of workflows.open) if (w.id !== change.id) linksDue.add(w);
 	if (linksDue.size) void resolveDue();
 	const wf = change.what === 'workflow' ? findOpen(change.id) : undefined;
+	// Renamed or filed in the library, from the version this read: taken in, edits kept unsaved.
+	const from = wf?.revision;
+	if (wf && change.place && (mine(change) || from === change.was || from === change.revision)) return wf.takePlace(change.place, change.was, change.revision);
 	if (!wf || mine(change)) return;
 	// Another tab or an API call is still the user; a workflow is named.
 	const run = change.by?.kind === 'run' ? change.by.text : undefined;

@@ -14,9 +14,13 @@
     interface Props {
         current: string | null;
         onpick:  (path: string) => void;
+        /** Showing JIG's trash, and showing it (docs/editors/file-browser/trash.md); none in a
+            file dialog or on a wall display. */
+        trash?:  boolean;
+        ontrash?: () => void;
     }
 
-    let { current, onpick }: Props = $props();
+    let { current, onpick, trash = false, ontrash }: Props = $props();
 
     let system = $state<Place[]>([]);
     void places().then((p) => (system = p.places)).catch(() => undefined);
@@ -30,7 +34,7 @@
 </script>
 
 {#snippet row(path: string, label: string, icon: string, remove?: () => void, to: string = path, missing = false)}
-    <div class="pp-row" class:pp-row--here={to === current} class:pp-row--missing={missing} data-tooltip={missing ? tip('{path} (missing)', { path }) : path}>
+    <div class="pp-row" class:pp-row--here={!trash && to === current} class:pp-row--missing={missing} data-tooltip={missing ? tip('{path} (missing)', { path }) : path}>
         <button type="button" class="pp-pick" disabled={missing} onclick={() => onpick(to)}>
             <Icon {icon} size="0.9rem" colour="currentColor" />
             <span class="pp-label">{label}</span>
@@ -57,6 +61,14 @@
     {#each system as p (p.id)}
         {@render row(p.path, placeName(p), p.icon)}
     {/each}
+    {#if ontrash}
+        <div class="pp-row" class:pp-row--here={trash} data-tooltip={tip('What you delete in JIG, kept for a while')}>
+            <button type="button" class="pp-pick" onclick={ontrash}>
+                <Icon icon="lucide:trash-2" size="0.9rem" colour="currentColor" />
+                <span class="pp-label">{t('Trash')}</span>
+            </button>
+        </div>
+    {/if}
 
     <div class="pp-head pp-head--with">
         <div>{t('Bookmarks')}</div>

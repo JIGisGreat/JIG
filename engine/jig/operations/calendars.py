@@ -21,6 +21,7 @@ from .calendar_files import CalendarFileOps
 from .deleted_kept import DeletedKeptOps
 from .errors import CALENDAR_GONE, CALENDAR_TAKEN, UNSENT, ForGood
 from .looping import step
+from .online import OnlineOps
 
 # How often the engine looks for subscribed calendars due to be fetched, in seconds.
 REFRESH_CHECK = 60.0
@@ -28,7 +29,7 @@ REFRESH_CHECK = 60.0
 CHANGEABLE = ("name", "colour", "icon", "url", "refresh", "reminders", "remind_here")
 
 
-class CalendarOps(CalendarFileOps, DeletedKeptOps):
+class CalendarOps(CalendarFileOps, DeletedKeptOps, OnlineOps):
     # ── The stores ───────────────────────────────────────────────────────────
 
     @cached_property
@@ -252,9 +253,11 @@ class CalendarOps(CalendarFileOps, DeletedKeptOps):
             why = str(e)
             self._save_fetched(c.id, c.url, error=why, error_said=message_of(e))
             if not first:
-                self.log.warning(f"Couldn't fetch the calendar “{c.name}”: {why}", source="jig")
+                said = f"Couldn't fetch the calendar “{c.name}”: {why}"
+                self.online.failed(c.url, f"calendar:{c.id}", e, said)
                 self._changed("calendars", id=c.id, action="updated")
             raise Invalid(why) from e
+        self.online.reached(c.url, f"calendar:{c.id}")
         etag = got.headers.get("etag") if got.status != 304 else c.etag
         self._save_fetched(c.id, c.url, etag=etag, error=None, error_said=None)
         if not first:

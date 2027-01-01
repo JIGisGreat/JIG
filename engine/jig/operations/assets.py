@@ -9,7 +9,7 @@ from typing import Any
 from .. import agents, dashboards, fonts, images, layouts, prompts, revisions, sharing, themes
 from ..document import Asset
 from ..library import link_key, parse_key
-from .base import Cause, Invalid, NotFound, OperationsBase, describe, user
+from .base import Cause, Invalid, NotFound, OperationsBase
 
 
 class AssetOps(OperationsBase):
@@ -281,6 +281,7 @@ class AssetOps(OperationsBase):
                 cause=cause,
             )
         elif gid == wf.root:
+            was = self.store.revision(wf_id)
             self.store.put(wf.model_copy(update={"catalogue": catalogue}))
             path = (
                 self._catalogues(lambda: self.library.catalogue(catalogue))["path"]
@@ -290,7 +291,7 @@ class AssetOps(OperationsBase):
             self._done(
                 f"Moved “{wf.name}” to {path}", cause, workflow={"id": wf.id, "name": wf.name}
             )
-            self._changed("workflow", id=wf.id, action="saved", by=describe(cause or user()))
+            self._workflow_placed(wf.id, cause, was, {"catalogue": catalogue})
         else:
             raise Invalid("a group is filed in a catalogue only as an asset: mark it as one first")
 

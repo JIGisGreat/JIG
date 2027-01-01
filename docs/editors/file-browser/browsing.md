@@ -19,8 +19,9 @@ This page covers the File Browser as an editor: its header, the Places list, the
     - **Home**, the files folder, where the user's work goes ([deployment/running.md](../../architecture/deployment/running.md#files-and-storage));
     - **App**, where JIG keeps itself: `JIG_HOME` when config, data, cache and logs share it, as in Docker, and otherwise the data folder;
     - the user's own home, named for them (by its path when its name is home, so it isn't a second Home), unless it's one of those (in Docker it's App);
-    - the computer's root (each drive on Windows).
-  - *Bookmarks*: folders the user marked. The button by the heading bookmarks the folder shown, and the × on a row removes it.
+    - the computer's root (each drive on Windows);
+    - **Trash**.
+  - *Bookmarks*: folders the user marked. The heading's button bookmarks the folder shown; a row's × removes it.
   - *Recent*: the last ten folders shown.
 
   Bookmarks and recent folders belong to the window. They're saved with the layout in `config/layout.json`, as Blender keeps them in its user config, so every File Browser shares them.
@@ -60,7 +61,7 @@ This page covers the File Browser as an editor: its header, the Places list, the
   Other files say JIG can't show them yet. Workflows can still load, copy and move them.
 - **Changing files:**
   - F2 renames in place, with the name before the extension selected.
-  - X or Delete deletes after asking, saying how much is inside a folder.
+  - X or Delete trashes it after asking, saying what a folder holds; Shift+Delete, for good ([trash.md](trash.md)).
   - Ctrl+C / Ctrl+X and Ctrl+V copy or move into the folder shown. A copy into its own folder is named `notes copy.md`.
   - I makes a folder and starts renaming it.
   - The right-click menu has all of these, plus Copy Path, Add Bookmark, **Compress** (into a format chosen from it), **Extract** on archives, **Encrypt…** and, on an encrypted file, **Decrypt…** ([nodes.md](nodes.md#archives-and-encryption)), **Add to** the window's project or one of its collections (and Remove from them, [library/projects.md](../../library/projects.md#collections)), **Open Terminal Here**, and on a DOCX or ODT **Edit as Markdown** ([document-viewer.md](../document-viewer.md#edit-as-markdown)). Open Terminal Here works on a folder, or on empty space for the folder shown: it starts a new session in the workspace's Terminal ([terminal.md](../terminal.md#sessions)).
@@ -89,12 +90,13 @@ Shortcuts go to the File Browser under the pointer when no text field has focus.
 | Double-click, Enter | Enter a folder, open a file |
 | Backspace, Alt+Up | Parent folder |
 | Alt+Left, Alt+Right | Back, forward |
-| Click, Ctrl+click, Shift+click; Up, Down | Select; add to the selection; select a range; move the selection |
+| Click, Ctrl+click, Shift+click; Up, Down, Home, End (with Shift) | Select; add to the selection; select a range; move the selection (extend it) |
 | Right, Left | In the tree: open the selected folder, then go into it; go to the folder holding it, then close it |
 | A, Alt+A | Select all, none |
 | Drag from empty space; with Shift, Ctrl | Select what a box touches; add it; take it away ([window/area-header.md](../window/area-header.md#selecting-many)) |
 | F2 | Rename |
-| X, Delete | Delete (asks first) |
+| X, Delete | Delete into the trash (asks first) |
+| Shift+Delete | Delete permanently (asks first) |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut, paste into the folder shown |
 | I | New Folder |
 | H | Show or hide hidden files |

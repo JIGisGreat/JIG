@@ -5,16 +5,17 @@
 import { report } from '#lib/app/engine.svelte.ts';
 import { newName, rpt, t, tip } from '#lib/i18n/i18n.svelte.ts';
 import { listOf } from '#lib/utils/list.ts';
-import { ApiError } from '#lib/app/errors.ts';
+import { ApiError, errorText } from '#lib/app/errors.ts';
 import { NODE_DRAG_TYPE } from '#lib/graph/editor.svelte.ts';
 import { copyText } from '#lib/utils/clipboard.ts';
 import { dragLabel } from '#lib/utils/drag_image.ts';
 import { onWall } from '#lib/app/wall/wall-mode.svelte.ts';
 import type { Ask, Browser } from './browser.svelte.ts';
 import {
-	baseName, clipboard, compress, copyFile, decrypt, deleteFile, encrypt, extract, failed, FILE_DRAG_TYPE, fileInfo, join,
+	baseName, clipboard, compress, copyFile, decrypt, deleteFiles, encrypt, extract, failed, FILE_DRAG_TYPE, fileInfo, join,
 	makeFolder, moveFile, parent, sep, takenPath, upload, type FileEntry
 } from './files.svelte.ts';
+import { underWay } from './trash.svelte.ts';
 
 export const countLabel = (n: number) => t(['{n} item', '{n} items'], { n });
 
@@ -120,27 +121,48 @@ export async function paste(b: Browser): Promise<void> {
 	await transfer(b, paths, b.space.path, cut);
 }
 
-export async function askDelete(b: Browser): Promise<void> {
+/** Asks before deleting what's selected: into the trash, or `permanently` (Shift+Delete). */
+export async function askDelete(b: Browser, permanently = false): Promise<void> {
 	const paths = [...b.space.selected];
 	if (!paths.length || walled()) return;
 	let inside = 0;
 	for (const e of b.selected_entries.filter((x) => x.kind === 'folder')) {
 		inside += (await fileInfo(e.path, true).catch(() => null))?.inside ?? 0;
 	}
-	b.confirm_delete = { paths, inside };
+	b.confirm_delete = { paths, inside, permanently };
 }
 
+/** Deletes what was asked about, in one request. What can only be deleted for good (in the
+    trash already, or too big to copy into it from another disk) is asked about again, with the
+    engine's reason (docs/editors/file-browser/trash.md#into-the-trash). */
 export async function reallyDelete(b: Browser): Promise<void> {
 	const paths = onWall() ? [] : (b.confirm_delete?.paths ?? []);
+	const permanently = !!b.confirm_delete?.permanently;
 	b.confirm_delete = null;
-	for (const p of paths) {
-		try {
-			await deleteFile(p, true);
-		} catch (e) {
-			failed(e, (error) => rpt("Couldn't delete {name}: {error}", { name: baseName(p), error }));
+	if (!paths.length) return;
+	const n = paths.length;
+	const done = underWay(b, permanently ? rpt(['Deleting {n} item…', 'Deleting {n} items…'], { n }) : rpt(['Moving {n} item to the trash…', 'Moving {n} items to the trash…'], { n }));
+	try {
+		const r = await deleteFiles(paths, true, permanently);
+		b.space.selected = [];
+		const gone = r.deleted.length;
+		if (gone && !permanently) report('info', rpt(['Moved {n} item to the trash.', 'Moved {n} items to the trash.'], { n: gone }), {}, 2500);
+		const [first] = r.failed;
+		if (first) {
+			const values = { name: baseName(first.path), error: errorText(first, rpt.engine), n: r.failed.length };
+			report('error', r.failed.length === 1 ? rpt("Couldn't delete {name}: {error}", values) : rpt("Couldn't delete {n} items. {name}: {error}", values));
 		}
+		if (r.for_good.length) {
+			b.confirm_delete = {
+				paths: r.for_good.map((x) => x.path), inside: 0, permanently: true,
+				why: r.for_good.length === 1 ? errorText(r.for_good[0], rpt.engine) : undefined
+			};
+		}
+	} catch (e) {
+		failed(e, (error) => rpt("Couldn't delete {name}: {error}", { name: baseName(paths[0]), error }));
+	} finally {
+		done();
 	}
-	b.space.selected = [];
 }
 
 export async function copyPath(b: Browser, entry: FileEntry | null = b.active): Promise<void> {

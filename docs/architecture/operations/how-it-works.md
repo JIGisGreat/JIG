@@ -66,6 +66,7 @@ The editor's modules subscribe (`onDataChange` in `engine.svelte.ts`) and refres
   - With no unsaved changes, it's reloaded, with a message saying who changed it. Changed by a run, it follows as one undo step named for the run.
   - With unsaved changes, the user is warned, and saving asks whether to overwrite or reload ([whole-document writes](#whole-document-writes)). A run's save or other change to it is refused, as windows tell the engine which workflows they have ([ai/building-workflows.md](../../ai/building-workflows.md#open-workflows)).
   - Deleted elsewhere, it stays open, marked unsaved.
+  - Renamed or filed and nothing else, from the version the tab read, the announcement says so (`place`, with `was` and `revision`): the tab takes the name or catalogue in as saved, its own unsaved edits kept, with no message ([editors/window/saving-and-undo.md](../../editors/window/saving-and-undo.md#saving)).
   - A tab ignores these for its own changes (its client id).
 - **Catalogues:** the library is read again. **Environment:** Preferences reads the variables again.
 - **Agents, skills, prompts and chats:**

@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
 from .. import archives, files
+from ..files import trash
 from .common import Engine, aop, op
 
 # Shown in the page, where nothing they hold can run: anything else a page opening the address
@@ -54,6 +55,20 @@ class FileMove(BaseModel):
     folder: str = ""
     name: str = ""
     overwrite: bool = False
+
+
+class TrashItems(BaseModel):
+    """Items in the trash, by their ids."""
+
+    ids: list[str]
+
+
+class Deletion(BaseModel):
+    """Several files and folders to delete at once."""
+
+    paths: list[str]
+    contents: bool = False
+    permanently: bool = False
 
 
 class NewFolder(BaseModel):
@@ -250,5 +265,32 @@ def add(app: FastAPI, e: Engine) -> None:
         return {"path": str(target)}
 
     @app.delete("/api/files")
-    def delete_file(path: str, contents: bool = False) -> dict:
-        return {"path": str(op(ops.delete_file, path, contents))}
+    def delete_file(path: str, contents: bool = False, permanently: bool = False) -> dict:
+        """Into JIG's trash, giving its item there (`trash`), or with `permanently` for good."""
+        if permanently:
+            return {"path": str(op(ops.delete_file, path, contents, permanently=True))}
+        item = op(ops.trash_file, path, contents)
+        return {"path": item["from"], "trash": item}
+
+    @app.post("/api/files/delete")
+    def delete_files(body: Deletion) -> dict:
+        """Several at once, as one DELETE does each: what can be goes, and the rest is said."""
+        return op(ops.delete_files, body.paths, body.contents, permanently=body.permanently)
+
+    # ── The trash (docs/editors/file-browser/trash.md) ─────────────────────────
+
+    @app.get("/api/files/trash")
+    def list_trash() -> dict:
+        return {"items": op(ops.list_trash), "kept_days": trash.KEPT_DAYS}
+
+    @app.post("/api/files/trash/restore")
+    def restore_from_trash(body: TrashItems) -> dict:
+        return {"paths": [str(p) for p in op(ops.restore_from_trash, body.ids)]}
+
+    @app.post("/api/files/trash/delete")
+    def delete_from_trash(body: TrashItems) -> dict:
+        return {"deleted": op(ops.delete_from_trash, body.ids)}
+
+    @app.delete("/api/files/trash")
+    def empty_trash() -> dict:
+        return {"deleted": op(ops.empty_trash)}

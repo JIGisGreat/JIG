@@ -7,7 +7,6 @@
      `dialog` it's Blender's file dialog (file-dialog.svelte.ts): a file name bar at the bottom, and
      the request's options in the sidebar. Its state is a Browser (browser.svelte.ts). -->
 <script lang="ts">
-
     import EditorToolbar from '#lib/app/EditorToolbar.svelte';
     import EditorSidebar from '#lib/app/EditorSidebar.svelte';
     import { tick, untrack } from 'svelte';
@@ -33,16 +32,19 @@
     import { Browser, type FileSpace } from './browser.svelte.ts';
     import type { FileDialogRequest } from './file-dialog.svelte.ts';
     import { keydown, menuItems, pickItem, viewItems } from './file-menus.ts';
-    import { countLabel, dragover, drop, newFolder, reallyDelete } from './file-ops.ts';
+    import { countLabel, dragover, drop, newFolder } from './file-ops.ts';
     import { toggleVoiceNote, voiceNote } from '#lib/app/voice-note.svelte.ts';
     import { onWall } from '#lib/app/wall/wall-mode.svelte.ts';
     import FileGrid from './FileGrid.svelte';
     import FileList from './FileList.svelte';
     import FileSidebar from './FileSidebar.svelte';
+    import DeleteDialog from './DeleteDialog.svelte';
     import PassphraseDialog from './PassphraseDialog.svelte';
     import PathField from './PathField.svelte';
     import PlacesPanel from './PlacesPanel.svelte';
-    import { baseName, parent, sniffText } from './files.svelte.ts';
+    import TrashList from './TrashList.svelte';
+    import { parent, sniffText } from './files.svelte.ts';
+    import { working } from './trash.svelte.ts';
 
     interface Props {
         area:    AreaLeaf;
@@ -59,6 +61,8 @@
     const b = new Browser(area, () => ({ dialog, ondone }));
     const { space } = b;
     const phone = $derived(onPhone());
+    // Showing JIG's trash (docs/editors/file-browser/trash.md#in-the-file-browser).
+    const in_trash = $derived(!!space.trash && !dialog && !onWall());
 
     $effect(() => {
         void space.path;
@@ -162,7 +166,11 @@
         </div>
     {/snippet}
     {#snippet centre()}
-        <PathField {b} />
+        {#if in_trash}
+            <div class="fb-trash">{t('Trash')}</div>
+        {:else}
+            <PathField {b} />
+        {/if}
         <SearchInput compact aria_label={t('Search this folder')} bind:value={space.query} />
         <FilterButton inline={filtersInHeader(area)} active={space.show !== 'all'} label={SHOW.find((s) => s.value === space.show)?.label} onreset={() => (space.show = 'all')}>
             {#if dialog?.mode !== 'folder'}
@@ -194,7 +202,7 @@
 <div class="fb" class:fb--phone={phone}>
     {#if b.places}
         <EditorToolbar {area} width="12rem" label={t('Places')} onclose={() => (b.places = false)}>
-            <PlacesPanel current={space.path} onpick={(path) => { b.go(path); if (phone) b.places = false; }} />
+            <PlacesPanel current={space.path} trash={in_trash} ontrash={dialog || onWall() ? undefined : () => { space.trash = true; if (phone) b.places = false; }} onpick={(path) => { b.go(path); if (phone) b.places = false; }} />
         </EditorToolbar>
     {/if}
 
@@ -209,7 +217,9 @@
         ondragleave={(e) => { if (e.target === e.currentTarget) b.drop_target = null; }}
         ondrop={(e) => drop(b, e, space.path)}
     >
-        {#if b.error}
+        {#if in_trash}
+            <TrashList {b} />
+        {:else if b.error}
             <div class="fb-empty">
                 <Icon icon="lucide:folder-x" size="2rem" colour="var(--colour-text-tertiary)" />
                 <div>{b.error}</div>
@@ -228,13 +238,15 @@
         {:else}
             <FileGrid {b} />
         {/if}
-        {#if b.reading}
-            <!-- A big folder's rest, read after its first page (docs/editors/file-browser/browsing.md#big-folders). -->
-            <div class="fb-reading" role="status">{t('Listed {n} of {total}…', { n: b.entries.length.toLocaleString(locale()), total: b.total.toLocaleString(locale()) })}</div>
+        {#if b.reading || working.of === b}
+            <!-- A slow deletion, or a big folder's rest (docs/editors/file-browser/browsing.md#big-folders). -->
+            <div class="fb-reading" role="status">{working.of === b ? working.say : t('Listed {n} of {total}…', { n: b.entries.length.toLocaleString(locale()), total: b.total.toLocaleString(locale()) })}</div>
         {/if}
     </div>
 
-    {#if b.sidebar && dialog?.options}
+    {#if in_trash}
+        <!-- The trash's items have no sidebar of their own. -->
+    {:else if b.sidebar && dialog?.options}
         <div class="fb-options win-chrome">{@render dialog.options()}</div>
     {:else if b.sidebar && !dialog}
         <EditorSidebar {area} tabs={[{ value: 'file', label: t('File'), icon: 'lucide:file' }]} onclose={() => (b.sidebar = false)} width="16rem">
@@ -276,17 +288,7 @@
 {/if}
 
 {#if b.confirm_delete}
-    {@const d = b.confirm_delete}
-    <ConfirmDialog
-        open
-        title={d.paths.length === 1 ? t('Delete “{name}”?', { name: baseName(d.paths[0]) }) : t(['Delete {n} item?', 'Delete {n} items?'], { n: d.paths.length })}
-        description={d.inside ? tip(["Everything inside goes too: {n} item. Deleted files don't go to the trash, and this can't be undone.", "Everything inside goes too: {n} items. Deleted files don't go to the trash, and this can't be undone."], { n: d.inside }) : tip("Deleted files don't go to the trash, and this can't be undone.")}
-        variant="danger"
-        confirm_label={t('Delete')}
-        onconfirm={() => void reallyDelete(b)}
-        oncancel={() => (b.confirm_delete = null)}
-        onclose={() => (b.confirm_delete = null)}
-    />
+    <DeleteDialog {b} />
 {/if}
 
 {#if b.confirm_replace}
@@ -308,6 +310,7 @@
 {/if}
 
 <style>
+    .fb-trash { padding-inline: var(--space-xs); font-weight: var(--font-weight-semibold); }
 
     .fb-reading {
         position:      sticky;

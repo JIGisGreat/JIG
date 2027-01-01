@@ -2,7 +2,7 @@
 
 > Status: Implemented; Planned: binary files in workflows (Read / Save Binary; images have Load and Save Image, [graph/images/README.md](../../graph/images/README.md)).
 
-The file nodes load, save, copy, move and delete files and folders, and compress, extract, encrypt and decrypt them. This page covers how they read paths, each node's inputs and outputs, how saving works, and archives and encryption.
+The file nodes load, save, copy, move and delete files and folders, restore them from JIG's trash, and compress, extract, encrypt and decrypt them. This page covers how they read paths, each node's inputs and outputs, how saving works, and archives and encryption.
 
 ## Paths
 
@@ -23,7 +23,8 @@ The browser, the Text Editor and the nodes go through the same operations (`Oper
 | **Save Text** | Text, Folder, File, If Exists, Delimiter, Padding, Separator, Encoding | Text (passed through), Path, Folder, File Name. For text, Markdown and anything plain, in UTF-8 unless Encoding says otherwise |
 | **Save JSON** | Value, Folder, File, Indent, If Exists, Delimiter, Padding | Value (passed through), Path, Folder, File Name |
 | **Copy File or Folder**, **Move File or Folder** | Path, To Folder (empty: the same folder), Name (empty: the same name), Overwrite | Path of the copy, or the new path. Move renames too. Folders are copied or moved with what's in them |
-| **Delete File or Folder** | Path, Folder Contents (needed to delete a folder that isn't empty) | Path |
+| **Delete File or Folder** | Path, Folder Contents (needed to delete a folder that isn't empty), More (more paths, a list, deleted with it; what can't be stops the run once the rest are), Permanently (off: into JIG's trash, [trash.md](trash.md); on: for good) | Path, Trash Item (its id in the trash; empty when deleted for good), the first's when More is given |
+| **List Trash**, **Restore from Trash**, **Delete from Trash**, **Empty Trash** | JIG's trash: none; an Item's id; an Item's id; none ([trash.md](trash.md#operations-and-nodes)) | Items and Count; the Path restored to; the Item; Count |
 | **Make Folder** | Path | Path. One that's there already is fine |
 
 - **File starts empty.** Load File's File and Save Text's File are empty, with `notes.txt` and `output.txt` shown as hints, so typing never appends to a name that looked like a hint. Run with it empty, they stop saying to name the file. One saved before at the old default keeps it, in a workflow or a layout's data source ([graph/model.md](../../graph/model.md#versions-and-migration), version 17).
@@ -41,7 +42,7 @@ Lists of files have no loop to go through them one by one yet; Filter by Regex k
 
 This covers Save Text and Save JSON, and the nodes that change files.
 
-- Saving writes atomically (to a temporary file renamed over the target) and makes folders as needed. Deleting doesn't use the system's trash, as in Blender's File Browser.
+- Saving writes atomically (to a temporary file renamed over the target) and makes folders as needed. Deleting moves into JIG's own trash, not the system's, unless Permanently is on ([trash.md](trash.md)).
 - **If Exists** says what a save does when its file is there:
   - **Overwrite** it (the default);
   - save under the next free **Number**ed name;
@@ -67,6 +68,7 @@ Four more nodes, in the Add menu's Documents › Archive, compress and extract a
 - **A folder is compressed with itself at the top**, as the system's own Compress does, so `photos` becomes `photos.zip` holding `photos/`. Several are each at the top of one archive, which two of the same name can't share, told apart without case (`Notes.md` and `notes.md` couldn't both be extracted on Windows or macOS): that's an error before anything is written. One given inside another given (a folder and a file in it) is left to the folder, and one given twice is put in once.
 - **Extract without a To Folder** puts what's in an archive beside it, as macOS's Archive Utility does. The one file or folder at its top comes out as it is, so `photos.zip` gives `photos` back. Several things come out in a folder named for the archive (`notes.zip` → `notes/`). So nothing spills out, and no folder lands inside one of its own name. With a To Folder, they go into it, made if it isn't there, as `unzip -d` does.
 - **Overwrite and If Exists.** Extract's Overwrite off fails on any name already there before it writes anything; on, files are replaced and folders merged, so what else is in them stays. Compress, Encrypt and Decrypt write one thing, and their If Exists is Download File's: Overwrite replaces it as Copy does, Number saves under the next free name, and Error (the default) stops. It was Overwrite until workflow version 8, which turns on into Overwrite and off into Error. The right-click items ask before replacing, as Copy does.
+- **Not into the trash.** For a run or an agent, an archive holding a `.jig-trash` that would go into the files folder is refused ([trash.md](trash.md#where-its-kept)).
 - **Nothing lands outside the folder.** An archive with a name that leads out (`../`, an absolute path, a link pointing out) is refused before anything is written. A zip's links are followed as each member is written, so links that each look inside but lead out one after another are refused too; a tar goes through Python's `data` filter, which also takes the `/` off an absolute name and leaves out devices. Extract and Decrypt write to a temporary folder first, and Compress and Encrypt to a temporary file, so a failure leaves nothing half done and no folders made for it.
 - **Encryption is age's** ([age-encryption.org](https://age-encryption.org/v1)) with a passphrase: scrypt, at age's work factor of 18 (about a second and 256 MiB a try), makes the key that wraps a random one, and the contents are sealed in 64 KiB chunks with ChaCha20-Poly1305. So a wrong passphrase, or a file changed or cut short, fails and writes nothing. JIG's files open with `age -d` and `rage -d`, and theirs open here, armoured ones (`age -a`) too; one encrypted for a key rather than a passphrase can't be, and says so. A file asking for a work factor over 22 is refused, as age refuses it. It's tested against age's own test files (C2SP CCTV) and rage.
 - **A folder is encrypted as a tar of it**, itself at the top, named `.tar.age`, and Decrypt gives the folder back. Outside JIG, `age -d photos.tar.age | tar x` does the same.

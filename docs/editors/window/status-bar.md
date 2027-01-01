@@ -11,6 +11,7 @@ The status bar is the window's footer. It shows the project, the shortcuts for t
 - **On the right:**
   - [dictation](#dictation), a reply [read aloud](../chat/composer.md#reading-aloud) and [Media a workflow plays](#playing-media), while they're on, each stopped by a click;
   - the **Voice Notes** button, which records a [voice note](../file-browser/previews.md#voice-notes) into Voice Notes, with its pop-up over it; while it records, it shows the time, and a click stops and saves it;
+  - *You appear to be offline* while the syncs can reach none of their servers ([Offline](#offline));
   - then the engine connection and version.
 
 **Read aloud.** Only the middle's text is announced to a screen reader, as it changes (a polite live region); the hints and the rest are read only when reached.
@@ -24,6 +25,18 @@ The status bar is the window's footer. It shows the project, the shortcuts for t
 **A toast's buttons.** A toast can carry buttons that act on what it's about, such as Review for an agent's question, or Open for a reminder. Two or more sit on a row under its text, such as a rendered video's Open in Media Player and Show in File Browser ([sequencer.md](../sequencer.md#rendering-a-video)). Pressing one dismisses the toast. System Notifications' Recent keeps the toast's text, not its buttons.
 
 **Repeats are folded.** A toast that says the same as one still shown (the same kind, text and buttons) isn't stacked under it: the shown one counts it, ×2, ×3, and its time starts again (`state/toast-repeat.ts`).
+
+## Offline
+
+> Status: Implemented (`engine/jig/online.py`, `operations/online.py`).
+
+When the network goes, every background sync fails at once: each account's mail and folders, its calendars, address books and task lists, and each subscribed calendar. Rather than a warning from each, the status bar says once, in the warning colour, *You appear to be offline*, and Info says once which servers can't be reached (again only if one server becomes several). Pointing at it names them. Each sync keeps what went wrong on its calendar, list, folder or account, as always, and tries again when it's due; the first to get through takes the notice away, and Info says *Back online*.
+
+- **What counts.** Only the network failing: a connection refused or cut, an address that doesn't resolve, no route, or no answer in time. A server that answers, even with a refusal of its own (an error status, a sign-in refused), shows the network works, so it isn't offline, and its error is said at once, as before. So does a certificate refused, or TLS failing any other way.
+- **Every server at once.** It appears offline while each server asked in the last ten minutes couldn't be reached. One server down while the others answer isn't offline: its syncs' warnings are held ten minutes, in case the rest follow, then logged as before. A sync that gets through meanwhile says nothing, so a short drop leaves no trace.
+- **One server.** When every sync set up asks the one server, JIG can't tell the network from that server, so the notice names it, *Can't reach mail.example.com*, rather than guess.
+- **What isn't counted.** What's asked for directly, such as a chat's online model, an MCP server's tool or a download, says its own error where it was asked for.
+- **In the engine,** the syncs tell `Online` how each request went; it works out the notice, logs it, and announces it on `/api/events` as `offline`, with the servers, which the window keeps (`engine.offline`). A window that opens is told it with the rest. It's held in memory, and an account changed or removed starts it afresh; a deleted calendar's, address book's or task list's server stops counting, unless another sync asks it.
 
 ## System Notifications
 

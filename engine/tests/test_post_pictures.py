@@ -102,7 +102,8 @@ def test_publish_again_leaves_behind_a_parameter_the_template_no_longer_has(tmp_
         ops, key, _, _ = blog(c)
         taking(ops, key, "Hero", "Mood")
         table = ops.sites.get(key).types()[0].table
-        rid = call(c, ops.create_record, table, {"title": "Cats", "hero": "h", "mood": "m"})["id"]
+        record = {"title": "Cats", "date": "2026-01-01", "hero": "h", "mood": "m"}
+        rid = call(c, ops.create_record, table, record)["id"]
         call(c, ops.publish_post, key, rid)
         call(c, ops.spread_settled, key)
         w = ops.layouts.get(ops.sites.get(key).template)

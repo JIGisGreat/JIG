@@ -2,7 +2,7 @@
 
 > Status: Implemented.
 
-The File Browser copies Blender's. This table lists where it departs on purpose, and why. What each behaviour is, is on [Browsing files](browsing.md), [PDFs, videos, 3D files and voice notes](previews.md), [File dialog](file-dialog.md) and [File nodes](nodes.md).
+The File Browser copies Blender's. This table lists where it departs on purpose, and why. What each behaviour is, is on [Browsing files](browsing.md), [PDFs, videos, 3D files and voice notes](previews.md), [File dialog](file-dialog.md), [File nodes](nodes.md) and [Trash](trash.md).
 
 ## Departures from Blender
 
@@ -17,7 +17,8 @@ The File Browser copies Blender's. This table lists where it departs on purpose,
 | Copy, cut and paste | Not in the File Browser | Ctrl+C, Ctrl+X, Ctrl+V | JIG's browser is where files are managed, not only picked |
 | Uploading | None | Files dropped from the computer are uploaded | The engine can be on another machine or in a container |
 | The home folder, while developing | Can be deleted like any folder the user may write | Never deleted, moved or replaced, nor any folder above it, when `JIG_PROTECT_HOME` is set (development and scratch engines, the engine's tests); otherwise as Blender | Code being written deletes files too, and an empty or mistyped path must not reach the developer's `~`. Recorded after a home folder was lost while developing JIG |
-| File operations and undo | Not undoable | Not steps either; Delete asks first | The same as Blender. Recorded in the log with their cause |
+| Deleting | Deletes for good, after asking | Moves into JIG's own trash after asking, kept 30 days and restored from Places › Trash; Shift+Delete deletes for good ([trash.md](trash.md)) | A deletion can be taken back, by the user or a workflow. JIG's own trash rather than the system's, as the engine may run in a container or on a server without one, and a node reaches it as the browser does. Decided in planning |
+| File operations and undo | Not undoable | Not steps either; Delete asks first, and Restore takes a deletion back | The same as Blender. Recorded in the log with their cause |
 | File dialog | A temporary window, or the area maximized | A dialog over the window | The browser can't open native windows; a dialog keeps the workspace as it was |
 | Numbering a save | Copies are numbered `Name.001`, and any number after the last dot is counted on | A Delimiter other than `.` can be picked, and a number counts on only when it has Padding digits | Files often end in a date or a version (`report_2026`, `v2`) that numbering mustn't eat; asked for in review. Assets, catalogues and imports keep Blender's rule |
 | Archives and encryption | The File Browser has neither | Compress, Extract, Encrypt and Decrypt nodes and right-click items; encryption in age's format, with a passphrase | Asked for in review. age's files open in other tools, and its format is small, current and has test files to check against |

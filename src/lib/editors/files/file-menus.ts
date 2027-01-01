@@ -14,6 +14,7 @@ import { columnItems as listColumnItems, fitItem, sortItems } from '#lib/app/lis
 import { onWall } from '#lib/app/wall/wall-mode.svelte.ts';
 import { COLUMNS, type Browser } from './browser.svelte.ts';
 import { compressing } from './compressing.ts';
+import { step } from './list-keys.ts';
 import {
 	askDelete, compressTo, copy, copyPath, extractAll, newFolder, paste, startRename
 } from './file-ops.ts';
@@ -69,7 +70,12 @@ function all_items(b: Browser, entry: FileEntry | null): PopupMenuItem[] {
 	if (entry && !b.dialog) items.push(...collectionItems([], b.selected_entries.map((e) => e.path)));
 	if (!b.dialog && !entry) items.push({ id: 'voice_note', label: voiceNote.phase === 'recording' ? t('Stop and Save the Voice Note') : t('Record Voice Note'), icon: 'lucide:mic', separator: true, disabled: voiceNote.phase === 'starting' || voiceNote.phase === 'saving' });
 	if (!b.dialog && (!entry || entry.kind === 'folder')) items.push({ id: 'terminal', label: t('Open Terminal Here'), icon: 'lucide:square-terminal', separator: !!entry });
-	if (entry) items.push({ id: 'delete', label: t('Delete'), icon: 'lucide:trash-2', keys: t('X', null, 'key'), separator: true });
+	if (entry) {
+		items.push(
+			{ id: 'delete', label: t('Delete'), icon: 'lucide:trash-2', keys: t('X', null, 'key'), separator: true },
+			{ id: 'delete_for_good', label: t('Delete Permanently'), icon: 'lucide:trash', keys: t('Shift+Delete', null, 'key') }
+		);
+	}
 	return items;
 }
 
@@ -88,6 +94,7 @@ export function pickItem(b: Browser, item: PopupMenuItem): void {
 		case 'voice_note': void toggleVoiceNote(b.folder?.path); break;
 		case 'terminal': void opener.terminal?.(entry?.path ?? b.space.path ?? ''); break;
 		case 'delete': void askDelete(b); break;
+		case 'delete_for_good': void askDelete(b, true); break;
 		case 'extract': void extractAll(b, b.selected_entries.filter((e) => e.kind === 'file' && isArchive(e.name)).map((e) => e.path)); break;
 		case 'encrypt': if (entry) b.secret = { mode: 'encrypt', path: entry.path }; break;
 		case 'decrypt': if (entry) b.secret = { mode: 'decrypt', path: entry.path }; break;
@@ -126,6 +133,11 @@ export function viewItems(b: Browser): MenuButtonItem[] {
 
 export function keydown(b: Browser, e: KeyboardEvent): void {
 	if (layout.hovered !== b.area.id || typing(e) || b.renaming || b.confirm_delete || b.confirm_replace || b.secret || b.menu) return;
+	// Showing the trash (docs/editors/file-browser/trash.md#in-the-file-browser).
+	if (b.space.trash && !b.dialog) {
+		if (b.trash.keydown(e)) e.preventDefault();
+		return;
+	}
 	const { space, active } = b;
 	const key = e.key.toLowerCase();
 	const mod = e.ctrlKey || e.metaKey;
@@ -140,6 +152,7 @@ export function keydown(b: Browser, e: KeyboardEvent): void {
 	else if (mod || e.altKey) handled = false;
 	else if (e.key === 'Backspace') b.up();
 	else if (e.key === 'F2') startRename(b);
+	else if (e.key === 'Delete' && e.shiftKey) void askDelete(b, true);
 	else if (e.key === 'Delete' || key === 'x') void askDelete(b);
 	else if (e.key === 'Enter' && active) b.open(active);
 	else if (e.key === 'Enter' && b.dialog) void b.confirm();
@@ -149,17 +162,19 @@ export function keydown(b: Browser, e: KeyboardEvent): void {
 	else if (key === 'r') void b.load();
 	else if (key === 't') b.places = !b.places;
 	else if (key === 'n') b.sidebar = !b.sidebar;
-	else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') move_selection(b, e.key === 'ArrowDown' ? 1 : -1);
+	else if (move_selection(b, e)) handled = true;
 	else if (b.tree && active && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) step_in_tree(b, active, e.key === 'ArrowRight');
 	else handled = false;
 	if (handled) e.preventDefault();
 }
 
-function move_selection(b: Browser, by: number) {
-	const { shown, active } = b;
-	if (!shown.length) return;
-	const at = active ? shown.findIndex((x) => x.path === active.path) : -1;
-	b.reveal(shown[Math.max(0, Math.min(shown.length - 1, at < 0 ? 0 : at + by))].path);
+function move_selection(b: Browser, e: KeyboardEvent): boolean {
+	const to = step(e, b.shown.map((x) => x.path), { keys: b.space.selected, anchor: b.anchor });
+	if (!to) return false;
+	b.reveal(to.at);
+	b.space.selected = to.keys;
+	b.anchor = to.anchor;
+	return true;
 }
 
 /** Right opens a folder, then goes into it; Left closes one, then goes to the folder holding it. */

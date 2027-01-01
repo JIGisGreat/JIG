@@ -38,8 +38,9 @@ function inTurn<T>(path: string, job: () => Promise<T>): Promise<T> {
 
 /** Make a change to the view's file, `send` its request, as an undo step named `name`; `after`
     runs once it's made and again each time it's redone, `undone` each time it's undone, and
-    `deletes` is for a change that deleted something (its sound). */
-export function change(view: SheetView, name: string, send: () => Promise<unknown>, after?: () => void, undone?: () => void, deletes = false): Promise<void> {
+    `deletes` is for a change that deleted something (its sound); `leaving` runs before an
+    undo. */
+export function change(view: SheetView, name: string, send: () => Promise<unknown>, after?: () => void, undone?: () => void, deletes = false, leaving?: () => void): Promise<void> {
 	const path = view.space.path;
 	if (!path) return Promise.resolve();
 	const into = history.into;
@@ -50,6 +51,7 @@ export function change(view: SheetView, name: string, send: () => Promise<unknow
 			{
 				name,
 				undo: async () => {
+					if (view.space.path === path) leaving?.();
 					await step.undo();
 					if (view.space.path === path) undone?.();
 				},

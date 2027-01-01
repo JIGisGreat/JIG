@@ -1,10 +1,10 @@
 # Spreadsheet
 
-> Status: **Implemented:** viewing and editing. A spreadsheet file viewed and edited. It follows LibreOffice Calc, since Blender has no spreadsheet of this kind: Blender's Spreadsheet, which the [Database](database.md) editor follows, shows data.
+> Status: **Implemented:** viewing and editing, sorting, filtering and bringing in a CSV. A spreadsheet file viewed and edited. It follows LibreOffice Calc, since Blender has no spreadsheet of this kind: Blender's Spreadsheet, which the [Database](database.md) editor follows, shows data.
 
 ## Layout
 
-- **Header:** the Spreadsheet, Sheet and View menus, and the workbook shown, by its file's name (the path in its tooltip), in the data-block selector. Its browser ([window/area-header.md](window/area-header.md#browsers)) lists the spreadsheets opened this session, Recent in the order opened. New, Open and Close are beside it.
+- **Header:** the Spreadsheet, Edit, Sheet, Data and View menus, and the workbook shown, by its file's name (the path in its tooltip), in the data-block selector. Its browser ([window/area-header.md](window/area-header.md#browsers)) lists the spreadsheets opened this session, Recent in the order opened. New, Open and Close are beside it.
 - **Formula bar:**
   - the **Name Box**: the selected cell's name (`D4`). Typing another (`b1000`) and Enter goes to it, as Calc's does;
   - the cell's **contents**: a formula as written (`=C4*2`), or else its value. What's typed and Enter (or clicking away) sets the cell; Esc leaves it as it was.
@@ -22,7 +22,7 @@
   - its sheets, the hidden ones too, each shown by a click;
   - Show in File Browser.
 
-**Opening a spreadsheet.** It opens from the File Browser (double-click or Enter on an XLSX, XLSM, XLSB, XLS or ODS), from Find Anything in the command palette, through Spreadsheet › Open… (the file dialog), or dropped from a File Browser onto the editor. Each opens in this workspace's Spreadsheet editor, or one opened as Preferences › Interface › Open Editors says ([window/editor-types.md](window/editor-types.md#opening-editors)). A CSV is text, and opens in the Text Editor.
+**Opening a spreadsheet.** It opens from the File Browser (double-click or Enter on an XLSX, XLSM, XLSB, XLS or ODS), from Find Anything in the command palette, through Spreadsheet › Open… (the file dialog), or dropped from a File Browser onto the editor. Each opens in this workspace's Spreadsheet editor, or one opened as Preferences › Interface › Open Editors says ([window/editor-types.md](window/editor-types.md#opening-editors)). A CSV is text, and opens in the Text Editor; Sheet › Insert Sheet from CSV… brings one into a workbook ([below](#bringing-in-a-csv)).
 
 **Menus:**
 
@@ -34,7 +34,8 @@
   - Show in File Browser;
   - Close.
 - **Edit**: Cut, Copy, Paste, Delete Contents, Edit Cell, Select All ([below](#editing)).
-- **Sheet**: Insert Rows Above and Below, Delete Rows, Insert Columns Before and After, Delete Columns, Insert Sheet, Delete Sheet, then every sheet, to show it.
+- **Sheet**: Insert Rows Above and Below, Delete Rows, Insert Columns Before and After, Delete Columns, Insert Sheet, Delete Sheet, Insert Sheet from CSV…, then every sheet, to show it.
+- **Data**: Sort Ascending, Sort Descending, Sort…, AutoFilter (Ctrl+Shift+L) and Reset Filter ([below](#sorting-and-filtering)).
 - **View**: Sidebar, and **Formulas** (Ctrl+`), which shows every formula as written in place of its value, as Calc's View › Show Formula. Formulas is a view option, set for the kind in Preferences or for the area.
 
 | Key | Does |
@@ -51,6 +52,7 @@
 | Ctrl+X, Ctrl+C, Ctrl+V | Cut, copy, paste |
 | Ctrl++, Ctrl+- | Insert or delete the selection's rows, or columns when whole columns are selected |
 | Ctrl+` | Formulas or values |
+| Ctrl+Shift+L | AutoFilter on or off |
 | N | The sidebar, in a file JIG can't change; in one it can, N is typed, as every letter is |
 
 ## Styles
@@ -105,6 +107,32 @@ Cells JIG copied come with their formulas, by Set Cells' Copied From. Their rela
 
 Only the cells that were formulas are pasted as formulas, so a copied cell of text starting with `=` stays text. The endpoint's Formulas takes a flag a cell for this, as a node gets with Formulas on for the formulas and off for the text. Text from elsewhere is read as typed, but text starting with `=` stays text, since a page's or a model's text could run a formula when the file is opened. A million cells are copied at most.
 
+## Sorting and filtering
+
+An XLSX's or XLSM's cells can be sorted and filtered, as Calc's Data menu does; an ODS's can't yet, and the Data menu says so.
+
+**Sorting.** Sort Ascending and Sort Descending sort by the selected cell's column. Sort… asks for up to three columns, each ascending or descending, and whether the first row is the columns' labels. Either sorts the selected cells when more than one is selected, else the sheet's cells in use from A1; the quick sorts guess the labels as Calc does: a first row all text, bold or over a row that isn't.
+
+- Numbers, dates and TRUE or FALSE come before text, text is in alphabetical order ignoring case, and empty cells come last. Descending turns the order round, empty cells still last. Rows that tie keep their order.
+- A row's cells move together. A formula's relative references move with its row (`=B5*2` moved to row 2 is `=B2*2`), and references to the sorted cells from elsewhere stay where they point, as Calc's default has them.
+- Rows keep their heights where they are. Merged cells or an array formula in the cells refuse the sort, saying so. An AutoFilter is applied again after the sort, so it shows the same rows.
+
+**AutoFilter.** AutoFilter puts a filter on the same cells, its first row the header, each header cell with a button; again takes it off, showing every row. A column's button opens a list of its values as they're shown, each ticked, with (Empty), a search, Sort Ascending and Descending, and a condition (Filter Rows' comparisons: equals, contains, greater than…). The search looks through all the column's values, matching as the app's other searches do. A condition of greater or less than a number is passed by numbers only, as Calc's and Excel's are: a cell of text such as `n/a` never is.
+
+Untick some, or give a condition, and OK hides the rows that don't match; the data stays as it is. Esc closes the list without changing anything (a search typed is cleared first), and the grid's keys do nothing while it's open. A filtered column's button is marked. Reset Filter shows every row, keeping the buttons.
+
+The filter is **saved in the file**, as Excel and Calc save one (an XLSX's `autoFilter`, its rows hidden), so it's the same wherever the file is opened, and a node can set it. Each sort and filter is one undo step, as every change is.
+
+## Bringing in a CSV
+
+Sheet › Insert Sheet from CSV… picks a CSV (or TSV, or text) through the file dialog, then asks for the new sheet's name (the file's, by default), the **separator** (Find It, comma, semicolon, tab or bar) and the **encoding** (Find It, UTF-8, Windows-1252, UTF-16 or ISO-8859-1). The sheet is added last and shown.
+
+- Find It reads the separator from the first lines, as CSV to String's Delimiter does ([nodes/data.md](../nodes/data.md#csv)), and the encoding from a byte-order mark, else UTF-8, else Windows-1252.
+- A column whose values are all numbers is numbers, its first row aside, so a header doesn't decide; a number written with a leading zero (`007`) keeps the column text. ISO dates (`2026-11-15`) become dates.
+- Text that starts as a formula would (`=`, `+`, `-`, `@`) stays text, so a downloaded file can't run `WEBSERVICE` or `HYPERLINK` once it's opened.
+
+An XLSX, XLSM or ODS takes one. The Import CSV node can put one into a sheet the workbook has, from a cell.
+
 ## How it works
 
 The engine reads the file and the editor holds the view. The selected cell, the sheet and the file are the area's. What's shown of the sheet comes from the engine a window at a time: `GET /api/spreadsheets/window` (the `spreadsheet_window` operation), 100 rows by 26 columns, asked for as the grid comes to them, a screen past the view ahead.
@@ -123,7 +151,9 @@ Each window brings its cells' styles and the text their number formats show. The
 - A change announced for a folder it's in (one deleted or moved, or where a command ran) only asks whether the file's still there. So another file saved beside it reads nothing.
 - A file deleted or moved away says it can't be read.
 
-**Nodes and operations.** Viewing is reading, so it has no node of its own: Read Spreadsheet and Spreadsheet Info read what the editor shows. Every change the editor makes, a cell set or a row, column or sheet added or deleted, is an engine operation with a node ([nodes/documents/spreadsheets.md](../nodes/documents/spreadsheets.md#changing-spreadsheets)). Each has an endpoint (`POST /api/spreadsheets/cells`, `sheets`, `insert` and `delete`, `DELETE /api/spreadsheets/sheets`), so a workflow or agent can do what the editor does. The engine changes the file and computes its formulas (`formualizer`), and the editor reads it again as it reads any change. A change to a 100,000-row XLSX of formulas takes about 2 s, as the node's does.
+**Nodes and operations.** Viewing is reading, so it has no node of its own: Read Spreadsheet and Spreadsheet Info read what the editor shows. Every change the editor makes, a cell set, a row, column or sheet added or deleted, a sort, a filter or a CSV brought in, is an engine operation with a node ([nodes/documents/spreadsheets.md](../nodes/documents/spreadsheets.md#changing-spreadsheets)). Each has an endpoint (`POST /api/spreadsheets/cells`, `sheets`, `insert`, `delete`, `sort`, `filter` and `import`, `DELETE /api/spreadsheets/sheets`), so a workflow or agent can do what the editor does. The engine changes the file and computes its formulas (`formualizer`), and the editor reads it again as it reads any change. A change to a 100,000-row XLSX of formulas takes about 2 s, as the node's does. A filter column's list is `GET /api/spreadsheets/filter-values`, from the sheet kept: its first 10,000 values, or with `query` the first 10,000 it finds.
+
+**At scale.** On 100,000 rows of six columns, sorting takes about 5 s, filtering about 3 s (half of it reading the sheet, kept after) and bringing in a CSV of as many rows about 4 s. The sheet's tabs say Working… meanwhile.
 
 **How undo writes.** Undoing writes the bytes kept back through the File Browser's upload (`PUT /api/files/raw`), with `expect`: the hash the file must still have. That hash came with the bytes kept, in the one read (`GET /api/files/raw?sha256=true`), so the two are never different versions'.
 
@@ -140,4 +170,8 @@ Each window brings its cells' styles and the text their number formats show. The
 | Pasted text from elsewhere goes through Text Import, formulas computed | Text starting with = stays text | A page's or a model's text could run `WEBSERVICE` or `HYPERLINK` once the file is opened, as Formulas guards in the nodes |
 | Copy gives a text cell's text as it is | Text starting with `=`, `+`, `-` or `@` is copied with `'` before it | Pasted into another spreadsheet, it would run as a formula there, as CSV to String's Formulas guards |
 | Delete Rows, Delete Sheet and Paste over cells ask in some cases; Insert Cells and Delete Cells ask which way | Nothing asks; whole rows and columns only | Every change is undone exactly; the engine moves whole rows and columns |
+| Sort Ascending without a selection takes the cells around the cursor | The sheet's cells in use from A1, or the selection | The engine knows the used area; an empty row in the data doesn't cut the sort short |
+| AutoFilter's values matched as they are | As they're shown, ignoring case | The list shows what the cells show, as a filter written by Excel matches |
+| Sort and filter an ODS | An XLSX's or XLSM's only | The engine changes an ODS's cells, not yet its rows' order or filter |
+| Text Import asks for each column's type and where it goes | A new sheet, numbers decided per column, formulas kept as text | A downloaded CSV shouldn't run a formula; the node takes a sheet and cell |
 | Letters type; the sidebar has no key | N toggles the sidebar only in a file JIG can't change | Typing must reach the cell; JIG's editors share N for the sidebar where nothing's typed |

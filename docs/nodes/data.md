@@ -60,7 +60,7 @@ Blender's nodes have no objects. The nearest are its attributes, set by name wit
 
 ## CSV
 
-The CSV nodes (Utilities › CSV, `nodes/data/csv_text.py` and `tables.py`) read CSV text as a **table**, a JSON list of rows, and write one back.
+The CSV nodes (Utilities › CSV, `nodes/data/csv_text.py` and `tables.py`, their reading and comparisons shared with the spreadsheet's in `table_rows.py`) read CSV text as a **table**, a JSON list of rows, and write one back.
 
 With a header, each row is an object keyed by its columns' names. So the list and JSON nodes work on rows as they do on any list of objects: List Length counts them, Get List Item takes one, Join Lists adds more, and Set JSON Value changes a cell by its path (`3.price`).
 
@@ -71,7 +71,7 @@ Filter Rows, Sort Rows and Get Column take a list of objects from anywhere: a mo
   - With **Header** (on by default), the first row names the columns. An unnamed one is named Column and its number from 1, and a repeated one gets its number after it (`name 2`). **Columns** lists the names in order. Without Header, each row is a list, and Columns is empty.
   - Rows shorter than the others are filled with empty cells. Cells past the header get columns of their own.
   - With **Numbers** (on by default), a column whose cells are all numbers or empty has numbers, its empty cells nothing. An integer with a leading zero (`01234`, a postcode or an id) is text, so its column stays text.
-  - Empty lines are left out. Load File gives a file's text to read.
+  - Empty lines are left out. Load File gives a file's text to read. Import CSV brings a CSV file into a spreadsheet ([documents/spreadsheets.md](documents/spreadsheets.md#sorting-and-filtering)).
 - **CSV to String** (Rows, Delimiter, Header, Formulas → String) writes a table as CSV, quoting cells that need it.
   - Rows that are objects give the columns, in the order their keys first appear. With Header, their names are written first. A row that's a list is written as it is.
   - A cell that isn't text is written as JSON (`true`, `[1, 2]`), and an empty one as nothing. So Parse CSV reads back what it wrote.

@@ -3,66 +3,16 @@ written back."""
 
 import csv
 import io
-import json
-import re
 from typing import Any
 
 from ...node import Input, Node, Output, node
-from ...operations.errors import Invalid, WrongType
-from ...spreadsheets import column_names, formula_safe
+from ...operations.errors import WrongType
+from ...spreadsheets import column_names
+from ...table_rows import cell_text as _cell
+from ...table_rows import delimiter as _delimiter
+from ...table_rows import numbers as _numbers
 
-DELIMITERS = ",\t;|"
 ROWS = "The table: a list of rows, each an object (keyed by column) or a list, as Parse CSV gives"
-
-# A number as a CSV writes one. Integers with a leading zero (01234, a postcode or an id) are text.
-_INT = re.compile(r"[-+]?(0|[1-9]\d*)")
-_FLOAT = re.compile(r"[-+]?(0|[1-9]\d*)?(\.\d+)?([eE][-+]?\d+)?")
-
-
-def _delimiter(delimiter: str, text: str) -> str:
-    """Delimiter as the csv module takes it: \\t is a tab, and empty is the one of , tab ; | that
-    the text's first lines use."""
-    if delimiter == "\\t":
-        return "\t"
-    if delimiter:
-        if len(delimiter) != 1:
-            raise Invalid(
-                "Delimiter is {delimiter}: it must be one character", delimiter=repr(delimiter)
-            )
-        return delimiter
-    try:
-        return csv.Sniffer().sniff(text[:8192], delimiters=DELIMITERS).delimiter
-    except csv.Error:
-        return ","
-
-
-def _number(cell: str) -> int | float | None:
-    """A cell as a number, or None when it isn't one."""
-    if _INT.fullmatch(cell):
-        return int(cell)
-    if any(c.isdigit() for c in cell) and _FLOAT.fullmatch(cell):
-        return float(cell)
-    return None
-
-
-def _numbers(rows: list[list[str]], width: int) -> list[list[Any]]:
-    """Each column whose cells are all numbers (or empty) with its cells as numbers, empty ones
-    None, as Blender's Import CSV gives a column of numbers a number type."""
-    columns: list[list[Any] | None] = []
-    for c in range(width):
-        cells = [row[c] if c < len(row) else "" for row in rows]
-        values = [None if not cell.strip() else _number(cell.strip()) for cell in cells]
-        numeric = any(v is not None for v in values) and all(
-            v is not None or not cell.strip() for v, cell in zip(values, cells, strict=True)
-        )
-        columns.append(values if numeric else None)
-    return [
-        [
-            col[r] if (col := columns[c]) is not None else (row[c] if c < len(row) else "")
-            for c in range(width)
-        ]
-        for r, row in enumerate(rows)
-    ]
 
 
 def parse_csv(text: str, delimiter: str, header: bool, numbers: bool) -> tuple[list, list[str]]:
@@ -78,20 +28,6 @@ def parse_csv(text: str, delimiter: str, header: bool, numbers: bool) -> tuple[l
         return cells, []
     names = column_names(head, width)
     return [dict(zip(names, row, strict=True)) for row in cells], names
-
-
-def _cell(value: Any, formulas: bool = True) -> str:
-    """A value as a CSV cell: text as it is (with ' before one that starts as a formula would,
-    without `formulas`), nothing as empty, the rest as JSON."""
-    if value is None:
-        return ""
-    if isinstance(value, str):
-        return value if formulas else formula_safe(value)
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, int | float):
-        return repr(value)
-    return json.dumps(value, ensure_ascii=False)
 
 
 def write_csv(rows: Any, delimiter: str, header: bool, formulas: bool = False) -> str:

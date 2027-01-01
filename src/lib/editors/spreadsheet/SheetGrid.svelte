@@ -13,6 +13,7 @@
     import { rootChanged } from '#lib/utils/root_changes.svelte.ts';
     import { t } from '#lib/i18n/i18n.svelte.ts';
     import CellInput from './CellInput.svelte';
+    import FilterButtons from './FilterButtons.svelte';
     import { changes } from './sheet-edits.ts';
     import { cellItems, editCell, lineItems } from './sheet-menus.ts';
     import { columnName, MOST_ROWS } from './cells.ts';
@@ -253,6 +254,7 @@
                     {/each}
                 </div>
             {/each}
+            <FilterButtons {view} shown={columns_shown} lefts={columns.lefts} y={meta?.filter ? y_of(meta.filter.top) : 0} h={meta?.filter ? lines.h(meta.filter.top) : 0} />
             {#if marked}
                 <div class="sg-marked" style:inset-inline-start="{marked.x}px" style:inset-block-start="{marked.y}px" style:width="{marked.w}px" style:height="{marked.h}px"></div>
             {/if}

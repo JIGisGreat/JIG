@@ -201,6 +201,9 @@ export default defineConfig({
 		// (`e2e/material-points.ts`): served only to its own server, and SvelteKit's list left
 		// as it is for every other.
 		...(process.env.JIG_E2E_HOME ? { fs: { allow: ['e2e'] } } : {}),
+		// A scratch engine's folder in the repository (`--dir .scratch`) is thousands of files
+		// coming and going, which watching them slows every request the proxy passes on.
+		watch: { ignored: ['**/.scratch/**'] },
 		proxy: {
 			'/api': { target: ENGINE_URL, ws: true },
 			// JIG's MCP server (docs/ai/mcp/jig-as-a-server.md), for a client given this address.

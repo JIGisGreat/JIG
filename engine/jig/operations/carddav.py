@@ -22,13 +22,14 @@ from .base import Cause, Invalid
 from .caldav import FIND_EVERY
 from .carddav_big import CardDavBigOps
 from .looping import step
+from .online import OnlineOps
 
 
 def _key(book: str) -> str:
     return f"addressbook:{book}"
 
 
-class CardDavOps(CardDavBigOps):
+class CardDavOps(CardDavBigOps, OnlineOps):
     # ── Changes in JIG, marked to send ───────────────────────────────────────
 
     def _contact_outgoing(
@@ -100,7 +101,8 @@ class CardDavOps(CardDavBigOps):
             served = a.carddav or accounts.KINDS[a.kind].graph
             if "contacts" in a.uses and served and s.found.get(key, 0) + FIND_EVERY <= now:
                 s.found[key] = now
-                with step(self.log, f"Finding the address books of “{a.name}”", a.id):
+                heard = (self.online, a.carddav or accounts.graph.BASE, f"find:{key}")
+                with step(self.log, f"Finding the address books of “{a.name}”", a.id, heard):
                     await self._find_account_address_books(a.id)
         for b in list(self.address_books.items.values()):
             due = _key(b.id) in s.soon or (b.fetched or 0) + b.refresh * 60 <= now
@@ -181,12 +183,13 @@ class CardDavOps(CardDavBigOps):
                         update={"error": why, "error_said": message_of(e), "fetched": time.time()}
                     )
                 )
-                if now.error != why:
-                    self.log.warning(
-                        f"Couldn't sync the address book “{b.name}”: {why}", source="jig"
-                    )
+                said = f"Couldn't sync the address book “{b.name}”: {why}"
+                self.online.failed(
+                    str(b.url or ""), f"book:{b.id}", e, said if now.error != why else None
+                )
                 self._changed("address_books", id=b.id, action="updated")
                 raise Invalid(why) from e
+            self.online.reached(str(b.url or ""), f"book:{b.id}")
             now = self._address_book(b.id)
             self.address_books.save(
                 now.model_copy(update={"error": None, "error_said": None, "fetched": time.time()})

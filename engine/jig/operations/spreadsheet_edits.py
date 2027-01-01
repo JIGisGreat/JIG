@@ -1,7 +1,8 @@
 """Spreadsheets changed in place (docs/nodes/documents/spreadsheets.md#changing-spreadsheets): cells
 set, sheets added and deleted, rows and columns inserted and deleted, and an XLSX's formulas
-computed (`spreadsheet_editing`), each written over the file, logged and announced as any file
-written is. One change to a file at a time, so two don't each undo the other."""
+computed (`spreadsheet_editing`); rows sorted and filtered, and a CSV brought in (`sheet_data`).
+Each is written over the file, logged and announced as any file written is. One change to a file
+at a time, so two don't each undo the other."""
 
 from __future__ import annotations
 
@@ -10,9 +11,14 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from .. import files, spreadsheet_editing
+from .. import files, sheet_data, spreadsheet_editing
 from ..formula_references import COLUMN, ROW
-from .base import Cause, Invalid, OperationsBase
+from ..messages import reason
+from ..spreadsheets import SpreadsheetError
+from .base import Cause, Invalid, NotFound, OperationsBase
+
+# The largest CSV brought into a sheet.
+MOST_CSV = 500 * 1024 * 1024
 
 
 class SpreadsheetEditOps(OperationsBase):
@@ -137,6 +143,76 @@ class SpreadsheetEditOps(OperationsBase):
     ) -> Path:
         """`count` columns deleted from column `at`; references to them are #REF!."""
         return await self._shifting(False, path, sheet, COLUMN, at, count, cause)
+
+    async def sort_cells(
+        self,
+        path: str | Path,
+        by: Any,
+        sheet: str = "",
+        range: str = "",
+        header: bool = True,
+        cause: Cause | None = None,
+    ) -> Path:
+        """The rows of `range` (empty: those in use) sorted by `by`, columns in turn (`C, A
+        desc`, or a list of `{column, descending}`), the first row left as it is with `header`."""
+        found, (name, count) = await self._sheet_change(
+            path, cause, sheet_data.sort, sheet, range, by, header
+        )
+        self._files_changed(f"Sorted {count} rows of sheet {name} in {found}", cause, found)
+        return found
+
+    async def filter_sheet(
+        self,
+        path: str | Path,
+        filters: Any = None,
+        sheet: str = "",
+        range: str = "",
+        remove: bool = False,
+        cause: Cause | None = None,
+    ) -> Path:
+        """The sheet's AutoFilter on `range` (empty: the one there, or the cells in use), its
+        first row the header, `filters` by column, the rows that don't pass hidden; with
+        `remove`, taken out and every row shown again."""
+        found, (name, hidden) = await self._sheet_change(
+            path, cause, sheet_data.filter, sheet, range, filters, remove
+        )
+        said = "Took the filter off" if remove else f"Filtered ({hidden} rows hidden)"
+        self._files_changed(f"{said} sheet {name} of {found}", cause, found)
+        return found
+
+    async def import_csv(
+        self,
+        path: str | Path,
+        csv: str | Path,
+        sheet: str = "",
+        cell: str = "A1",
+        delimiter: str = "",
+        encoding: str = "",
+        cause: Cause | None = None,
+    ) -> Path:
+        """A CSV file's rows set from `cell` of `sheet`, added when the workbook hasn't it;
+        `delimiter` and `encoding` found when empty. Text is never a formula."""
+        if not str(csv or "").strip():
+            raise Invalid("No CSV file was given")
+        source = self._reading(str(csv), cause)
+        if not source.is_file():
+            raise NotFound("There's no file at {value}", value=str(csv))
+        if source.stat().st_size > MOST_CSV:
+            raise Invalid(
+                "{name} is over 500 MB, more than JIG brings into a sheet", name=source.name
+            )
+        data = await asyncio.to_thread(source.read_bytes)
+        try:
+            rows = sheet_data.csv_rows(sheet_data.decoded(data, encoding), delimiter)
+        except SpreadsheetError as e:
+            raise Invalid(reason(e)) from e
+        found, (name, count) = await self._sheet_change(
+            path, cause, sheet_data.import_csv, rows, sheet, cell
+        )
+        self._files_changed(
+            f"Brought {count} rows of {source.name} into sheet {name} of {found}", cause, found
+        )
+        return found
 
     async def recalculate(self, path: str | Path, cause: Cause | None = None) -> Path:
         """An XLSX's or XLSM's formulas computed, their values saved with them."""

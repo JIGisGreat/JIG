@@ -10,6 +10,6 @@ Nodes that read aren't cached (files change between runs). Nodes that change fil
 side effects and output the path they changed, so they can be linked toward the Group Output,
 which is what makes them run (docs/PHILOSOPHY.md#graph-principles, principle 4)."""
 
-from . import archive, manage, read, save
+from . import archive, manage, read, save, trash
 
-MODULES = (read, save, manage, archive)
+MODULES = (read, save, manage, trash, archive)

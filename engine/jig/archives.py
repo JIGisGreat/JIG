@@ -13,7 +13,7 @@ import shutil
 import tarfile
 import tempfile
 import zipfile
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path, PurePosixPath
 from typing import Literal
 
@@ -79,11 +79,9 @@ def _walk(source: Path, skip: set[Path]) -> Iterator[tuple[Path, str]]:
 def outermost(sources: list[Path]) -> list[Path]:
     """Each source once, in the order given, leaving out any inside another: a folder carries
     what's in it already."""
-    kept: list[Path] = []
-    for one in sources:
-        if one not in kept and not any(o != one and one.is_relative_to(o) for o in sources):
-            kept.append(one)
-    return kept
+    kept = list(dict.fromkeys(sources))
+    every = set(kept)
+    return [one for one in kept if not any(up in every for up in one.parents)]
 
 
 def compress(
@@ -295,13 +293,19 @@ def merge(src: Path, dest: Path) -> None:
                 os.replace(e.path, there)
 
 
-def extract(archive: Path, folder: Path | None, overwrite: bool = False) -> tuple[Path, list[Path]]:
+def extract(
+    archive: Path,
+    folder: Path | None,
+    overwrite: bool = False,
+    check: Callable[[Path], None] | None = None,
+) -> tuple[Path, list[Path]]:
     """An archive's contents extracted into `folder`, made if it isn't there. Without a folder,
     beside the archive: what's at its top as it is when that's one file or folder, otherwise in
     a folder named for the archive. Returns where they went (the folder, or beside the archive the
     one thing at its top) and what's at the top. Without
     `overwrite`, anything already there with a name the archive has is an error, before anything
-    is written; with it, files are replaced and folders merged."""
+    is written; with it, files are replaced and folders merged. `check` is given each path at
+    the top before anything is written, to refuse it."""
     if archive.is_dir():
         raise IsADirectoryError(f"{archive} is a folder")
     if not archive.is_file():
@@ -318,6 +322,9 @@ def extract(archive: Path, folder: Path | None, overwrite: bool = False) -> tupl
             into = parent / stem(archive.name)
             if into.exists() and not into.is_dir():
                 raise FileExistsError(f"{into} is a file")
+        if check:
+            for name in top:
+                check(into / name)
         if into.exists():
             clash = next(_conflicts(tmp, into), None)
             if clash and not overwrite:

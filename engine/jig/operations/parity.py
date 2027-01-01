@@ -398,7 +398,7 @@ PARITY: tuple[Capability, ...] = (
     ),
     Capability(
         "See spreadsheets",
-        ("GET /api/spreadsheets/window",),
+        ("GET /api/spreadsheets/window", "GET /api/spreadsheets/filter-values"),
         ("document.read_spreadsheet", "document.spreadsheet_info"),
     ),
     Capability(
@@ -414,6 +414,9 @@ PARITY: tuple[Capability, ...] = (
             "DELETE /api/spreadsheets/sheets",
             "POST /api/spreadsheets/insert",
             "POST /api/spreadsheets/delete",
+            "POST /api/spreadsheets/sort",
+            "POST /api/spreadsheets/filter",
+            "POST /api/spreadsheets/import",
         ),
         (
             "document.set_cells",
@@ -421,6 +424,9 @@ PARITY: tuple[Capability, ...] = (
             "document.delete_sheet",
             "document.insert_rows",
             "document.delete_rows",
+            "document.sort_cells",
+            "document.filter_sheet",
+            "document.import_csv",
         ),
     ),
     Capability(
@@ -557,9 +563,20 @@ PARITY: tuple[Capability, ...] = (
             "POST /api/files/copy",
             "POST /api/files/move",
             "DELETE /api/files",
+            "POST /api/files/delete",
             "POST /api/files/folder",
         ),
         ("file.copy", "file.move", "file.delete", "file.make_folder"),
+    ),
+    Capability(
+        "The trash: list it, restore from it, delete from it for good, empty it",
+        (
+            "GET /api/files/trash",
+            "POST /api/files/trash/restore",
+            "POST /api/files/trash/delete",
+            "DELETE /api/files/trash",
+        ),
+        ("file.list_trash", "file.restore", "file.delete_from_trash", "file.empty_trash"),
     ),
     Capability(
         "Compress and extract archives, encrypt and decrypt files",

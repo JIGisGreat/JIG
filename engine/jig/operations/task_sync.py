@@ -19,9 +19,10 @@ from ..accounts.dav import Collection
 from ..accounts.syncing import Adapter, Conflict, Unfinished
 from ..messages import message_of
 from ..tasks import HISTORY_KEPT, ListSync, Remote, Task, TaskList
-from .base import Cause, Invalid, OperationsBase, Unsent
+from .base import Cause, Invalid, Unsent
 from .errors import UNSENT
 from .looping import step
+from .online import OnlineOps
 
 # Every five minutes, as an account's calendars.
 SYNC_EVERY = 5 * 60.0
@@ -43,7 +44,7 @@ def _differs(a: Task, b: Task) -> bool:
     return any(getattr(a, k) != getattr(b, k) for k in task_ical.FIELDS)
 
 
-class TaskSyncOps(OperationsBase):
+class TaskSyncOps(OnlineOps):
     # ── Changes in JIG, marked to send ───────────────────────────────────────
 
     def _tasks_outgoing(self, lst: TaskList) -> TaskList:
@@ -236,12 +237,12 @@ class TaskSyncOps(OperationsBase):
                     self._save_link(
                         lst.id, error=why, error_said=message_of(e), fetched=time.time()
                     )
-                    if was is not None and was.error != why:
-                        self.log.warning(
-                            f"Couldn't sync the task list “{lst.name}”: {why}", source="jig"
-                        )
+                    said = f"Couldn't sync the task list “{lst.name}”: {why}"
+                    fresh = was is not None and was.error != why
+                    self.online.failed(lst.sync.url, f"tasks:{lst.id}", e, said if fresh else None)
                     self._changed("tasks", list=lst.id, action="list")
                 raise Invalid(why) from e
+            self.online.reached(lst.sync.url, f"tasks:{lst.id}")
             if lst.id in self.tasks.lists:
                 self._save_link(lst.id, error=None, error_said=None, fetched=time.time())
                 self._changed("tasks", list=lst.id, action="list")

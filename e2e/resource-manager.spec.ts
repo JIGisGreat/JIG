@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, menu, openLayout, test, undoable } from './fixtures.ts';
+import { addNode, expect, menu, openLayout, overCanvas, test, undoable } from './fixtures.ts';
 
 // A 1×1 PNG.
 const PNG = Buffer.from(
@@ -316,4 +316,85 @@ test('font files dropped on it join their family’s font, drawn in the window, 
 	await undoable(page, 'Delete Font');
 	await menu(page, 'Edit', /^Undo Delete Font\b/);
 	await expect.poll(fonts).toEqual(['Liberation Sans: LiberationSans-Regular.ttf, LiberationSans-Bold.ttf']);
+});
+
+test('renaming or filing an open workflow is saved at once, its unsaved edits kept, and a later save keeps both (E157)', async ({ page, request }) => {
+	const cat = (await (await request.post('/api/catalogues', { data: { path: 'Pantry' } })).json()).catalogue.id as string;
+	type Saved = { id: string; name: string; catalogue?: string | null; groups: Record<string, { nodes: unknown[] }>; root: string };
+	const id = ((await (await request.get('/api/workflows')).json()) as { id: string; name: string }[]).find((w) => w.name === 'Text Basics')!.id;
+	const saved = async () => (await (await request.get(`/api/workflows/${id}`)).json()) as Saved;
+	const nodes = async () => { const d = await saved(); return d.groups[d.root].nodes.length; };
+	const before = await nodes();
+	await openLayout(page);
+	const nodeHeader = page.getByRole('toolbar', { name: 'Node Editor header' });
+	const unsaved = nodeHeader.getByRole('img', { name: 'Unsaved changes' });
+	await page.getByRole('button', { name: 'Editor type: Info' }).click();
+	await page.getByRole('menuitem', { name: 'Resource Manager', exact: true }).click();
+	await page.locator('label[data-tooltip="List"]').click();
+	await page.getByRole('listbox', { name: 'Resources' }).getByRole('option').filter({ hasText: 'Text Basics' }).click();
+	const side = page.getByRole('complementary', { name: 'Resource' });
+
+	// Renamed with no edits: saved, and the open one takes it, still saved.
+	const name = side.getByRole('textbox', { name: 'Name' });
+	await name.fill('Pantry Basics');
+	await name.press('Enter');
+	await expect.poll(async () => (await saved()).name).toBe('Pantry Basics');
+	await expect(nodeHeader.getByRole('textbox', { name: 'Workflow name' })).toHaveValue('Pantry Basics');
+	await expect(unsaved).toHaveCount(0);
+	await undoable(page, 'Rename Workflow');
+
+	// An edit, unsaved; filed meanwhile, the edit stays unsaved and isn't saved with it.
+	await addNode(page, 'Join Strings');
+	await expect(unsaved).toHaveCount(1);
+	await side.getByRole('combobox', { name: /^Catalogue/ }).first().click();
+	await page.getByRole('option', { name: 'Pantry', exact: true }).click();
+	await expect.poll(async () => (await saved()).catalogue).toBe(cat);
+	expect(await nodes()).toBe(before);
+	await expect(unsaved).toHaveCount(1);
+
+	// Saved, the edit goes with the new name and catalogue, with no question.
+	await overCanvas(page);
+	await page.keyboard.press('Control+s');
+	await expect(unsaved).toHaveCount(0);
+	await expect.poll(nodes).toBe(before + 1);
+	expect((await saved()).name).toBe('Pantry Basics');
+	expect((await saved()).catalogue).toBe(cat);
+
+	// Undo takes the filing back, saved, and then the edit, which leaves the name.
+	await page.keyboard.press('Control+z');
+	await expect.poll(async () => (await saved()).catalogue ?? null).toBeNull();
+	await expect(unsaved).toHaveCount(0);
+	await page.keyboard.press('Control+z');
+	await expect(unsaved).toHaveCount(1);
+	await expect(nodeHeader.getByRole('textbox', { name: 'Workflow name' })).toHaveValue('Pantry Basics');
+});
+
+test('another window with the workflow open and unsaved takes a rename without asking Overwrite or Reload (E157)', async ({ page, request }) => {
+	const id = ((await (await request.get('/api/workflows')).json()) as { id: string; name: string }[]).find((w) => w.name === 'Text Basics')!.id;
+	const saved = async () => (await (await request.get(`/api/workflows/${id}`)).json()) as { name: string; groups: Record<string, { nodes: unknown[] }>; root: string };
+	const other = await page.context().newPage();
+	await openLayout(other);
+	await addNode(other, 'Join Strings');
+	const otherHeader = other.getByRole('toolbar', { name: 'Node Editor header' });
+	await expect(otherHeader.getByRole('img', { name: 'Unsaved changes' })).toHaveCount(1);
+
+	await openLayout(page);
+	await page.getByRole('button', { name: 'Editor type: Info' }).click();
+	await page.getByRole('menuitem', { name: 'Resource Manager', exact: true }).click();
+	await page.locator('label[data-tooltip="List"]').click();
+	await page.getByRole('listbox', { name: 'Resources' }).getByRole('option').filter({ hasText: 'Text Basics' }).click();
+	const name = page.getByRole('complementary', { name: 'Resource' }).getByRole('textbox', { name: 'Name' });
+	await name.fill('Larder Basics');
+	await name.press('Enter');
+	await expect.poll(async () => (await saved()).name).toBe('Larder Basics');
+
+	await expect(otherHeader.getByRole('textbox', { name: 'Workflow name' })).toHaveValue('Larder Basics');
+	await expect(otherHeader.getByRole('img', { name: 'Unsaved changes' })).toHaveCount(1);
+	await overCanvas(other);
+	await other.keyboard.press('Control+s');
+	await expect(otherHeader.getByRole('img', { name: 'Unsaved changes' })).toHaveCount(0);
+	await expect(other.getByRole('dialog')).toHaveCount(0);
+	const doc = await saved();
+	expect(doc.name).toBe('Larder Basics');
+	expect(doc.groups[doc.root].nodes.some((n) => (n as { type: string }).type.includes('join'))).toBe(true);
 });

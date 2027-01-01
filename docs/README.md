@@ -258,6 +258,7 @@ In October 2026 the author reviewed where JIG came from and where it's going, an
 | [editors/file-browser/previews.md](editors/file-browser/previews.md) | PDFs, videos and 3D files in the browser, and recording voice notes | Implemented |
 | [editors/file-browser/file-dialog.md](editors/file-browser/file-dialog.md) | The file dialog for opening and saving, on a computer and a phone | Implemented |
 | [editors/file-browser/nodes.md](editors/file-browser/nodes.md) | The file nodes, paths, saving, and archives and encryption | Implemented (binary files planned) |
+| [editors/file-browser/trash.md](editors/file-browser/trash.md) | JIG's trash: what's deleted kept 30 days, restored or deleted for good, in the File Browser and by nodes | Implemented |
 | [editors/file-browser/api.md](editors/file-browser/api.md) | The File Browser's endpoints | Implemented |
 | [editors/file-browser/departures.md](editors/file-browser/departures.md) | Where the File Browser departs from Blender, and why | Implemented |
 | [editors/text-editor/](editors/text-editor/README.md) | Text Editor: text files on disk, Markdown and Fountain, and where it departs from Blender; its pages below | Implemented |

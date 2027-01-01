@@ -247,7 +247,12 @@ def add(app: FastAPI, e: Engine) -> None:
 
         async def send() -> None:
             await ws.send_json(
-                {"type": "hello", "log": list(log.entries), "queue": runs.summaries()}
+                {
+                    "type": "hello",
+                    "log": list(log.entries),
+                    "queue": runs.summaries(),
+                    "offline": ops.online.down,
+                }
             )
             while True:
                 await ws.send_json(await q.get())

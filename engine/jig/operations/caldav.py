@@ -30,6 +30,7 @@ from ..messages import message_of
 from .base import Cause, Invalid
 from .caldav_taking import CalDavTakingOps
 from .looping import step
+from .online import OnlineOps
 
 # How often the loop looks for calendars due to sync, in seconds.
 SYNC_CHECK = 60.0
@@ -50,7 +51,7 @@ class Syncing:
     found: dict[str, float] = field(default_factory=dict)
 
 
-class CalDavOps(CalDavTakingOps):
+class CalDavOps(CalDavTakingOps, OnlineOps):
     @cached_property
     def syncing(self) -> Syncing:
         s = Syncing()
@@ -146,7 +147,9 @@ class CalDavOps(CalDavTakingOps):
                 s.found[a.id] = now
                 # One that can't be reached, or has no password yet, is asked again next hour,
                 # or when it changes or passes Test Account.
-                with step(self.log, f"Finding the calendars of “{a.name}”", a.id):
+                where = a.caldav or accounts.graph.BASE
+                heard = (self.online, where, f"find:{a.id}")
+                with step(self.log, f"Finding the calendars of “{a.name}”", a.id, heard):
                     await self._find_account_calendars(a.id)
         for c in list(self.calendars.items.values()):
             due = c.id in s.soon or (c.fetched or 0) + c.refresh * 60 <= now
@@ -157,6 +160,7 @@ class CalDavOps(CalDavTakingOps):
                     await self._sync_account_calendar(c.id, None)
         await self._sync_due_task_lists(ids, now)
         await self._sync_due_address_books(ids, now)
+        self.online.settle()
 
     async def _drop_account_calendar(self, c: Calendar) -> None:
         """An account's calendar whose account was removed: its copy in JIG goes."""
@@ -238,10 +242,11 @@ class CalDavOps(CalDavTakingOps):
                 now = self._calendar(c.id)
                 failed = {"error": why, "error_said": message_of(e), "fetched": time.time()}
                 self.calendars.save(now.model_copy(update=failed))
-                if now.error != why:
-                    self.log.warning(f"Couldn't sync the calendar “{c.name}”: {why}", source="jig")
+                said = f"Couldn't sync the calendar “{c.name}”: {why}" if now.error != why else None
+                self.online.failed(str(c.url or ""), f"calendar:{c.id}", e, said)
                 self._changed("calendars", id=c.id, action="updated")
                 raise Invalid(why) from e
+            self.online.reached(str(c.url or ""), f"calendar:{c.id}")
             now = self._calendar(c.id)
             synced = {"error": None, "error_said": None, "fetched": time.time()}
             self.calendars.save(now.model_copy(update=synced))

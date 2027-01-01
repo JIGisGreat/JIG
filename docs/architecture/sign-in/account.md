@@ -97,6 +97,7 @@ None has a node, and none is a method of `Operations`, so nodes can't reach them
 - **The data and cache folders, whole.** JIG's documents there hold what only the user may change: an agent's tool approval, a project's variables, a workflow's lock, the signer an import was checked against, a skill's instructions, the database's password. So the whole folder is refused, not a list of its stores, and a store added later is refused too.
 - **The files folder is the user's** wherever it's kept, inside the data folder too.
 - **What JIG keeps for runs is read, never changed:** the pictures runs made and image resources, the synth's and voices' sounds, Media recipes, geometry, materials and tensors. Images to Video, Save Media and Copy File read them by path; nothing but JIG writes there.
+- **The files folder's own trash, `.jig-trash/`, is read, never changed**, by any path operation: only the trash's operations put things in it and take them out ([editors/file-browser/trash.md](../../editors/file-browser/trash.md#where-its-kept)).
 - **JIG's own writes** there aren't held to this: they're the engine's, not a run's.
 
 More about it:
