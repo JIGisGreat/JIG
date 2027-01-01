@@ -3,8 +3,8 @@
    (docs/editors/window/saving-and-undo.md#undo), and saving. */
 
 import { untrack } from 'svelte';
-import { clientHeaders, engine, report } from '#lib/app/engine.svelte.ts';
-import { failure, message, type EngineMessage } from '#lib/app/errors.ts';
+import { engine, report } from '#lib/app/engine.svelte.ts';
+import { message, type EngineMessage } from '#lib/app/errors.ts';
 import { newName, rpt, t } from '#lib/i18n/i18n.svelte.ts';
 import { history } from '#lib/app/undo.svelte.ts';
 import { toast } from '#lib/state/toast.svelte.ts';
@@ -16,29 +16,13 @@ import { changeKey, reachable, reentry, stepName } from './steps.ts';
 import { runKey, sameRun, type RunShape } from './run-shape.ts';
 import { saveWorkflow } from './saving.ts';
 import { holding, onOperator } from './hands.ts';
+import { api } from './requests.ts';
+import { fileIn, keepPlace, placedKey, type Place } from './place.ts';
 
 export { holdSteps } from './hands.ts';
+export { api, getWorkflow } from './requests.ts';
 
 export const ROOT_GROUP = 'root';
-
-/** A request to the engine, JSON in and out, sent as this tab; a refusal throws its `ApiError`
-    (`failure`, docs/architecture/api.md). */
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-	const res = await fetch(path, {
-		...init,
-		headers: init?.body ? { 'content-type': 'application/json', ...clientHeaders } : clientHeaders
-	});
-	if (!res.ok) throw await failure(res);
-	return res.json();
-}
-
-/** A saved workflow's document, with the revision the engine gave it (`WorkflowDoc.revision`),
-    which a save sends back (`./saving.ts`). */
-export async function getWorkflow(id: string): Promise<WorkflowDoc> {
-	const res = await fetch(`/api/workflows/${encodeURIComponent(id)}`, { headers: clientHeaders });
-	if (!res.ok) throw await failure(res);
-	return { ...(await res.json()), revision: res.headers.get('x-revision') ?? undefined };
-}
 
 /** How long the document must stay unchanged before it's compared: Svelte Flow replaces a
     group's node list once per node as it measures them, so opening 500 nodes is 500 changes. */
@@ -230,9 +214,9 @@ export class Workflow {
 			deletes: what.deletes,
 			workflow: this.id,
 			where: () => this.name,
-			undo: () => this.restore(before),
+			undo: () => this.restore(before, after),
 			redo: () => {
-				this.restore(after);
+				this.restore(after, before);
 				enter();
 			}
 		});
@@ -265,10 +249,12 @@ export class Workflow {
 		}
 	}
 
-	/** Put the workflow back to a version from its history. */
-	private restore(doc: WorkflowDoc): void {
+	/** Put the workflow back to a version from its history, `other` the step's other end: a
+	    rename or filing taken from the library since stays unless the step made one. */
+	private restore(put: WorkflowDoc, other: WorkflowDoc): void {
 		if (this.doc.locked) throw new Error(rpt('“{name}” is locked', { name: this.name }));
 		clearTimeout(this.stepTimer);
+		const doc = keepPlace(put, other, this.name, this.doc);
 		this.name = doc.name;
 		this.doc.catalogue = doc.catalogue ?? null;
 		this.doc.replace(structuredClone(doc.groups), doc.root);
@@ -292,6 +278,20 @@ export class Workflow {
 		this.baseline = this.key;
 		this.persisted = true;
 		void this.resolveLinks();
+	}
+
+	/** A rename or filing the engine saved (`./place.ts`), taken in and into what it was saved as,
+	    neither unsaved nor a step; edits stay unsaved. The revision moves on only from `was`. */
+	takePlace(place: Place, was?: string, revision?: string): void {
+		this.commitStep(undefined, true);
+		const clean = !this.dirty;
+		if (place.name !== undefined) this.name = place.name;
+		if (place.catalogue !== undefined) fileIn(this.doc, place.catalogue);
+		this.settle();
+		this.committed = this.key;
+		this.committedDoc = this.latest;
+		this.baseline = clean ? this.key : placedKey(this.baseline, place);
+		if (revision && was === this.revision) this.revision = revision;
 	}
 
 	/** Closed: its steps go from the history. */

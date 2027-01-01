@@ -29817,6 +29817,16 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Renaming a workflow in the Resource Manager, or moving it to another catalogue, is saved at once, even while it’s open in a node editor, and no longer marks it unsaved. Changes you haven’t saved there stay unsaved, and saving them keeps the new name and catalogue. Renaming it in the node editor’s header is still a change you save.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Renaming an open workflow needs no save": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Renaming it renames it in every post that has it": {
 		"used": [
 			"src/lib/editors/sites/TagFields.svelte"

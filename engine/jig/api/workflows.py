@@ -12,7 +12,9 @@ from pydantic import BaseModel
 
 from .. import revisions
 from ..document import Asset, Workflow
+from ..library import parse_key
 from ..operations import CLIENT, unlock_workflow
+from ..storage import InvalidId
 from .common import Engine, aop, op, the_users_only
 
 
@@ -67,7 +69,7 @@ class CataloguePatch(BaseModel):
 
 
 class GroupPatch(BaseModel):
-    """Changes to a group of a saved workflow that isn't open: a name, or its asset
+    """Changes to a group of a saved workflow: a name, or its asset
     metadata (null clears the asset). Only the fields sent change."""
 
     name: str | None = None
@@ -185,7 +187,18 @@ def add(app: FastAPI, e: Engine) -> None:
 
     @app.put("/api/resources/catalogue")
     def resource_catalogue(body: ResourceCatalogue) -> dict:
-        return {"key": op(ops.set_catalogue, body.key, body.catalogue)}
+        """A workflow's answer has the revision it replaced and the one it has now, which a
+        window with it open takes (docs/editors/window/saving-and-undo.md#saving)."""
+        wf_id = (parse_key(body.key) or (body.key.strip(), ""))[0]
+        with revisions.held:
+            try:
+                was = ops.store.revision(wf_id)
+            except InvalidId:  # another kind's key
+                was = ""
+            key = op(ops.set_catalogue, body.key, body.catalogue)
+            if (parse_key(key) or ("", ""))[0] != wf_id:
+                return {"key": key}
+            return {"key": key, "was": was, "revision": ops.store.revision(wf_id)}
 
     @app.post("/api/catalogues")
     def add_catalogue(body: NewCatalogue) -> dict:
@@ -220,15 +233,17 @@ def add(app: FastAPI, e: Engine) -> None:
     @app.patch("/api/workflows/{wf_id}/groups/{group_id}")
     def patch_group(wf_id: str, group_id: str, patch: GroupPatch) -> dict:
         sent = patch.model_fields_set
-        op(
-            ops.update_group,
-            wf_id,
-            group_id,
-            name=patch.name if "name" in sent else None,
-            asset=patch.asset,
-            set_asset="asset" in sent,
-        )
-        return {"ok": True}
+        with revisions.held:  # the revisions either side of it, as `resource_catalogue`'s
+            was = op(ops.store.revision, wf_id)
+            op(
+                ops.update_group,
+                wf_id,
+                group_id,
+                name=patch.name if "name" in sent else None,
+                asset=patch.asset,
+                set_asset="asset" in sent,
+            )
+            return {"ok": True, "was": was, "revision": ops.store.revision(wf_id)}
 
     @app.post("/api/workflows/{wf_id}/groups/{group_id}/move")
     def move_group(wf_id: str, group_id: str, move: GroupMove) -> dict:

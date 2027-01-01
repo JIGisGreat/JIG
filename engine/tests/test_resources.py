@@ -3,7 +3,7 @@ docs/library/assets.md#catalogues)."""
 
 from __future__ import annotations
 
-from helpers import OUT, group, link, node, sock
+from helpers import OUT, group, link, node, sock, state
 from test_agents import behaviour, catalogue, client, make_agent, resources, save
 from test_fonts import face, upload
 
@@ -131,3 +131,29 @@ def test_a_resource_lists_its_users_and_when_it_changed(tmp_path):
         assert found["lib:plain:root"]["users"] == []
         assert found["lib:caller:root"]["users"] == []
         assert all(r["updated"] for r in found.values())
+
+
+def test_renaming_or_filing_a_workflow_says_which_revisions_it_went_between(tmp_path):
+    """So a window with it open takes it without reading it again, its unsaved edits kept
+    (docs/editors/window/saving-and-undo.md#saving)."""
+    with client(tmp_path) as c:
+        save(c, plain_workflow())
+        cat = catalogue(c, "Text")
+        heard: list[dict] = []
+        state(c).ops.listeners.add(heard.append)
+        before = c.get("/api/workflows/plain").headers["x-revision"]
+        res = c.put("/api/resources/catalogue", json={"key": "lib:plain:root", "catalogue": cat})
+        filed = res.json()
+        assert filed["was"] == before and filed["revision"] != before
+        assert filed["revision"] == c.get("/api/workflows/plain").headers["x-revision"]
+        named = c.patch("/api/workflows/plain/groups/root", json={"name": "Renamed"}).json()
+        assert named["was"] == filed["revision"]
+        places = [e.get("place") for e in heard if e.get("what") == "workflow"]
+        assert places == [{"catalogue": cat}, {"name": "Renamed"}]
+        assert heard[-1]["was"] == named["was"] and heard[-1]["revision"] == named["revision"]
+        # Anything else is read whole.
+        c.patch("/api/workflows/plain/groups/root", json={"asset": {}})
+        assert "place" not in heard[-1]
+        # As an asset, its catalogue is its place.
+        c.put("/api/resources/catalogue", json={"key": "lib:plain:root", "catalogue": None})
+        assert heard[-1]["place"] == {"catalogue": None}

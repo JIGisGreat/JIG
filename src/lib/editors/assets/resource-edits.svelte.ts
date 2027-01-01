@@ -10,7 +10,9 @@ import { rpt, t } from '#lib/i18n/i18n.svelte.ts';
 import { history } from '#lib/app/undo.svelte.ts';
 import { onWall } from '#lib/app/wall/wall-mode.svelte.ts';
 import type { AssetMeta } from '#lib/graph/types.ts';
-import { api, findOpen, refreshSaved } from '#lib/graph/workflow.svelte.ts';
+import { api, findOpen, refreshSaved, workflows } from '#lib/graph/workflow.svelte.ts';
+import { fileIn, type Place } from '#lib/graph/workflow/place.ts';
+import { writePlace } from '#lib/graph/workflow/requests.ts';
 import { updateAgent } from '#lib/editors/chat/agents.svelte.ts';
 import { updateDashboard } from '#lib/editors/dashboard/dashboards.svelte.ts';
 import { updateLayout } from '#lib/editors/layout/layouts.svelte.ts';
@@ -23,9 +25,32 @@ import {
 } from './library.svelte.ts';
 import { allResources, type Resource } from './resources.svelte.ts';
 
-async function putCatalogue(key: string, catalogue: string | null): Promise<void> {
-	await api('/api/resources/catalogue', { method: 'PUT', body: JSON.stringify({ key, catalogue }) });
-	await refreshSaved();
+/** Rename or file a saved workflow, asset or not, through the engine, which an open one takes
+    without it being an unsaved change (`Workflow.takePlace`): a change to the library, not an
+    edit of the open document (docs/editors/window/saving-and-undo.md#saving). One never saved
+    is only in its document. An undo step named `step`, pushed when it's done. Undefined: not a
+    whole workflow. */
+function placeWorkflow(r: Resource, place: Place, step: string, failed: (error: string) => string): Promise<void> | undefined {
+	const w = r.workflow;
+	if (!w?.root) return undefined;
+	const wf = w.open ?? findOpen(w.id);
+	if (wf && !wf.persisted) {
+		if (place.name !== undefined) wf.name = place.name;
+		else fileIn(wf.doc, place.catalogue ?? null);
+		return Promise.resolve();
+	}
+	const saved = workflows.saved.find((s) => s.id === w.id);
+	const was: Place = place.name !== undefined ? { name: saved?.name ?? r.name } : { catalogue: saved?.catalogue ?? r.catalogue ?? null };
+	const write = async (p: Place) => {
+		const { was: before, revision } = await writePlace(w.id, w.group, p);
+		findOpen(w.id)?.takePlace(p, before, revision);
+		await refreshSaved();
+	};
+	const into = history.into;
+	return write(place).then(
+		() => history.push({ name: step, undo: () => write(was), redo: () => write(place) }, into),
+		(e) => report('error', failed(message(e)))
+	);
 }
 
 /** File a resource in a catalogue (null: Unassigned), asset or not. An undo step, pushed when
@@ -41,26 +66,9 @@ export async function setCatalogue(r: Resource, catalogue: string | null): Promi
 	if (r.skill) return void (await updateSkill(r.skill, { catalogue }));
 	if (r.prompt) return void (await updatePrompt(r.prompt, { catalogue }, t('Move to Catalogue')));
 	if (r.image) return updateImage(r.image, { catalogue }, t('Move to Catalogue'));
+	const filed = placeWorkflow(r, { catalogue }, t('Move to Catalogue'), (error) => rpt("Couldn't move “{name}”: {error}", { name: r.name, error }));
+	if (filed) return filed;
 	if (r.libraryAsset) return updateAsset(r.libraryAsset, { catalogue });
-	const w = r.workflow;
-	if (!w) return;
-	const wf = w.open ?? findOpen(w.id);
-	// An open workflow's catalogue changes with it, as an undo step of its own edits.
-	if (wf) {
-		wf.doc.catalogue = catalogue;
-		return;
-	}
-	const was = r.catalogue ?? null;
-	const into = history.into;
-	return putCatalogue(r.key, catalogue).then(
-		() =>
-			history.push({
-				name: t('Move to Catalogue'),
-				undo: () => putCatalogue(r.key, was),
-				redo: () => putCatalogue(r.key, catalogue)
-			}, into),
-		(e) => report('error', rpt("Couldn't move “{name}”: {error}", { name: r.name, error: message(e) }))
-	);
 }
 
 /** File a resource by key, as dropped on a folder. A prompt or skill with unsaved changes is
@@ -158,24 +166,6 @@ export function renameResource(r: Resource, name: string): void {
 	if (r.skill) return void updateSkill(r.skill, { name });
 	if (r.prompt) return void updatePrompt(r.prompt, { name }, t('Rename Prompt'));
 	if (r.image) return void updateImage(r.image, { name }, t('Rename Image'));
+	if (placeWorkflow(r, { name }, t('Rename Workflow'), (error) => rpt("Couldn't rename “{name}”: {error}", { name: r.name, error }))) return;
 	if (r.libraryAsset) return renameAsset(r.libraryAsset, name);
-	const w = r.workflow;
-	if (!w) return;
-	const wf = w.open ?? findOpen(w.id);
-	if (wf) {
-		wf.name = name;
-		return;
-	}
-	const path = `/api/workflows/${encodeURIComponent(w.id)}/groups/${encodeURIComponent(w.group)}`;
-	const was = r.name;
-	void api(path, { method: 'PATCH', body: JSON.stringify({ name }) })
-		.then(async () => {
-			await refreshSaved();
-			history.push({
-				name: t('Rename Workflow'),
-				undo: async () => void (await api(path, { method: 'PATCH', body: JSON.stringify({ name: was }) })),
-				redo: async () => void (await api(path, { method: 'PATCH', body: JSON.stringify({ name }) }))
-			});
-		})
-		.catch((e) => report('error', rpt("Couldn't rename “{name}”: {error}", { name: was, error: message(e) })));
 }

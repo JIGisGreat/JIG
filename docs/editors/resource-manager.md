@@ -154,7 +154,7 @@ With several selected, it shows how many. With one, it shows the selected resour
 
 Settings inside a resource aren't here: an agent's model and prompt are edited where the agent opens, a skill's instructions in the Skills editor, a prompt's template in the Prompts editor. A resource in a locked workflow can't be changed; the sidebar says so, with Unlock ([graph/model.md](../graph/model.md#locked-workflows)).
 
-Every change is an undo step ([window/saving-and-undo.md](window/saving-and-undo.md#undo)): through the open workflow's own edits when it's open, otherwise through the engine.
+Every change is an undo step ([window/saving-and-undo.md](window/saving-and-undo.md#undo)). A workflow's name and catalogue are written to the saved workflow at once, even while it's open with unsaved changes, and an open one takes them in without them becoming unsaved changes of its own ([Saving](window/saving-and-undo.md#saving)). Other changes to an open workflow, its asset's metadata and the groups inside it, are its own edits, saved with it.
 
 ## Nodes
 
@@ -165,6 +165,7 @@ List Resources (by kind, assets only or not; each with when it changed and its u
 | Behaviour | Blender | JIG | Why |
 |---|---|---|---|
 | Where the browser is | A mode of the File Browser | Its own editor type | JIG's File Browser is for the user's files; resources are kept by the engine |
+| Renaming or filing what's open | Changes the open file, saved with it | Written to the saved workflow at once; an open one takes it as saved, its own edits still unsaved | A workflow is a document of its own in a library, not part of one file: the library's change shouldn't wait on the editor's save |
 | What it lists | Assets only | Everything made in JIG, with a filter for assets | One place to find and organize everything, whether or not it's offered for reuse |
 | Catalogues | Hold assets only | Hold any resource; assets keep theirs in their metadata | Organizing doesn't have to mean offering for reuse ([library/assets.md](../library/assets.md#catalogues)) |
 | Catalogue list | One tree | A tree for All and one per kind | Kinds are used in different places, so they're browsed apart |

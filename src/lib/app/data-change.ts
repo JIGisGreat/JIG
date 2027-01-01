@@ -111,10 +111,14 @@ export interface DataChange {
 	folder?: string | null;
 	/** `dashboards`: only an area widget's editor was saved, which is view state. */
 	view?: boolean;
-	/** `dashboards`, `window`: the document's revision now, and for an area widget's save the
-	    one it replaced (docs/architecture/operations/how-it-works.md#whole-document-writes). */
+	/** `dashboards`, `window`, `workflow`: the document's revision now, and for an area widget's
+	    save or a workflow's `place` the one it replaced
+	    (docs/architecture/operations/how-it-works.md#whole-document-writes). */
 	revision?: string;
 	was?: string;
+	/** `workflow`: it was renamed or filed and nothing else, `revision` and `was` either side
+	    (docs/editors/window/saving-and-undo.md#saving). */
+	place?: { name?: string; catalogue?: string | null };
 	/** `database`: which database and table (docs/architecture/database/records.md#operations). */
 	database?: string;
 	table?: string | null;
