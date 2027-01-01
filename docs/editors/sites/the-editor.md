@@ -16,7 +16,7 @@ New Simple Site asks for the site's name first, which its templates, header, foo
 
 - **Header:**
   - **Site** menu: New Site, New Simple Site, Site Settings, Open in Browser, Publish Everything Again, Delete Site….
-  - **Page** menu, what acts on the rows selected, as their right-click: New Page, New Subpage, New Post, Publish a Page…, Write or Open in Layout Editor, View Published, Publish or Publish Changes, Schedule…, Publish Again, Move…, Move Under, Rename, Make Public, Make Unlisted, Unpublish…, Delete Post…, Delete Page…. In Templates, it's the **Template** menu; in Tags, the **Tag** menu.
+  - **Page** menu, what acts on the rows selected, as their right-click: New Page, New Subpage, New Post, Publish a Page…, New Translation (a language each, once the site has others: [library/sites](../../library/sites/languages.md#translations)), Write or Open in Layout Editor, View Published, Publish or Publish Changes, Schedule…, Publish Again, Move…, Move Under, Rename, Make Public, Make Unlisted, Unpublish…, Delete Post…, Delete Page…. In Templates, it's the **Template** menu; in Tags, the **Tag** menu.
   - **View** menu: the five views, Sort By (Order first), Reverse, Views and Sidebar.
   - Then the view's New Page, New Post or New Web Template.
   - In the middle, the site's browser ([the data-block selector](../window/area-header.md#the-data-block-selector), renamed in place) and the view's [search](../window/area-header.md#search-and-filter): titles, addresses and tags, tags' names and addresses, or templates' names.

@@ -14,6 +14,7 @@ from .post_watching import PostWatchOps
 from .site_again import SiteAgainOps
 from .site_drafts import SiteDraftOps
 from .site_files import SiteFileOps
+from .site_languages import SiteLanguageOps
 from .site_moves import SiteMoveOps
 from .site_pages import SitePageOps
 from .site_starters import SiteStarterOps
@@ -39,6 +40,7 @@ class SitePartOps(
     SiteAgainOps,
     SiteDraftOps,
     SiteTreeOps,
+    SiteLanguageOps,
     SiteTagOps,
     SiteStarterOps,
     SiteFileOps,

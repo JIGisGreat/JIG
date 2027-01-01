@@ -10,7 +10,7 @@ import math
 from typing import Any
 
 from .. import sites
-from ..sites import head, posts, tree
+from ..sites import head, posts, translations, tree
 from .base import Cause, Invalid, OperationsBase
 from .sites import _address
 
@@ -140,6 +140,12 @@ class SiteTreeOps(OperationsBase):
                     parent=up.name,
                     site=s.name,
                 )
+            mine = translations.language_in(s, f"page:{w.key}")
+            if up is not None and translations.language_in(s, f"page:{up.key}") != mine:
+                raise Invalid(
+                    "“{parent}” is in another language: a Page's parent is in its own",
+                    parent=up.name,
+                )
             parents = tree.parents_of(s, pages)
             if up is not None and (up.key == w.key or w.key in tree.ancestors(up.key, parents)):
                 raise Invalid(
@@ -153,6 +159,7 @@ class SiteTreeOps(OperationsBase):
             base = tree.address_in(s, up.key) if up is not None else "/"
             given = str(address or "").strip()
             at = _address(given) if given else tree.under(base, part)
+            at = self._placed_in(s, f"page:{w.key}", at)
             if up is not None:
                 s.parents = {**s.parents, w.key: up.key}
             else:

@@ -16,7 +16,7 @@ A site is a document in `data/sites/<id>.json`, key `site:<id>`, not an asset: i
   - It's empty until it's known. The pages link to each other relatively, so they work wherever they're served.
 - **Its description, icon and share picture** (`description`, `icon`, `image`): what its pages' [heads](publishing-basics.md#what-a-pages-head-says) say of it. That's a sentence for a page with none of its own, a picture for a browser's tab, and one that a link to its pages shows where it's shared. Each picture is an image resource (`image:<id>`) or a file, kept by reference.
 - **Its Source Code Link** (`source_link`), off at first: whether its pages end with a link to JIG's source ([Source code link](publishing-basics.md#source-code-link)).
-- **Its Language** (`language`), a language tag such as `en-CA` or `fr`, what its published pages and feeds say they're written in; with none, JIG's own ([Language](publishing-basics.md#language)).
+- **Its Language** (`language`), a language tag such as `en-CA` or `fr`, what its published pages and feeds say they're written in; with none, JIG's own ([Language](publishing-basics.md#language)). Its other languages (`languages`) are beside it, each one's pages under a prefix of its tag ([More than one language](languages.md)).
 - **Its theme and side**: a [theme](../themes.md)'s key and Light, Dark or [Both](publishing-basics.md#light-and-dark), what a page with no theme of its own is drawn in. A page that names one keeps its own, as a slide keeps its deck's.
 - **Its posts table and templates:**
   - the table in the user database its posts are records of, `posts` at first (`posts_2` and on when another site has it);
@@ -99,6 +99,7 @@ Their Pages, Posts and Tags are [List parameters](../../editors/layout-editor/in
 - **Format 2** added its drafts and its Post Address.
 - **Format 3** added its description, icon and share picture, with what JIG keeps of them.
 - **Format 4** added its post types, Posts' index page and its tags' templates; each page's `post_type` and `index`; and its Pages' `parents` (before 4 was released).
+- **Format 5** added its other `languages` and its Pages' and posts' `translations` ([More than one language](languages.md)).
 
 An older site has none of these, and only its number changes as it's read. A site from a newer JIG is refused, since an older one would write over it without them.
 
@@ -154,10 +155,11 @@ Every capability has its node and its endpoint (`docs/architecture/operations/RE
 | Node | What it does | Endpoint |
 |---|---|---|
 | **List Sites**, **Get Site** | The sites, or one, with its pages and redirects; List Sites leaves out what each page was published with (its values), Get Site gives it | `GET /api/sites`, `GET /api/sites/{id}` |
-| **Create Site**, **Update Site**, **Delete Site** | A site made, or started from Simple Site (its Starter) with its sample pages and post, its name, address, theme, side, posts and submissions tables, Post, Tag and Page Templates, Post Address, Menu, Description, Icon, Share Image, Source Code Link and Language, Posts' Index Template and Address, its post types and its tags' templates changed, or it and its folder deleted | `POST /api/sites`, `PATCH` and `DELETE /api/sites/{id}` |
+| **Create Site**, **Update Site**, **Delete Site** | A site made, or started from Simple Site (its Starter) with its sample pages and post, its name, address, theme, side, posts and submissions tables, Post, Tag and Page Templates, Post Address, Menu, Description, Icon, Share Image, Source Code Link, Language and other languages, Posts' Index Template and Address, its post types and its tags' templates changed, or it and its folder deleted | `POST /api/sites`, `PATCH` and `DELETE /api/sites/{id}` |
 | **New Page**, **Set Page's Site** | A Page made in a site, a draft there, under a parent Page if given; a Page given to another site, or its draft address changed, the Pages under it following | `POST /api/sites/{id}/pages/new`, `POST /api/sites/page-site` |
 | **Set Page's Parent** | A Page put under another of its site, or at the top, and moved under the parent's address with the Pages under it ([Subpages](#subpages)) | `POST /api/sites/{id}/pages/parent` |
 | **Set Page Order** | The [Order](#order) of a site's Pages, several at once | `POST /api/sites/{id}/pages/order` |
+| **New Translation**, **Set Translation** | A Page's or a post's translation in another of the site's languages, a copy; or one's language and original set ([More than one language](languages.md#translations)) | `POST /api/sites/{id}/translations/new`, `…/translations/set` |
 | **Publish Page** | A Page of the site's drawn into it at an address | `POST /api/sites/{id}/pages` |
 | **Unpublish Page**, **Move Page** | A page or a redirect removed, or a page moved, leaving a redirect | `POST /api/sites/{id}/pages/unpublish`, `…/pages/move` |
 | **Set Visibility**, **Publish Again** | A page made public or unlisted, or pages drawn again as they're published, in the background | `POST /api/sites/{id}/pages/visibility`, `…/pages/again` |

@@ -98,6 +98,9 @@
                     <TextField label={t('Language')} value={site.language ?? ''} placeholder={jig_language}
                         helper={tip('The language its pages are written in, a tag such as en-CA or fr, which each page and its feeds say for browsers, search engines and screen readers. Empty, JIG’s: {language}.', { language: `${nativeName(jig_language)} (${jig_language})` })}
                         onchange={(e) => change({ language: text(e) }, t('Change Language'))} onkeydown={stop} />
+                    <TextField label={t('Other Languages')} value={(site.languages ?? []).join(', ')} placeholder={t('fr, pt-BR')}
+                        helper={tip('Its languages beside its main one, tags separated by commas: each one’s pages are under its tag, /fr/about/, and a Page’s or post’s translation is made from its right-click. One with pages can’t be removed.')}
+                        onchange={(e) => change({ languages: text(e).split(/[\s,]+/).filter(Boolean) }, t('Change Other Languages'))} onkeydown={stop} />
                 </div>
             </SettingsCard>
 

@@ -18,6 +18,7 @@ from ..account.gate import COOKIE_PREFIX
 from ..sites import files as site_files
 from ..sites import head
 from ..sites.site_files import ROBOTS_FILE, SITEMAP_FILE, robots, sitemap
+from ..sites.translations import lang_of
 from ..version import VERSION
 from .base import Cause, Invalid, OperationsBase
 
@@ -153,7 +154,9 @@ class SiteFileOps(OperationsBase):
         end = head.foot(s)
         for p in s.pages:
             target = sites.page_file(folder, p.address)
-            if target.is_file() and head.set_head(target, self._page_head(s, p), end, s.language):
+            if target.is_file() and head.set_head(
+                target, self._page_head(s, p), end, lang_of(s, p.address)
+            ):
                 said += 1
         return said
 

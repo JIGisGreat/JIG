@@ -49,6 +49,7 @@ FIELDS = (
     "tag_templates",
     "source_link",
     "language",
+    "languages",
 )
 # What a site's pages' heads and feet, its sitemap and its missing page say of it: a change has
 # them written again (`site_files.py`).
@@ -238,11 +239,7 @@ class SiteOps(OperationsBase):
             changes["description"] = " ".join(str(changes["description"] or "").split())
         if "source_link" in changes:
             changes["source_link"] = bool(changes["source_link"])
-        if "language" in changes:
-            try:
-                changes["language"] = sites.language_of(changes["language"])
-            except Wrong as e:
-                raise Invalid(e.key, **e.values) from e
+        self._languages_tidied(changes)
         for k in ("icon", "image"):
             if k in changes:
                 ref = str(changes[k] or "").strip()
@@ -287,7 +284,7 @@ class SiteOps(OperationsBase):
         except ValidationError as e:
             raise Invalid(_first_error(e)) from e
         self._indexes_apart(made)
-        return made
+        return self._languages_fit(data, made) if {"language", "languages"} & set(changes) else made
 
     def _site_saved(
         self, s: sites.Site, message: str, cause: Cause | None, action: str, later: bool = False
@@ -313,12 +310,12 @@ class SiteOps(OperationsBase):
         visitors send through its forms goes into, named as posts), menu (the pages its Pages
         list holds, in order, each `page:<layout key>`; none, every top Page by Order then
         title), Posts' index_template and index_address, post_types (its streams of posts beside
-        Posts), tag_templates (tags' own templates) and language (a BCP 47 tag, `en-CA`; empty,
-        JIG's); and `starter`, "simple" for the Simple Site's
-        templates appended from Essentials and set as its Page, Post and Index Templates, with
-        its sample Pages and post, drafts, named in what's returned (`samples`). Made on
-        the event loop, as each change to a site is, so none is made between its reading the
-        others' names and tables and saving it."""
+        Posts), tag_templates (tags' own templates), language (a BCP 47 tag, `en-CA`; empty,
+        JIG's) and languages (its others); and `starter`, "simple" for the Simple Site's templates
+        appended from Essentials and set as its Page, Post and Index Templates, with its sample
+        Pages and post, drafts, named in what's returned (`samples`). Made on the event loop, as
+        each change to a site is, so none is made between its reading the others' names and
+        tables and saving it."""
         data = dict(data or {})
         sid = str(data.pop("id", "") or "") or uuid.uuid4().hex
         starter = str(data.pop("starter", "") or "").strip().lower()
@@ -356,7 +353,8 @@ class SiteOps(OperationsBase):
         (`index_template`, `index_address`), its other post types (`post_types`, all at once)
         or its tags' own templates (`tag_templates`, all at once), whether its pages end with
         a link to JIG's source (`source_link`), or its `language`, a BCP 47 tag (`en-CA`; empty,
-        JIG's), which its pages' `<html lang>` and its feeds say: what's published next is drawn
+        JIG's), which its pages' `<html lang>` and its feeds say, and its other `languages`
+        (docs/library/sites/languages.md#a-sites-languages): what's published next is drawn
         with them, what's there stays as it was published, but for the tag and index pages, the
         feeds, the search index, the sitemap, the missing page and what every page's head and
         foot say of the site, its language too, which follow. Under the site's lock, so a page

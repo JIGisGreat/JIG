@@ -8,6 +8,7 @@ import asyncio
 from typing import Any
 
 from .. import sites
+from ..sites import links
 from .base import Cause, Invalid, NotFound, OperationsBase
 from .sites import _address
 
@@ -69,6 +70,8 @@ class SiteMoveOps(OperationsBase):
                 raise NotFound(
                     "No page is published at {address} in “{site}”", address=at, site=s.name
                 )
+            # Kept under its language's prefix (docs/library/sites/languages.md#addresses).
+            to = self._placed_in(s, links.target_of(p), to)
             if at == to:
                 return {**self.site_info(s), "redirects_left": []}
             if p.tag:

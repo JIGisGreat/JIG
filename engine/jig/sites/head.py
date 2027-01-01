@@ -20,6 +20,7 @@ from .. import files
 from ..version import SOURCE
 from .post_types import POSTS, all_feed_file, feed_file
 from .store import ASSETS, Published, Site
+from .translations import is_home
 
 # Between a page's title and the site's name.
 SEPARATOR = " · "
@@ -63,7 +64,7 @@ def head(s: Site, p: Published, way: str, missing: bool = False) -> str:
     of its own and isn't shared. A whole address needs the site's (its canonical link, the feed,
     og:url and og:image), so without one they're left out."""
     top = s.address.rstrip("/")
-    title = page_title(p.title, s.name, p.address)
+    title = page_title(p.title, s.name, "/" if is_home(s, p.address) else p.address)
     description = (p.description or s.description).strip()
     out = f"<title>{html.escape(title)}</title>\n"
     if description and not missing:

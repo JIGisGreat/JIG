@@ -16,7 +16,7 @@ from .files import (
     write_page,
     write_redirect,
 )
-from .language import language_of
+from .language import Translation, language_of
 from .store import (
     ASSETS,
     POST_ADDRESS,
@@ -39,6 +39,7 @@ __all__ = [
     "Site",
     "SiteStore",
     "Snapshot",
+    "Translation",
     "address_of",
     "free_table",
     "language_of",

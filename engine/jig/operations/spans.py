@@ -11,7 +11,7 @@ from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
 from .. import layouts, rendering, sites
-from ..sites import links, post_lists, post_types, spans
+from ..sites import language_lists, links, post_lists, post_types, spans, translations
 from .base import Cause, OperationsBase, describe
 from .layout_filling import TEMPLATE, template_value
 
@@ -54,7 +54,7 @@ class SpanOps(OperationsBase):
         named |= self._lists_in(within or [])
         if not named:
             return {}, {}
-        lists = spans.site_lists(s, own, page)
+        lists = language_lists.site_lists(s, own, page)
         return named, lists.values(named, at, own.post if own else "", tag)
 
     def _chain_spans(
@@ -127,7 +127,7 @@ class SpanOps(OperationsBase):
 
     async def _spread(self, sid: str) -> list[str]:
         s = self._site(sid)
-        lists = spans.site_lists(s)
+        lists = language_lists.site_lists(s)
         known = links.targets(s.pages)
         todo = []
         for p in s.pages:
@@ -150,7 +150,8 @@ class SpanOps(OperationsBase):
         done += await self._index_pages(s.id, lists, known)
         s = self._site(sid)
         folder = self.sites.files(s.id)
-        es = spans.listed(spans.entries(s.pages))
+        # The main language's posts: each language's feed and index are for later.
+        es = spans.listed(spans.entries(translations.pages_in(s, s.pages, "")))
         index = spans.index(es) if es else None
         async with self._site_lock(s.id):
             await asyncio.to_thread(_feeds_written, s, folder, es)
@@ -231,7 +232,7 @@ class SpanOps(OperationsBase):
                 extra = {k: v for k, v in theirs.items() if k not in given}
                 given = {k: v for k, v in given.items() if k in named}
                 if extra:
-                    found = (lists or spans.site_lists(s)).values(
+                    found = (lists or language_lists.site_lists(s)).values(
                         extra, p.address, p.post, p.tag, spans.kind_of(p)
                     )
                     given |= found
@@ -240,7 +241,7 @@ class SpanOps(OperationsBase):
             named = {k: v for k, v in named.items() if not k.startswith(post_lists.LIST)} | listed
             given = {k: v for k, v in given.items() if not k.startswith(post_lists.LIST)}
             if listed:
-                found = lists or spans.site_lists(s)
+                found = lists or language_lists.site_lists(s)
                 given |= found.values(listed, p.address, p.post, p.tag, spans.kind_of(p))
             # A parameter the layout no longer has is left behind.
             has = {q.id for q in w.parameters}

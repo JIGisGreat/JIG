@@ -92,6 +92,11 @@ export interface SiteInfo {
 	/** The language its pages are written in, a BCP 47 tag; '' for JIG's
 	 * (docs/library/sites/publishing-basics.md#language). */
 	language?: string;
+	/** Its other languages, each under a prefix of its tag (`/fr/`), and each Page's and post's
+	 * language and original, by target, those in the main language with none
+	 * (docs/library/sites/languages.md). */
+	languages?: string[];
+	translations?: Record<string, { language: string; of: string }>;
 	/** Posts' index page, its other post types and its tags' own templates (E133). */
 	index_template: string | null;
 	index_address: string;

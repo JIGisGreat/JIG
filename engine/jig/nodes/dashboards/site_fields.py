@@ -145,6 +145,14 @@ def site_fields() -> list[Input]:
             "each page's html lang and its feeds say; empty, the language JIG is shown in",
         ),
         Input(
+            "json",
+            id="languages",
+            default=[],
+            description="Its other languages, beside its main Language, a list of tags (fr, "
+            "pt-BR): each one's pages are under its tag lowercased (/fr/about/), New Translation "
+            "making them; one with pages can't be removed",
+        ),
+        Input(
             str,
             id="index_template",
             name="Index Template",

@@ -746,6 +746,11 @@
 			"src/lib/editors/prompts/PromptBody.svelte"
 		]
 	},
+	"A copy in another of the site’s languages, a draft to translate": {
+		"used": [
+			"src/lib/editors/sites/sites-menus.ts"
+		]
+	},
 	"A copy is kept as {name}, in the config folder.": {
 		"used": [
 			"src/lib/app/layout/recover.svelte.ts"
@@ -1847,6 +1852,11 @@
 	"A single }} isn’t a placeholder’s end: write {open} and {close} for braces in the text": {
 		"used": [
 			"src/lib/editors/prompts/PromptBody.svelte"
+		]
+	},
+	"A site can have other languages beside its main one, set in its Settings as Other Languages. Each one’s pages are under its tag, /fr/about/, so the addresses you’ve given out never change. Right-click a Page or a post and choose New Translation to make a copy in another language to translate, linked to the original; it publishes under that language’s address and says its language. A page’s menu, breadcrumbs and lists of posts show only pages in its own language. Nodes can do each: New Translation and Set Translation.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
 		]
 	},
 	"A site can have post types beside its Posts, such as Projects or Docs, added in the Sites editor’s Settings: each has its own table, address, post template, a page listing its posts and a feed, and its own list under Posts, with one more feed of every type’s posts together. Add Post Type asks for its name first. A template given Latest Projects lists the latest of them anywhere. A tag can have its own templates too, for its page and for the posts that have it, set in Settings or in its page’s sidebar. Posts can have a page listing them as well.": {
@@ -6878,6 +6888,11 @@
 	"Change Organization": {
 		"used": [
 			"src/lib/editors/contacts/ContactForm.svelte"
+		]
+	},
+	"Change Other Languages": {
+		"used": [
+			"src/lib/editors/sites/SiteSettings.svelte"
 		]
 	},
 	"Change Output": {
@@ -17823,6 +17838,11 @@
 			"src/lib/graph/NodePanel.svelte"
 		]
 	},
+	"Its languages beside its main one, tags separated by commas: each one’s pages are under its tag, /fr/about/, and a Page’s or post’s translation is made from its right-click. One with pages can’t be removed.": {
+		"used": [
+			"src/lib/editors/sites/SiteSettings.svelte"
+		]
+	},
 	"Its last results are saved, so they’re still there after a reload or a restart; off, they last the session. Turning it off drops what it kept": {
 		"used": [
 			"src/lib/editors/dashboard/PlacementPanel.svelte"
@@ -22397,6 +22417,12 @@
 			"src/lib/editors/theme/themes.svelte.ts"
 		]
 	},
+	"New Translation": {
+		"used": [
+			"src/lib/editors/sites/sites-menus.ts",
+			"src/lib/editors/sites/sites.svelte.ts"
+		]
+	},
 	"New Volume": {
 		"used": [
 			"src/lib/editors/containers/ContainerDialogs.svelte",
@@ -26132,6 +26158,11 @@
 			"src/lib/components/icon-tabs.ts",
 			"src/lib/editors/calendar/CalendarsPanel.svelte",
 			"src/lib/editors/files/files.svelte.ts"
+		]
+	},
+	"Other Languages": {
+		"used": [
+			"src/lib/editors/sites/SiteSettings.svelte"
 		]
 	},
 	"Other MCP clients, such as Claude Code, can use the tools you pick in Preferences › MCP › MCP Server, once it’s turned on. It gives the address and the settings to copy, with a token made there. A call that changes things waits for you to allow it in Notifications, as an agent’s does. Use Tool makes the same call from a workflow.": {
@@ -34279,6 +34310,11 @@
 			"src/lib/editors/sites/SitesEditor.svelte"
 		]
 	},
+	"Sites in more than one language": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Sites in projects": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
@@ -37962,6 +37998,11 @@
 	"The site’s name, which its header, footer, templates and welcome post are given. Settings can change it later.": {
 		"used": [
 			"src/lib/editors/sites/sites.svelte.ts"
+		]
+	},
+	"The site’s other languages are set in its Settings": {
+		"used": [
+			"src/lib/editors/sites/sites-menus.ts"
 		]
 	},
 	"The size a proxy is made at, of the media’s: Automatic is the smallest at least 640 pixels wide. A file the browser plays as it is needs none.": {
@@ -43480,6 +43521,16 @@
 			"engine/jig/sharing/signers.py"
 		]
 	},
+	"engine\u0004A site has at most {n} other languages": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
+	"engine\u0004A site in more than one language needs its main Language first": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
 	"engine\u0004A site needs a name": {
 		"used": [
 			"engine/jig/operations/sites.py"
@@ -47535,6 +47586,11 @@
 			"engine/jig/ssh/keys.py"
 		]
 	},
+	"engine\u0004That original has a translation in {language} already: {other}": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
 	"engine\u0004That private key couldn't be read": {
 		"used": [
 			"engine/jig/ssh/keys.py"
@@ -48271,6 +48327,11 @@
 			"engine/jig/operations/asset_libraries.py"
 		]
 	},
+	"engine\u0004The site's main Language can't change once a page is published in another: {address} is": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
 	"engine\u0004The spreadsheet has no sheets": {
 		"used": [
 			"engine/jig/spreadsheets.py"
@@ -48395,6 +48456,11 @@
 	"engine\u0004There's a folder “{folder}” already": {
 		"used": [
 			"engine/jig/operations/mail_folders.py"
+		]
+	},
+	"engine\u0004There's a page at {address} already: a site's {tag} pages are under {prefix}": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
 		]
 	},
 	"engine\u0004There's a page at {address} in “{site}” already": {
@@ -52109,6 +52175,11 @@
 			"engine/jig/operations/site_pages.py"
 		]
 	},
+	"engine\u0004{address} is under {prefix}, where “{site}”'s {tag} pages are: this one is in {language}": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
 	"engine\u0004{address} isn't a web address": {
 		"used": [
 			"engine/jig/sites/addresses.py"
@@ -54609,6 +54680,16 @@
 			"engine/jig/operations/notifying.py"
 		]
 	},
+	"engine\u0004{tag} has pages, {address} among them: unpublish them or give them another language first (Set Translation)": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
+	"engine\u0004{tag} is the site's main Language: its other languages are beside it": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
 	"engine\u0004{target} answered {status_code} to deleting it": {
 		"used": [
 			"engine/jig/accounts/caldav.py"
@@ -55122,6 +55203,11 @@
 			"engine/jig/operations/node_sources.py"
 		]
 	},
+	"engine\u0004“{name}” can't be a translation of itself": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
 	"engine\u0004“{name}” can't be brought back: another address book has its id": {
 		"used": [
 			"engine/jig/operations/errors.py"
@@ -55237,6 +55323,11 @@
 			"engine/jig/operations/post_lists.py"
 		]
 	},
+	"engine\u0004“{name}” has a translation in {language} already: {other}": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
 	"engine\u0004“{name}” has been changed since, so it was left as it is": {
 		"used": [
 			"engine/jig/operations/files.py",
@@ -55326,6 +55417,16 @@
 			"engine/jig/operations/outgoing.py"
 		]
 	},
+	"engine\u0004“{name}” has subpages: give them a parent in {language} first, or take them from under it": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
+	"engine\u0004“{name}” has translations of its own: make one of theirs another's first": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
 	"engine\u0004“{name}” holds JIG's trash, so it can only be deleted for good": {
 		"used": [
 			"engine/jig/operations/trash.py"
@@ -55371,6 +55472,11 @@
 			"engine/jig/operations/trash.py"
 		]
 	},
+	"engine\u0004“{name}” is in {language} already": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
+		]
+	},
 	"engine\u0004“{name}” is kept on its account's server, which lets it only be read: its tasks can be given assignees, links and workflows in JIG, but not changed": {
 		"used": [
 			"engine/jig/operations/task_sync.py"
@@ -55401,6 +55507,11 @@
 	"engine\u0004“{name}” is open with unsaved changes, so it wasn't changed. Ask the user to save or close it first, then try again.": {
 		"used": [
 			"engine/jig/operations/workflows.py"
+		]
+	},
+	"engine\u0004“{name}” is published at {address}: unpublish it first, as its language is where it's published": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
 		]
 	},
 	"engine\u0004“{name}” is subscribed, so its events can't be changed in JIG": {
@@ -55590,6 +55701,12 @@
 	},
 	"engine\u0004“{page}” isn't a Page of “{site}”": {
 		"used": [
+			"engine/jig/operations/site_languages.py",
+			"engine/jig/operations/site_tree.py"
+		]
+	},
+	"engine\u0004“{parent}” is in another language: a Page's parent is in its own": {
+		"used": [
 			"engine/jig/operations/site_tree.py"
 		]
 	},
@@ -55672,6 +55789,11 @@
 	"engine\u0004“{site}” has the address {address} already: the public server serves one site at an address, so give each its own (another name, or a path after it)": {
 		"used": [
 			"engine/jig/operations/sites.py"
+		]
+	},
+	"engine\u0004“{site}” isn't in {tag}: add it to its Languages first (Update Site's languages)": {
+		"used": [
+			"engine/jig/operations/site_languages.py"
 		]
 	},
 	"engine\u0004“{source}”'s {output} can't be converted to “{target}”'s {input}": {
@@ -55816,6 +55938,11 @@
 	"fourth": {
 		"used": [
 			"src/lib/editors/calendar/repeat.ts"
+		]
+	},
+	"fr, pt-BR": {
+		"used": [
+			"src/lib/editors/sites/SiteSettings.svelte"
 		]
 	},
 	"fresh": {
@@ -58548,6 +58675,17 @@
 			"node:layouts.update"
 		]
 	},
+	"node\u0004A Page's key (layout:<id>) or a post's record id (posts:abc), or either as page:… or post:…": {
+		"used": [
+			"node:sites.new_translation",
+			"node:sites.set_translation"
+		]
+	},
+	"node\u0004A Page's key (layout:<id>) or a post's record id (posts:abc), or either as page:… or post:…; empty, none": {
+		"used": [
+			"node:sites.set_translation"
+		]
+	},
 	"node\u0004A Page's key (layout:<id>), from Get Site": {
 		"used": [
 			"node:sites.page_order",
@@ -59902,6 +60040,7 @@
 			"node:sites.move",
 			"node:sites.move_post",
 			"node:sites.new_page",
+			"node:sites.new_translation",
 			"node:sites.page_order",
 			"node:sites.page_parent",
 			"node:sites.publish",
@@ -59909,6 +60048,7 @@
 			"node:sites.published_posts",
 			"node:sites.rename_tag",
 			"node:sites.schedule_post",
+			"node:sites.set_translation",
 			"node:sites.unpublish",
 			"node:sites.unpublish_post",
 			"node:sites.update",
@@ -59925,7 +60065,7 @@
 			"node:sites.list_posts"
 		]
 	},
-	"node\u0004A site: its name, address, theme, side, posts table (its posts are records there, List\nPosts lists them), posts', tag pages' and Pages' templates, submissions table (what\nvisitors send through its Forms, a record each), posts' address, Menu, folder, the pages it\nhas published, its draft Pages and its redirects; its other post types (post_types, each with\nits table, templates and addresses), Posts' index page and its tags' own templates.": {
+	"node\u0004A site: its name, address, theme, side, posts table (its posts are records there, List\nPosts lists them), posts', tag pages' and Pages' templates, submissions table (what visitors\nsend through its Forms, a record each), posts' address, Menu, folder, the pages it has\npublished, its draft Pages and its redirects; its other post types (post_types, each with its\ntable, templates and addresses), Posts' index page and its tags' own templates; its other\nlanguages, and its translations (each page's and post's language and original, by\npage:<key> or post:<id>).": {
 		"used": [
 			"node:sites.get"
 		]
@@ -60117,6 +60257,11 @@
 	"node\u0004A top-to-bottom linear value ramp.": {
 		"used": [
 			"node:material.ramptb"
+		]
+	},
+	"node\u0004A translation of a Page or a post of a site in another of its languages: a copy of it to\ntranslate, a draft, linked to the original with its other translations. A Page's is a new Page\nnamed with its language, at the original's address under the language's prefix (/fr/about/);\na post's a new record in its table. Rewrite it in its language (Update Layout, Update Record),\nthen publish it as any other. Outputs what it is (page:… or post:…), its Page's key or its\nrecord's id, and its address.": {
+		"used": [
+			"node:sites.new_translation"
 		]
 	},
 	"node\u0004A value to return if the specified geomprop is not defined on the current geometry": {
@@ -60576,9 +60721,11 @@
 			"node:sites.create",
 			"node:sites.move",
 			"node:sites.new_page",
+			"node:sites.new_translation",
 			"node:sites.page_parent",
 			"node:sites.page_site",
 			"node:sites.publish",
+			"node:sites.set_translation",
 			"node:sites.unpublish",
 			"node:sites.update",
 			"node:sites.visibility"
@@ -63229,7 +63376,7 @@
 			"node:media.change_sequence"
 		]
 	},
-	"node\u0004Change a site: the fields picked as sockets, and Changes, what to set (name, address,\ntheme, side, posts, template, tag_template, page_template, submissions, post_address, menu,\ndescription, icon, image, source_link, language, index_template, index_address, post_types,\ntag_templates). What's published next is drawn with them; what's there stays as it was, but\nfor the tag and index pages, the feeds, the search index, the sitemap, the missing page and\nwhat each page's head and foot say of the site, which follow; a post already published keeps\nits address. Outputs its key.": {
+	"node\u0004Change a site: the fields picked as sockets, and Changes, what to set (name, address,\ntheme, side, posts, template, tag_template, page_template, submissions, post_address, menu,\ndescription, icon, image, source_link, language, languages, index_template, index_address,\npost_types, tag_templates). What's published next is drawn with them; what's there stays as\nit was, but for the tag and index pages, the feeds, the search index, the sitemap, the\nmissing page and what each page's head and foot say of the site, which follow; a post\nalready published keeps its address. Outputs its key.": {
 		"used": [
 			"node:sites.update"
 		]
@@ -63388,6 +63535,11 @@
 			"node:tasks.update_list",
 			"node:tasks.update_many",
 			"node:themes.update"
+		]
+	},
+	"node\u0004Changes a Page's or a post's language": {
+		"used": [
+			"node:sites.set_translation"
 		]
 	},
 	"node\u0004Changes a calendar": {
@@ -73924,6 +74076,12 @@
 			"node:ai.update_model_profile"
 		]
 	},
+	"node\u0004Its other languages, beside its main Language, a list of tags (fr, pt-BR): each one's pages are under its tag lowercased (/fr/about/), New Translation making them; one with pages can't be removed": {
+		"used": [
+			"node:sites.create",
+			"node:sites.update"
+		]
+	},
 	"node\u0004Its outputs, the whole list": {
 		"used": [
 			"node:layouts.update"
@@ -74642,8 +74800,16 @@
 			"node:media.generate_music",
 			"node:media.transcribe_audio",
 			"node:sites.create",
+			"node:sites.new_translation",
+			"node:sites.set_translation",
 			"node:sites.update",
 			"node:web.search"
+		]
+	},
+	"node\u0004Languages": {
+		"used": [
+			"node:sites.create",
+			"node:sites.update"
 		]
 	},
 	"node\u0004Lao": {
@@ -75967,6 +76133,11 @@
 	"node\u0004Makes a Page": {
 		"used": [
 			"node:sites.new_page"
+		]
+	},
+	"node\u0004Makes a Page or a post": {
+		"used": [
+			"node:sites.new_translation"
 		]
 	},
 	"node\u0004Makes a chat folder": {
@@ -77537,6 +77708,11 @@
 			"node:media.new_sequence"
 		]
 	},
+	"node\u0004New Translation": {
+		"used": [
+			"node:sites.new_translation"
+		]
+	},
 	"node\u0004New Value": {
 		"used": [
 			"node:data.set_json_value"
@@ -78171,6 +78347,16 @@
 			"node:math.math"
 		]
 	},
+	"node\u0004One of the site's languages, a tag (fr, pt-BR); its main Language's is the main one": {
+		"used": [
+			"node:sites.new_translation"
+		]
+	},
+	"node\u0004One of the site's languages, a tag (fr, pt-BR); its main Language's is the main one; empty, the main one": {
+		"used": [
+			"node:sites.set_translation"
+		]
+	},
 	"node\u0004One of the window's workspaces, by its name as its tab shows it (or its id), from the layout as the window last saved it": {
 		"used": [
 			"node:workspaces.save",
@@ -78441,6 +78627,12 @@
 		"used": [
 			"node:communication.create_contact",
 			"node:communication.update_contact"
+		]
+	},
+	"node\u0004Original": {
+		"used": [
+			"node:sites.new_translation",
+			"node:sites.set_translation"
 		]
 	},
 	"node\u0004Other": {
@@ -78792,6 +78984,12 @@
 	"node\u0004Page Width": {
 		"used": [
 			"node:layouts.create"
+		]
+	},
+	"node\u0004Page or Post": {
+		"used": [
+			"node:sites.new_translation",
+			"node:sites.set_translation"
 		]
 	},
 	"node\u0004Pages": {
@@ -82873,6 +83071,11 @@
 			"node:geometry.set_shade_smooth"
 		]
 	},
+	"node\u0004Set Translation": {
+		"used": [
+			"node:sites.set_translation"
+		]
+	},
 	"node\u0004Set Union ControlNet Type": {
 		"used": [
 			"node:image.set_union_controlnet_type"
@@ -82891,6 +83094,11 @@
 	"node\u0004Set a PDF's metadata, into a new PDF: the fields picked as sockets, and Changes, what to\nset (title, author, subject, keywords, creator, producer, created and modified), empty or\nnull removing a field; the rest are kept. Outputs the new PDF's path. The original is left\nas it is, and a PDF that needed a password to be opened is written with it again.": {
 		"used": [
 			"node:document.set_pdf_metadata"
+		]
+	},
+	"node\u0004Set a Page's or a post's language in its site, and the original it's a translation of, to\nlink pages made apart as one; with no Original, it's a page of its own. A draft Page moves\nunder its language's prefix; one published is unpublished first, as its language is where\nit's published. Outputs what it is and its address.": {
+		"used": [
+			"node:sites.set_translation"
 		]
 	},
 	"node\u0004Set a sheet's AutoFilter, in an XLSX or XLSM: the rows whose cells don't pass are\nhidden, and the filter is saved in the file, so a spreadsheet program opens it filtered.\nNothing in a cell changes.": {
@@ -83328,6 +83536,7 @@
 			"node:sites.move",
 			"node:sites.move_post",
 			"node:sites.new_page",
+			"node:sites.new_translation",
 			"node:sites.page_order",
 			"node:sites.page_parent",
 			"node:sites.page_site",
@@ -83336,6 +83545,7 @@
 			"node:sites.published_posts",
 			"node:sites.rename_tag",
 			"node:sites.schedule_post",
+			"node:sites.set_translation",
 			"node:sites.unpublish",
 			"node:sites.unpublish_post",
 			"node:sites.update",
@@ -83360,6 +83570,7 @@
 			"node:sites.move",
 			"node:sites.move_post",
 			"node:sites.new_page",
+			"node:sites.new_translation",
 			"node:sites.page_order",
 			"node:sites.page_parent",
 			"node:sites.page_site",
@@ -83369,6 +83580,7 @@
 			"node:sites.rename_post_field",
 			"node:sites.rename_tag",
 			"node:sites.schedule_post",
+			"node:sites.set_translation",
 			"node:sites.unpublish",
 			"node:sites.unpublish_post",
 			"node:sites.update",
@@ -90743,7 +90955,9 @@
 	"node\u0004Translation": {
 		"used": [
 			"node:geometry.transform",
-			"node:geometry.translate_instances"
+			"node:geometry.translate_instances",
+			"node:sites.new_translation",
+			"node:sites.set_translation"
 		]
 	},
 	"node\u0004Transmission": {

@@ -37,10 +37,12 @@ class ListSites(Node):
 @node("sites.get", label="Get Site", category="Sites", cache=False)
 class GetSite(Node):
     """A site: its name, address, theme, side, posts table (its posts are records there, List
-    Posts lists them), posts', tag pages' and Pages' templates, submissions table (what
-    visitors send through its Forms, a record each), posts' address, Menu, folder, the pages it
-    has published, its draft Pages and its redirects; its other post types (post_types, each with
-    its table, templates and addresses), Posts' index page and its tags' own templates."""
+    Posts lists them), posts', tag pages' and Pages' templates, submissions table (what visitors
+    send through its Forms, a record each), posts' address, Menu, folder, the pages it has
+    published, its draft Pages and its redirects; its other post types (post_types, each with its
+    table, templates and addresses), Posts' index page and its tags' own templates; its other
+    languages, and its translations (each page's and post's language and original, by
+    page:<key> or post:<id>)."""
 
     site = Input(str, suggest="sites", description=SITE)
     out = Output("json", id="info", name="Site")
@@ -74,6 +76,7 @@ class CreateSite(Node):
         image,
         source_link,
         language,
+        languages,
         index_template,
         index_address,
         post_types,
@@ -100,6 +103,7 @@ class CreateSite(Node):
         image: str,
         source_link: bool,
         language: str,
+        languages: Any,
         index_template: str,
         index_address: str,
         post_types: Any,
@@ -123,6 +127,7 @@ class CreateSite(Node):
             "image": image,
             "source_link": source_link,
             "language": language,
+            "languages": languages or [],
             "index_template": index_template.strip() or None,
             "index_address": index_address,
             "post_types": post_types or [],
@@ -136,11 +141,11 @@ class CreateSite(Node):
 class UpdateSite(Node):
     """Change a site: the fields picked as sockets, and Changes, what to set (name, address,
     theme, side, posts, template, tag_template, page_template, submissions, post_address, menu,
-    description, icon, image, source_link, language, index_template, index_address, post_types,
-    tag_templates). What's published next is drawn with them; what's there stays as it was, but
-    for the tag and index pages, the feeds, the search index, the sitemap, the missing page and
-    what each page's head and foot say of the site, which follow; a post already published keeps
-    its address. Outputs its key."""
+    description, icon, image, source_link, language, languages, index_template, index_address,
+    post_types, tag_templates). What's published next is drawn with them; what's there stays as
+    it was, but for the tag and index pages, the feeds, the search index, the sitemap, the
+    missing page and what each page's head and foot say of the site, which follow; a post
+    already published keeps its address. Outputs its key."""
 
     site = Input(str, suggest="sites", description=SITE)
     changes = Input(
@@ -217,10 +222,7 @@ class PublishPage(Node):
 
 
 @node(
-    "sites.unpublish",
-    label="Unpublish Page",
-    category="Sites",
-    side_effects="Unpublishes a page",
+    "sites.unpublish", label="Unpublish Page", category="Sites", side_effects="Unpublishes a page"
 )
 class UnpublishPage(Node):
     """Remove the page published at an address in a site, or the redirect there. Outputs the
@@ -278,12 +280,7 @@ class SetVisibility(Node):
         return {"site": done["key"]}
 
 
-@node(
-    "sites.again",
-    label="Publish Again",
-    category="Sites",
-    side_effects="Publishes pages again",
-)
+@node("sites.again", label="Publish Again", category="Sites", side_effects="Publishes pages again")
 class PublishAgain(Node):
     """Draw a site's pages again with what they were published with, in their layout and
     theme as they are now: after the site's theme, a layout or a template changed. Addresses

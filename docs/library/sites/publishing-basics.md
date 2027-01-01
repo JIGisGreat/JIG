@@ -1,6 +1,6 @@
 # Publishing basics
 
-> Status: Implemented (`operations/site_files.py`, `sites/head.py`); Planned: a site in more than one language (v0.9).
+> Status: Implemented (`operations/site_files.py`, `sites/head.py`).
 
 What makes a published site a proper public one, besides its pages: what each page's head says, its icon, its language, its light and dark sides, the files search engines read, a page for an address that isn't there, and a link to JIG's source. Each is kept up as the feed is, at the end of every [spread](posts.md#what-spans-pages), in the background (`operations/site_files.py`). So a page published, moved, unpublished or made unlisted, or a change to the site, is followed within moments.
 
@@ -33,15 +33,7 @@ Both pictures are copied into `assets/` by their contents, as a page's pictures 
 - It's tidied as it's set (`en_ca` is `en-CA`, `ZH-hant` is `zh-Hant`), and anything that isn't a language tag is refused, saying so (`sites/language.py`).
 - **Changing it** says it again in every page's head in place, as the rest of the head is, without drawing the pages again, and the feeds are written again. Cleared, the pages keep what they said until they're published again.
 
-### Planned: more than one language
-
-For v0.9.
-
-**A site in several languages** keeps its main language at its top and each other one under a prefix of its tag: `/about/` in English, `/fr/about/` in French. So a site made in one language at its launch gains others later without an address it has given out changing, and no link to it breaks.
-
-- A Page or post has a copy for each language, linked as one, each published at its own address with `<link rel="alternate" hreflang>` naming the others, and the sitemap listing them as alternates.
-- The menu, tag pages, feeds and search index are each language's own; a page with no copy in a language is left out of that language's lists rather than shown in another.
-- The main language can't change once a page is published in another, since that would move every address.
+**More than one language.** A site's Language is its main one. It can have others beside it, each one's pages under a prefix of its tag (`/fr/about/`), which say that tag instead, each a translation linked to its original ([More than one language](languages.md)).
 
 ## Light and dark
 

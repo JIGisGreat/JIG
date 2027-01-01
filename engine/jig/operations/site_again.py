@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from .. import sites
-from ..sites import posts, spans
+from ..sites import language_lists, posts, spans
 from .base import Cause, NotFound, OperationsBase
 from .sites import _address
 
@@ -91,7 +91,7 @@ class SiteAgainOps(OperationsBase):
         return await self._drawn_together(sid, jobs, stale=False)
 
     async def _page_again(self, s: sites.Site, p: sites.Published, cause: Cause | None) -> bool:
-        lists = spans.site_lists(s)
+        lists = language_lists.site_lists(s)
         pictures: list[tuple[str, bytes]] = []
         if p.tag or p.index:
             # Drawn in its tag's or its post type's template as it is now.

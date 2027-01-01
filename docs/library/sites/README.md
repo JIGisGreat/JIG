@@ -1,6 +1,6 @@
 # Sites
 
-> Status: Implemented: a site, its folder and theme; Pages published, unpublished and moved, drafts in their site, and subpages in their Order; posts and post types drawn in web templates, scheduled and moved; templates drawn in templates, slots and starters; latest and related posts, tags renamed, tag pages, feeds and search; a site's Language; links kept by page and the Pages menu; pictures, background effects and publishing basics; Forms; what a visitor can use; public or unlisted pages, published again; a server of its own; the [Sites editor](../../editors/sites/README.md) and the Sites skill. Planned: a site in more than one language.
+> Status: Implemented: a site, its folder and theme; Pages published, unpublished and moved, drafts in their site, and subpages in their Order; posts and post types drawn in web templates, scheduled and moved; templates drawn in templates, slots and starters; latest and related posts, tags renamed, tag pages, feeds and search; a site's Language, and more than one language, Pages' and posts' translations under each language's prefix; links kept by page and the Pages menu; pictures, background effects and publishing basics; Forms; what a visitor can use; public or unlisted pages, published again; a server of its own; the [Sites editor](../../editors/sites/README.md) and the Sites skill. Planned: each language published as its own, with a switcher and `hreflang`.
 
 A **site** is pages people outside JIG can read: a blog an agent writes, or JIG's own website.
 
@@ -14,6 +14,7 @@ WordPress is the reference for what a site holds: pages, posts, addresses and vi
 - [A site](a-site.md): what a site holds, starting from a starter, a site's Pages and subpages, their Order, and the nodes.
 - [Publishing](publishing.md): publishing a Page, pages that read at any width, links between the site's pages, pictures, background effects, unpublishing and moving, and visibility.
 - [Publishing basics](publishing-basics.md): what a page's head says, the sitemap and robots, the missing page, the source code link, and a site's Language.
+- [More than one language](languages.md): a site's other languages, each under a prefix of its tag, a Page's or a post's translations, what happens when an original goes, and each language's lists.
 - [Posts](posts.md): posts as records, tags, post types, tags' templates, what spans pages, tag pages, feeds, and search.
 - [Forms and visitors](forms.md): Forms sent to the public server, their limits, and what a visitor can use on a page.
 - [The public server](public-server.md): turning it on, what it reaches and sends, and running it behind a reverse proxy or in Docker.

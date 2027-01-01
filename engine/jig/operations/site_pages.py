@@ -12,7 +12,7 @@ from typing import Any
 
 from .. import layouts, rendering, sites
 from ..account.gate import COOKIE_PREFIX
-from ..sites import field_pictures, head, links, spans
+from ..sites import field_pictures, head, links, spans, translations
 from .base import Cause, Invalid, NotFound, OperationsBase, Unavailable
 from .sites import _address
 
@@ -109,7 +109,7 @@ class SitePageOps(OperationsBase):
                 name=w.name,
                 type=w.type.replace("_", " "),
             )
-        at = s.known(_address(address))
+        at = self._placed_in(s, f"page:{w.key}", s.known(_address(address)))
         self._page_here(s, w)
         self._not_over_own(s, at)
         own = self._render_values(w, values)
@@ -199,8 +199,9 @@ class SitePageOps(OperationsBase):
         try:
             [drawn] = await self.renderer.draw(page, "html")
             shot = sites.Snapshot.read(json.loads(drawn))
-            # In the site's Language, when it has one; else the one JIG drew it in.
-            shot.lang = s.language or shot.lang
+            # In its language, the site's Language or the one its address is under; else the
+            # one JIG drew it in (docs/library/sites/languages.md#publishing).
+            shot.lang = translations.lang_of(s, own.address if own else "/") or shot.lang
             return shot
         except rendering.RenderError as e:
             raise Unavailable(str(e)) from e

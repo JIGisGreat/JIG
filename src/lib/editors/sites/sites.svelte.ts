@@ -16,7 +16,7 @@ import { sameAddress, type PublishedPage, type SiteInfo } from './site-rows.ts';
 export type { PostInfo, PublishedPage, SiteInfo } from './site-rows.ts';
 
 /** A site's own fields, that Update Site changes. */
-export type SiteFields = Partial<Pick<SiteInfo, 'name' | 'address' | 'theme' | 'side' | 'posts' | 'template' | 'tag_template' | 'page_template' | 'submissions' | 'menu' | 'post_address' | 'description' | 'icon' | 'image' | 'source_link' | 'language' | 'index_template' | 'index_address' | 'post_types' | 'tag_templates'>>;
+export type SiteFields = Partial<Pick<SiteInfo, 'name' | 'address' | 'theme' | 'side' | 'posts' | 'template' | 'tag_template' | 'page_template' | 'submissions' | 'menu' | 'post_address' | 'description' | 'icon' | 'image' | 'source_link' | 'language' | 'languages' | 'index_template' | 'index_address' | 'post_types' | 'tag_templates'>>;
 
 /** The public server, as the engine says: running, or why it isn't though it's on (H91). */
 export interface PublicServer { running: boolean; url: string; error: string }
@@ -188,6 +188,34 @@ export async function newPage(s: SiteInfo, name = newName('Page'), parent = ''):
 			await siteCall('POST', '/api/layouts', { id, type: 'page', name }, true);
 			await pageSite(made.layout, s.key, made.address, true);
 			if (parent) await siteCall('POST', at(s.id, '/pages/parent'), { layout: made.layout, parent, address: made.address }, true);
+			await refresh(s.id);
+		}
+	});
+	return made;
+}
+
+/** What New Translation made: what it is, its Page's key or its post's id, and its address. */
+export interface Translated { target: string; layout?: string; post?: string; language: string; of: string; address: string }
+
+/** A Page's or a post's translation in another of the site's languages, a copy to translate, a
+    draft (docs/library/sites/languages.md#translations); undoing takes it out of the site and
+    deletes it, redoing makes it again. */
+export async function newTranslation(s: SiteInfo, of: string, language: string): Promise<Translated | null> {
+	const make = (quiet = false) => siteCall<Translated>('POST', at(s.id, '/translations/new'), { of, language }, quiet);
+	let made = await make();
+	if (!made) return null;
+	await refresh(s.id);
+	history.push({
+		name: t('New Translation'),
+		undo: async () => {
+			if (made?.layout) {
+				await pageSite(made.layout, '', '', true);
+				await siteCall('DELETE', `/api/layouts/${encodeURIComponent(made.layout.replace(/^layout:/, ''))}`, undefined, true);
+			} else if (made?.post) await siteCall('DELETE', recordUrl(made.post), undefined, true);
+			await refresh(s.id);
+		},
+		redo: async () => {
+			made = await make(true);
 			await refresh(s.id);
 		}
 	});

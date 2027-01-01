@@ -11,7 +11,7 @@ from typing import Any
 
 from .. import sites
 from ..messages import Said
-from ..sites import posts, tree
+from ..sites import posts, translations, tree
 from .base import Cause, Invalid, OperationsBase
 from .sites import _address
 
@@ -147,6 +147,11 @@ class SiteDraftOps(OperationsBase):
         async with self._site_lock(s.id):
             s = self._site(s.id)
             base = tree.address_in(s, up)
+            # In its parent's language (docs/library/sites/languages.md#translations).
+            if tongue := translations.language_in(s, f"page:{up}"):
+                language = sites.Translation(language=tongue)
+                s.translations = {**s.translations, f"page:{made['key']}": language}
+            at = self._placed_in(s, f"page:{made['key']}", at) if at else ""
             at = at or self._draft_address(s, made["name"], under=base)
             s.drafts = [*s.drafts, sites.Draft(layout=made["key"], address=at)]
             s.parents = {**s.parents, made["key"]: up}
@@ -166,6 +171,8 @@ class SiteDraftOps(OperationsBase):
             raise Invalid("Only a Page belongs to a site: “{name}” isn't one", name=w.name)
         to = self._site(site) if str(site or "").strip() else None
         at = _address(address) if str(address or "").strip() else ""
+        if at and to is not None:
+            at = self._placed_in(to, f"page:{w.key}", at)
         owner = self._page_owners().get(w.key)
         was = self.sites.get(owner) if owner is not None else None
         published = was is not None and any(p.layout == w.key and _is_page(p) for p in was.pages)
@@ -185,6 +192,9 @@ class SiteDraftOps(OperationsBase):
                 up = s.parents.get(w.key, "")
                 kept = {k: (up if v == w.key else v) for k, v in s.parents.items() if k != w.key}
                 s.parents = {k: v for k, v in kept.items() if v}
+                # Its language is its site's; its translations there keep theirs
+                # (docs/library/sites/languages.md#when-an-original-goes).
+                s.translations = {k: v for k, v in s.translations.items() if k != f"page:{w.key}"}
                 self._site_saved(s, f"Took “{w.name}” out of “{s.name}”", cause, "updated")
         if to is None:
             return {"layout": w.key, "site": "", "address": ""}

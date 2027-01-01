@@ -108,10 +108,10 @@ def test_a_site_of_version_1_is_read_up_and_a_newer_one_refused(tmp_path):
         old = {"format": "jig.site", "version": 1, "id": "a1", "name": "Old", "pages": []}
         (folder / "a1.json").write_text(json.dumps(old))
         s = ops.sites.get("a1")
-        assert s is not None and s.version == 4 and s.drafts == []
+        assert s is not None and s.version == 5 and s.drafts == []
         assert s.post_address == "/{year}/{slug}/"
         assert (s.post_types, s.tag_templates, s.index_template) == ([], [], None)
-        (folder / "b2.json").write_text(json.dumps({**old, "id": "b2", "version": 5}))
+        (folder / "b2.json").write_text(json.dumps({**old, "id": "b2", "version": 6}))
         assert ops.sites.get("b2") is None
 
 

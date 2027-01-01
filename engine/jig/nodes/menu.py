@@ -1237,6 +1237,8 @@ MENU: list[MenuEntry] = [
                     "sites.page_site",
                     "sites.page_parent",
                     "sites.page_order",
+                    "sites.new_translation",
+                    "sites.set_translation",
                     "sites.publish",
                     "sites.unpublish",
                     "sites.move",

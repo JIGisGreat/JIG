@@ -189,11 +189,13 @@ class Lists:
         names: dict[str, str] | None = None,
         every: list[Published] | None = None,
         parents: dict[str, str] | None = None,
+        home: str = "/",
     ):
         self.pages = pages or []
-        # Every page of the site, and its Pages' parents, for breadcrumbs.
+        # Every page of the site (of its language), its Pages' parents and its home: breadcrumbs.
         self.every = every or []
         self.parents = parents or {}
+        self.home = home
         # Each post type's name, by id; and its posts, the latest first.
         self.names = names or {}
         # An unlisted post is given lists, its own Related too, but is in none of them.
@@ -294,7 +296,7 @@ class Lists:
             elif what == "breadcrumbs":
                 out[pid] = [
                     {"label": title, "link": link(at, address)}
-                    for title, address in crumbs(at, self.every, self.parents)
+                    for title, address in crumbs(at, self.every, self.parents, self.home)
                 ]
         return out
 

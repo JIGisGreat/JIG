@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from .. import layouts, sites
-from ..sites import post_lists, posts, spans
+from ..sites import language_lists, post_lists, posts, spans
 from .base import Invalid, OperationsBase
 from .layout_filling import MOST_INNER
 from .post_keys import listed_fields
@@ -78,7 +78,7 @@ class PostListOps(OperationsBase):
         s = self._site(site)
         q = post_lists.query(type, tag, count, order, False, status)
         published = (
-            spans.site_lists(s).entries
+            language_lists.site_lists(s).entries
             if q["status"] in (post_lists.PUBLISHED, post_lists.ALL)
             else []
         )
