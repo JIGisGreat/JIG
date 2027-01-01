@@ -4,6 +4,11 @@
 			"src/lib/editors/layout/controls.ts"
 		]
 	},
+	"(Empty)": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
 	"(No name)": {
 		"used": [
 			"src/lib/editors/contacts/ContactCards.svelte",
@@ -3774,6 +3779,7 @@
 			"src/lib/editors/info/InfoEditor.svelte",
 			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
 			"src/lib/editors/view3d/view3d-menus.ts",
 			"src/lib/graph/NodeHeader.svelte"
 		]
@@ -4947,6 +4953,11 @@
 			"src/lib/editors/preferences/DatabasePage.svelte"
 		]
 	},
+	"Ascending": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
+		]
+	},
 	"Ask": {
 		"used": [
 			"src/lib/app/interface.svelte.ts",
@@ -5310,6 +5321,12 @@
 			"src/lib/editors/preferences/ModelSettings.svelte"
 		]
 	},
+	"AutoFilter": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-data.ts",
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
 	"Automatic": {
 		"used": [
 			"src/lib/editors/document/DocumentViewer.svelte",
@@ -5587,7 +5604,8 @@
 	},
 	"Bar": {
 		"used": [
-			"src/lib/editors/layout/chart-starts.ts"
+			"src/lib/editors/layout/chart-starts.ts",
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Barcodes": {
@@ -6308,6 +6326,9 @@
 			"src/lib/editors/sequencer/RenderDialog.svelte",
 			"src/lib/editors/sites/PostTypesSection.svelte",
 			"src/lib/editors/sites/SiteDialogs.svelte",
+			"src/lib/editors/spreadsheet/CsvDialog.svelte",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
+			"src/lib/editors/spreadsheet/SortDialog.svelte",
 			"src/lib/editors/tasks/StatusesDialog.svelte",
 			"src/lib/graph/RunControls.svelte"
 		]
@@ -7634,6 +7655,7 @@
 			"src/lib/editors/chat/ChatSidebar.svelte",
 			"src/lib/editors/contacts/ContactForm.svelte",
 			"src/lib/editors/dashboard/DashboardBackground.svelte",
+			"src/lib/editors/spreadsheet/sheet-files.ts",
 			"src/lib/editors/text/SaveAsDocument.svelte"
 		]
 	},
@@ -8021,6 +8043,12 @@
 	"Clear Field": {
 		"used": [
 			"src/lib/editors/database/RecordSidebar.svelte"
+		]
+	},
+	"Clear Filter": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
+			"src/lib/editors/spreadsheet/sheet-data.ts"
 		]
 	},
 	"Clear In and Out": {
@@ -8449,6 +8477,11 @@
 			"src/lib/editors/layout/layout.ts"
 		]
 	},
+	"Column {letter}": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
+		]
+	},
 	"Columns": {
 		"used": [
 			"src/lib/app/list-view.ts",
@@ -8473,6 +8506,11 @@
 	"Coming": {
 		"used": [
 			"src/lib/editors/contacts/ContactActivity.svelte"
+		]
+	},
+	"Comma": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Command": {
@@ -8625,6 +8663,11 @@
 	"Computer": {
 		"used": [
 			"src/lib/editors/files/PlacesPanel.svelte"
+		]
+	},
+	"Condition": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Conditions": {
@@ -8834,6 +8877,11 @@
 	"Containers, images, networks, volumes": {
 		"used": [
 			"src/lib/app/editors.ts"
+		]
+	},
+	"Contains": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Contents": {
@@ -9642,7 +9690,7 @@
 	},
 	"Couldn't save a copy: {error}": {
 		"used": [
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+			"src/lib/editors/spreadsheet/sheet-files.ts"
 		]
 	},
 	"Couldn't save the draft": {
@@ -9857,7 +9905,7 @@
 			"src/lib/editors/containers/ContainerDialogs.svelte",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
 			"src/lib/editors/sites/sites.svelte.ts",
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+			"src/lib/editors/spreadsheet/sheet-files.ts"
 		]
 	},
 	"Created": {
@@ -10135,7 +10183,8 @@
 			"src/lib/editors/layout/edits.svelte.ts",
 			"src/lib/editors/preferences/MachineSection.svelte",
 			"src/lib/editors/preferences/PathsPage.svelte",
-			"src/lib/editors/preferences/pages.ts"
+			"src/lib/editors/preferences/pages.ts",
+			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
 		]
 	},
 	"Data Menu": {
@@ -11351,6 +11400,11 @@
 	"Depth model": {
 		"used": [
 			"src/lib/editors/preferences/model-words.ts"
+		]
+	},
+	"Descending": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
 		]
 	},
 	"Describe Asset": {
@@ -13082,6 +13136,7 @@
 	"Encoding": {
 		"used": [
 			"src/lib/editors/sequencer/RenderDialog.svelte",
+			"src/lib/editors/spreadsheet/CsvDialog.svelte",
 			"src/lib/editors/text/TextEditor.svelte",
 			"src/lib/editors/text/TextSidebar.svelte"
 		]
@@ -13143,6 +13198,11 @@
 	"End time": {
 		"used": [
 			"src/lib/editors/calendar/EventFields.svelte"
+		]
+	},
+	"Ends With": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Ends every published page with a small link to where JIG’s source code is. JIG’s licence, the GNU AGPL, asks anyone who changes JIG and lets others use it over a network to offer them its source.": {
@@ -13216,7 +13276,8 @@
 	},
 	"Equal": {
 		"used": [
-			"src/lib/editors/layout/components.ts"
+			"src/lib/editors/layout/components.ts",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Erase Annotation": {
@@ -14287,12 +14348,23 @@
 	},
 	"Filter": {
 		"used": [
-			"src/lib/components/FilterButton.svelte"
+			"src/lib/components/FilterButton.svelte",
+			"src/lib/editors/spreadsheet/sheet-data.ts"
 		]
 	},
 	"Filter takes only filters that read and write no files, and refuses those that do, such as movie, subtitles and lut3d. Save Media’s Extra Arguments take only the encoding and stream options its documentation lists, each with its value.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Filter this column": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterButtons.svelte"
+		]
+	},
+	"Filtered: change the filter": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterButtons.svelte"
 		]
 	},
 	"Filters": {
@@ -14323,6 +14395,11 @@
 	"Find Anything finds themes, the built-in ones too, and fonts by name, description and tags, and the command palette opens a theme in the Theme Editor and a font selected in the Resource Manager.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Find It": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Find Node Types and Describe Node Type, under Add › Library › Workflows, find the nodes a workflow can use by words and give each one’s sockets, types and defaults, and Check Workflow says what a run would refuse without saving or running it, so an agent building a workflow can get it right first.": {
@@ -14363,6 +14440,11 @@
 	"Find one, or type its id": {
 		"used": [
 			"src/lib/editors/database/RelateDialog.svelte"
+		]
+	},
+	"Find values": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Finding what uses it…": {
@@ -15521,6 +15603,16 @@
 	"Graph, beside Records and Query in the Database editor, draws records as points coloured by table and edges as lines named by theirs, from the record selected or a whole table. Click a point to show it in the sidebar, and double-click it to add the records its edges reach. Show in Graph, in a record’s menu, starts there.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Greater Than": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
+	"Greater Than or Equal": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Green": {
@@ -16940,6 +17032,7 @@
 	"Insert": {
 		"used": [
 			"src/lib/editors/chat/PromptFill.svelte",
+			"src/lib/editors/spreadsheet/CsvDialog.svelte",
 			"src/lib/editors/tasks/TaskNotes.svelte"
 		]
 	},
@@ -16993,6 +17086,22 @@
 		"used": [
 			"src/lib/editors/spreadsheet/sheet-edits.ts",
 			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
+	"Insert Sheet from CSV": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-data.ts",
+			"src/lib/editors/spreadsheet/sheet-files.ts"
+		]
+	},
+	"Insert Sheet from CSV…": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
+	"Insert Sheet from “{name}”": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Insert a picture at the caret, from the files or the resources": {
@@ -17206,6 +17315,16 @@
 	"Is": {
 		"used": [
 			"src/lib/editors/layout/BindingField.svelte"
+		]
+	},
+	"Is Empty": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
+	"Is Not Empty": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"It can't run: {problem}.": {
@@ -18167,6 +18286,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"JIG sorts and filters XLSX and XLSM files": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
 	"JIG wrote a setup code of ten letters and digits to its log, so only someone who can read this machine's log can set it up. Use the last one written: it's in the console JIG was started from, in {file} in its logs folder, or in {command}.": {
 		"used": [
 			"src/lib/app/account/Setup.svelte"
@@ -19030,6 +19154,16 @@
 	"Lent to the programs JIG starts": {
 		"used": [
 			"src/lib/editors/preferences/SshKeyLine.svelte"
+		]
+	},
+	"Less Than": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
+	"Less Than or Equal": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Letter": {
@@ -21007,6 +21141,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"More values: type to find them.": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
+		]
+	},
 	"More wait their turn.": {
 		"used": [
 			"src/lib/editors/preferences/LimitsSection.svelte"
@@ -22177,7 +22316,8 @@
 	},
 	"New Spreadsheet": {
 		"used": [
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
+			"src/lib/editors/spreadsheet/sheet-files.ts"
 		]
 	},
 	"New Status": {
@@ -23778,6 +23918,8 @@
 			"src/lib/editors/sites/PageFields.svelte",
 			"src/lib/editors/sites/TagRows.svelte",
 			"src/lib/editors/sites/template-options.ts",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
+			"src/lib/editors/spreadsheet/SortDialog.svelte",
 			"src/lib/editors/tasks/TaskSidebar.svelte",
 			"src/lib/editors/view3d/view3d-menus.ts",
 			"src/lib/graph/ImageOverlay.svelte",
@@ -23937,6 +24079,11 @@
 	"North of the equator, in degrees; south is negative": {
 		"used": [
 			"src/lib/editors/layout/media.ts"
+		]
+	},
+	"Not Equal": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Not JSON yet, so it isn’t saved": {
@@ -24668,7 +24815,8 @@
 	},
 	"OK": {
 		"used": [
-			"src/lib/components/AlertDialog.svelte"
+			"src/lib/components/AlertDialog.svelte",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Objects": {
@@ -25247,7 +25395,7 @@
 			"src/lib/editors/layout/TemplateParentSection.svelte",
 			"src/lib/editors/layout/ThemeSection.svelte",
 			"src/lib/editors/sequencer/sequencer-menus.ts",
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
+			"src/lib/editors/spreadsheet/sheet-files.ts",
 			"src/lib/editors/tasks/StatusesDialog.svelte",
 			"src/lib/editors/tasks/TaskFilters.svelte",
 			"src/lib/editors/text/TextEditor.svelte",
@@ -25343,7 +25491,7 @@
 	},
 	"Open Spreadsheet": {
 		"used": [
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+			"src/lib/editors/spreadsheet/sheet-files.ts"
 		]
 	},
 	"Open Template": {
@@ -25920,7 +26068,8 @@
 			"src/lib/app/editors.ts",
 			"src/lib/editors/layout/post-list.ts",
 			"src/lib/editors/sites/PageFields.svelte",
-			"src/lib/editors/sites/SiteRows.svelte"
+			"src/lib/editors/sites/SiteRows.svelte",
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
 		]
 	},
 	"Order on a canvas": {
@@ -28299,6 +28448,11 @@
 			"src/lib/editors/timeline/TimelineSidebar.svelte"
 		]
 	},
+	"Range contains column labels": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
+		]
+	},
 	"Rating": {
 		"used": [
 			"src/lib/editors/layout/choice-controls.ts"
@@ -28467,6 +28621,11 @@
 	"Reading spreadsheets": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Reading the column…": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Reading the geometry…": {
@@ -28849,6 +29008,11 @@
 	"Remove Annotation Layer": {
 		"used": [
 			"src/lib/editors/image/image-annotations.svelte.ts"
+		]
+	},
+	"Remove AutoFilter": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-data.ts"
 		]
 	},
 	"Remove Avatar": {
@@ -29950,6 +30114,12 @@
 	"Reset Curve": {
 		"used": [
 			"src/lib/components/CurveMapping.svelte"
+		]
+	},
+	"Reset Filter": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-data.ts",
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
 		]
 	},
 	"Reset Filters": {
@@ -31165,7 +31335,7 @@
 			"src/lib/editors/preferences/LimitsSection.svelte",
 			"src/lib/editors/preferences/SshKeyLine.svelte",
 			"src/lib/editors/prompts/PromptsEditor.svelte",
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
+			"src/lib/editors/spreadsheet/sheet-files.ts",
 			"src/lib/editors/text/SaveAsDocument.svelte",
 			"src/lib/editors/text/TextBody.svelte",
 			"src/lib/editors/text/TextEditor.svelte",
@@ -31255,7 +31425,7 @@
 	},
 	"Save a Copy of “{name}”": {
 		"used": [
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
+			"src/lib/editors/spreadsheet/sheet-files.ts",
 			"src/lib/editors/text/SaveAsDocument.svelte"
 		]
 	},
@@ -31424,7 +31594,7 @@
 	},
 	"Saved a copy as {name}.": {
 		"used": [
-			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+			"src/lib/editors/spreadsheet/sheet-files.ts"
 		]
 	},
 	"Saved as the environment variable {name}, which the system sets.": {
@@ -32480,6 +32650,11 @@
 			"src/lib/editors/layout/text.ts"
 		]
 	},
+	"Semicolon": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
+		]
+	},
 	"Send": {
 		"used": [
 			"src/lib/app/editors.ts",
@@ -32603,6 +32778,11 @@
 	"Separated by commas, or a list: text, or items with a Label and an Icon": {
 		"used": [
 			"src/lib/editors/layout/action-controls.ts"
+		]
+	},
+	"Separator": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Sequence": {
@@ -32949,6 +33129,11 @@
 		"used": [
 			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte",
 			"src/lib/editors/spreadsheet/SpreadsheetSidebar.svelte"
+		]
+	},
+	"Sheet name": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Sheets": {
@@ -34381,11 +34566,34 @@
 			"src/lib/components/ErrorPage.svelte"
 		]
 	},
+	"Sort": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte",
+			"src/lib/editors/spreadsheet/sheet-data.ts"
+		]
+	},
+	"Sort Ascending": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
 	"Sort By": {
 		"used": [
 			"src/lib/app/editors.ts",
 			"src/lib/editors/assets/resource-menus.ts",
 			"src/lib/editors/files/file-menus.ts"
+		]
+	},
+	"Sort Descending": {
+		"used": [
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
+		]
+	},
+	"Sort Key {n}": {
+		"used": [
+			"src/lib/editors/spreadsheet/SortDialog.svelte"
 		]
 	},
 	"Sort by it; again to reverse": {
@@ -34396,6 +34604,16 @@
 	"Sort the other way": {
 		"used": [
 			"src/lib/app/editors.ts"
+		]
+	},
+	"Sort, filter and bring in a CSV": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Sort…": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
 		]
 	},
 	"Sound": {
@@ -34808,7 +35026,8 @@
 	"Starts With": {
 		"used": [
 			"src/lib/editors/layout/choice-controls.ts",
-			"src/lib/editors/layout/controls.ts"
+			"src/lib/editors/layout/controls.ts",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte"
 		]
 	},
 	"Starts again when it ends": {
@@ -35492,6 +35711,11 @@
 	"System prompt": {
 		"used": [
 			"src/lib/editors/agents/AgentSidebar.svelte"
+		]
+	},
+	"Tab": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"Tab navigation": {
@@ -36381,6 +36605,11 @@
 		]
 	},
 	"The Spreadsheet editor": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"The Spreadsheet editor has a Data menu: Sort Ascending and Descending by the selected cell’s column, Sort… by up to three columns, and AutoFilter (Ctrl+Shift+L), which puts a button on each header cell to pick the values or a condition a column shows, hiding the other rows. The filter is saved in the file. Sheet › Insert Sheet from CSV… brings a CSV in as a new sheet, its separator and encoding found for you, and text that looks like a formula stays text. Nodes can do each: Sort Cells, Filter Sheet and Import CSV.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -37627,6 +37856,11 @@
 			"src/lib/editors/calendar/EventEditor.svelte"
 		]
 	},
+	"The sheet has no cells to filter.": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-data.ts"
+		]
+	},
 	"The shell exited with code {code}.": {
 		"used": [
 			"src/lib/editors/terminal/TerminalEditor.svelte"
@@ -37992,6 +38226,11 @@
 	"The window’s project": {
 		"used": [
 			"src/lib/app/StatusBar.svelte"
+		]
+	},
+	"The workbook has a sheet of that name.": {
+		"used": [
+			"src/lib/editors/spreadsheet/CsvDialog.svelte"
 		]
 	},
 	"The workflow": {
@@ -40296,6 +40535,7 @@
 			"src/lib/editors/layout/components.ts",
 			"src/lib/editors/layout/display.ts",
 			"src/lib/editors/preferences/EnvironmentPage.svelte",
+			"src/lib/editors/spreadsheet/FilterPanel.svelte",
 			"src/lib/graph/InterfaceSettings.svelte"
 		]
 	},
@@ -42022,6 +42262,11 @@
 			"src/lib/editors/chat/open-chat.svelte.ts"
 		]
 	},
+	"Working…": {
+		"used": [
+			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
+		]
+	},
 	"Workspace": {
 		"used": [
 			"src/lib/app/AddWorkspaceMenu.svelte",
@@ -42850,6 +43095,31 @@
 			"engine/jig/media/sequences.py"
 		]
 	},
+	"engine\u0004A column takes one or two conditions, as an AutoFilter does": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
+	"engine\u0004A column's conditions are a list": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
+	"engine\u0004A column's filter is a list of values, or a condition": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
+	"engine\u0004A column's values are a list": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
+	"engine\u0004A condition is an operation ({list}) and a value": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
 	"engine\u0004A contact in “{name}” can't be read: {error}": {
 		"used": [
 			"engine/jig/operations/contact_backups.py"
@@ -43629,6 +43899,11 @@
 			"engine/jig/operations/doc_search.py"
 		]
 	},
+	"engine\u0004By is the columns to sort by, as C, A desc": {
+		"used": [
+			"engine/jig/sheet_sorting.py"
+		]
+	},
 	"engine\u0004CMX 3600 can't list it: {error}": {
 		"used": [
 			"engine/jig/sequences/lists.py"
@@ -43918,6 +44193,11 @@
 	"engine\u0004Colour strips are listed as black: CMX 3600 has no colours": {
 		"used": [
 			"engine/jig/sequences/lists.py"
+		]
+	},
+	"engine\u0004Column {column} has no AutoFilter": {
+		"used": [
+			"engine/jig/sheet_data.py"
 		]
 	},
 	"engine\u0004Combine Colour needs at least one channel": {
@@ -44227,7 +44507,7 @@
 	},
 	"engine\u0004Delimiter is {delimiter}: it must be one character": {
 		"used": [
-			"engine/jig/nodes/data/csv_text.py"
+			"engine/jig/table_rows.py"
 		]
 	},
 	"engine\u0004Depth is one of {list}, not {depth}": {
@@ -44488,6 +44768,11 @@
 	"engine\u0004Filter's {name} is one chain of filters, separated by commas, with no ; and no [labels]": {
 		"used": [
 			"engine/jig/media/user_filters.py"
+		]
+	},
+	"engine\u0004Filters is an object keyed by column, as {\"C\": [\"Paris\"]}": {
+		"used": [
+			"engine/jig/sheet_filters.py"
 		]
 	},
 	"engine\u0004Flash Attention": {
@@ -45309,6 +45594,11 @@
 			"engine/jig/sharing/signers.py"
 		]
 	},
+	"engine\u0004JIG {doing} an XLSX's or XLSM's cells, not {name}'s": {
+		"used": [
+			"engine/jig/sheet_data.py"
+		]
+	},
 	"engine\u0004JIG's own connection is always there, as it is": {
 		"used": [
 			"engine/jig/providers/connections.py"
@@ -45752,6 +46042,11 @@
 			"engine/jig/nodes/library/chats.py"
 		]
 	},
+	"engine\u0004No CSV file was given": {
+		"used": [
+			"engine/jig/operations/spreadsheet_edits.py"
+		]
+	},
 	"engine\u0004No Docker or Podman socket was found. JIG runs in a container: mount /var/run/docker.sock into it (compose.yaml has the line), then recreate it with docker compose up -d --force-recreate, since a restart, and sometimes up -d, keeps the old container without the mount.": {
 		"used": [
 			"engine/jig/containers/discovery.py"
@@ -45812,6 +46107,11 @@
 	"engine\u0004No column of words to use": {
 		"used": [
 			"engine/jig/nodes/data/chart_spread.py"
+		]
+	},
+	"engine\u0004No column to sort by was given": {
+		"used": [
+			"engine/jig/sheet_sorting.py"
 		]
 	},
 	"engine\u0004No columns to use for the axes": {
@@ -46790,6 +47090,11 @@
 			"engine/jig/spreadsheet_writing.py"
 		]
 	},
+	"engine\u0004Sheet {sheet} has no cells to filter": {
+		"used": [
+			"engine/jig/sheet_data.py"
+		]
+	},
 	"engine\u0004Sheet {sheet} has no cells to set": {
 		"used": [
 			"engine/jig/xlsx_editing.py"
@@ -47222,6 +47527,11 @@
 			"engine/jig/nodes/geometry/common.py"
 		]
 	},
+	"engine\u0004The CSV can't be read: {error}": {
+		"used": [
+			"engine/jig/sheet_data.py"
+		]
+	},
 	"engine\u0004The GPU it runs on with Split Mode none, or that holds the context with row": {
 		"used": [
 			"engine/jig/runtimes/offered.py"
@@ -47367,6 +47677,16 @@
 		"used": [
 			"engine/jig/ods_editing.py",
 			"engine/jig/xlsx_editing.py"
+		]
+	},
+	"engine\u0004The cells sorted have an array formula ({cell}), which can't be sorted": {
+		"used": [
+			"engine/jig/sheet_sorting.py"
+		]
+	},
+	"engine\u0004The cells sorted have merged cells ({cells}), which can't be sorted": {
+		"used": [
+			"engine/jig/sheet_sorting.py"
 		]
 	},
 	"engine\u0004The connection to {name} dropped mid-reply ({type}). Try again.": {
@@ -47532,6 +47852,11 @@
 	"engine\u0004The file isn't encrypted with age: its text is damaged": {
 		"used": [
 			"engine/jig/age.py"
+		]
+	},
+	"engine\u0004The file isn't in {encoding}": {
+		"used": [
+			"engine/jig/sheet_data.py"
 		]
 	},
 	"engine\u0004The file isn't text": {
@@ -47888,6 +48213,11 @@
 			"engine/jig/mcp/sessions.py"
 		]
 	},
+	"engine\u0004The sheet has no cells to filter": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
 	"engine\u0004The signature of {name} is broken, so the library isn't added: {why}": {
 		"used": [
 			"engine/jig/operations/asset_libraries.py"
@@ -48114,6 +48444,16 @@
 			"engine/jig/runtimes/__init__.py"
 		]
 	},
+	"engine\u0004There's no column {column} in the cells filtered, {first} to {last}": {
+		"used": [
+			"engine/jig/sheet_filters.py"
+		]
+	},
+	"engine\u0004There's no column {column} in the cells sorted, {first} to {last}": {
+		"used": [
+			"engine/jig/sheet_sorting.py"
+		]
+	},
 	"engine\u0004There's no container {name}": {
 		"used": [
 			"engine/jig/containers/client.py"
@@ -48132,6 +48472,11 @@
 	"engine\u0004There's no download of {name}": {
 		"used": [
 			"engine/jig/operations/downloads.py"
+		]
+	},
+	"engine\u0004There's no encoding {encoding}": {
+		"used": [
+			"engine/jig/sheet_data.py"
 		]
 	},
 	"engine\u0004There's no exec instance {name}": {
@@ -48153,6 +48498,7 @@
 			"engine/jig/operations/images.py",
 			"engine/jig/operations/materials.py",
 			"engine/jig/operations/pdfs.py",
+			"engine/jig/operations/spreadsheet_edits.py",
 			"engine/jig/operations/spreadsheets.py"
 		]
 	},
@@ -53117,6 +53463,11 @@
 			"engine/jig/media/encoding.py"
 		]
 	},
+	"engine\u0004{name} is over 500 MB, more than JIG brings into a sheet": {
+		"used": [
+			"engine/jig/operations/spreadsheet_edits.py"
+		]
+	},
 	"engine\u0004{name} is part of a model: download it from its repository, which has its other parts": {
 		"used": [
 			"engine/jig/operations/store.py"
@@ -56160,6 +56511,11 @@
 		"used": [
 			"src/lib/app/editors.ts",
 			"src/lib/graph/RunControls.svelte"
+		]
+	},
+	"key\u0004Ctrl+Shift+L": {
+		"used": [
+			"src/lib/editors/spreadsheet/sheet-menus.ts"
 		]
 	},
 	"key\u0004Ctrl+Shift+Space": {
@@ -59448,6 +59804,11 @@
 			"node:document.read_spreadsheet"
 		]
 	},
+	"node\u0004A sheet's name, added at the end when the workbook hasn't it, or its number from 1. Empty: the first sheet shown": {
+		"used": [
+			"node:document.import_csv"
+		]
+	},
 	"node\u0004A sheet's name, or its number from 1. Empty reads the first sheet shown": {
 		"used": [
 			"node:document.read_spreadsheet"
@@ -59456,8 +59817,10 @@
 	"node\u0004A sheet's name, or its number from 1. Empty: the first sheet shown": {
 		"used": [
 			"node:document.delete_rows",
+			"node:document.filter_sheet",
 			"node:document.insert_rows",
-			"node:document.set_cells"
+			"node:document.set_cells",
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004A single node supporting 2D Perlin, Cell, Worley or Fractal noise in a unified interface.": {
@@ -60791,8 +61154,11 @@
 			"node:document.add_sheet",
 			"node:document.delete_rows",
 			"node:document.delete_sheet",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
-			"node:document.set_cells"
+			"node:document.set_cells",
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004An XLSX, XLSM, XLSB, XLS or ODS file. Relative paths start in {files}": {
@@ -62279,6 +62645,11 @@
 			"node:media.dynamics"
 		]
 	},
+	"node\u0004Bring a CSV or TSV file into a spreadsheet's sheet, from Cell across and down. A column\nof numbers is numbers, the rest text, and text starting with = stays text.": {
+		"used": [
+			"node:document.import_csv"
+		]
+	},
 	"node\u0004Bring a remote branch's new commits into the branch checked out, and its files up to\ndate, its progress on the node. Mode says what to do when both have new commits: Fast-Forward\nOnly stops with an error, Merge makes a merge commit, Rebase puts this branch's commits after\nthe remote's. A merge or rebase that conflicts is undone, leaving things as they were, and is\nan error. Outputs its folder, to link to the next step's, the commit checked out and whether\nit changed.": {
 		"used": [
 			"node:git.pull"
@@ -62346,7 +62717,8 @@
 		"used": [
 			"node:chats.search",
 			"node:database.search",
-			"node:docs.search"
+			"node:docs.search",
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004By Title": {
@@ -62357,6 +62729,11 @@
 	"node\u0004By Vector: a list of numbers, from Embed. By Text: the words to find": {
 		"used": [
 			"node:database.search"
+		]
+	},
+	"node\u0004By column (letters or the header's name): the values shown, as {\"C\": [\"Paris\", \"Lyon\", null]}, null for empty cells; or a condition, as {\"D\": {\"operation\": \"greater\", \"value\": 10}}, Filter Rows' operations. Empty: filter nothing yet": {
+		"used": [
+			"node:document.filter_sheet"
 		]
 	},
 	"node\u0004Bytes of KV cache each token of context takes, at its type": {
@@ -62623,6 +63000,7 @@
 	},
 	"node\u0004Cell": {
 		"used": [
+			"node:document.import_csv",
 			"node:document.set_cells",
 			"node:material.unifiednoise2d",
 			"node:material.unifiednoise3d"
@@ -63003,9 +63381,12 @@
 			"node:document.add_sheet",
 			"node:document.delete_rows",
 			"node:document.delete_sheet",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
 			"node:document.recalculate",
-			"node:document.set_cells"
+			"node:document.set_cells",
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004Changes a font": {
@@ -65237,6 +65618,11 @@
 			"node:material.crosshatch"
 		]
 	},
+	"node\u0004Csv": {
+		"used": [
+			"node:document.import_csv"
+		]
+	},
 	"node\u0004Cube": {
 		"used": [
 			"node:geometry.cube"
@@ -66330,6 +66716,7 @@
 			"node:document.encrypt_pdf",
 			"node:document.extract_pages",
 			"node:document.fill_pdf_form",
+			"node:document.import_csv",
 			"node:document.make_pdf",
 			"node:document.merge_pdfs",
 			"node:document.rotate_pages",
@@ -66724,6 +67111,8 @@
 			"node:document.encrypt_pdf",
 			"node:document.extract_pages",
 			"node:document.fill_pdf_form",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
 			"node:document.make_pdf",
 			"node:document.merge_pdfs",
@@ -66737,6 +67126,7 @@
 			"node:document.rotate_pages",
 			"node:document.set_cells",
 			"node:document.set_pdf_metadata",
+			"node:document.sort_cells",
 			"node:document.split_pdf",
 			"node:document.spreadsheet_info",
 			"node:document.write_document",
@@ -67455,6 +67845,7 @@
 	},
 	"node\u0004Encoding": {
 		"used": [
+			"node:document.import_csv",
 			"node:file.load",
 			"node:file.save_text",
 			"node:media.save"
@@ -68515,6 +68906,11 @@
 			"node:data.filter_rows"
 		]
 	},
+	"node\u0004Filter Sheet": {
+		"used": [
+			"node:document.filter_sheet"
+		]
+	},
 	"node\u0004Filter Type": {
 		"used": [
 			"node:material.blur",
@@ -68531,6 +68927,11 @@
 	"node\u0004Filter by Regex": {
 		"used": [
 			"node:text.filter_regex"
+		]
+	},
+	"node\u0004Filters": {
+		"used": [
+			"node:document.filter_sheet"
 		]
 	},
 	"node\u0004Find": {
@@ -70343,6 +70744,7 @@
 			"node:data.parse_csv",
 			"node:document.make_pdf",
 			"node:document.read_spreadsheet",
+			"node:document.sort_cells",
 			"node:document.write_spreadsheet"
 		]
 	},
@@ -71980,6 +72382,11 @@
 			"node:sharing.list_imports",
 			"node:sharing.remove_import",
 			"node:sharing.reset_import"
+		]
+	},
+	"node\u0004Import CSV": {
+		"used": [
+			"node:document.import_csv"
 		]
 	},
 	"node\u0004Import Calendar": {
@@ -78520,6 +78927,8 @@
 			"node:document.encrypt_pdf",
 			"node:document.extract_pages",
 			"node:document.fill_pdf_form",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
 			"node:document.make_pdf",
 			"node:document.merge_pdfs",
@@ -78533,6 +78942,7 @@
 			"node:document.rotate_pages",
 			"node:document.set_cells",
 			"node:document.set_pdf_metadata",
+			"node:document.sort_cells",
 			"node:document.split_pdf",
 			"node:document.spreadsheet_info",
 			"node:document.write_document",
@@ -79895,7 +80305,9 @@
 	},
 	"node\u0004Range": {
 		"used": [
+			"node:document.filter_sheet",
 			"node:document.read_spreadsheet",
+			"node:document.sort_cells",
 			"node:geometry.attribute_statistic",
 			"node:material.range"
 		]
@@ -80291,7 +80703,8 @@
 	},
 	"node\u0004Remove": {
 		"used": [
-			"node:communication.group_contacts"
+			"node:communication.group_contacts",
+			"node:document.filter_sheet"
 		]
 	},
 	"node\u0004Remove Account": {
@@ -82415,6 +82828,11 @@
 			"node:document.set_pdf_metadata"
 		]
 	},
+	"node\u0004Set a sheet's AutoFilter, in an XLSX or XLSM: the rows whose cells don't pass are\nhidden, and the filter is saved in the file, so a spreadsheet program opens it filtered.\nNothing in a cell changes.": {
+		"used": [
+			"node:document.filter_sheet"
+		]
+	},
 	"node\u0004Set a spreadsheet's cells, from Cell across and down: Values is a table, a JSON list of\nrows, each a list (or an object, its values in order), or a single value for one cell. A null\nclears its cell. Numbers, true and false, and ISO dates (2026-11-15) are set as such, the rest\nas text; a cell keeps its style. An XLSX's formulas are computed again and saved.": {
 		"used": [
 			"node:document.set_cells"
@@ -82603,9 +83021,12 @@
 		"used": [
 			"node:document.delete_rows",
 			"node:document.delete_sheet",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
 			"node:document.read_spreadsheet",
 			"node:document.set_cells",
+			"node:document.sort_cells",
 			"node:document.write_spreadsheet"
 		]
 	},
@@ -83082,9 +83503,19 @@
 			"node:tasks.update_list"
 		]
 	},
+	"node\u0004Sort Cells": {
+		"used": [
+			"node:document.sort_cells"
+		]
+	},
 	"node\u0004Sort Rows": {
 		"used": [
 			"node:data.sort_rows"
+		]
+	},
+	"node\u0004Sort a sheet's rows by one or more columns, in an XLSX or XLSM: numbers (and dates)\nbefore text, text without regard to case, empty cells last. The cells move with their\nstyles, and a formula's references to its own row move with it.": {
+		"used": [
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004Sort from highest to lowest": {
@@ -84374,6 +84805,11 @@
 			"node:workflows.import"
 		]
 	},
+	"node\u0004Take the filter off, showing every row again": {
+		"used": [
+			"node:document.filter_sheet"
+		]
+	},
 	"node\u0004Take the foreground's colour as straight, not premultiplied": {
 		"used": [
 			"node:image.alpha_over"
@@ -84921,6 +85357,11 @@
 			"node:material.noise3d",
 			"node:material.unifiednoise3d",
 			"node:material.worleynoise3d"
+		]
+	},
+	"node\u0004The CSV or TSV file. Relative paths start in {files}": {
+		"used": [
+			"node:document.import_csv"
 		]
 	},
 	"node\u0004The CSV text, such as Load File's": {
@@ -85533,6 +85974,12 @@
 			"node:document.read_spreadsheet"
 		]
 	},
+	"node\u0004The cells, in A1 notation (A1:F200), the first row the header. Empty: every cell in use": {
+		"used": [
+			"node:document.filter_sheet",
+			"node:document.sort_cells"
+		]
+	},
 	"node\u0004The centre coordinate of the circle": {
 		"used": [
 			"node:material.circle"
@@ -85596,6 +86043,11 @@
 	"node\u0004The character between cells: \\t is a tab, and empty finds , tab ; or |": {
 		"used": [
 			"node:data.parse_csv"
+		]
+	},
+	"node\u0004The character between cells: \\t is a tab. Empty finds , tab ; or |": {
+		"used": [
+			"node:document.import_csv"
 		]
 	},
 	"node\u0004The chart, an ECharts option": {
@@ -85873,6 +86325,11 @@
 	"node\u0004The columns of values, separated by commas, a series each (a radar's or parallel chart's axes, a bullet's bar then its bands); empty for every column of numbers. Most types use the first": {
 		"used": [
 			"node:data.chart"
+		]
+	},
+	"node\u0004The columns to sort by, in turn, by letters (C) or the header's name, desc after one for largest first: C, Name desc": {
+		"used": [
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004The columns' names, a list of text. Empty without Header": {
@@ -86284,6 +86741,11 @@
 			"node:workflows.export"
 		]
 	},
+	"node\u0004The file's encoding (utf-8, cp1252). Empty: UTF-8, else Windows-1252": {
+		"used": [
+			"node:document.import_csv"
+		]
+	},
 	"node\u0004The file's full path": {
 		"used": [
 			"node:file.load"
@@ -86560,6 +87022,11 @@
 		"used": [
 			"node:data.parse_csv",
 			"node:document.read_spreadsheet"
+		]
+	},
+	"node\u0004The first row names the columns, and stays": {
+		"used": [
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004The first row's number (5), or the first column's letters (C) or number": {
@@ -88774,9 +89241,12 @@
 			"node:document.add_sheet",
 			"node:document.delete_rows",
 			"node:document.delete_sheet",
+			"node:document.filter_sheet",
+			"node:document.import_csv",
 			"node:document.insert_rows",
 			"node:document.recalculate",
-			"node:document.set_cells"
+			"node:document.set_cells",
+			"node:document.sort_cells"
 		]
 	},
 	"node\u0004The square root of the incoming value.": {
@@ -93160,6 +93630,11 @@
 	"node\u0004Where the code is: File, a .py file (Script), or Code, written here": {
 		"used": [
 			"node:system.python_script"
+		]
+	},
+	"node\u0004Where the first row's first cell goes: B2": {
+		"used": [
+			"node:document.import_csv"
 		]
 	},
 	"node\u0004Where the item is, counted from the start (-1 gives the last's). Index as given when there's no item": {

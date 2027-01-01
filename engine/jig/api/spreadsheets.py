@@ -41,6 +41,31 @@ class Lines(BaseModel):
     count: int = 1
 
 
+class Sorting(BaseModel):
+    path: str
+    sheet: str = ""
+    range: str = ""
+    by: Any = "A"
+    header: bool = True
+
+
+class Filtering(BaseModel):
+    path: str
+    sheet: str = ""
+    range: str = ""
+    filters: Any = None
+    remove: bool = False
+
+
+class CsvImport(BaseModel):
+    path: str
+    csv: str
+    sheet: str = ""
+    cell: str = "A1"
+    delimiter: str = ""
+    encoding: str = ""
+
+
 def add(app: FastAPI, e: Engine) -> None:
     ops = e.ops
 
@@ -50,6 +75,11 @@ def add(app: FastAPI, e: Engine) -> None:
     ) -> dict:
         """A window of a sheet: its values and formulas, with the sheet's size and widths."""
         return await aop(ops.spreadsheet_window, path, sheet, top, left, rows, columns)
+
+    @app.get("/api/spreadsheets/filter-values")
+    async def filter_values(path: str, column: int, sheet: str = "") -> dict:
+        """What a column's AutoFilter lists, and which of them it shows."""
+        return await aop(ops.spreadsheet_filter_values, path, column, sheet)
 
     @app.post("/api/spreadsheets")
     async def new_spreadsheet(body: NewSpreadsheet) -> dict:
@@ -86,3 +116,20 @@ def add(app: FastAPI, e: Engine) -> None:
     async def delete_lines(body: Lines) -> dict:
         job = ops.delete_rows if body.of == "row" else ops.delete_columns
         return {"path": str(await aop(job, body.path, body.at, body.count, body.sheet))}
+
+    @app.post("/api/spreadsheets/sort")
+    async def sort_cells(body: Sorting) -> dict:
+        found = await aop(ops.sort_cells, body.path, body.by, body.sheet, body.range, body.header)
+        return {"path": str(found)}
+
+    @app.post("/api/spreadsheets/filter")
+    async def filter_sheet(body: Filtering) -> dict:
+        b = body
+        found = await aop(ops.filter_sheet, b.path, b.filters, b.sheet, b.range, b.remove)
+        return {"path": str(found)}
+
+    @app.post("/api/spreadsheets/import")
+    async def import_csv(body: CsvImport) -> dict:
+        b = body
+        found = await aop(ops.import_csv, b.path, b.csv, b.sheet, b.cell, b.delimiter, b.encoding)
+        return {"path": str(found)}

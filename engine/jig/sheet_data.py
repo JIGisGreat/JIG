@@ -1,0 +1,263 @@
+"""A sheet's data sorted, filtered and brought in from a CSV
+(docs/nodes/documents/spreadsheets.md#sorting-and-filtering), each giving the file's new bytes,
+nothing written to disk here, as `spreadsheet_editing`'s changes do. Sorting and filtering are an
+XLSX's or XLSM's (`sheet_sorting`, `sheet_filters`); a CSV goes into an ODS's sheet too. The
+values an AutoFilter lists for a column are read from the sheet the editor is shown
+(`spreadsheet_view`), so they're the cells' text as it shows."""
+
+from __future__ import annotations
+
+import csv
+import io
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any
+
+from . import (
+    ods_editing,
+    sheet_filters,
+    sheet_sorting,
+    spreadsheet_view,
+    xlsx_editing,
+    xlsx_writing,
+)
+from .formula_references import letters
+from .ods_writing import rewrite
+from .spreadsheet_editing import COMPUTES, _xlsx, computed, kind
+from .spreadsheet_writing import grid, sheet_name
+from .spreadsheets import SpreadsheetError
+from .table_rows import delimiter as find_delimiter
+from .table_rows import numbers
+from .xlsx_package import Package
+
+_EPOCH = datetime(1899, 12, 30)
+# The most distinct values a column's AutoFilter lists.
+MOST_VALUES = 10_000
+
+
+def _xlsx_only(path: Path, doing: str) -> None:
+    if kind(path) not in COMPUTES:
+        raise SpreadsheetError(
+            "JIG {doing} an XLSX's or XLSM's cells, not {name}'s", doing=doing, name=path.name
+        )
+
+
+def sort(path: Path, sheet: str, cells: str, by: Any, header: bool) -> tuple[bytes, str, int]:
+    """The rows of `cells` sorted (`sheet_sorting.sort`); the bytes, the sheet's name and how
+    many rows were sorted."""
+    _xlsx_only(path, "sorts")
+    values = sheet_sorting.values(path, sheet)
+    data, (name, count) = _xlsx(
+        path, lambda pkg: sheet_sorting.sort(pkg, values, sheet, cells, by, header)
+    )
+    return data, name, count
+
+
+# ── Filtering ────────────────────────────────────────────────────────────────
+
+
+def filter(
+    path: Path, sheet: str, cells: str, filters: Any, remove: bool
+) -> tuple[bytes, str, int]:
+    """The sheet's AutoFilter set on `cells` (empty: the one there, or the cells in use), the
+    first row its header, with `filters` by column, the rows that don't pass hidden; or with
+    `remove`, taken out and its rows shown. The bytes, the sheet's name and the rows hidden."""
+    _xlsx_only(path, "filters")
+    name, found = spreadsheet_view.sheet(path, sheet)
+    pkg = Package(path)
+    index, element = pkg.find(sheet)
+    root = pkg.xml(pkg.sheet_part(element))
+    tag = pkg.tag
+    data = root.find(tag("sheetData"))
+    if data is None:
+        raise SpreadsheetError("Sheet {sheet} has no cells to filter", sheet=name)
+    xlsx_editing._numbered(data, tag)
+    there = root.find(tag("autoFilter"))
+    old = sheet_filters.read(there)[0] if there is not None else ""
+    if remove or (not cells.strip() and not old and not found.cells):
+        if old:
+            _show(data, tag, *sheet_sorting.area(found.cells, old)[:2], None)
+        sheet_filters.put(root, tag, None)
+        sheet_filters.name_range(pkg.book, tag, index, name, None)
+        return pkg.save(), name, 0
+    top, bottom, left, right = sheet_sorting.area(found.cells, cells or old)
+    if bottom < top or right < left:
+        raise SpreadsheetError("Sheet {sheet} has no cells to filter", sheet=name)
+    head = [
+        found.cells[top][c] if c < len(found.cells[top]) else None for c in range(left, right + 1)
+    ]
+    columns = sheet_filters.criteria(filters, head, left, right)
+    ref = f"{letters(left + 1)}{top + 1}:{letters(right + 1)}{bottom + 1}"
+    if old and old != ref:
+        _show(data, tag, *sheet_sorting.area(found.cells, old)[:2], None)
+
+    def shown(r: int) -> bool:
+        row = found.cells[r] if r < len(found.cells) else []
+        return all(
+            sheet_filters.passes(
+                f, spreadsheet_view.text_at(found, r, c), row[c] if c < len(row) else None
+            )
+            for c, f in columns.items()
+        )
+
+    hidden = _show(data, tag, top + 1, bottom, shown)
+    sheet_filters.put(root, tag, sheet_filters.element(tag, ref, columns, left))
+    sheet_filters.name_range(pkg.book, tag, index, name, ref)
+    return pkg.save(), name, hidden
+
+
+def _show(data: Any, tag: Any, first: int, last: int, shown: Any) -> int:
+    """Rows `first` to `last` (from 0) hidden where `shown(r)` is false, the rest shown; every
+    one shown when `shown` is None. How many are hidden."""
+    by_row = {int(r.get("r")) - 1: r for r in data.iter(tag("row"))}
+    numbers_ = sorted(by_row)
+    hidden = 0
+    for r in range(first, last + 1):
+        row = by_row.get(r)
+        if shown is None or shown(r):
+            if row is not None:
+                row.attrib.pop("hidden", None)
+            continue
+        hidden += 1
+        if row is None:
+            row = sheet_sorting._row(data, by_row, numbers_, r, tag)
+        row.set("hidden", "1")
+    return hidden
+
+
+def filter_values(path: Path, sheet: str, col: int) -> dict[str, Any]:
+    """What a column's AutoFilter lists: each text its cells show, once, in sorted order, and
+    whether its rows pass the column's own filter; `empty`, whether there are empty cells and
+    whether they pass; `more`, past `MOST_VALUES`."""
+    _, found = spreadsheet_view.sheet(path, sheet)
+    auto = spreadsheet_view.auto_filter(found.layout)
+    if auto is None or not auto["left"] <= col <= auto["right"]:
+        raise SpreadsheetError("Column {column} has no AutoFilter", column=letters(col + 1))
+    own = auto["columns"].get(str(col))
+    seen: dict[str, Any] = {}
+    empty = False
+    for r in range(auto["top"] + 1, auto["bottom"] + 1):
+        row = found.cells[r] if r < len(found.cells) else []
+        value = row[col] if col < len(row) else None
+        if value is None or value == "":
+            empty = True
+            continue
+        text = spreadsheet_view.text_at(found, r, col)
+        if text.casefold() not in seen and len(seen) < MOST_VALUES + 1:
+            seen[text.casefold()] = (text, value)
+    listed = sorted(seen.values(), key=lambda tv: sheet_sorting._key(tv[1]))
+    return {
+        "values": [
+            {"text": t, "shown": own is None or sheet_filters.passes(own, t, v)}
+            for t, v in listed[:MOST_VALUES]
+        ],
+        "empty": {"shown": own is None or sheet_filters.passes(own, "", None)} if empty else None,
+        "more": len(listed) > MOST_VALUES,
+        "filter": None if own is None else sheet_filters.plain(own),
+    }
+
+
+# ── A CSV brought in ─────────────────────────────────────────────────────────
+
+
+def decoded(data: bytes, encoding: str) -> str:
+    """A CSV's bytes as text: in `encoding`, else by its byte-order mark, else UTF-8, else
+    Windows-1252, the two a CSV is most often in."""
+    if encoding.strip():
+        try:
+            return data.decode(encoding.strip()).removeprefix("\ufeff")
+        except LookupError as e:
+            raise SpreadsheetError("There's no encoding {encoding}", encoding=encoding) from e
+        except UnicodeDecodeError as e:
+            raise SpreadsheetError("The file isn't in {encoding}", encoding=encoding) from e
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+
+
+def csv_rows(text: str, delimiter: str) -> list[list[Any]]:
+    """A CSV's rows as a sheet takes them, an empty line an empty row: a column of numbers as
+    numbers (its first row, a header, not deciding it), as Parse CSV reads one; the rest text,
+    never a formula."""
+    reader = csv.reader(io.StringIO(text), delimiter=find_delimiter(delimiter, text))
+    try:
+        rows = list(reader)
+    except csv.Error as e:
+        raise SpreadsheetError("The CSV can't be read: {error}", error=e) from e
+    while rows and not any(c.strip() for c in rows[-1]):
+        rows.pop()
+    width = max((len(r) for r in rows), default=0)
+    typed = numbers(rows, width, skip=1)
+    return [
+        [None if v == "" or v is None else v for v in row[: len(rows[i])]]
+        for i, row in enumerate(typed)
+    ]
+
+
+def import_csv(path: Path, rows: list[list[Any]], sheet: str, cell: str) -> tuple[bytes, str, int]:
+    """`rows` set from `cell` of a sheet, which is added at the end when the workbook hasn't one
+    of that name; the bytes, the sheet's name and how many rows."""
+    top, left = xlsx_editing.address(cell or "A1")
+    table, _ = grid(rows, False, False)
+    if kind(path) == "ods":
+        found: list[str] = []
+
+        def change(root: Any) -> Any:
+            names = [t.get(ods_editing.NAME) for t in ods_editing.spreadsheet(root)]
+            names = [n for n in names if n is not None]
+            if sheet.strip() and not _has(names, sheet):
+                root = ods_editing.add_sheet(root, sheet_name(sheet), 1 << 30)
+            found.append(ods_editing.find(root, sheet).get(ods_editing.NAME, ""))
+            return ods_editing.set_cells(root, sheet, top, left, table)
+
+        return rewrite(path, change), found[0], len(rows)
+    pkg = Package(path)
+    names = [s.get("name", "") for s in pkg.sheets()]
+    if sheet.strip() and not _has(names, sheet):
+        name = sheet_name(sheet)
+        pkg.add_sheet(name, 1 << 30)
+        part = pkg.sheet_part(pkg.find(name)[1])
+        pkg.data[part] = _sheet_part(pkg, table, top, left)
+    else:
+        name = xlsx_editing.set_cells(pkg, sheet, top, left, table)
+    return computed(pkg.save()), name, len(rows)
+
+
+def _sheet_part(pkg: Package, table: list[list[Any]], top: int, left: int) -> bytes:
+    """A new sheet's part with `table` from row `top` and column `left` (from 1), written as
+    text as Write Spreadsheet writes a sheet, since setting each cell in its XML takes seconds
+    for a hundred thousand rows; dates in the workbook's own style for them."""
+    names = [letters(left + c) for c in range(max((len(r) for r in table), default=0))]
+    styles = {
+        kind: xlsx_editing._date_style(pkg, kind is datetime)
+        for kind in {type(v) for row in table for v in row if type(v) in (date, datetime)}
+    }
+    out = []
+    for i, row in enumerate(table):
+        n = top + i
+        cells = []
+        for c, v in enumerate(row):
+            ref = f"{names[c]}{n}"
+            kind = type(v)
+            if kind in styles:
+                serial = (
+                    (v - _EPOCH).total_seconds() / 86400
+                    if kind is datetime
+                    else (v - _EPOCH.date()).days
+                )
+                cells.append(f'<c r="{ref}" s="{styles[kind]}"><v>{serial!r}</v></c>')
+            else:
+                cells.append(xlsx_writing.cell_xml(ref, v, False))
+        out.append(f'<row r="{n}">{"".join(cells)}</row>')
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    body = "".join(out)
+    return f'{head}<worksheet xmlns="{pkg.ns}"><sheetData>{body}</sheetData></worksheet>'.encode()
+
+
+def _has(names: list[str], sheet: str) -> bool:
+    """Whether `sheet` names one of the workbook's sheets, or is a number among them."""
+    text = sheet.strip()
+    return text in names or (text.isdigit() and 1 <= int(text) <= len(names))

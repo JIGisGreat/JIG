@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
-from .tables import _as_number
+from ...table_rows import as_number as _as_number
 
 # Points a line keeps of a series; past this it's thinned before it reaches the window.
 THIN_TO = 2000

@@ -155,7 +155,53 @@ def window(
         "height": layout.height,
         "format": path.suffix.lower().lstrip("."),
         "metadata": book.metadata,
+        "filter": auto_filter(layout),
     }
+
+
+def sheet(path: Path, sheet: str = "") -> tuple[str, _Sheet]:
+    """A sheet as the editor is shown it, kept as its windows keep it, and its name."""
+    book, index, found = _kept(path, sheet)
+    return book.meta[index].name, found
+
+
+def auto_filter(layout: sheet_layout.Layout) -> dict[str, Any] | None:
+    """A sheet's AutoFilter for the editor: its cells, from 0, the first row its header, and
+    each column's filter by the column's place from 0."""
+    if layout.auto_filter is None:
+        return None
+    ref, columns = layout.auto_filter
+    try:
+        r0, c0, r1, c1 = spreadsheets.parse_range(ref)
+    except spreadsheets.SpreadsheetError:
+        return None
+    return {
+        "top": r0,
+        "left": c0,
+        "bottom": r0 if r1 is None else r1,
+        "right": c0 if c1 is None else c1,
+        "columns": {str(c0 + c): f for c, f in columns.items()},
+    }
+
+
+def text_at(found: _Sheet, r: int, c: int) -> str:
+    """A cell's text as it shows: in its number format, else as a General cell shows it."""
+    row = found.cells[r] if r < len(found.cells) else []
+    value = row[c] if c < len(row) else None
+    layout = found.layout
+    if (written := layout.shown.get(r)) and c in written:
+        return written[c]
+    if value is None:
+        return ""
+    style = sheet_layout.look_at(layout, r, c)
+    code = layout.formats[style] if style < len(layout.formats) else None
+    if not is_general(code) and (got := format_value(code, value)):
+        return got[0]
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, float):
+        return format(value, ".12g")
+    return str(value)
 
 
 def _styles(

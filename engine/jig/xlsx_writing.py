@@ -45,7 +45,8 @@ def _text(ref: str, text: str, style: str) -> str:
     )
 
 
-def _cell(ref: str, value: Any, bold: bool) -> str:
+def cell_xml(ref: str, value: Any, bold: bool) -> str:
+    """A cell's XML, its text inline; nothing for an empty one."""
     if value is None:
         return ""
     kind = type(value)
@@ -68,7 +69,7 @@ def _sheet(rows: list[list[Any]], header: bool) -> str:
     names = [letters(c + 1) for c in range(width)]
     body = "".join(
         f'<row r="{r + 1}">'
-        + "".join(_cell(f"{names[c]}{r + 1}", v, header and r == 0) for c, v in enumerate(row))
+        + "".join(cell_xml(f"{names[c]}{r + 1}", v, header and r == 0) for c, v in enumerate(row))
         + "</row>"
         for r, row in enumerate(rows)
     )

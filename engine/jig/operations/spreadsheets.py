@@ -12,7 +12,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Any
 
-from .. import files, spreadsheet_view, spreadsheet_writing, spreadsheets
+from .. import files, sheet_data, spreadsheet_view, spreadsheet_writing, spreadsheets
 from ..messages import reason
 from .base import Cause, Invalid, NotFound, OperationsBase
 
@@ -88,6 +88,14 @@ class SpreadsheetOps(OperationsBase):
         found = self._spreadsheet(path, cause)
         job = spreadsheet_view.window
         return await self._sheet_read(job, found, sheet, top, left, rows, columns)
+
+    async def spreadsheet_filter_values(
+        self, path: str | Path, column: int, sheet: str = "", cause: Cause | None = None
+    ) -> dict[str, Any]:
+        """What a column's AutoFilter lists (`sheet_data.filter_values`): the texts its cells
+        show, each once, and whether they pass its filter; `column` from 0."""
+        found = self._spreadsheet(path, cause)
+        return await self._sheet_read(sheet_data.filter_values, found, sheet, column)
 
     async def spreadsheet_csv(self, path: str | Path, cause: Cause | None = None) -> str:
         """A spreadsheet's first sheet as CSV text, as Load File reads one."""

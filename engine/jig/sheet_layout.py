@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import xlsx_styles
+from . import sheet_filters, xlsx_styles
 from .formula_references import column, translate
 from .spreadsheets import sheet_part
 
@@ -74,6 +74,8 @@ class Layout:
     palette: list[dict[str, Any]] = field(default_factory=lambda: [{}])
     formats: list[str] = field(default_factory=list)
     shown: dict[int, dict[int, str]] = field(default_factory=dict)
+    # An XLSX's AutoFilter: its range and its columns' filters (`sheet_filters.read`).
+    auto_filter: tuple[str, dict[int, dict[str, Any]]] | None = None
 
 
 def add_run(runs: Runs, first: int, last: int, value: int) -> None:
@@ -133,6 +135,7 @@ def _xlsx(data: bytes) -> Layout:
     _rows(data, found)
     _styles(data, found)
     _formulas(data, found)
+    found.auto_filter = sheet_filters.from_sheet(data)
     return found
 
 

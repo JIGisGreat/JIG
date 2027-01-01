@@ -4,80 +4,20 @@ sorted, for a list of objects from anywhere, as Parse CSV gives one."""
 from typing import Any
 
 from ...node import Input, Node, Output, node
-from .csv_text import ROWS, _cell, _number, _rows
+from ...table_rows import FILTERS, as_number, keep
+from ...table_rows import cell_text as _cell
+from ...table_rows import is_empty as _empty
+from .csv_text import ROWS, _rows
 from .json_values import _step
 
 COLUMN = "A column's name, or a position counted from 0 for rows that are lists"
 
-FILTERS = [
-    ("equal", "Equal"),
-    ("not_equal", "Not Equal"),
-    ("less", "Less Than"),
-    ("less_equal", "Less Than or Equal"),
-    ("greater", "Greater Than"),
-    ("greater_equal", "Greater Than or Equal"),
-    ("contains", "Contains"),
-    ("starts_with", "Starts With"),
-    ("ends_with", "Ends With"),
-    ("empty", "Is Empty"),
-    ("not_empty", "Is Not Empty"),
-]
 WITH_VALUE = [k for k, _ in FILTERS if k not in ("empty", "not_empty")]
-ORDERED = ("less", "less_equal", "greater", "greater_equal")
 
 
 def _get(row: Any, column: str) -> Any:
     """A row's cell in a column, or None when it has none."""
     return _step(row, column)[1]
-
-
-def _empty(value: Any) -> bool:
-    return value is None or (isinstance(value, str) and not value.strip())
-
-
-def _as_number(value: Any) -> int | float | None:
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, (int, float)):
-        return value
-    return _number(value.strip()) if isinstance(value, str) else None
-
-
-def keep(cell: Any, operation: str, value: str, ignore_case: bool) -> bool:
-    """Whether a cell passes a filter: compared as numbers when both are, else as text. An empty
-    cell is neither less nor greater than anything, as a spreadsheet's filters have it."""
-    if operation == "empty":
-        return _empty(cell)
-    if operation == "not_empty":
-        return not _empty(cell)
-    if operation in ORDERED and _empty(cell):
-        return False
-    a: Any = _as_number(cell)
-    b: Any = _number(value.strip())
-    if a is None or b is None or operation in ("contains", "starts_with", "ends_with"):
-        a = _cell(cell)
-        b = value
-        if ignore_case:
-            a, b = a.casefold(), b.casefold()
-    match operation:
-        case "equal":
-            return a == b
-        case "not_equal":
-            return a != b
-        case "less":
-            return a < b
-        case "less_equal":
-            return a <= b
-        case "greater":
-            return a > b
-        case "greater_equal":
-            return a >= b
-        case "contains":
-            return b in a
-        case "starts_with":
-            return a.startswith(b)
-        case _:
-            return a.endswith(b)
 
 
 def sort_rows(rows: list, column: str, descending: bool) -> list:
@@ -87,7 +27,7 @@ def sort_rows(rows: list, column: str, descending: bool) -> list:
 
     def key(row: Any) -> tuple[int, Any]:
         cell = _get(row, column)
-        n = _as_number(cell)
+        n = as_number(cell)
         return (0, n) if n is not None else (1, _cell(cell).casefold())
 
     filled.sort(key=key, reverse=descending)

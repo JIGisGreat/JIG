@@ -107,7 +107,8 @@ def test_csv_at_scale():
     import time
 
     from jig.nodes.data.csv_text import parse_csv, write_csv
-    from jig.nodes.data.tables import keep, sort_rows
+    from jig.nodes.data.tables import sort_rows
+    from jig.table_rows import keep
 
     text = "id,name,score\n" + "".join(f"{i},name {i},{i * 7 % 1000}.5\n" for i in range(100_000))
     start = time.perf_counter()

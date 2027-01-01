@@ -63,6 +63,11 @@ export class SheetView {
 	error = $state<string | null>(null);
 	/** Counts the tiles come, which the grid's cells read to be drawn again. */
 	drawn = $state(0);
+	/** Changes under way that take a while (a big sheet's sort, filter or import), shown in the
+	    footer until they're made. */
+	working = $state(0);
+	/** The Data dialog open: Sort…, or Insert Sheet from CSV… with the file picked. */
+	dialog = $state<{ kind: 'sort' } | { kind: 'csv'; path: string } | null>(null);
 	/** Rows the grid shows at once, for Page Up and Page Down. */
 	page = 20;
 
@@ -135,10 +140,11 @@ export class SheetView {
 		const same =
 			m && m.sheet === w.sheet && m.rows === w.rows && m.columns === w.columns && m.width === w.width && m.height === w.height && JSON.stringify(m.widths) === JSON.stringify(w.widths)
 			&& JSON.stringify(m.heights) === JSON.stringify(w.heights)
-			&& JSON.stringify(m.sheets) === JSON.stringify(w.sheets) && JSON.stringify(m.metadata) === JSON.stringify(w.metadata);
+			&& JSON.stringify(m.sheets) === JSON.stringify(w.sheets) && JSON.stringify(m.metadata) === JSON.stringify(w.metadata)
+			&& JSON.stringify(m.filter) === JSON.stringify(w.filter);
 		if (same) return;
-		const { sheet, index, sheets, rows, columns, widths, width, heights, height, format, metadata } = w;
-		this.meta = { sheet, index, sheets, rows, columns, widths, width, heights, height, format, metadata };
+		const { sheet, index, sheets, rows, columns, widths, width, heights, height, format, metadata, filter } = w;
+		this.meta = { sheet, index, sheets, rows, columns, widths, width, heights, height, format, metadata, filter };
 	}
 
 	#tile(r: number, c: number): Tile | null {

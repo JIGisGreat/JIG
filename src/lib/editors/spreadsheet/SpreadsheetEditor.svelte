@@ -23,17 +23,21 @@
     import { openedFiles } from '#lib/app/browser-entries.ts';
     import EmptyState from '#lib/components/EmptyState.svelte';
     import type { MenuButtonItem } from '#lib/components/MenuButton.svelte';
+    import Spinner from '#lib/components/Spinner.svelte';
     import Tabs from '#lib/components/Tabs.svelte';
-    import { chooseFile } from '../files/file-dialog.svelte.ts';
-    import { baseName, copyFile, failed, FILE_DRAG_TYPE, parent, canShowInFileBrowser, showInFileBrowser } from '../files/files.svelte.ts';
+    import { baseName, FILE_DRAG_TYPE, canShowInFileBrowser, showInFileBrowser } from '../files/files.svelte.ts';
+    import CsvDialog from './CsvDialog.svelte';
+    import SortDialog from './SortDialog.svelte';
     import FormulaBar from './FormulaBar.svelte';
     import SheetGrid from './SheetGrid.svelte';
     import SpreadsheetSidebar from './SpreadsheetSidebar.svelte';
     import { copy, cut, paste } from './sheet-clipboard.ts';
-    import { changes, clear, deleteLines, insertLines, newSpreadsheet, shifts } from './sheet-edits.ts';
-    import { editCell, editItems, lineItems, sheetItems } from './sheet-menus.ts';
+    import { sorts, toggleFilter } from './sheet-data.ts';
+    import { changes, clear, deleteLines, insertLines, shifts } from './sheet-edits.ts';
+    import { askCopy, askNew, askOpen } from './sheet-files.ts';
+    import { dataItems, editCell, editItems, lineItems, sheetItems } from './sheet-menus.ts';
     import { SheetView } from './sheet-view.svelte.ts';
-    import { isSpreadsheet, opened, showIn, SPREADSHEET_TYPES } from './sheets.svelte.ts';
+    import { isSpreadsheet, opened, showIn } from './sheets.svelte.ts';
 
     interface Props {
         area: AreaLeaf;
@@ -60,60 +64,9 @@
     // Its file, watched for changes made outside JIG, which `changed` follows.
     $effect(() => watchShown(space.path ? [space.path] : []));
 
-    const EXTENSIONS = SPREADSHEET_TYPES.map((x) => `.${x}`);
-
-    function ask_open() {
-        chooseFile({
-            title: t('Open Spreadsheet'),
-            action: t('Open'),
-            action_icon: 'lucide:folder-open',
-            mode: 'open',
-            extensions: EXTENSIONS,
-            start: (space.path && parent(space.path)) || undefined,
-            onpick: (path) => showIn(area, path)
-        });
-    }
-
-    /** New Spreadsheet: an empty workbook where the file dialog says, shown once it's made. */
-    function ask_new() {
-        chooseFile({
-            title: t('New Spreadsheet'),
-            action: t('Create'),
-            action_icon: 'lucide:plus',
-            mode: 'save',
-            name: 'spreadsheet.xlsx',
-            extensions: ['.xlsx', '.ods'],
-            extension: '.xlsx',
-            start: (space.path && parent(space.path)) || undefined,
-            onpick: async (path) => {
-                const made = await newSpreadsheet(path);
-                if (made) showIn(area, made);
-            }
-        });
-    }
-
-    /** Save As a Copy: the file copied where the dialog says; this one stays shown. */
-    function ask_copy() {
-        const path = space.path;
-        if (!path) return;
-        chooseFile({
-            title: t('Save a Copy of “{name}”', { name: baseName(path) }),
-            action: t('Save'),
-            action_icon: 'lucide:save-all',
-            mode: 'save',
-            extensions: [`.${path.split('.').pop()?.toLowerCase() ?? ''}`],
-            name: baseName(path),
-            start: parent(path) || undefined,
-            onpick: async (to) => {
-                try {
-                    await copyFile(path, parent(to) ?? '', baseName(to));
-                    report('info', rpt('Saved a copy as {name}.', { name: baseName(to) }), {}, 3000);
-                } catch (e) {
-                    failed(e, (error) => rpt("Couldn't save a copy: {error}", { error }));
-                }
-            }
-        });
-    }
+    const ask_open = () => askOpen(view);
+    const ask_new = () => askNew(view);
+    const ask_copy = () => askCopy(view);
 
     function close() {
         space.path = null;
@@ -206,6 +159,7 @@
         else if (e.altKey && !mod && key === 'r') view.reload(true);
         else if (e.altKey) done = false;
         else if (mod && e.key === '`') setView(area, 'formulas', !show_formulas);
+        else if (mod && shift && key === 'l' && sorts(space.path)) void toggleFilter(view);
         else if (!space.path) done = false;
         else if (ARROWS[key]) {
             const [dr, dc] = ARROWS[key];
@@ -278,7 +232,7 @@
 
 <svelte:window onkeydown={keydown} onpaste={pasted} />
 
-<AreaHeader {area} menus={() => [{ id: 'spreadsheet', label: t('Spreadsheet'), items: file_items }, { id: 'edit', label: t('Edit'), items: () => editItems(view) }, { id: 'sheet', label: t('Sheet'), items: sheet_items }, { id: 'view', label: t('View'), items: view_items }]}>
+<AreaHeader {area} menus={() => [{ id: 'spreadsheet', label: t('Spreadsheet'), items: file_items }, { id: 'edit', label: t('Edit'), items: () => editItems(view) }, { id: 'sheet', label: t('Sheet'), items: sheet_items }, { id: 'data', label: t('Data'), items: () => dataItems(view) }, { id: 'view', label: t('View'), items: view_items }]}>
     {#snippet centre()}
         <DataBlockSelector
             icon="lucide:sheet"
@@ -330,10 +284,13 @@
                         items={meta.sheets.filter((s) => !s.hidden).map((s) => ({ value: s.name, label: s.name, disabled: s.chart }))}
                         onchange={show_sheet}
                     />
+                    {#if view.working}<div class="se-working" role="status"><Spinner size="1em" colour="currentColor" thickness="2px" />{t('Working…')}</div>{/if}
                 </div>
             {/if}
         {/if}
     </div>
+
+    {#if view.dialog?.kind === 'sort'}<SortDialog {view} />{:else if view.dialog?.kind === 'csv'}<CsvDialog {view} path={view.dialog.path} />{/if}
 
     {#if space.sidebar}
         <EditorSidebar {area} tabs={[{ value: 'spreadsheet', label: t('Spreadsheet'), icon: 'lucide:sheet' }]} onclose={() => (space.sidebar = false)} width="16rem">
@@ -370,7 +327,18 @@
         justify-content: center;
     }
 
+    .se-working {
+        display:      flex;
+        flex:         none;
+        margin-inline-start: auto;
+        align-items:  center;
+        gap:          var(--space-2xs);
+        color:        var(--colour-text-secondary);
+    }
+
     .se-tabs {
+        display:         flex;
+        align-items:     center;
         flex:            none;
         overflow-x:      auto;
         padding:         var(--space-xs) var(--space-sm);
