@@ -51,6 +51,17 @@ class PageSite(BaseModel):
     address: str = ""
 
 
+class NewTranslation(BaseModel):
+    of: str
+    language: str = ""
+
+
+class SetTranslation(BaseModel):
+    target: str
+    language: str = ""
+    of: str = ""
+
+
 class Unpublish(BaseModel):
     address: str
 
@@ -122,6 +133,14 @@ def add(app: FastAPI, engine: Engine) -> None:
     async def set_page_order(site_id: str, body: PageOrder) -> dict:
         return await aop(ops.set_page_order, site_id, body.order)
 
+    @app.post("/api/sites/{site_id}/translations/new")
+    async def new_translation(site_id: str, body: NewTranslation) -> dict:
+        return await aop(ops.new_translation, site_id, body.of, body.language)
+
+    @app.post("/api/sites/{site_id}/translations/set")
+    async def set_translation(site_id: str, body: SetTranslation) -> dict:
+        return await aop(ops.set_translation, site_id, body.target, body.language, body.of)
+
     @app.post("/api/sites/{site_id}/tags/rename")
     async def rename_tag(site_id: str, body: RenameTag) -> dict:
         return await aop(ops.rename_tag, site_id, body.tag, body.to)
@@ -170,8 +189,9 @@ def add(app: FastAPI, engine: Engine) -> None:
         count: int = 5,
         order: str = "newest",
         status: str = "published",
+        language: str = "",
     ) -> dict:
-        return await aop(ops.published_posts, site_id, type, tag, count, order, status)
+        return await aop(ops.published_posts, site_id, type, tag, count, order, status, language)
 
     @app.get("/api/site-assets/{name}")
     def site_asset(name: str) -> FileResponse:

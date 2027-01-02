@@ -66,6 +66,10 @@
             (docs/library/sites/publishing.md#links-to-the-sites-pages). */
         at?:       string;
         links?:    Record<string, string>;
+        /** Its language's home and its versions in the site's languages
+            (docs/library/sites/languages.md#published-in-each-language). */
+        language_home?: string;
+        versions?: Record<string, string>;
         /** The site's missing page instead
             (docs/library/sites/publishing-basics.md#a-missing-page): the design system's 404, its
             button going to `home`, the path the site is served under. */
@@ -167,7 +171,7 @@
             theme = chainTheme([...webs, found], { theme: job.theme, side: job.side });
             given = copy?.slots ?? {};
             // Its links to the site's pages, made relative to where it is; what it uses is noted.
-            publishing.place = { at: job.at ?? '/', links: job.links ?? {}, used: new Set() };
+            publishing.place = { at: job.at ?? '/', links: job.links ?? {}, used: new Set(), home: job.language_home ?? '/', versions: job.versions ?? {} };
             publishing.both = theme?.side === 'both';
             templates = webs.map((web, i) => still(web.key, copy?.templates?.[web.key] ?? {}, copy?.template_sources?.[web.key], `publish/template/${i}`, copy?.template_inner?.[web.key], copy?.lists?.[web.key]));
             inst = still(job.layout, copy?.values ?? {}, copy?.sources, 'publish', copy?.inner, copy?.lists?.[job.layout]);

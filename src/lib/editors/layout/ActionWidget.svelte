@@ -6,7 +6,8 @@
      address opens in a new tab as it's pressed, and a page of a site does nothing. A Theme Switch
      on a published page is a button the site's script switches sides with
      (engine/jig/sites/sides.js), there only on a site drawn on both; in the app it shows the
-     Layout Editor the other side (./side-preview.svelte.ts). -->
+     Layout Editor the other side (./side-preview.svelte.ts). A Language Switcher is
+     ./LanguageSwitch.svelte. -->
 <script lang="ts">
 
     import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -16,6 +17,7 @@
     import SplitButton from '#lib/components/SplitButton.svelte';
     import Stepper from '#lib/components/Stepper.svelte';
     import { fillColour } from './colours.ts';
+    import LanguageSwitch from './LanguageSwitch.svelte';
     import { labelItems } from './display-items.ts';
     import { listOf, type LayoutComponent, type WidgetInstance } from './layouts.svelte.ts';
     import { placeOf, publishing, siteLink } from './site-links.ts';
@@ -89,6 +91,8 @@
                 <Button {size} compact={size === 'sm'} {surface} {variant} icon="lucide:sun-moon" tooltip={str('label') || t('Light or dark')} />
             </div>
         {/if}
+    {:else if c.type === 'languageswitch'}
+        <LanguageSwitch {inst} {c} />
     {:else if c.type === 'buttongroup'}
         <div class="aw-hug">
             <ButtonGroup attached={p('attached') !== false}>

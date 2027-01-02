@@ -1,23 +1,26 @@
 /* A published page's search (docs/library/sites/posts.md#search): the one script a site runs. Each
    Search on the page ([data-jig-search]) lists the posts whose title, tags or summary have every
-   word typed, from the site's index (search.json, beside its pages), read once, on the first
-   search. It writes only text and links within the site, never HTML. Copied into a site's
+   word typed, from the site's index (search.json, beside its pages; a language's beside its home,
+   fr/search.json, as the Search names it), read once, on the first search. It writes only text and links within the site, never HTML. Copied into a site's
    assets/ by the engine, named by its contents, and linked from the pages that have a Search. */
 (function () {
 	'use strict';
 	var me = document.currentScript;
 	if (!me) return;
 	var top = new URL('../', me.src);
-	var asked = null;
+	var asked = {};
+	// A page's language's index, beside its language's home (fr/search.json), as its Search names it.
+	var FILE = /^([a-z0-9-]+\/)?search\.json$/;
 
-	function index() {
-		if (!asked) {
-			asked = fetch(new URL('search.json', top))
+	function index(file) {
+		if (!FILE.test(file)) file = 'search.json';
+		if (!asked[file]) {
+			asked[file] = fetch(new URL(file, top))
 				.then(function (r) { return r.ok ? r.json() : { posts: [] }; })
 				.then(function (d) { return Array.isArray(d.posts) ? d.posts : []; })
 				.catch(function () { return []; });
 		}
-		return asked;
+		return asked[file];
 	}
 
 	function words(text) {
@@ -72,7 +75,7 @@
 				list.hidden = true;
 				return;
 			}
-			index().then(function (posts) {
+			index(box.getAttribute('data-jig-search') || '').then(function (posts) {
 				if (mine !== shown) return;
 				var found = posts
 					.map(function (p) { return [p, score(p, typed)]; })

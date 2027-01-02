@@ -9,6 +9,8 @@ import { matches } from '#lib/utils/search.ts';
     `behind` from Get Site). Its `values` only from Get Site: List Sites leaves them out. */
 export interface PublishedPage {
 	address: string;
+	/** The language it's in, by its tag: the site's Language for the main one. */
+	language?: string;
 	layout: string;
 	title: string;
 	values?: Record<string, unknown>;
@@ -60,6 +62,8 @@ export interface TagTemplate {
 export interface DraftPage {
 	layout: string;
 	address: string;
+	/** As a published page's. */
+	language?: string;
 	title: string;
 }
 
@@ -92,6 +96,11 @@ export interface SiteInfo {
 	/** The language its pages are written in, a BCP 47 tag; '' for JIG's
 	 * (docs/library/sites/publishing-basics.md#language). */
 	language?: string;
+	/** Its other languages, each under a prefix of its tag (`/fr/`), and each Page's and post's
+	 * language and original, by target, those in the main language with none
+	 * (docs/library/sites/languages.md). */
+	languages?: string[];
+	translations?: Record<string, { language: string; of: string }>;
 	/** Posts' index page, its other post types and its tags' own templates (E133). */
 	index_template: string | null;
 	index_address: string;
@@ -106,6 +115,8 @@ export interface SiteInfo {
 	/** Each Page's Order, by layout key; a Page with none is 0 (docs/library/sites/a-site.md#order). */
 	order?: Record<string, number>;
 	redirects: Record<string, string>;
+	/** The language each redirect's address is in, as a page's. */
+	redirect_languages?: Record<string, string>;
 	url: string;
 	folder: string;
 	/** The other sites with the same address, which only one of is read at
@@ -187,6 +198,50 @@ export interface SiteRow {
 	post?: PostInfo;
 	/** A draft Page's. */
 	draft?: DraftPage;
+	/** The language it's in, by its tag: the site's Language for the main one, '' for a site
+	    without one (docs/library/sites/languages.md). */
+	language: string;
+}
+
+/** What a row is a translation of or in, as the site keeps it: `page:<key>` or `post:<id>`; ''
+    for a tag page, an index page or a redirect, which have no translations. */
+export const targetOf = (r: SiteRow): string => (r.kind === 'post' ? `post:${r.key}` : r.kind === 'page' ? `page:${r.layout}` : '');
+
+/** The language a post or a Page's draft says it's in before it's published: the one the site
+    keeps for it, else its main one. */
+const kept = (site: SiteInfo, target: string): string => site.translations?.[target]?.language || site.language || '';
+
+/** A row's group (docs/library/sites/languages.md#translations): the original it's a translation
+    of, as the site keeps it ('' for none), and the group's other members there are rows of, the
+    original first. */
+export function translationsOf(site: SiteInfo, rows: SiteRow[], row: SiteRow): { of: string; others: SiteRow[] } {
+	const target = targetOf(row);
+	const of = site.translations?.[target]?.of ?? '';
+	const first = of || target;
+	const group = [first, ...Object.entries(site.translations ?? {}).filter(([, v]) => v.of === first).map(([t]) => t)];
+	const others = group.filter((t) => t !== target).map((t) => rows.find((r) => targetOf(r) === t)).filter((r): r is SiteRow => !!r);
+	return { of, others };
+}
+
+/** Where the engine puts a page in `language` given the address `typed`
+    (docs/library/sites/languages.md#addresses): under its language's prefix, when it's typed
+    without one; '' when that's what was typed, or it's under another language's, which is
+    refused. */
+export function placedAt(site: SiteInfo, language: string, typed: string): string {
+	const others = site.languages ?? [];
+	const said = typed.trim();
+	if (!said || !others.includes(language)) return '';
+	const at = said.startsWith('/') ? said : `/${said}`;
+	const closed = at.endsWith('/') ? at : `${at}/`;
+	const low = closed.toLowerCase();
+	return others.some((tag) => low.startsWith(`/${tag.toLowerCase()}/`)) ? '' : `/${language.toLowerCase()}${closed}`;
+}
+
+/** A row's language as its list's mark says it: the tag's language alone (`FR`), or all of it
+    where two of the site's share one (`pt-BR` and `pt-PT`). */
+export function shortTag(tag: string, languages: string[]): string {
+	const [first] = tag.split('-');
+	return (languages.filter((x) => x.split('-')[0] === first).length > 1 ? tag : first).toUpperCase();
 }
 
 /** A row's date as the list shows it: the day in the viewer's time zone (`zone` for a test), in
@@ -211,7 +266,7 @@ export function siteRows(site: SiteInfo, posts: PostInfo[]): SiteRow[] {
 		out.push({
 			key: post.id, kind: 'post', title: post.title, address: page?.address ?? post.address, status: shown,
 			layout: page?.layout ?? post.template, template: '', date: post.date, changed: post.changed, behind: post.behind, to: '',
-			type: post.type ?? POSTS, page, post
+			type: post.type ?? POSTS, page, post, language: page?.language ?? kept(site, `post:${post.id}`)
 		});
 	}
 	for (const page of site.pages) {
@@ -219,18 +274,18 @@ export function siteRows(site: SiteInfo, posts: PostInfo[]): SiteRow[] {
 		out.push({
 			key: page.address, kind: page.tag ? 'tag' : page.index ? 'index' : 'page', title: page.title, address: page.address,
 			status: page.unlisted ? 'unlisted' : 'published', layout: page.layout, template: page.template ?? '', date: page.published,
-			changed: false, behind: page.behind, to: '', type: page.index || (page.tag ? POSTS : ''), page
+			changed: false, behind: page.behind, to: '', type: page.index || (page.tag ? POSTS : ''), page, language: page.language ?? site.language ?? ''
 		});
 	}
 	for (const d of site.drafts ?? []) {
 		out.push({
 			key: d.layout, kind: 'page', title: d.title, address: d.address, status: 'draft', layout: d.layout, template: '',
-			date: '', changed: false, behind: false, to: '', type: '', draft: d
+			date: '', changed: false, behind: false, to: '', type: '', draft: d, language: d.language ?? kept(site, `page:${d.layout}`)
 		});
 	}
 	for (const [at, to] of Object.entries(site.redirects)) {
 		const nowhere = !site.pages.some((p) => p.address === to);
-		out.push({ key: at, kind: 'redirect', title: '', address: at, status: 'redirect', layout: '', template: '', date: '', changed: false, behind: false, to, type: '', nowhere });
+		out.push({ key: at, kind: 'redirect', title: '', address: at, status: 'redirect', layout: '', template: '', date: '', changed: false, behind: false, to, type: '', nowhere, language: site.redirect_languages?.[at] ?? site.language ?? '' });
 	}
 	return out;
 }
@@ -253,12 +308,15 @@ export function viewOf(r: SiteRow, posted: Map<string, string>): 'pages' | 'post
 	return list === 'pages' || list === 'tags' ? list : 'posts';
 }
 
-/** The rows a view, a post type (in Posts) and a search leave: a row's title, address and tags
-    (a post's own, or its page's) are searched. */
-export function narrowed(rows: SiteRow[], query: string, view: SiteView, type: string = POSTS): SiteRow[] {
+/** Every language, as the editor's language filter has it. */
+export const EVERY_LANGUAGE = 'all';
+
+/** The rows a view, a post type (in Posts), a language (by its tag, or `EVERY_LANGUAGE`) and a
+    search leave: a row's title, address and tags (a post's own, or its page's) are searched. */
+export function narrowed(rows: SiteRow[], query: string, view: SiteView, type: string = POSTS, language: string = EVERY_LANGUAGE): SiteRow[] {
 	const posted = new Map(rows.filter(posts_list).map((r) => [r.address, r.type || POSTS]));
 	const want = view === 'posts' ? type : view;
-	return rows.filter((r) => listOf(r, posted) === want && matches(query, r.title, r.address, r.to, ...(r.post?.tags ?? r.page?.tags ?? [])));
+	return rows.filter((r) => listOf(r, posted) === want && (language === EVERY_LANGUAGE || r.language === language) && matches(query, r.title, r.address, r.to, ...(r.post?.tags ?? r.page?.tags ?? [])));
 }
 
 /** How many rows each list has: `pages`, and each post type's by its id. */
@@ -282,8 +340,13 @@ export const orderOf = (r: SiteRow, order: Record<string, number> = {}): number 
     `address`, `status`, `layout`, `date` (the latest first, as a blog lists them) or `kind`;
     `reverse` the other way. A Page's title is `title(r)`, its layout's name as the editor has it. */
 export function sortRows(rows: SiteRow[], by: string, reverse: boolean, order: Record<string, number> = {}, title = (r: SiteRow) => r.title): SiteRow[] {
-	const text = (r: SiteRow) =>
-		(by === 'address' ? r.address : by === 'status' ? r.status : by === 'layout' ? r.layout : title(r) || r.address).toLowerCase();
+	// Each row's once, not once a comparison: a Page's title is looked up.
+	const kept = new Map<SiteRow, string>();
+	const text = (r: SiteRow) => {
+		let got = kept.get(r);
+		if (got === undefined) kept.set(r, (got = (by === 'address' ? r.address : by === 'status' ? r.status : by === 'layout' ? r.layout : title(r) || r.address).toLowerCase()));
+		return got;
+	};
 	const cmp = (a: SiteRow, b: SiteRow): number => {
 		if (by === 'date') return moment(b.date) - moment(a.date);
 		if (by === 'kind') return ORDER[a.kind] - ORDER[b.kind] || text(a).localeCompare(text(b));

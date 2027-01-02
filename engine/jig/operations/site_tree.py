@@ -10,7 +10,7 @@ import math
 from typing import Any
 
 from .. import sites
-from ..sites import head, posts, tree
+from ..sites import head, posts, translations, tree
 from .base import Cause, Invalid, OperationsBase
 from .sites import _address
 
@@ -97,7 +97,9 @@ class SiteTreeOps(OperationsBase):
             await asyncio.to_thread(sites.move_page, folder, at, to)
             now = s.replace(p, address=to)
             moved = sites.page_file(folder, to)
-            await asyncio.to_thread(head.set_head, moved, self._page_head(s, now), head.foot(s))
+            text, named = self._page_head(s, now)
+            now = s.replace(now, alternates=named)
+            await asyncio.to_thread(head.set_head, moved, text, head.foot(s))
             await self._redirected(s, folder, at, to)
             done[i] = (now, at)
         s.pages.sort(key=lambda q: q.address)
@@ -140,6 +142,12 @@ class SiteTreeOps(OperationsBase):
                     parent=up.name,
                     site=s.name,
                 )
+            mine = translations.language_in(s, f"page:{w.key}")
+            if up is not None and translations.language_in(s, f"page:{up.key}") != mine:
+                raise Invalid(
+                    "“{parent}” is in another language: a Page's parent is in its own",
+                    parent=up.name,
+                )
             parents = tree.parents_of(s, pages)
             if up is not None and (up.key == w.key or w.key in tree.ancestors(up.key, parents)):
                 raise Invalid(
@@ -153,6 +161,7 @@ class SiteTreeOps(OperationsBase):
             base = tree.address_in(s, up.key) if up is not None else "/"
             given = str(address or "").strip()
             at = _address(given) if given else tree.under(base, part)
+            at = self._placed_in(s, f"page:{w.key}", at)
             if up is not None:
                 s.parents = {**s.parents, w.key: up.key}
             else:

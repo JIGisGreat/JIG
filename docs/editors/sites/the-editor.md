@@ -10,13 +10,13 @@ This page covers starting a site, the editor's header, toolbar and sidebar, its 
 
 New Simple Site asks for the site's name first, which its templates, header, footer and welcome are given; Cancel makes nothing. Both are in the Site menu and the header's browser. An editor with no site offers them in its empty view, Simple Site first. File › Add has Site and Simple Site. The new site is shown in Pages, its samples there as drafts.
 
-**The Sites workspace**, a default one, lays out building a site: the Sites editor on the left, two fifths of the window, the Layout Editor on the right, where a page or template opened from the list is shown, and Info under it. The Layout Editor has the wider share so its toolbar and sidebar fit beside its canvas in a window 1,400 pixels wide.
+**The Sites workspace**, a default one, lays out building a site: the Sites editor on the left, a little under half the window, the Layout Editor on the right, where a page or template opened from the list is shown, and Info under it. Both sidebars are narrower than usual there, so in a window 1,400 pixels wide the Sites editor's (N) fits beside its toolbar and list, and the Layout Editor's toolbar and sidebar beside its canvas.
 
 ## Layout
 
 - **Header:**
   - **Site** menu: New Site, New Simple Site, Site Settings, Open in Browser, Publish Everything Again, Delete Site….
-  - **Page** menu, what acts on the rows selected, as their right-click: New Page, New Subpage, New Post, Publish a Page…, Write or Open in Layout Editor, View Published, Publish or Publish Changes, Schedule…, Publish Again, Move…, Move Under, Rename, Make Public, Make Unlisted, Unpublish…, Delete Post…, Delete Page…. In Templates, it's the **Template** menu; in Tags, the **Tag** menu.
+  - **Page** menu, what acts on the rows selected, as their right-click: New Page, New Subpage, New Post, Publish a Page…, New Translation (a language each, once the site has others: [library/sites](../../library/sites/languages.md#translations)), Write or Open in Layout Editor, View Published, Publish or Publish Changes, Schedule…, Publish Again, Move…, Move Under, Rename, Make Public, Make Unlisted, Unpublish…, Delete Post…, Delete Page…. In Templates, it's the **Template** menu; in Tags, the **Tag** menu.
   - **View** menu: the five views, Sort By (Order first), Reverse, Views and Sidebar.
   - Then the view's New Page, New Post or New Web Template.
   - In the middle, the site's browser ([the data-block selector](../window/area-header.md#the-data-block-selector), renamed in place) and the view's [search](../window/area-header.md#search-and-filter): titles, addresses and tags, tags' names and addresses, or templates' names.

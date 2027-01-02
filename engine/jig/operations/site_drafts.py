@@ -7,11 +7,12 @@ in; the others keep it published, drawn again with them, but publish it no more.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable, Coroutine
 from typing import Any
 
 from .. import sites
 from ..messages import Said
-from ..sites import posts, tree
+from ..sites import posts, translations, tree
 from .base import Cause, Invalid, OperationsBase
 from .sites import _address
 
@@ -124,8 +125,9 @@ class SiteDraftOps(OperationsBase):
     ) -> dict[str, Any]:
         """A new Page in a site, a draft there until it's published: named `name` (Page at
         first), to be published at `address`, or with none its name made an address
-        (`/about/`); with a `parent` Page of the site, under it, its name made an address under
-        the parent's (`/about/team/`). Its layout's key, the site's and the address."""
+        (`/about/`), in the language the address is under; with a `parent` Page of the site,
+        under it, its name made an address under the parent's (`/about/team/`). Its layout's
+        key, the site's and the address."""
         s = self._site(site)
         at = _address(address) if str(address or "").strip() else ""
         up = str(parent or "").strip()
@@ -147,6 +149,11 @@ class SiteDraftOps(OperationsBase):
         async with self._site_lock(s.id):
             s = self._site(s.id)
             base = tree.address_in(s, up)
+            # In its parent's language (docs/library/sites/languages.md#translations).
+            if tongue := translations.language_in(s, f"page:{up}"):
+                language = sites.Translation(language=tongue)
+                s.translations = {**s.translations, f"page:{made['key']}": language}
+            at = self._placed_in(s, f"page:{made['key']}", at) if at else ""
             at = at or self._draft_address(s, made["name"], under=base)
             s.drafts = [*s.drafts, sites.Draft(layout=made["key"], address=at)]
             s.parents = {**s.parents, made["key"]: up}
@@ -167,6 +174,17 @@ class SiteDraftOps(OperationsBase):
         to = self._site(site) if str(site or "").strip() else None
         at = _address(address) if str(address or "").strip() else ""
         owner = self._page_owners().get(w.key)
+        # A Page joining a site with no translation entry takes the language its address is
+        # under (docs/library/sites/languages.md#addresses).
+        tongue = ""
+        if at and to is not None:
+            mine = f"page:{w.key}"
+            if owner != to.id and mine not in to.translations:
+                tongue = translations.language_at(to, at)
+                if tongue:
+                    entry = sites.Translation(language=tongue)
+                    to.translations = {**to.translations, mine: entry}
+            at = self._placed_in(to, mine, at)
         was = self.sites.get(owner) if owner is not None else None
         published = was is not None and any(p.layout == w.key and _is_page(p) for p in was.pages)
         if published and was is not None:
@@ -185,11 +203,17 @@ class SiteDraftOps(OperationsBase):
                 up = s.parents.get(w.key, "")
                 kept = {k: (up if v == w.key else v) for k, v in s.parents.items() if k != w.key}
                 s.parents = {k: v for k, v in kept.items() if v}
+                # Its language is its site's; its translations there keep theirs
+                # (docs/library/sites/languages.md#when-an-original-goes).
+                s.translations = {k: v for k, v in s.translations.items() if k != f"page:{w.key}"}
                 self._site_saved(s, f"Took “{w.name}” out of “{s.name}”", cause, "updated")
         if to is None:
             return {"layout": w.key, "site": "", "address": ""}
         async with self._site_lock(to.id):
             s = self._site(to.id)
+            if tongue:
+                entry = sites.Translation(language=tongue)
+                s.translations = {**s.translations, f"page:{w.key}": entry}
             now = s.draft(w.key)
             at = at or (now.address if now is not None else self._draft_address(s, w.name, w.key))
             moved: list = []
@@ -219,10 +243,25 @@ class SiteDraftOps(OperationsBase):
         it, in a worker thread)."""
         if was == now:
             return
+        self._on_loop(lambda: self._draft_follows(key, was, now, cause))
+
+    def _layout_deleted(self, key: str, cause: Cause | None) -> None:
+        """A layout deleted: gone from projects, and a Page's translation entries dropped, on the
+        event loop as a rename is followed, unless it's there again by then (undone)."""
+        self._forget(key, cause=cause)
+
+        async def dropped() -> None:
+            if self.layouts.get(key) is None:
+                await self._translations_gone(f"page:{key}".__eq__, cause)
+
+        self._on_loop(dropped)
+
+    def _on_loop(self, task_of: Callable[[], Coroutine[Any, Any, None]]) -> None:
+        """A change that follows a layout's, made as a task on the event loop."""
         tasks: set[asyncio.Task] = self.__dict__.setdefault("_renaming", set())
 
         def start(loop: asyncio.AbstractEventLoop) -> None:
-            task = loop.create_task(self._draft_follows(key, was, now, cause))
+            task = loop.create_task(task_of())
             tasks.add(task)
             task.add_done_callback(tasks.discard)
 
@@ -234,7 +273,7 @@ class SiteDraftOps(OperationsBase):
                 loop.call_soon_threadsafe(start, loop)
 
     async def renames_settled(self) -> None:
-        """Wait for drafts' addresses to follow their Pages' names (the tests')."""
+        """Wait for what follows layouts' changes (`_on_loop`, the tests')."""
         while tasks := [t for t in self.__dict__.get("_renaming", set()) if not t.done()]:
             await asyncio.gather(*tasks, return_exceptions=True)
 

@@ -18,8 +18,10 @@ from PIL import Image
 
 from .. import files
 from ..version import SOURCE
+from .language_links import folder_of
 from .post_types import POSTS, all_feed_file, feed_file
 from .store import ASSETS, Published, Site
+from .translations import is_home, language_at
 
 # Between a page's title and the site's name.
 SEPARATOR = " · "
@@ -57,13 +59,21 @@ def _meta(kind: str, name: str, value: str) -> str:
     return f'<meta {kind}="{name}" content="{html.escape(value)}">\n'
 
 
-def head(s: Site, p: Published, way: str, missing: bool = False) -> str:
+def head(
+    s: Site,
+    p: Published,
+    way: str,
+    missing: bool = False,
+    alternates: dict[str, str] | None = None,
+) -> str:
     """What a page's head says, from its title to before the generator line: `way` the path to
     the site's top from it (`../`), `missing` for the site's missing page, which has no address
-    of its own and isn't shared. A whole address needs the site's (its canonical link, the feed,
-    og:url and og:image), so without one they're left out."""
+    of its own and isn't shared, `alternates` its versions in the site's languages by `hreflang`
+    (`language_links.Versions.alternates`). A whole address needs the site's (its canonical link,
+    its versions, the feed, og:url and og:image), so without one they're left out. A page's feeds
+    are its language's (`/fr/feed.xml`)."""
     top = s.address.rstrip("/")
-    title = page_title(p.title, s.name, p.address)
+    title = page_title(p.title, s.name, "/" if is_home(s, p.address) else p.address)
     description = (p.description or s.description).strip()
     out = f"<title>{html.escape(title)}</title>\n"
     if description and not missing:
@@ -75,17 +85,21 @@ def head(s: Site, p: Published, way: str, missing: bool = False) -> str:
         return out
     if top:
         out += f'<link rel="canonical" href="{html.escape(top + p.address)}">\n'
+        for tag, at in (alternates or {}).items():
+            href = html.escape(top + at)
+            out += f'<link rel="alternate" hreflang="{html.escape(tag)}" href="{href}">\n'
+        mine = folder_of(language_at(s, p.address)) if s.languages else ""
         # A post's or an index page's own post type's feed; any other page's, Posts'.
         # A site with more than one post type adds the feed of all their posts, each titled.
         own = p.index or p.post_type or POSTS
-        feed = html.escape(f"{top}/{feed_file(own)}")
+        feed = html.escape(f"{top}/{mine}{feed_file(own)}")
         link = '<link rel="alternate" type="application/atom+xml"'
         types = s.types()
         if len(types) > 1:
             kind = next((t for t in types if t.id == own), None)
             name = html.escape(f"{kind.name} · {s.name}" if kind and own != POSTS else s.name)
             out += f'{link} title="{name}" href="{feed}">\n'
-            every = html.escape(f"{top}/{all_feed_file()}")
+            every = html.escape(f"{top}/{mine}{all_feed_file()}")
             title = html.escape(f"{s.name} · Everything")
             out += f'{link} title="{title}" href="{every}">\n'
         else:

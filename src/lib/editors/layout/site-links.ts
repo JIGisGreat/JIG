@@ -15,6 +15,40 @@ export interface SitePlace {
 	at: string;
 	links: Record<string, string>;
 	used: Set<string>;
+	/** Its language's home (`/`, `/fr/`), where its Search reads its language's index, and its
+	    versions in the site's languages, each tag's address, its own among them, for a Language
+	    Switcher (docs/library/sites/languages.md#published-in-each-language). */
+	home?: string;
+	versions?: Record<string, string>;
+}
+
+/** What a page that draws a Language Switcher tells the engine it used, so it's drawn again once
+    one of its versions is published, moved or unpublished. */
+export const VERSIONS = 'versions';
+
+/** A published page's versions as a Language Switcher links them, each language's tag and the way
+    to it from the page, its own marked; none in the app. */
+export function versionLinks(place: SitePlace | null): { tag: string; href: string; current: boolean }[] {
+	if (!place) return [];
+	place.used.add(VERSIONS);
+	return Object.entries(place.versions ?? {}).map(([tag, to]) => ({ tag, href: relative(place.at, to), current: to === place.at }));
+}
+
+/** "Languages", what a Language Switcher with no Label is read out as, in the page's language:
+    its words by primary subtag. A published page is read in its own language, whatever JIG's, so
+    this isn't the window's catalogue; '' for one not here, and the switcher is then named by its
+    languages' own names. */
+const LANGUAGES_WORD: Record<string, string> = {
+	ar: 'اللغات', bg: 'Езици', ca: 'Idiomes', cs: 'Jazyky', da: 'Sprog', de: 'Sprachen', el: 'Γλώσσες', en: 'Languages',
+	es: 'Idiomas', et: 'Keeled', fa: 'زبان‌ها', fi: 'Kielet', fr: 'Langues', he: 'שפות', hi: 'भाषाएँ', hr: 'Jezici',
+	hu: 'Nyelvek', id: 'Bahasa', it: 'Lingue', ja: '言語', ko: '언어', lt: 'Kalbos', lv: 'Valodas', nb: 'Språk',
+	nl: 'Talen', no: 'Språk', pl: 'Języki', pt: 'Idiomas', ro: 'Limbi', ru: 'Языки', sk: 'Jazyky', sl: 'Jeziki',
+	sr: 'Језици', sv: 'Språk', th: 'ภาษา', tr: 'Diller', uk: 'Мови', vi: 'Ngôn ngữ', zh: '语言'
+};
+export function languagesWord(tag: string): string {
+	const [first, ...rest] = tag.toLowerCase().split('-');
+	if (first === 'zh' && (rest.includes('hant') || rest.includes('tw') || rest.includes('hk'))) return '語言';
+	return LANGUAGES_WORD[first] ?? '';
 }
 
 export interface Linked {

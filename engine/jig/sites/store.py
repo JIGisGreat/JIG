@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from ..storage import ID_PATTERN, ReadCache, write_atomic
 from .forms import Form
+from .language import Translation
 from .page_address import ASSETS as ASSETS
 from .page_address import FORM_PATH as FORM_PATH
 from .page_address import MISSING as MISSING
@@ -24,10 +25,10 @@ SITE_FORMAT = "jig.site"
 # The format's version: 2 since a site keeps its draft Pages and its posts' address (E125, `b82b`),
 # 3 since its description, icon and share image (E127), 4 since its post types, Posts' index page
 # and its tags' own templates (E133), its Pages' parents (E139), its Source Code Link (H138), and
-# its Pages' Order and its Language (E146), added before 4 was released.
-# An older site has none of them, so only its number changes
-# as it's read; a newer one is refused, as an older JIG would drop them.
-SITE_VERSION = 4
+# its Pages' Order and its Language (E146), added before 4 was released; 5 since its other
+# languages and its pages' translations (E158). An older site has none of them, so only its number
+# changes as it's read; a newer one is refused, as an older JIG would drop them.
+SITE_VERSION = 5
 SITE_PREFIX = "site:"
 
 
@@ -86,6 +87,10 @@ class Published(BaseModel):
     # (docs/library/sites/posts.md#post-types).
     post_type: str = ""
     index: str = ""
+    # What its head names as its versions in the site's other languages, by `hreflang`, as a
+    # hash, '' for none: said again in place once they change
+    # (docs/library/sites/languages.md#published-in-each-language).
+    alternates: str = ""
 
 
 class Draft(BaseModel):
@@ -155,6 +160,11 @@ class Site(BaseModel):
     # and its feeds say; empty, the language JIG's drawn in
     # (docs/library/sites/publishing-basics.md#language).
     language: str = ""
+    # Its other languages, each a tag whose pages are under its prefix (`/fr/`), and each Page's
+    # and post's language and original, by target, those in the main language with none
+    # (docs/library/sites/languages.md).
+    languages: list[str] = Field(default_factory=list)
+    translations: dict[str, Translation] = Field(default_factory=dict)
     # What JIG keeps of them, not set by hand: the icon's and share picture's files in `assets/`
     # (`icon`, `image`), what its pages' heads were last written with, as a hash, and its
     # missing page's files and what it was drawn from
@@ -288,6 +298,8 @@ def _own(s: Site) -> Site:
             "drafts": list(s.drafts),
             "parents": dict(s.parents),
             "order": dict(s.order),
+            "languages": list(s.languages),
+            "translations": dict(s.translations),
         }
     )
 

@@ -2,12 +2,13 @@
      site shown in the header's browser, with a search; its views in the toolbar (T): its Pages
      (draft Pages, published ones and their redirects) and its Posts (with theirs) each a list, or a
      post being written in its place, its Tags, its web templates, and its Settings, a page-wide
-     form in tabs; the row's fields in the sidebar (N). Its state is a SitesView
+     form in tabs; the row's fields in the sidebar (N). A site in more than one language has its
+     lists narrowed to one by the header's filter. Its state is a SitesView
      (`sites-view.svelte.ts`), and its menus and keys are in `sites-menus.ts`. -->
 <script lang="ts">
 
     import { untrack } from 'svelte';
-    import { t, tip } from '#lib/i18n/i18n.svelte.ts';
+    import { nativeName, t, tip } from '#lib/i18n/i18n.svelte.ts';
     import AreaHeader from '#lib/app/AreaHeader.svelte';
     import HeaderToggles from '#lib/app/HeaderToggles.svelte';
     import EditorSidebar from '#lib/app/EditorSidebar.svelte';
@@ -17,6 +18,7 @@
     import DataBlockSelector from '#lib/components/DataBlockSelector.svelte';
     import FilterButton from '#lib/components/FilterButton.svelte';
     import SearchInput from '#lib/components/SearchInput.svelte';
+    import Select from '#lib/components/Select.svelte';
     import ProjectFilter from '#lib/app/ProjectFilter.svelte';
     import { place } from '#lib/app/project.svelte.ts';
     import { loadLayouts } from '../layout/layouts.svelte.ts';
@@ -34,6 +36,7 @@
     import { loadSites, sites, updateSite } from './sites.svelte.ts';
     import { browseMenu, headerMenus, keydown, newPostLabel } from './sites-menus.ts';
     import { SitesView } from './sites-view.svelte.ts';
+    import { EVERY_LANGUAGE } from './site-rows.ts';
     import { simpleSiteAbout } from './site-words.ts';
 
     interface Props {
@@ -65,6 +68,8 @@
     $effect(() => () => sv.follow(null));
 
     let search_box: HTMLDivElement | undefined = $state();
+    /** The language filter's choices: every language, then each of the site's by its own name. */
+    const languageOptions = (tags: string[]) => [{ value: EVERY_LANGUAGE, label: t('Every Language') }, ...tags.map((tag) => ({ value: tag, label: nativeName(tag) }))];
     const focusSearch = () => search_box?.querySelector('input')?.focus();
 
     const TABS = $derived([
@@ -103,9 +108,16 @@
                 onnew={() => void sv.newSite()}
                 new_title={tip('New Site')}
             />
-            {#if place.project}
-                <FilterButton active={!!space.all_projects} label={t('All Projects')} onreset={() => (space.all_projects = false)}>
-                    <ProjectFilter checked={!!space.all_projects} onchange={(c) => (space.all_projects = c)} />
+            {#if place.project || sv.languages.length}
+                {@const lang = sv.language !== EVERY_LANGUAGE ? nativeName(sv.language) : ''}
+                <FilterButton active={!!space.all_projects || !!lang} label={[space.all_projects ? t('All Projects') : '', lang].filter(Boolean).join(', ')}
+                    onreset={() => { space.all_projects = false; space.language = EVERY_LANGUAGE; }}>
+                    {#if sv.languages.length}
+                        <Select compact label={t('Language')} value={sv.language} options={languageOptions(sv.languages)} onchange={(o) => { if (o) space.language = o.value; }} />
+                    {/if}
+                    {#if place.project}
+                        <ProjectFilter checked={!!space.all_projects} onchange={(c) => (space.all_projects = c)} />
+                    {/if}
                 </FilterButton>
             {/if}
             {#if sv.site && !space.writing && sv.view !== 'settings'}

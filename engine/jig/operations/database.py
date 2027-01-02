@@ -106,6 +106,8 @@ class DatabaseOps(OperationsBase):
             count = await self.database.delete_table(name)
         records = f" and its {count} record{'s' if count != 1 else ''}" if count else ""
         self._db_changed(f"Deleted the table “{name}”{records}", cause, name, action="deleted")
+        gone = f"post:{name}:"
+        await self._translations_gone(lambda t: t.startswith(gone), cause)
         return count
 
     async def get_record(self, rid: str, db: str = database.USER) -> dict[str, Any] | None:
@@ -162,6 +164,7 @@ class DatabaseOps(OperationsBase):
             r = self._record(await self.database.delete(rid))
         table = r["id"].split(":", 1)[0]
         self._db_changed(f"Deleted {r['id']}", cause, table, id=r["id"], action="deleted")
+        await self._translations_gone(f"post:{r['id']}".__eq__, cause)
         return r
 
     # ── Edges (docs/architecture/database/records.md#edges) ──────────────────────────

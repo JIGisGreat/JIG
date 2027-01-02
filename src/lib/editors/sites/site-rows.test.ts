@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { counted, narrowed, rowDate, sameAddress, siteAddress, siteRows, siteTypes, sortRows, type PostInfo, type PublishedPage, type SiteInfo } from './site-rows.ts';
+import { counted, narrowed, placedAt, rowDate, sameAddress, shortTag, siteAddress, siteRows, siteTypes, sortRows, type PostInfo, type PublishedPage, type SiteInfo, translationsOf } from './site-rows.ts';
 
 const page = (address: string, more: Partial<PublishedPage> = {}): PublishedPage => ({
 	address, layout: 'layout:p', title: address, values: {}, published: '2026-01-01T00:00:00Z', still: [], post: '', description: '',
@@ -105,4 +105,33 @@ test('Order sorts Pages by their Order then title, and posts the latest first', 
 	assert.deepEqual(pages({}), ['Alpha', 'Beta', 'Zed']);
 	assert.deepEqual(pages({ 'layout:z': -1, 'layout:a': 2 }), ['Zed', 'Beta', 'Alpha']);
 	assert.deepEqual(sortRows(rows, 'order', false).filter((r) => r.kind === 'post').map((r) => r.key), ['posts:b', 'posts:a']);
+});
+
+test('in a site of more than one language, each row is in one, and the lists narrow to one', () => {
+	const s: SiteInfo = {
+		...site([page('/'), page('/fr/', { language: 'fr' }), page('/fr/tags/chats/', { tag: 'Chats', language: 'fr' })]),
+		language: 'en-CA', languages: ['fr'],
+		translations: { 'post:posts:b': { language: 'fr', of: 'post:posts:a' }, 'page:layout:d': { language: 'fr', of: '' } },
+		drafts: [{ layout: 'layout:d', address: '/fr/about/', title: 'About (fr)', language: 'fr' }]
+	};
+	const rows = siteRows(s, [post('posts:a'), post('posts:b')]);
+	assert.deepEqual(rows.map((r) => [r.key, r.language]), [
+		['posts:a', 'en-CA'], ['posts:b', 'fr'], ['/', 'en-CA'], ['/fr/', 'fr'], ['/fr/tags/chats/', 'fr'], ['layout:d', 'fr']
+	]);
+	assert.deepEqual(narrowed(rows, '', 'pages', 'posts', 'fr').map((r) => r.key), ['/fr/', 'layout:d']);
+	assert.deepEqual(narrowed(rows, '', 'posts', 'posts', 'en-CA').map((r) => r.key), ['posts:a']);
+	assert.equal(narrowed(rows, '', 'pages').length, 3);
+	const of = translationsOf(s, rows, rows.find((r) => r.key === 'posts:b')!);
+	assert.deepEqual([of.of, of.others.map((r) => r.key)], ['post:posts:a', ['posts:a']]);
+	assert.deepEqual(translationsOf(s, rows, rows[0]).others.map((r) => r.key), ['posts:b']);
+});
+
+test('a Move typed without its language’s prefix is previewed with it, and a row’s mark is short', () => {
+	const s = { languages: ['fr', 'pt-BR'] } as SiteInfo;
+	assert.equal(placedAt(s, 'fr', '/a-propos/'), '/fr/a-propos/');
+	assert.equal(placedAt(s, 'fr', 'a-propos'), '/fr/a-propos/');
+	assert.equal(placedAt(s, 'fr', '/fr/a-propos/'), '');
+	assert.equal(placedAt(s, 'en-CA', '/about/'), '');
+	assert.equal(shortTag('en-CA', ['en-CA', 'fr']), 'EN');
+	assert.equal(shortTag('pt-BR', ['pt-PT', 'pt-BR']), 'PT-BR');
 });

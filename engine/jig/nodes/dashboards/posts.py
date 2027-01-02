@@ -83,12 +83,20 @@ class PublishedPosts(Node):
         default="published",
         description="Which posts: those published, the drafts, those scheduled, or all three",
     )
+    language = Input(
+        str,
+        default="",
+        description="One of the site's languages, by its tag (fr): its posts; empty, the main "
+        "language's",
+    )
     out = Output("json", id="posts", name="Posts")
 
     async def run(
-        self, site: str, type: str, tag: str, count: int, order: str, status: str
+        self, site: str, type: str, tag: str, count: int, order: str, status: str, language: str
     ) -> dict:
-        return await self.ctx.ops.published_posts(site.strip(), type, tag, count, order, status)
+        return await self.ctx.ops.published_posts(
+            site.strip(), type, tag, count, order, status, language
+        )
 
 
 @node(

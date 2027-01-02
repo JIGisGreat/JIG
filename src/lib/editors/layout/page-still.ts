@@ -8,9 +8,10 @@ import type { DataSource, LayoutComponent, LayoutInfo } from './layout-types.ts'
 import { fieldKind, pageForm } from './page-forms.ts';
 import { everyComponent } from './tree.ts';
 
-/** The controls a published page makes work with a script of the site's: a Search, and a Theme
-    Switch (docs/library/sites/publishing-basics.md#light-and-dark). */
-const WORKS = new Set(['search', 'themeswitch']);
+/** The controls a published page makes work: a Search and a Theme Switch with a script of the
+    site's (docs/library/sites/publishing-basics.md#light-and-dark), and a Language Switcher, links
+    (docs/library/sites/languages.md#the-language-switcher). */
+const WORKS = new Set(['search', 'themeswitch', 'languageswitch']);
 /** Those a published page makes a link of, when they have a Link
  * (docs/library/sites/publishing.md#links-to-the-sites-pages). */
 const LINKED = new Set(['button', 'iconbutton']);

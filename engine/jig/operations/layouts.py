@@ -287,7 +287,7 @@ class LayoutOps(OperationsBase):
         self._done(f"Deleted the layout “{w.name}”", cause, layout={"key": w.key, "name": w.name})
         self._changed("layouts", key=w.key, action="deleted", by=describe(cause or user()))
         self._changed("assets")
-        self._forget(w.key, cause=cause)
+        self._layout_deleted(w.key, cause)
         return w.key
 
     def run_layout_source(

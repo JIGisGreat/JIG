@@ -43,6 +43,8 @@
     const theme_options = $derived([{ value: NONE, label: t('None (JIG Default)') }, ...themes.list.map((x) => ({ value: x.key, label: x.name }))]);
     const sides = $derived([{ value: 'light', label: t('Light') }, { value: 'dark', label: t('Dark') }, { value: 'both', label: t('Both') }]);
     const behind = $derived(site.pages.filter((p) => p.behind).length);
+    /** A page published in another language keeps the main one as it is. */
+    const main_locked = $derived(site.pages.some((p) => !!p.language && p.language !== site.language));
 
     const text = (e: Event) => (e.currentTarget as HTMLInputElement).value;
     const stop = (e: KeyboardEvent) => {
@@ -52,6 +54,10 @@
     /** Each refusal draws the fields again, so they show what's saved rather than what was typed. */
     let refused = $state(0);
     const change = (changes: SiteFields, name: string) => void updateSite(site, changes, name).then((done) => void (done || refused++));
+    /** Other Languages refused keeps what was typed, so one bad tag doesn't lose the rest. */
+    let unsaved_for = $state('');
+    const others = (typed: string) => void updateSite(site, { languages: typed.split(/[\s,]+/).filter(Boolean) }, t('Change Other Languages'))
+        .then((done) => (unsaved_for = done ? '' : site.key));
 
     /** The tabs, each a group of cards. */
     const TABS = $derived([
@@ -95,9 +101,13 @@
                     <TextArea label={t('Description')} value={site.description} height="4.5rem"
                         helper={tip('What the site is, in a sentence: a page with no description of its own has it, and a link to the site shows it where it’s shared')}
                         onchange={(e) => change({ description: text(e) }, t('Change Description'))} />
-                    <TextField label={t('Language')} value={site.language ?? ''} placeholder={jig_language}
-                        helper={tip('The language its pages are written in, a tag such as en-CA or fr, which each page and its feeds say for browsers, search engines and screen readers. Empty, JIG’s: {language}.', { language: `${nativeName(jig_language)} (${jig_language})` })}
+                    <TextField label={t('Language')} value={site.language ?? ''} placeholder={jig_language} disabled={main_locked}
+                        helper={main_locked ? tip('It can’t change while a page is published in another language: unpublish those first') : tip('The language its pages are written in, a tag such as en-CA or fr, which each page and its feeds say for browsers, search engines and screen readers. Empty, JIG’s: {language}.', { language: `${nativeName(jig_language)} (${jig_language})` })}
                         onchange={(e) => change({ language: text(e) }, t('Change Language'))} onkeydown={stop} />
+                    <TextField label={t('Other Languages')} value={(site.languages ?? []).join(', ')} placeholder={t('fr, pt-BR')}
+                        helper={tip('Its languages beside its main one, tags separated by commas: each one’s pages are under its tag, /fr/about/, and a Page’s or post’s translation is made from its right-click. One with pages can’t be removed.')}
+                        error={unsaved_for === site.key ? t('Not saved: see the message, then correct it') : undefined}
+                        onchange={(e) => others(text(e))} onkeydown={stop} />
                 </div>
             </SettingsCard>
 

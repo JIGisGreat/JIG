@@ -101,9 +101,12 @@ def moved(address: str, old: str, new: str) -> str:
     return new + address[len(old) :]
 
 
-def crumbs(at: str, pages: list[Published], parents: dict[str, str]) -> list[tuple[str, str]]:
-    """Breadcrumbs for the page at `at`, each a title and an address, from the site's home to the
-    page; none for a page with no parent Page. An ancestor that isn't published is left out."""
+def crumbs(
+    at: str, pages: list[Published], parents: dict[str, str], home_at: str = "/"
+) -> list[tuple[str, str]]:
+    """Breadcrumbs for the page at `at`, each a title and an address, from the site's home (at
+    `home_at`, a language's `/fr/`) to the page; none for a page with no parent Page. An ancestor
+    that isn't published is left out."""
     first: dict[str, Published] = {}
     me: Published | None = None
     for p in sorted(pages, key=lambda p: p.address):
@@ -117,7 +120,7 @@ def crumbs(at: str, pages: list[Published], parents: dict[str, str]) -> list[tup
     if not chain:
         return []
     out = [(first[k].title, first[k].address) for k in reversed(chain) if k in first]
-    home = first.get(next((p.layout for p in pages if p.address == "/" and is_page(p)), ""))
+    home = first.get(next((p.layout for p in pages if p.address == home_at and is_page(p)), ""))
     if home is not None and home.layout not in chain and home.address != at:
         out.insert(0, (home.title, home.address))
     out.append((me.title, me.address))

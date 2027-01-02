@@ -16,7 +16,7 @@ import { sameAddress, type PublishedPage, type SiteInfo } from './site-rows.ts';
 export type { PostInfo, PublishedPage, SiteInfo } from './site-rows.ts';
 
 /** A site's own fields, that Update Site changes. */
-export type SiteFields = Partial<Pick<SiteInfo, 'name' | 'address' | 'theme' | 'side' | 'posts' | 'template' | 'tag_template' | 'page_template' | 'submissions' | 'menu' | 'post_address' | 'description' | 'icon' | 'image' | 'source_link' | 'language' | 'index_template' | 'index_address' | 'post_types' | 'tag_templates'>>;
+export type SiteFields = Partial<Pick<SiteInfo, 'name' | 'address' | 'theme' | 'side' | 'posts' | 'template' | 'tag_template' | 'page_template' | 'submissions' | 'menu' | 'post_address' | 'description' | 'icon' | 'image' | 'source_link' | 'language' | 'languages' | 'index_template' | 'index_address' | 'post_types' | 'tag_templates'>>;
 
 /** The public server, as the engine says: running, or why it isn't though it's on (H91). */
 export interface PublicServer { running: boolean; url: string; error: string }
@@ -167,7 +167,7 @@ export async function publishPage(s: SiteInfo, layout: string, address: string, 
 /** Where a Page is: the site it belongs to, by key ('' for none), and its draft address there. */
 type PageSite = { layout: string; site: string; address: string };
 
-const pageSite = (layout: string, site: string, address: string, quiet = false) =>
+export const pageSite = (layout: string, site: string, address: string, quiet = false) =>
 	siteCall<PageSite>('POST', '/api/sites/page-site', { layout, site, address }, quiet);
 
 /** A new Page in a site, a draft there at its name's address until it's published; undoing
@@ -274,18 +274,22 @@ export async function unpublishPage(s: SiteInfo, page: PublishedPage | null, add
 }
 
 /** A page moved, leaving a redirect; undoing moves it back, which takes the redirect away, and
-    takes away the redirects moving back leaves (`movedBack`). */
-export async function movePage(s: SiteInfo, address: string, to: string): Promise<boolean> {
+    takes away the redirects moving back leaves (`movedBack`). Gives the address the engine placed
+    it at (a translation's is under its language's prefix), null when it was refused. */
+export async function movePage(s: SiteInfo, address: string, to: string): Promise<string | null> {
 	const into = history.into;
 	const done = took(await siteAct<SiteInfo>('POST', at(s.id, '/pages/move'), { address, to }));
-	if (!done) return false;
+	if (!done) return null;
+	// Undo and redo name where it is, not what was typed: the redirect it left says so.
+	const placed = done.redirects[address];
+	if (!placed) return address;
 	const move = async (a: string, b: string) => {
 		const got = await siteCall<SiteInfo & MoveLeft>('POST', at(s.id, '/pages/move'), { address: a, to: b }, true);
 		took(got);
 		return got;
 	};
-	history.push({ name: t('Move Page'), undo: async () => void (await movedBack(s.id, (await move(to, address))?.redirects_left ?? [])), redo: async () => void (await move(address, to)) }, into);
-	return true;
+	history.push({ name: t('Move Page'), undo: async () => void (await movedBack(s.id, (await move(placed, address))?.redirects_left ?? [])), redo: async () => void (await move(address, placed)) }, into);
+	return placed;
 }
 
 /** What a move gives besides the site: the redirects it left (Move Page, Move Post). */

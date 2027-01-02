@@ -75,7 +75,7 @@ A site's **post types** are streams of posts of their own beside **Posts**: Proj
 
 Posts is the first type, made of the site's own fields as before, so a site from before has Posts alone and reads up unchanged (`sites/post_types.py`).
 
-**Why not collections:** JIG's library already has [collections](../projects.md), records with a type and a parent that hold a project's things, and a site's would be a second meaning of the word in the same Add menu. *Post type* says what it is, a kind of post, and is the followed product's own name. *Section* is a layout's part, and *stream* says nothing a user would look for.
+**Why not collections:** the library's [collections](../projects.md) hold a project's things, so the word would mean two things in one Add menu. *Post type* says what it is, a kind of post, and is the followed product's own name.
 
 **A post of a type** is a record in its table, written as any post is, and published by Publish Post. Publish Post knows its type by its record's table (or, for a table changed since, by its page).
 
@@ -172,7 +172,7 @@ With a **Tag Template**, or [one of its own](#tag-templates), every tag a publis
 
 **The search index**, `search.json`, holds every published post's title, summary, tags, date and address: about 150 KB for 500 posts with summaries of 200 characters.
 
-Both are written whenever what they hold changes.
+Both are written whenever what they hold changes, each language's its own ([Published in each language](languages.md#published-in-each-language)).
 
 ### Search
 

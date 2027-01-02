@@ -8,7 +8,8 @@ from datetime import UTC, datetime
 from typing import Any
 
 from .. import database, layouts, sites
-from ..sites import post_types, posts, spans
+from ..sites import post_types, posts, spans, translations
+from ..sites.language import prefix
 from .base import Cause, Invalid, NotFound, OperationsBase, describe, user
 from .layout_filling import _item_values
 from .post_keys import post_keys
@@ -132,6 +133,7 @@ class PostOps(OperationsBase):
             "behind": behind,
             "type": (s.type_for(r["id"]) or s.types()[0]).id,
             "tags": posts.tags_of(r),
+            "language": translations.language_in(s, f"post:{r['id']}") or s.language,
         }
         if not fields:
             return info | ({"body": r["body"]} if body and "body" in r else {})
@@ -218,12 +220,18 @@ class PostOps(OperationsBase):
         current = s.post_page(rid)
         given = str(r.get("address") or "").strip()
         if given:
-            at = s.known(_address(given))
+            at = self._placed_in(s, f"post:{rid}", s.known(_address(given)))
         elif current is not None:
             at = current.address
         else:
             taken = {p.address for p in s.pages} | set(s.redirects) | {d.address for d in s.drafts}
-            at = posts.made_address(r, now, taken, kind.address or s.post_address)
+            # A language's home is its own: a post titled `fr` isn't at `/fr/`.
+            taken |= {prefix(tag) for tag in s.languages}
+            pattern = kind.address or s.post_address
+            # Under its language's prefix (docs/library/sites/languages.md#addresses).
+            pattern = translations.placed(s, translations.language_in(s, f"post:{rid}"), pattern)[0]
+            at = posts.made_address(r, now, taken, pattern)
+            at = self._placed_in(s, f"post:{rid}", at)
         other = s.page(at)
         if other is not None and other.post != rid:
             raise Invalid(
@@ -372,6 +380,7 @@ class PostOps(OperationsBase):
             r = await self._post(s, r["id"])
             return {**self._post_info(self._site(s.id), r), "redirects_left": left}
         else:
+            at = self._placed_in(s, f"post:{r['id']}", at)
             if s.page(at) is not None:
                 raise Invalid(
                     "There's a page at {address} in “{site}” already", address=at, site=s.name

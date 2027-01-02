@@ -8,12 +8,14 @@
      bottom of a sibling's row goes before or after it (`site-row-edits.ts`,
      docs/editors/sites/list-and-sidebar.md#order). F2 renames a row in place. A long list draws only
      the rows in view (ListView's `row`), and the row selected is brought into view. Its columns'
-     widths are kept per view. -->
+     widths are kept per view. In a site of more than one language, each row's language is a badge
+     by its title (docs/editors/sites/list-and-sidebar.md#languages). -->
 <script lang="ts">
 
-    import { locale, t, tip } from '#lib/i18n/i18n.svelte.ts';
+    import { locale, nativeName, t, tip } from '#lib/i18n/i18n.svelte.ts';
     import { sortBy, sortedBy } from '#lib/app/list-view.ts';
     import { dropZone } from '#lib/utils/drop_zone.ts';
+    import Badge from '#lib/components/Badge.svelte';
     import Icon from '#lib/components/Icon.svelte';
     import TextField from '#lib/components/TextField.svelte';
     import ListCell from '#lib/components/ListCell.svelte';
@@ -25,7 +27,7 @@
     import { STILL_ICON } from '../layout/page-marks.ts';
     import { stillSays } from './site-words.ts';
     import { pageTemplate } from './page-template.ts';
-    import { rowDate, type RowKind, type RowStatus, type SiteRow } from './site-rows.ts';
+    import { rowDate, shortTag, type RowKind, type RowStatus, type SiteRow } from './site-rows.ts';
     import { newPostLabel, rowContext } from './sites-menus.ts';
     import type { SitesView } from './sites-view.svelte.ts';
     import { revealing } from './reveal-row.svelte.ts';
@@ -111,7 +113,7 @@
 <ListView
     label={t('Pages and posts')}
     name_label={t('Title')}
-    name_width="minmax(8rem, 1fr)"
+    name_width={sv.languages.length ? 'minmax(11rem, 1fr)' : 'minmax(8rem, 1fr)'}
     multiselectable
     {columns}
     sorted={(by) => sortedBy(sv.area, sort, by)}
@@ -181,6 +183,11 @@
     {:else}
         <div class="sr-title" translate={r.kind === 'redirect' ? undefined : 'no'}>{title}</div>
     {/if}
+    {#if sv.languages.length && r.language}
+        <span class="sr-language" translate="no" data-tooltip={nativeName(r.language)} aria-label={t('In {language}', { language: nativeName(r.language) })} role="img">
+            <Badge compact text={shortTag(r.language, sv.languages)} colour={r.language === sv.languages[0] ? 'neutral' : 'info'} />
+        </span>
+    {/if}
 {/snippet}
 
 <style>
@@ -202,6 +209,12 @@
         overflow:      hidden;
         white-space:   nowrap;
         text-overflow: ellipsis;
+    }
+
+    .sr-language {
+        display:           flex;
+        flex-shrink:       0;
+        margin-inline-start: var(--space-2xs);
     }
 
     .sr-icon,

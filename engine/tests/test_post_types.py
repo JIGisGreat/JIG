@@ -278,7 +278,7 @@ def test_posts_index_page_and_an_old_site_read_up(tmp_path):
         }
         (folder / "a1.json").write_text(json.dumps(old))
         s = ops.sites.get("a1")
-        assert isinstance(s, Site) and s.version == 4
+        assert isinstance(s, Site) and s.version == 5
         [posts] = s.types()
         assert (posts.id, posts.table, posts.index_address) == ("posts", "posts", "/posts/")
         assert s.pages[0].post_type == "" and spans.kind_of(s.pages[0]) == "posts"

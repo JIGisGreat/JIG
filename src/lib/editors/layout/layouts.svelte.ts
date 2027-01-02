@@ -54,10 +54,13 @@ export const layouts = $state<{ list: LayoutInfo[]; loaded: boolean; full: Recor
 
 export const layoutId = (key: string | null | undefined) => (key ?? '').replace(LAYOUT_PREFIX, '');
 
+/** The list by id: a list of titles asks for hundreds of them at once. */
+const by_id = $derived(new Map(layouts.list.map((w) => [w.id, w])));
+
 /** A layout as far as it's known: in full (with its data sources' targets), or as listed. */
 export const findLayout = (key: string | null | undefined): LayoutInfo | undefined => {
 	const id = layoutId(key);
-	return id ? (layouts.full[id] ?? layouts.list.find((w) => w.id === id)) : undefined;
+	return id ? (layouts.full[id] ?? by_id.get(id)) : undefined;
 };
 
 /** Whether a layout dropped somewhere may be placed there: only a widget is

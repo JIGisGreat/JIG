@@ -200,8 +200,9 @@ export class WidgetInstance {
 		return listedPosts(this.outer(), postQuery((id) => this.prop(c, id)), this.scope.startsWith('layout:'));
 	}
 
-	/** The outermost layout this instance is drawn in, whose site a Posts list lists. */
-	private outer() {
+	/** The outermost layout this instance is drawn in, whose site a Posts list lists and whose
+	    language a Language Switcher shows. */
+	outer() {
 		return this.within.length ? findLayout(this.within[0]) : this.def;
 	}
 

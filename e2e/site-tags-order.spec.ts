@@ -50,7 +50,7 @@ test('the Tags view lists a tag and renames it, and Settings has its fields in t
 	await views.getByRole('tab', { name: /^Settings/ }).click();
 	const tabs = area.getByRole('tablist', { name: 'Site Settings tabs' });
 	await expect(tabs.getByRole('tab')).toHaveText(['Site', 'Pages', 'Posts', 'Sharing']);
-	await expect(area.getByRole('textbox', { name: 'Language' })).toBeVisible();
+	await expect(area.getByRole('textbox', { name: 'Language', exact: true })).toBeVisible();
 	await page.screenshot({ path: '.scratch/e146/settings-after.png' });
 	await tabs.getByRole('tab', { name: 'Posts' }).click();
 	await expect(area.getByRole('textbox', { name: 'Post Address' })).toHaveValue('/{year}/{slug}/');
@@ -116,7 +116,7 @@ test('a Page dragged among its siblings sets their Order, F2 renames one, column
 
 	// The site's Language, set in Settings, is what a published page's html lang says.
 	await views.getByRole('tab', { name: /^Settings/ }).click();
-	const language = area.getByRole('textbox', { name: 'Language' });
+	const language = area.getByRole('textbox', { name: 'Language', exact: true });
 	await language.fill('fr-ca');
 	await language.press('Enter');
 	await expect.poll(async () => ((await site()) as Site & { language?: string }).language).toBe('fr-CA');

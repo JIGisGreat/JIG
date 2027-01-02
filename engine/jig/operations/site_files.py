@@ -16,8 +16,10 @@ from urllib.parse import urlsplit
 from .. import images, rendering, sites
 from ..account.gate import COOKIE_PREFIX
 from ..sites import files as site_files
-from ..sites import head
+from ..sites import head, links
+from ..sites.language_links import Versions, alternates_hash
 from ..sites.site_files import ROBOTS_FILE, SITEMAP_FILE, robots, sitemap
+from ..sites.translations import lang_of
 from ..version import VERSION
 from .base import Cause, Invalid, OperationsBase
 
@@ -41,9 +43,15 @@ def served_under(s: sites.Site) -> str:
 
 
 class SiteFileOps(OperationsBase):
-    def _page_head(self, s: sites.Site, p: sites.Published) -> str:
-        """What a page's head says, from where it's published."""
-        return head.head(s, p, site_files.up(p.address))
+    def _page_head(
+        self, s: sites.Site, p: sites.Published, vs: Versions | None = None
+    ) -> tuple[str, str]:
+        """What a page's head says, from where it's published, and its versions as it names them,
+        as a hash (`Published.alternates`); `vs` where the site's pages are, with `p` among them."""
+        if not s.languages:
+            return head.head(s, p, site_files.up(p.address)), ""
+        found = (vs or Versions(s, links.with_own(s.pages, p))).alternates(p)
+        return head.head(s, p, site_files.up(p.address), alternates=found), alternates_hash(found)
 
     def _picture_path(self, ref: str) -> Path:
         """The file an icon or a share picture names: an image resource's (`image:<id>`), or a
@@ -128,10 +136,16 @@ class SiteFileOps(OperationsBase):
             # Saved only when what it keeps changed; said in the log only when a page did.
             changed = headed != s.headed
             said = 0
+            vs = Versions(s)
             if changed:
-                said = await asyncio.to_thread(self._heads_again, s, folder)
+                said, _ = await asyncio.to_thread(self._heads_again, s, folder, vs)
                 s.headed = headed
-            await asyncio.to_thread(sites.write_own, folder, SITEMAP_FILE, sitemap(s))
+            elif s.languages or any(p.alternates for p in s.pages):
+                # A page's versions published, moved or unpublished since: the heads that name
+                # them said again (docs/library/sites/languages.md#published-in-each-language).
+                said, renamed = await asyncio.to_thread(self._heads_again, s, folder, vs, True)
+                changed = renamed
+            await asyncio.to_thread(sites.write_own, folder, SITEMAP_FILE, sitemap(s, vs))
             await asyncio.to_thread(sites.write_own, folder, ROBOTS_FILE, robots(s))
             if not s.pages and s.missing:
                 await asyncio.to_thread(sites.write_own, folder, site_files.MISSING, None)
@@ -147,15 +161,25 @@ class SiteFileOps(OperationsBase):
         if s.pages and want != s.missing_drawn and failed.get(s.id) != want:
             await self._missing_drawn(s.id)
 
-    def _heads_again(self, s: sites.Site, folder: Path) -> int:
-        """Every page's head and foot said again, and its language; how many changed."""
-        said = 0
+    def _heads_again(
+        self, s: sites.Site, folder: Path, vs: Versions, versions_only: bool = False
+    ) -> tuple[int, bool]:
+        """Every page's head and foot said again, and its language, or with `versions_only` only
+        those whose versions differ from what their heads name; how many files changed, and
+        whether what a page keeps of its versions did."""
+        said, kept = 0, False
         end = head.foot(s)
-        for p in s.pages:
+        for p in list(s.pages):
+            text, named = self._page_head(s, p, vs)
+            if versions_only and named == p.alternates:
+                continue
             target = sites.page_file(folder, p.address)
-            if target.is_file() and head.set_head(target, self._page_head(s, p), end, s.language):
+            if target.is_file() and head.set_head(target, text, end, lang_of(s, p.address)):
                 said += 1
-        return said
+            if named != p.alternates:
+                s.replace(p, alternates=named)
+                kept = True
+        return said, kept
 
     def _missing_from(self, s: sites.Site) -> str:
         """What the missing page is drawn from, as a hash: the site's theme and side, its name,

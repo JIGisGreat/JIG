@@ -1327,6 +1327,14 @@ PARITY: tuple[Capability, ...] = (
         ("sites.page_parent",),
     ),
     Capability(
+        "Make a translation of a site's Page or post, and set one's language and original",
+        (
+            "POST /api/sites/{site_id}/translations/new",
+            "POST /api/sites/{site_id}/translations/set",
+        ),
+        ("sites.new_translation", "sites.set_translation"),
+    ),
+    Capability(
         "Set the Order a site's Pages are listed in",
         ("POST /api/sites/{site_id}/pages/order",),
         ("sites.page_order",),

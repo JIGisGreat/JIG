@@ -45,9 +45,15 @@ export function listSite(w: Pick<LayoutInfo, 'key' | 'type'> | undefined, q: Pos
 	return sited(w) ? siteOf(w) : named(q.site);
 }
 
-function ask(s: SiteInfo, q: PostQuery, key: string): void {
+/** The language a Page of a site is in, by its tag, '' for the main one's
+    (docs/library/sites/languages.md#translations). */
+export function pageLanguage(s: SiteInfo | undefined, w: Pick<LayoutInfo, 'key' | 'type'> | undefined): string {
+	return s && w?.type === 'page' ? (s.translations?.[`page:${w.key}`]?.language ?? '') : '';
+}
+
+function ask(s: SiteInfo, q: PostQuery, key: string, language: string): void {
 	asked.add(key);
-	const query = new URLSearchParams({ type: q.type, tag: q.tag, count: String(q.count), order: q.order, status: q.status });
+	const query = new URLSearchParams({ type: q.type, tag: q.tag, count: String(q.count), order: q.order, status: q.status, language });
 	void engineCall<{ posts: unknown[] }>('GET', `/api/sites/${encodeURIComponent(s.id)}/posts/listed?${query}`, undefined, { quiet: true }).then((r) => {
 		if (asked.has(key)) got[key] = r?.posts ?? [];
 	});
@@ -57,8 +63,10 @@ function ask(s: SiteInfo, q: PostQuery, key: string): void {
     is drawn in); on the canvas, the samples while there are none. */
 export function listedPosts(w: Pick<LayoutInfo, 'key' | 'type'> | undefined, q: PostQuery, canvas: boolean): unknown[] {
 	const s = listSite(w, q);
-	const key = s ? `${s.key}|${q.type}|${q.tag}|${q.count}|${q.order}|${q.status}` : '';
-	if (s && !asked.has(key)) ask(s, q, key);
+	// A translated Page's lists are of its language's posts.
+	const language = sited(w) ? pageLanguage(s, w) : '';
+	const key = s ? `${s.key}|${q.type}|${q.tag}|${q.count}|${q.order}|${q.status}|${language}` : '';
+	if (s && !asked.has(key)) ask(s, q, key, language);
 	const posts = key ? got[key] : undefined;
 	return posts?.length || !canvas ? (posts ?? []) : samplePosts().slice(0, q.count);
 }

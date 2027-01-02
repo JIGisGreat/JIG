@@ -25,6 +25,8 @@ tools:
   - "node:sites.page_site"
   - "node:sites.page_parent"
   - "node:sites.page_order"
+  - "node:sites.new_translation"
+  - "node:sites.set_translation"
   - "node:sites.publish"
   - "node:sites.unpublish"
   - "node:sites.move"
@@ -35,7 +37,7 @@ tools:
 
 # Sites
 
-A **site** is pages people outside JIG can read: a blog, or a website. JIG draws each page once, when it's published, into a folder of plain files that a small public server of its own serves; nothing a reader does reaches JIG. Loading this skill lent you twenty-five tools: List Sites, Get Site, Create Site and Update Site; List Posts and Published Posts, and Get Record, Create Record and Update Record for a post's fields; Publish Post, Schedule Post, Unpublish Post, Move Post, Rename Tag and Delete Tag; New Page, Set Page's Site, Set Page's Parent, Set Page Order, Publish Page, Unpublish Page, Move Page, Set Visibility and Publish Again; and List Layouts.
+A **site** is pages people outside JIG can read: a blog, or a website. JIG draws each page once, when it's published, into a folder of plain files that a small public server of its own serves; nothing a reader does reaches JIG. Loading this skill lent you twenty-seven tools: List Sites, Get Site, Create Site and Update Site; List Posts and Published Posts, and Get Record, Create Record and Update Record for a post's fields; Publish Post, Schedule Post, Unpublish Post, Move Post, Rename Tag and Delete Tag; New Page, Set Page's Site, Set Page's Parent, Set Page Order, New Translation, Set Translation, Publish Page, Unpublish Page, Move Page, Set Visibility and Publish Again; and List Layouts.
 
 ## Find the site first
 
@@ -76,6 +78,10 @@ Link to a page of the site by what it is, never a typed address, so the link fol
 A Page can be **under another** of its site, a subpage: New Page's Parent makes one under it, at its name under the parent's address (`/about/team/`), and **Set Page's Parent** puts one under another, or at the top with none, moving it there. Moving a parent (Move Page, or a draft's address) moves every Page under it whose address is under its, each leaving a redirect; one given an address elsewhere stays. A loop, or a parent in another site, is refused. Get Site's `parents` maps each Page to its parent, by layout key. A template parameter named **Breadcrumbs** is given a subpage's way down from the home page, each a Label and Link (none for a page at the top): bind a Link List with Direction `across` to it, and its Visible to it too, so it shows only on subpages. Post types have no sub-types: group posts with tags.
 
 **A list of posts anywhere**, a sidebar's "five newest tagged News" say, is a Link List, List, Timeline or Repeat whose **Source** is `posts` (static bindings of its properties `source`, `posts_type`, a post type's id or name or empty for every type, `posts_tag`, `posts_count`, 5 at first, `posts_order`, `newest`, `oldest` or `title`, and `posts_exclude`, true to leave out the post it's on): its Items are filled with the site's published posts when its page is published, and the page is drawn again when they change. On a dashboard's widget, `posts_site` names the site (its key, id or name), and `posts_status` can be `draft`, `scheduled` or `all` as well as `published`: those three only inside JIG, as a page with one is refused when it's published. **Published Posts** lists what one would show, with the same Status, each with its record's `id` and `status`.
+
+## More than one language
+
+A site can be in several languages: Update Site's `language` is its main one, and `languages` its others, a list of tags (`["fr", "pt-BR"]`). The main language's pages are at the site's top (`/about/`), each other's under its tag lowercased (`/fr/about/`), so adding one later moves nothing. **New Translation** makes a Page's or a post's translation in one of them: a copy, a draft, linked to the original, a Page named with its language at the original's address under the prefix, a post a new record with the original's address there. Then rewrite its text in that language (the Layouts skill's Update Layout for a Page, renaming it too, as its name is its title; Update Record's `title`, `body` and `summary` for a post), and publish it as any other: an address given without its prefix is put under it. Each language's pages list only its own: Latest, Related, a Posts list and Breadcrumbs, and Pages, whose Menu items each show their version in that language. A page in no other language is left out of its lists. **Set Translation** sets a Page's or post's language and original, to link pages made apart. Get Site's `translations` maps each page and post not in the main language, or a translation, to its `language` and original (`of`). The main language can't change once a page is published in another, and a language with pages can't be removed. Each language has its own tag and index pages, feeds and search under its prefix, and Published Posts' `language` lists one language's posts. A link to a page of the site (`page:<key>`) goes to its version in the language of the page it's on once that's published, so a translation's copied links need no change; each page's head names its versions for search engines, and a Language Switcher component (the Widgets skill's) links them.
 
 ## What a page says where it's shared
 
