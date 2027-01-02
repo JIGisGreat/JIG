@@ -284,3 +284,34 @@ test('a slow deletion shows the calendar going, and a slow undo says so in the s
 	await expect(row).toBeVisible();
 	await expect(undoing).toHaveCount(0);
 });
+
+test('a calendar is deleted by keyboard alone: its row is reached by Tab, its menu by the context-menu key (H202)', async ({ page, request }) => {
+	const made = await (await request.post('/api/calendars', { data: { name: 'Keys' } })).json();
+	await openCalendar(page);
+	const row = page.locator(`[data-calendar="${made.id}"]`);
+	if (!(await row.isVisible())) await page.getByRole('button', { name: 'Calendars', exact: true }).click();
+	// The sections and rows are one Tab stop: Shift+Tab from New Calendar comes onto the first.
+	await page.getByRole('button', { name: 'New Calendar', exact: true }).focus();
+	await page.keyboard.press('Shift+Tab');
+	await expect(page.getByRole('button', { name: 'My Calendars' })).toBeFocused();
+	for (let i = 0; i < 10 && !(await row.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('ArrowDown');
+	await expect(row).toBeFocused();
+	// Space hides it and shows it again, as its box does.
+	await page.keyboard.press(' ');
+	await expect(row).toHaveAttribute('aria-pressed', 'false');
+	await page.keyboard.press(' ');
+	await expect(row).toHaveAttribute('aria-pressed', 'true');
+	await page.keyboard.press('Shift+F10');
+	const menu = page.getByRole('menu', { name: 'Keys' });
+	await expect(menu).toBeVisible();
+	// Delete is the last item.
+	await page.keyboard.press('End');
+	await page.keyboard.press('Enter');
+	const ask = page.getByRole('dialog');
+	if (await ask.isVisible().catch(() => false)) {
+		await ask.getByRole('button', { name: 'Delete', exact: true }).focus();
+		await page.keyboard.press('Enter');
+	}
+	await expect(row).toHaveCount(0);
+	expect(((await (await request.get('/api/calendars')).json()).calendars as { id: string }[]).some((c) => c.id === made.id)).toBe(false);
+});

@@ -4,7 +4,7 @@
      have a right-click menu of its own (`context`). On a phone (`narrowWindow`), a submenu
      replaces its parent in place, with a Back row, and an item's `keys` aren't shown (its `hint` is). The parent
      shows it to open it and removes it on `onclose`. Its items, search and placing are
-     `popup-menu.ts`. -->
+     `popup-menu.ts`, moving through it by key `menu-keys.ts`. -->
 <script lang="ts" module>
 
     export type { PopupMenuItem } from './popup-menu.ts';
@@ -13,11 +13,13 @@
 
 <script lang="ts">
 
-    import { onMount } from 'svelte';
-    import Icon from './Icon.svelte';
+    import { onMount, tick } from 'svelte';
     import PopupMenu from './PopupMenu.svelte';
+    import PopupMenuList from './PopupMenuList.svelte';
     import { leavesOf, menuLeft, menuTop, placeBeside, search, type PopupMenuItem } from './popup-menu.ts';
+    import { menuKey, type MenuAt, type MenuStep } from './menu-keys.ts';
     import { portal } from '#lib/utils/portal.ts';
+    import { page_rtl } from '#lib/utils/popup_style.ts';
     import { clickedIn } from '#lib/utils/clicked_in.ts';
     import { t } from '#lib/i18n/i18n.svelte.ts';
     import { narrowWindow } from '#lib/state/narrow.svelte.ts';
@@ -72,6 +74,10 @@
     // The open submenus, outermost first: `open[i]` was opened from an item at depth i.
     interface Sub { id: string; label: string; anchor: DOMRect; }
     let open = $state<Sub[]>([]);
+    // The item the keys point at, outside a search (`menu-keys.ts`); none until a key is pressed.
+    let key_at = $state<MenuAt>(null);
+    const uid = `pm-${Math.floor(Math.random() * 1e8)}`;
+    const idOf = (depth: number, i: number) => `${uid}-${depth}-${i}`;
     let search_el: HTMLInputElement | undefined = $state();
     let menu_el: HTMLDivElement | undefined = $state();
     // An item's own right-click menu, over this one.
@@ -96,6 +102,13 @@
         }
         return out;
     });
+    const levels = $derived([items, ...subs.map((s) => s.items)]);
+    // The item pointed at, named to assistive technology while focus stays on the menu or search.
+    const desc = $derived.by(() => {
+        if (query.trim()) return results.length ? idOf(-1, active) : undefined;
+        const i = key_at ? (levels[key_at.depth]?.findIndex((x) => x.id === key_at!.id) ?? -1) : -1;
+        return i < 0 ? undefined : idOf(key_at!.depth, i);
+    });
 
     // Kept on screen once it's measured (`popup-menu.ts`).
     let height = $state(0);
@@ -112,19 +125,55 @@
         onclose();
     }
 
+    // What every list of items is given; a list is drawn at `depth` (`PopupMenuList`).
+    const shared = {
+        uid,
+        pointed: (item: PopupMenuItem, _: number, depth: number) => open[depth]?.id === item.id || (key_at?.depth === depth && key_at.id === item.id),
+        expanded: (item: PopupMenuItem, depth: number) => open[depth]?.id === item.id,
+        onpointer: (item: PopupMenuItem, e: PointerEvent, depth: number) => { if (!drill) hover(depth, item, e); },
+        onchoose: (item: PopupMenuItem, e: MouseEvent, depth: number) => (item.children?.length ? hover(depth, item, e) : pick(item)),
+        oncontext: contextmenu,
+    };
+    const reveal = () => tick().then(() => desc && document.getElementById(desc)?.scrollIntoView({ block: 'nearest' }));
+
     function keydown(e: KeyboardEvent) {
         e.stopPropagation(); // keys belong to the menu, not to whatever is behind it
         if (e.key === 'Escape') { e.preventDefault(); onclose(); return; }
-        if (!results.length) return;
-        if (e.key === 'ArrowDown') { active_id = results[(active + 1) % results.length].id; e.preventDefault(); }
-        if (e.key === 'ArrowUp')   { active_id = results[(active - 1 + results.length) % results.length].id; e.preventDefault(); }
-        if (e.key === 'Enter')     { e.preventDefault(); pick(results[active]); }
+        if (query.trim()) {
+            if (!results.length) return;
+            if (e.key === 'ArrowDown') active_id = results[(active + 1) % results.length].id;
+            else if (e.key === 'ArrowUp') active_id = results[(active - 1 + results.length) % results.length].id;
+            else if (e.key === 'Enter') pick(results[active]);
+            else return;
+            e.preventDefault();
+            void reveal();
+            return;
+        }
+        if (e.key === ' ' && e.target === search_el) return; // typed
+        const step = menuKey(e.key, levels, subs.map((s) => s.id), key_at, page_rtl());
+        if (!step) return;
+        e.preventDefault();
+        follow(step);
+    }
+
+    /** A key's step: submenus closed or opened beside their item, and the item pointed at or picked. */
+    function follow(step: MenuStep) {
+        open = open.slice(0, step.keep);
+        const item = step.opens ? levels[step.keep].find((i) => i.id === step.opens) : undefined;
+        if (item) {
+            const el = document.getElementById(idOf(step.keep, levels[step.keep].indexOf(item)));
+            open = [...open, { id: item.id, label: item.label, anchor: el?.getBoundingClientRect() ?? new DOMRect() }];
+        }
+        key_at = step.to;
+        if (step.pick) pick(step.pick);
+        else void reveal();
     }
     let pointer_at: string | null = null; // a row is chosen only once the pointer moves from where it was first seen, not under a still one (QA-58)
     const aim = (item: PopupMenuItem, e: PointerEvent) => { const was = pointer_at; pointer_at = `${e.clientX},${e.clientY}`; if (was !== null && was !== pointer_at) active_id = item.id; };
 
     // Opens the item's submenu at `depth`, closing any deeper ones; a plain item just closes them.
     function hover(depth: number, item: PopupMenuItem, e: Event) {
+        if (key_at && !item.disabled) key_at = { depth, id: item.id }; // the keys go on from where the pointer is
         if (open[depth]?.id === item.id) return;
         open = item.children?.length
             ? [...open.slice(0, depth), { id: item.id, label: item.label, anchor: (e.currentTarget as HTMLElement).getBoundingClientRect() }]
@@ -149,41 +198,6 @@
 <!-- Heard before anything under the press, which may stop it (a canvas's box select, a pan). -->
 <svelte:window onpointerdowncapture={outside} />
 
-{#snippet entry(item: PopupMenuItem, is_active: boolean, depth: number)}
-    <button
-        type="button"
-        role="menuitem"
-        class="pm-item"
-        class:is-active={is_active}
-        disabled={item.disabled}
-        data-tooltip={item.description ?? undefined}
-        aria-haspopup={item.children?.length ? 'menu' : undefined}
-        aria-expanded={item.children?.length ? is_active : undefined}
-        onclick={(e) => (item.children?.length ? hover(depth, item, e) : pick(item))}
-        oncontextmenu={(e) => contextmenu(item, e)}
-    >
-        {#if item.swatch}<span class="pm-swatch" style:background={item.swatch}></span>
-        {:else if item.icon}<Icon icon={item.icon} size="1em" colour="currentColor" />{/if}
-        <div class="pm-label">{item.label}</div>
-        {#if item.checked}<Icon icon="lucide:check" size="1em" colour="var(--colour-menu-item-item)" />{/if}
-        {#if item.children?.length}
-            <Icon icon="lucide:chevron-right" size="1em" colour="var(--colour-text-tertiary)" />
-        {:else if item.hint || (item.keys && !drill)}
-            <div class="pm-hint">{item.hint ?? item.keys}</div>
-        {/if}
-    </button>
-{/snippet}
-
-{#snippet list(entries: PopupMenuItem[], depth: number)}
-    {#each entries as item (item.id)}
-        {#if item.separator}<div class="pm-sep" role="separator"></div>{/if}
-        {#if item.section}<div class="pm-section" class:pm-section--line={item.section_line} role="presentation">{item.section}</div>{/if}
-        <div role="none" onpointerenter={(e) => !drill && hover(depth, item, e)}>
-            {@render entry(item, open[depth]?.id === item.id, depth)}
-        </div>
-    {/each}
-{/snippet}
-
 <div
     use:portal
     bind:this={menu_el}
@@ -194,6 +208,7 @@
     {style}
     role="menu"
     aria-label={title}
+    aria-activedescendant={desc}
     tabindex="-1"
     onkeydown={keydown}
     oncontextmenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
@@ -206,35 +221,26 @@
             class="pm-search"
             placeholder={search_placeholder}
             aria-label={search_placeholder}
-            oninput={() => (active_id = null)}
+            aria-activedescendant={desc}
+            oninput={() => { active_id = null; key_at = null; }}
         />
     {/if}
 
     <div class="pm-list">
     {#if query.trim()}
-        {#each results as item, i (item.id)}
-            <div role="none" onpointermove={(e) => aim(item, e)}>
-                {@render entry(item, i === active, -1)}
-            </div>
-        {:else}
-            <div class="pm-empty">{empty_label}</div>
-        {/each}
+        <PopupMenuList entries={results} depth={-1} {...shared} keys={!drill} pointed={(_, i) => i === active} onpointer={aim} />
+        {#if !results.length}<div class="pm-empty">{empty_label}</div>{/if}
     {:else if drill && subs.length}
         {@const sub = subs[subs.length - 1]}
-        <button type="button" role="menuitem" class="pm-item" onclick={() => (open = open.slice(0, subs.length - 1))}>
-            <Icon icon="lucide:chevron-left" size="1em" colour="currentColor" />
-            <div class="pm-label">{sub.label}</div>
-        </button>
-        <div class="pm-sep" role="separator"></div>
-        {@render list(sub.items, subs.length)}
+        <PopupMenuList entries={sub.items} depth={subs.length} {...shared} keys={!drill} back={{ label: sub.label, onclick: () => (open = open.slice(0, subs.length - 1)) }} />
     {:else}
-        {@render list(items, 0)}
+        <PopupMenuList entries={items} depth={0} {...shared} keys={!drill} />
     {/if}
     </div>
     {#if !query.trim() && !drill}
         {#each subs as sub, depth (`${depth}:${sub.id}`)}
             <div class="pm pm-sub" class:is-compact={compact} role="menu" aria-label={sub.label} {@attach (el) => placeBeside(el, sub.anchor)}>
-                {@render list(sub.items, depth + 1)}
+                <PopupMenuList entries={sub.items} depth={depth + 1} {...shared} keys={!drill} />
             </div>
         {/each}
     {/if}
@@ -292,16 +298,6 @@
         overflow-y:     auto;
     }
 
-    .pm-section {
-        padding:        var(--space-2xs) var(--space-sm) var(--space-3xs);
-        font-size:      var(--font-size-2xs);
-        font-weight:    var(--font-weight-semibold);
-        letter-spacing: 0.02em;
-        color:          var(--colour-text-tertiary);
-        user-select:    none;
-    }
-    .pm-section--line { border-bottom: var(--border-width-sm) solid var(--colour-border-default); margin-bottom: var(--space-2xs); }
-
     .pm-title {
         padding:     var(--space-2xs) var(--space-xs);
         font-weight: var(--font-weight-semibold);
@@ -320,61 +316,6 @@
 
     .pm-search:focus-visible { box-shadow: var(--shadow-focus-ring); }
 
-    .pm-item {
-        all:             unset;
-        box-sizing:      border-box;
-        display:         flex;
-        align-items:     center;
-        gap:             var(--space-xs);
-        width:           100%;
-        padding:         var(--space-xs) var(--space-sm);
-        border-radius:   calc(var(--radius-lg) * var(--menu-item-roundness));
-        background:      var(--colour-menu-item-inner);
-        color:           var(--colour-menu-item-text);
-        cursor:          pointer;
-    }
-
-    .pm-item:hover:not(:disabled),
-    .pm-item.is-active,
-    .pm-item:focus-visible {
-        background: var(--colour-menu-item-inner-selected);
-        color:      var(--colour-menu-item-text-selected);
-    }
-
-    .pm-item:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    .pm-swatch {
-        flex:          none;
-        inline-size:   1em;
-        block-size:    1em;
-        border-radius: var(--radius-circle);
-        border:        var(--border-width-sm) solid var(--colour-border-default);
-    }
-
-    .pm-label {
-        flex:          1;
-        min-width:     0;
-        overflow:      hidden;
-        white-space:   nowrap;
-        text-overflow: ellipsis;
-    }
-
-    .pm-sep {
-        height:     var(--border-width-sm);
-        margin:     var(--space-2xs) 0;
-        background: var(--colour-border-default);
-        flex-shrink: 0;
-    }
-
-    /* Past the widest a menu gets, the hint gives way before the label does. */
-    .pm-hint {
-        min-width:     0;
-        max-width:     50%;
-        overflow:      hidden;
-        white-space:   nowrap;
-        text-overflow: ellipsis;
-        color:         var(--colour-text-tertiary);
-    }
     .pm-empty { padding: var(--space-xs) var(--space-sm); color: var(--colour-text-tertiary); }
 
     /* Compact */
@@ -385,16 +326,11 @@
         font-size:     var(--control-compact-font-size);
     }
 
-    .is-compact .pm-section { padding: var(--space-2xs) var(--control-compact-padding) 0; }
-
     .is-compact .pm-search,
-    .is-compact .pm-item,
     .is-compact .pm-empty {
         padding:       var(--space-2xs) var(--control-compact-padding);
         border-radius: var(--control-compact-radius);
     }
-
-    .is-compact .pm-item { border-radius: calc(var(--control-compact-radius) * var(--menu-item-roundness)); }
 
     .is-compact .pm-search { background: var(--control-compact-bg); }
 </style>

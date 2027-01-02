@@ -57,10 +57,20 @@ export const contextMenu = $state<{
 }>({ open: null });
 
 /** `searchable` gives it a search field that filters every item, as a pop-up Add menu has. */
+// What had focus as the menu opened (a row given the context-menu key), given it back as it closes.
+let opener: HTMLElement | null = null;
+
 export function openContextMenu(x: number, y: number, items: MenuButtonItem[], title?: string, searchable = false): void {
+	const now = document.activeElement;
+	if (!contextMenu.open) opener = now instanceof HTMLElement && now !== document.body && !now.closest('.pm') ? now : null;
 	contextMenu.open = { x, y, title, items, searchable };
 }
 
+/** Closed: focus back where it was, as a menu button's is, unless what was picked put it
+    somewhere else already (a dialog, a field to rename in). */
 export function closeContextMenu(): void {
 	contextMenu.open = null;
+	const now = document.activeElement;
+	if (opener?.isConnected && (!now || now === document.body || now.closest('.pm'))) opener.focus({ preventScroll: true });
+	opener = null;
 }

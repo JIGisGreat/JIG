@@ -1,9 +1,14 @@
 <!-- A picker's options, in a panel: a search row over them (Enter picks the first match), then
-     each group under its heading, the selected ones checked. Select, Combobox and VariableInput
-     show theirs in it. -->
+     each group under its heading, the selected ones checked. Up and Down (Home and End outside
+     the search) point at an option, going round, and Enter or Space picks it, from the search
+     or from the element that keeps focus, whose owner hands them on (`keys`, a Select's trigger)
+     and names the one pointed at (`onactive`; docs/editors/window/forms.md#keyboard). Select,
+     Combobox and VariableInput show theirs in it. -->
 <script lang="ts">
 
+    import { tick } from 'svelte';
     import { ranked } from '#lib/utils/search.ts';
+    import { stepIndex } from './menu-keys.ts';
     import Icon         from './Icon.svelte';
     import PickerSearch from './PickerSearch.svelte';
     import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -39,6 +44,10 @@
         empty_label?:        string;
         compact?:            boolean;
         aria_label?:         string;
+        /** The value the keys point at: the selected one to start with, when opened by key. */
+        active?:             string | null;
+        /** The id of the option pointed at as it changes, for what keeps focus to name. */
+        onactive?:           (id: string | undefined) => void;
         onpick:              (item: PickerItem) => void;
     }
 
@@ -52,6 +61,8 @@
         empty_label: given_empty_label,
         compact            = false,
         aria_label,
+        active             = $bindable(null),
+        onactive,
         onpick,
     }: Props = $props();
     const empty_label = $derived(given_empty_label ?? t('No matches'));
@@ -80,8 +91,45 @@
         if (!item.disabled) onpick(item);
     }
 
+    // The options shown, in order, each with its id, for the keys.
+    const flat = $derived(shown.flatMap((g, i) => (folded(g, i) ? [] : g.items.map((item, j) => ({ item, id: `${uid}-${i}-${j}` })))));
+    const active_id = $derived(active === null ? undefined : flat.find((o) => o.item.value === active)?.id);
+
+    /** A key that points at an option or picks the one pointed at; `typing` in the search, where
+        Home, End and Space are the field's. From none pointed at, it starts at the selected one. */
+    function move(e: KeyboardEvent, typing: boolean): boolean {
+        if (e.altKey || e.ctrlKey || e.metaKey || (typing && (e.key === 'Home' || e.key === 'End'))) return false;
+        const enabled = flat.filter((o) => !o.item.disabled);
+        const from = active ?? (typeof selected === 'string' ? selected : null);
+        const at = enabled.findIndex((o) => o.item.value === from);
+        const to = stepIndex(e.key, enabled.length, at);
+        if (to !== null) {
+            active = enabled[to].item.value;
+            void tick().then(() => active_id && document.getElementById(active_id)?.scrollIntoView({ block: 'nearest' }));
+        } else if ((e.key === 'Enter' || (!typing && e.key === ' ')) && active !== null && at >= 0) pick(enabled[at].item);
+        else return false;
+        e.preventDefault();
+        return true;
+    }
+
+    /** A key pressed where focus stays while it's open (a Select's trigger): whether it used it. */
+    export function keys(e: KeyboardEvent): boolean {
+        return move(e, false);
+    }
+
+    // Told from an effect, which a list fading out no longer runs.
+    $effect(() => onactive?.(active_id));
+
+    // The pointer takes over from the keys once it moves, not as the list scrolls under it (QA-58).
+    let pointer_at = '';
+    function pointer(e: PointerEvent) {
+        const at = `${e.clientX},${e.clientY}`;
+        if (pointer_at && at !== pointer_at && active !== null) active = null;
+        pointer_at = at;
+    }
+
     function search_keydown(e: KeyboardEvent) {
-        if (e.key !== 'Enter') return;
+        if (move(e, true) || e.key !== 'Enter') return;
         e.preventDefault();
         // With nothing typed, the first shown: never one in a folded group (a search unfolds them).
         const first = shown.flatMap((g, i) => (folded(g, i) ? [] : g.items)).find(i => !i.disabled);
@@ -92,9 +140,11 @@
 
 {#if search}
     <PickerSearch bind:value={query} placeholder={search_placeholder} aria_label={aria_label ? t('Search {name}', { name: aria_label }) : t('Search options')}
-        {compact} onkeydown={search_keydown} oninput={onsearch} />
+        {compact} activedescendant={active_id} onkeydown={search_keydown} oninput={onsearch} />
 {/if}
-<div class="pl" class:is-compact={compact} role="listbox" aria-label={aria_label} aria-multiselectable={multiple || undefined}>
+<!-- The pointer moving over it takes over from the keys; focus stays on the trigger or search. -->
+<!-- svelte-ignore a11y_interactive_supports_focus -->
+<div class="pl" class:is-compact={compact} role="listbox" aria-label={aria_label} aria-multiselectable={multiple || undefined} onpointermove={pointer}>
     {#each shown as group, g (g)}
         {@const closed = folded(group, g)}
         {@const named = !!group.heading && group.items.length > 0}
@@ -109,12 +159,14 @@
             {:else if named}
                 <div id="{uid}-{g}" class="pl-heading">{group.heading}</div>
             {/if}
-            {#each closed ? [] : group.items as item (item.value)}
+            {#each closed ? [] : group.items as item, j (item.value)}
                 {@const on = is_selected(item.value)}
                 <button
                     type="button"
+                    id="{uid}-{g}-{j}"
                     class="pl-option"
                     class:is-selected={on}
+                    class:is-active={active === item.value}
                     disabled={item.disabled}
                     role="option"
                     aria-selected={on}
@@ -203,6 +255,7 @@
 
     /* Pointed at, as a menu's item is; the one chosen has its check mark. */
     .pl-option:hover:not(:disabled),
+    .pl-option.is-active,
     .pl-option:focus-visible        { background: var(--colour-menu-item-inner-selected); color: var(--colour-menu-item-text-selected); }
     .pl-option:disabled             { opacity: 0.4; cursor: not-allowed; }
 

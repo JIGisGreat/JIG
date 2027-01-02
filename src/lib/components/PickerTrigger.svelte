@@ -32,6 +32,9 @@
         describedby?: string;
         aria_label?:  string;
         onclick:      (e: MouseEvent) => void;
+        onkeydown?:   (e: KeyboardEvent) => void;
+        /** The option the keys point at in the panel, by its id, while focus stays here. */
+        activedescendant?: string;
         children?:    Snippet;
         /** Its surface's own look over the theme's, as an inline style: a widget's Layout
             (docs/editors/layout-editor/layout.md). */
@@ -57,6 +60,8 @@
         describedby,
         aria_label,
         onclick,
+        onkeydown,
+        activedescendant,
         children,
     }: Props = $props();
 
@@ -80,12 +85,14 @@
     aria-haspopup={haspopup}
     aria-expanded={open}
     aria-controls={open ? controls : undefined}
+    aria-activedescendant={activedescendant}
     aria-required={required}
     aria-describedby={describedby}
     aria-invalid={error || undefined}
     aria-label={aria_label}
     aria-labelledby={icon_only || aria_label || label ? undefined : value_id}
     {onclick}
+    {onkeydown}
 >
     {#if icon_only}
         <Icon icon={icon ?? chevron} {size} colour="currentColor" />

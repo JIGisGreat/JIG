@@ -13,6 +13,8 @@
         /** Dense UIs: a smaller box and the compact font size. */
         compact?:    boolean;
         tooltip?:    string;
+        /** -1 where what it's in is the Tab stop and Space toggles it (a list's row). */
+        tabindex?:   number;
         onchange?:   (checked: boolean) => void;
     }
 
@@ -24,6 +26,7 @@
         round      = false,
         compact    = false,
         tooltip,
+        tabindex,
         onchange,
     }: Props = $props();
 
@@ -43,6 +46,7 @@ One check box, with an optional label. CheckboxGroup is for a set of options.
         class="checkbox-input"
         {checked}
         {disabled}
+        {tabindex}
         aria-label={label ? undefined : aria_label}
         onchange={(e) => {
             checked = (e.currentTarget as HTMLInputElement).checked;

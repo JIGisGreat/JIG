@@ -280,3 +280,89 @@ test('a text field is left to the page until it holds a letter, then takes its d
 	await name.fill('ab');
 	await expect(name).toHaveAttribute('dir', 'auto');
 });
+
+/** The text of the item a menu's keys point at, or an option a dropdown's do. */
+const pointedAt = (page: Page, selector: string) =>
+	page.evaluate((s) => {
+		const id = document.querySelector(s)?.getAttribute('aria-activedescendant');
+		return id ? (document.getElementById(id)?.textContent?.trim() ?? null) : null;
+	}, selector);
+
+test('a dropdown is opened, moved through and picked from by the arrow keys (H206)', async ({ page }) => {
+	await openLayout(page);
+	await topBar(page).getByRole('button', { name: 'Edit', exact: true }).click();
+	await page.getByRole('menuitem', { name: /^Preferences…/ }).click();
+	await page.getByRole('searchbox', { name: 'Search Preferences' }).fill('hours');
+	const hours = page.getByRole('dialog', { name: 'Preferences' }).getByRole('combobox', { name: 'Hours', exact: true });
+	await hours.focus();
+	// Down opens it on the option chosen; the trigger keeps focus and names the one pointed at.
+	await page.keyboard.press('ArrowDown');
+	await expect(page.getByRole('listbox', { name: 'Hours' })).toBeVisible();
+	await expect(hours).toBeFocused();
+	await expect.poll(async () => pointedAt(page, `#${await hours.getAttribute('id')}`)).toBe('As the Language Has It');
+	await page.keyboard.press('ArrowDown');
+	await expect.poll(async () => pointedAt(page, `#${await hours.getAttribute('id')}`)).toBe('12-Hour');
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('listbox', { name: 'Hours' })).toBeHidden();
+	await expect(hours).toContainText('12-Hour');
+	await expect(hours).toBeFocused();
+	// Up goes round from the first to the last, and Space picks.
+	await page.keyboard.press('ArrowUp');
+	await page.keyboard.press('Home');
+	await page.keyboard.press('ArrowUp');
+	await expect.poll(async () => pointedAt(page, `#${await hours.getAttribute('id')}`)).toBe('24-Hour');
+	await page.keyboard.press(' ');
+	await expect(hours).toContainText('24-Hour');
+	// Escape closes it without picking, focus staying on the trigger.
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('listbox', { name: 'Hours' })).toBeHidden();
+	await expect(hours).toContainText('24-Hour');
+	await expect(hours).toBeFocused();
+});
+
+test('a right-click menu opened by key is moved through by the arrows, into a submenu and out (H209)', async ({ page }) => {
+	await openLayout(page);
+	const bell = topBar(page).getByRole('button', { name: 'Notifications' });
+	await bell.focus();
+	await page.keyboard.press('Shift+F10');
+	const menu = page.getByRole('menu', { name: 'Top Bar' });
+	await expect(menu).toBeVisible();
+	const pointed = () => pointedAt(page, '.pm:not(.pm-sub)');
+	const pointsAt = (text: string) => expect.poll(pointed).toBe(text);
+	expect(await pointed()).toBeNull();
+	await page.keyboard.press('ArrowDown');
+	expect(await pointed()).toBe('JIG');
+	// Up from the first goes round to the last.
+	await page.keyboard.press('ArrowUp');
+	expect(await pointed()).toBe('Add Workspace…');
+	await page.keyboard.press('Home');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	expect(await pointed()).toBe('Edit');
+	// Right opens Edit's submenu on its first item; Left closes it, back on Edit.
+	await page.keyboard.press('ArrowRight');
+	const edit = page.getByRole('menu', { name: 'Edit', exact: true });
+	await expect(edit).toBeVisible();
+	const first = (await edit.getByRole('menuitem').and(page.locator(':not([disabled])')).first().textContent())?.trim();
+	expect(await pointed()).toBe(first);
+	await page.keyboard.press('ArrowLeft');
+	await expect(edit).toBeHidden();
+	expect(await pointed()).toBe('Edit');
+	// Enter opens it too; the arrows go to Preferences…, and Enter picks it.
+	await page.keyboard.press('Enter');
+	await expect(edit).toBeVisible();
+	for (let i = 0; i < 30 && !(await pointed())?.startsWith('Preferences…'); i++) await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('dialog', { name: 'Preferences' })).toBeVisible();
+	await expect(menu).toBeHidden();
+	await page.keyboard.press('Escape');
+	// Escape closes a menu and gives focus back to what had it.
+	await bell.focus();
+	await page.keyboard.press('Shift+F10');
+	await expect(menu).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(menu).toBeHidden();
+	await expect(bell).toBeFocused();
+});

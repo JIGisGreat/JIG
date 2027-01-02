@@ -6206,6 +6206,7 @@
 		"used": [
 			"src/lib/editors/automations/CalendarTriggerFields.svelte",
 			"src/lib/editors/calendar/CalendarEditor.svelte",
+			"src/lib/editors/calendar/CalendarsPanel.svelte",
 			"src/lib/editors/calendar/calendar-menus.ts",
 			"src/lib/editors/preferences/AccountsSection.svelte"
 		]
@@ -20855,6 +20856,11 @@
 			"src/lib/app/AreaHeader.svelte"
 		]
 	},
+	"Menus and dropdowns by keyboard": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Menus and lists": {
 		"used": [
 			"src/lib/editors/theme/GalleryMenus.svelte"
@@ -25156,6 +25162,11 @@
 		]
 	},
 	"Once a chat has read from outside, such as a web page, search results, mail, a file downloaded or from outside the files folder, a program’s output or an MCP server’s result, every tool call with side effects asks, even one set to Never Ask, and the question lists what was read. Allow for This Chat then lasts until something new is read, and Always Allow isn’t offered. It counts for the chat’s life, so start a new chat to start afresh; an automation’s agent that reads mail waits for you before acting on it. An MCP server you switch to Trusted, in Preferences › Connections › MCP, has its results counted as your own.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Once a menu is open, Up and Down move through its items, going round from the last to the first, Right or Enter opens a submenu and Left closes it, and Enter picks; Esc closes it and gives focus back. Shift+F10 or the context-menu key opens the right-click menu of what has focus. A dropdown opens with Up or Down as well as Enter, on the option chosen, and the arrows move through its options. The Calendar editor’s list of calendars is one Tab stop, so a calendar can be hidden, renamed or deleted without a mouse.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]

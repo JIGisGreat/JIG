@@ -62,6 +62,7 @@ Right-click opens JIG's menu or nothing, never the browser's. The exceptions are
 - **On something with its own menu** (a node, a file, an asset or catalogue, a workspace tab, an area's header, an item in a [browser](area-header.md#the-data-block-selector)), that menu. Inside a menu, right-click never shows the browser's: an item with a menu of its own opens it over the first, and picking from it closes both.
 - **On the top bar**, its menus ([above](#top-bar-menus)). **On the status bar**, what it shows ([Status bar](status-bar.md)).
 - **Anywhere else in an area**, the editor's header menus as submenus (the node editor's View, Select, Add and Node; the File Browser's and Info's View), then Area: the [header options](area-header.md#header-options), split, maximize and close, or in the pop-up window only the header options. View's own Area submenu is left out there, so Area is offered once. In the node editor, Add and Paste from there work where you clicked.
+- **By keyboard,** the context-menu key or Shift+F10 opens the menu of what has focus, as right-click there would, and its keys move through it ([forms.md](forms.md#keyboard)). Closed, focus goes back where it was.
 - **One menu at a time** is shown, by the window (`context-menu.svelte.ts`).
 - **Ctrl, Shift and Cmd** with the right button open no menu, since right-drags with them cut links and add reroutes.
 
