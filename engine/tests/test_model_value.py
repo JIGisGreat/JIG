@@ -377,3 +377,13 @@ def test_the_image_defaults_have_the_endpoint_and_the_nodes(tmp_path, asked):
     )
     assert put.json()["own"] == {"vae": "p.st"}
     assert put.json()["files"]["vae"] == {"file": "p.st"}
+
+
+def test_a_server_thats_off_is_no_error_to_the_editor(tmp_path):
+    """It reads the loaded models as each window opens: what's known, and who can't say."""
+    with client(tmp_path, {"OLLAMA_HOST": "http://127.0.0.1:9"}) as c:
+        res = c.get("/api/models/loaded")
+        assert res.status_code == 200 and res.json()["models"] == []
+        named = c.get("/api/models/loaded", params={"connection": "ollama"}).json()
+        assert [u["connection"] for u in named["unreachable"]] == ["ollama"]
+        assert c.get("/api/models/loaded", params={"connection": "nope"}).status_code == 404

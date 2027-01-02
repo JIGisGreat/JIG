@@ -11,8 +11,6 @@ import json
 import re
 from typing import Any
 
-from .operations.errors import Invalid
-
 DELIMITERS = ",\t;|"
 
 # A number as a CSV writes one. Integers with a leading zero (01234, a postcode or an id) are text.
@@ -42,6 +40,8 @@ def delimiter(given: str, text: str) -> str:
         return "\t"
     if given:
         if len(given) != 1:
+            from .operations.errors import Invalid  # not at the top: operations imports this
+
             raise Invalid(
                 "Delimiter is {delimiter}: it must be one character", delimiter=repr(given)
             )

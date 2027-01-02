@@ -20,6 +20,7 @@ from typing import Any
 
 from ..database import Database, Kept, delete_all, plain, writes
 from . import fields, vcard
+from .comparing import Compared
 from .listing import COUNTED, LISTED, OMITTED, OUTLINE, RANK, filtered, ordered, uncounted
 
 DEFINE = (
@@ -120,7 +121,7 @@ def contact_json(row: dict[str, Any], photo: bool = False) -> dict[str, Any]:
     return out
 
 
-class ContactStore:
+class ContactStore(Compared):
     def __init__(self, db: Database):
         self.db = db
         self._defined = -1
@@ -313,10 +314,6 @@ class ContactStore:
             },
         )
         return bool(kept)
-
-    async def existing(self, refs: list[str]) -> set[str]:
-        found = await self._run("SELECT VALUE ref FROM contact WHERE ref IN $refs", {"refs": refs})
-        return set(found or [])
 
     async def put(self, row: dict[str, Any]) -> dict[str, Any]:
         rows = await self._run(

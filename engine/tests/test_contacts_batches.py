@@ -8,6 +8,7 @@ from test_agents import client
 from test_contacts import book, contact, found
 
 from jig.database import DatabaseError, batches
+from jig.operations import contact_files
 
 
 def cards(n: int) -> str:
@@ -77,3 +78,26 @@ def test_a_batch_that_fails_leaves_the_address_book_whole(tmp_path, monkeypatch)
         monkeypatch.setattr(store, "_run", run)
         books = c.get("/api/address-books").json()["address_books"]
         assert [b["contacts"] for b in books] == [100]
+
+
+def test_an_import_leaves_what_changed_while_it_was_read(tmp_path, monkeypatch):
+    with client(tmp_path) as c:
+        people = book(c)
+        url = f"/api/address-books/{people['id']}/import"
+        c.post(url, json={"text": cards(2)})
+        records = contact_files._records
+
+        def meanwhile(*args):
+            found = records(*args)
+            p0 = c.get("/api/contacts", params={"search": "Person 0"}).json()["contacts"][0]
+            c.patch(f"/api/contacts/{p0['id']}", json={"name": "Mine"})
+            # The file's third card, made meanwhile by other means.
+            third = cards(3).removeprefix(cards(2))
+            contact(c, address_book=people["id"], vcf=third)
+            return found
+
+        monkeypatch.setattr(contact_files, "_records", meanwhile)
+        text = cards(3).replace("FN:Person", "FN:Other")
+        res = c.post(url, json={"text": text}).json()
+        assert (res["added"], res["changed"]) == (0, 1)
+        assert found(c) == ["Mine", "Other 1", "Person 2"]

@@ -16,7 +16,7 @@ from typing import Any
 
 from . import sheet_filters, xlsx_styles
 from .formula_references import column, translate
-from .spreadsheets import sheet_part
+from .spreadsheets import SpreadsheetError, parse_range, sheet_part
 
 # Excel's default column, 8.43 characters of Calibri 11, and LibreOffice's, 2.258 cm; Excel's
 # default row, 15 points, and LibreOffice's, 0.452 cm.
@@ -28,6 +28,12 @@ ODS_HEIGHT = 17
 _DIGIT = 7
 
 _FORMULA = re.compile(rb"<(?:\w+:)?f\b([^>]*?)(?:/>|>([^<]*)</(?:\w+:)?f>)")
+# What follows a formula whose value wasn't saved: its cell's end, or an empty value (which,
+# as text, is a saved empty string).
+_NO_VALUE = re.compile(rb"\s*(?:</(?:\w+:)?c>|(<(?:\w+:)?v\s*/>|<(?:\w+:)?v\s*></(?:\w+:)?v>))")
+_ARRAY = re.compile(rb'\bref="([A-Z]+\d+(?::[A-Z]+\d+)?)"')
+# The most cells of an array formula filled in from one saved without its values.
+_MOST_SPILLED = 100_000
 _CELL = re.compile(rb'\br="([A-Z]+)(\d+)"')
 _TYPE = re.compile(rb'\bt="(\w+)"')
 _SHARED = re.compile(rb'\bsi="(\d+)"')
@@ -64,6 +70,8 @@ class Layout:
     `shown`, by row then column, a cell's text as its file has it (an ODS's)."""
 
     formulas: dict[int, dict[int, str]] = field(default_factory=dict)
+    # An XLSX's formula cells saved without a value, `(row, column)`.
+    uncomputed: list[tuple[int, int]] = field(default_factory=list)
     widths: Runs = field(default_factory=list)
     width: int = XLSX_WIDTH
     heights: Runs = field(default_factory=list)
@@ -203,6 +211,10 @@ def _formulas(data: bytes, found: Layout) -> None:
         row, col = int(cell[2]) - 1, column(cell[1].decode()) - 1
         attrs, text = f[1], html.unescape((f[2] or b"").decode("utf-8", "replace"))
         kind = _TYPE.search(attrs)
+        if (none := _NO_VALUE.match(data, f.end())) and (
+            none[1] is None or b't="str"' not in data[start : f.start()]
+        ):
+            _without_value(found, row, col, attrs if kind and kind[1] == b"array" else b"")
         shared = _SHARED.search(attrs) if kind and kind[1] == b"shared" else None
         if shared and not text:
             pending.append((row, col, shared[1]))
@@ -216,6 +228,22 @@ def _formulas(data: bytes, found: Layout) -> None:
         if si in masters:
             r, c, text = masters[si]
             put(found.formulas, row, col, f"={translate(text, row - r, col - c)}")
+
+
+def _without_value(found: Layout, row: int, col: int, array: bytes) -> None:
+    """Note a formula cell saved without its value, and an `array` formula's other cells."""
+    found.uncomputed.append((row, col))
+    if not (ref := _ARRAY.search(array)):
+        return
+    try:
+        r0, c0, r1, c1 = parse_range(ref[1].decode())
+    except SpreadsheetError:
+        return
+    if r1 is None or c1 is None or (r1 - r0 + 1) * (c1 - c0 + 1) > _MOST_SPILLED:
+        return
+    found.uncomputed.extend(
+        (r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1) if (r, c) != (row, col)
+    )
 
 
 def look_at(found: Layout, row: int, col: int) -> int:

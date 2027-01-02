@@ -7,7 +7,7 @@
    refused (`files/file-steps.ts`). One change to a file at a time, in the order made, so each
    keeps the file as the one before left it. */
 
-import { engineCall, engineCallOrThrow, report } from '#lib/app/engine.svelte.ts';
+import { engineCallOrThrow, report } from '#lib/app/engine.svelte.ts';
 import { message } from '#lib/app/errors.ts';
 import { history } from '#lib/app/undo.svelte.ts';
 import { rpt, t } from '#lib/i18n/i18n.svelte.ts';
@@ -71,7 +71,8 @@ export function change(view: SheetView, name: string, send: () => Promise<unknow
 	});
 }
 
-const post = (url: string, body: Record<string, unknown>) => () => engineCall('POST', url, body);
+// Thrown on failure, so a change the engine refuses leaves no undo step.
+const post = (url: string, body: Record<string, unknown>) => () => engineCallOrThrow('POST', url, body);
 
 // ── Cells ────────────────────────────────────────────────────────────────────
 
@@ -170,7 +171,7 @@ export function deleteSheet(view: SheetView): Promise<void> {
 	}
 	const at = shown.findIndex((s) => s.name === was);
 	const next = shown[at + 1] ?? shown[at - 1];
-	const send = () => engineCall('DELETE', `/api/spreadsheets/sheets?${q({ path, sheet: was })}`);
+	const send = () => engineCallOrThrow('DELETE', `/api/spreadsheets/sheets?${q({ path, sheet: was })}`);
 	return change(view, t('Delete Sheet'), send, () => showSheet(view, next.name), () => showSheet(view, was), true);
 }
 

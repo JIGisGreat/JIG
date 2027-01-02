@@ -14,7 +14,7 @@ from fastapi import HTTPException as APIError
 from fastapi.responses import Response
 from pydantic import BaseModel
 
-from .. import files, suggest, version
+from .. import files, providers, suggest, version
 from ..account import gate
 from ..document import VERSION as WORKFLOW_VERSION
 from ..environment import SECRET_NAME
@@ -139,7 +139,14 @@ def add(app: FastAPI, e: Engine) -> None:
 
     @app.get("/api/models/loaded")
     async def loaded_models(connection: str = "") -> dict:
-        return {"models": await aop(ops.loaded_models, connection)}
+        # Asked as each window opens and every few seconds: a server that's off is no error.
+        models, failed, _ = await aop(ops.loaded_now, connection)
+        unreachable = [
+            {"connection": c, "error": str(e)}
+            for c, e in failed
+            if not isinstance(e, providers.Unsupported)
+        ]
+        return {"models": models, "unreachable": unreachable}
 
     @app.get("/api/models/info")
     async def model_info(model: str) -> dict:

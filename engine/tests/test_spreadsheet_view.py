@@ -4,9 +4,11 @@ file changes."""
 
 import asyncio
 import os
+import re
 import time
 import zipfile
 
+import openpyxl
 import pytest
 from helpers import make_ops
 from spreadsheet_files import write_xlsx
@@ -152,3 +154,33 @@ def test_a_100000_row_sheet_opens_in_a_moment_and_scrolls_at_once(tmp_path):
     assert first["rows"] == 100_001 and last["cells"][-1][0] == 99_999
     assert last["formulas"][-1] == [100_000, 3, "=C100001*2"]
     assert opened < 5 and scrolled < 0.05, (opened, scrolled)
+
+
+def test_formulas_saved_without_values_are_worked_out_in_memory(tmp_path):
+    """As a program that leaves computing to the reader saves them (openpyxl): filled in as the
+    sheet is read, the file left as it was, and a value that was saved kept."""
+    wb = openpyxl.Workbook()
+    ws = wb.worksheets[0]
+    ws.title = "Sums"
+    ws.append([2, "=A1*3", "=1/0", '=Other!A1&"!"'])
+    ws.append([None, None, None, None, "=B1+1"])
+    wb.create_sheet("Other").append(["hi"])
+    path = tmp_path / "bare.xlsx"
+    wb.save(path)
+    was = path.read_bytes()
+    got = spreadsheet_view.window(path)
+    assert got["cells"] == [[2, 6, "#DIV/0!", "hi!"], [None, None, None, None, 7]]
+    assert (got["rows"], got["columns"]) == (2, 5)
+    assert path.read_bytes() == was
+
+    # A saved value isn't worked out again, and a saved empty text stays empty.
+    def change(xml):
+        row = (
+            '<row r="3"><c r="A3"><f>1+1</f><v>9</v></c>'
+            '<c r="B3" t="str"><f>"x"</f><v></v></c><c r="C3"><f>2+2</f><v/></c></row>'
+        )
+        xml = re.sub(r"<dimension [^>]*/>", "", xml)
+        return xml.replace("</sheetData>", f"{row}</sheetData>")
+
+    got = spreadsheet_view.window(with_parts(path, change))
+    assert got["cells"][2] == [9, None, 4]

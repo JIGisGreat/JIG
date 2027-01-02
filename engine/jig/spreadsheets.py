@@ -195,21 +195,23 @@ def cells(path: Path, sheet: str = "", range: str = "") -> tuple[list[list[Any]]
         book.close()
 
 
-def error_cells(path: Path, index: int) -> dict[tuple[int, int], str]:
+def error_cells(path: Path, index: int, data: bytes | None = None) -> dict[tuple[int, int], str]:
     """An XLSX's or XLSM's error cells (#DIV/0!), by row and column from 0, which calamine reads
-    as empty: found in the sheet's part, read only if it has one."""
-    if path.suffix.lower() not in (".xlsx", ".xlsm") or not zipfile.is_zipfile(path):
+    as empty: found in the sheet's part, read only if it has one. With `data`, in those bytes of the
+    workbook rather than the file's."""
+    source = path if data is None else io.BytesIO(data)
+    if path.suffix.lower() not in (".xlsx", ".xlsm") or not zipfile.is_zipfile(source):
         return {}
-    with zipfile.ZipFile(path) as z:
+    with zipfile.ZipFile(source) as z:
         part = sheet_part(z, index)
         try:
-            data = z.read(part) if part else b""
+            xml = z.read(part) if part else b""
         except KeyError:
             return {}
-    if b't="e"' not in data:
+    if b't="e"' not in xml:
         return {}
     found: dict[tuple[int, int], str] = {}
-    for cell in _ERROR_CELL.finditer(data):
+    for cell in _ERROR_CELL.finditer(xml):
         address, value = _ADDRESS.search(cell[1]), _VALUE.search(cell[2])
         if address and value:
             at = (int(address[2]) - 1, column(address[1].decode()) - 1)
