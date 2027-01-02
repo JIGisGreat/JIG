@@ -139,14 +139,16 @@
         {#if collapsed && (shown.length || on_phone)}
             <MenuButton size="xs" compact icon="lucide:menu" aria_label={t('Menus')} tooltip={shown.length ? tip('Menus ({menus})', { menus: listOf(shown.map((m) => m.label)) }) : tip('Undo and Redo')} items={folded} />
         {:else}
+            <div class="ah-menus" data-menubar>
             {#each shown as m (m.id)}
                 {#if m.open}
                     {@const open = m.open}
-                    <Button size="xs" compact variant="ghost" disabled={m.disabled} onclick={(e) => open(e.currentTarget as HTMLElement)}>{m.label}</Button>
+                    <Button size="xs" compact variant="ghost" aria_haspopup="menu" disabled={m.disabled} onclick={(e) => open(e.currentTarget as HTMLElement)}>{m.label}</Button>
                 {:else}
                     <MenuButton size="xs" compact label={m.label} items={() => withQuickItems(m.items(), area.type, area.type, [m.id], [m.label])} disabled={m.disabled} searchable={m.searchable} />
                 {/if}
             {/each}
+            </div>
         {/if}
         {@render left?.()}
     </div>
@@ -277,6 +279,9 @@
         min-width:   0;
         overflow:    hidden;
     }
+
+    /* Only marks the row of menus (Left and Right go between them): laid out as if not there. */
+    .ah-menus { display: contents; }
 
     /* `safe`: when it overflows, the far end clips, not the start. */
     .ah-side--right { justify-content: safe flex-end; }

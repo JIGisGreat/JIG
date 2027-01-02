@@ -124,8 +124,8 @@ def test_a_backup_carries_every_image(tmp_path):
 
 def test_a_page_naming_an_image_is_its_user_and_carries_it(tmp_path):
     """A Page's Image and a Card's background picture hold the resource's reference as it is
-    (docs/editors/layout-editor/components.md#pictures), so the Page is its user and its export
-    carries it, renamed or not."""
+    (docs/editors/layout-editor/components/pictures.md#pictures), so the Page is its user and its
+    export carries it, renamed or not."""
     c = client(tmp_path / "a")
     key = kept(c, photo(), "Hero")
     back = kept(c, photo((40, 20)), "Paper")

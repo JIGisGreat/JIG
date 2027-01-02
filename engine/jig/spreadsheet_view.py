@@ -1,11 +1,14 @@
 """A spreadsheet as the Spreadsheet editor shows it (docs/editors/spreadsheet.md#how-it-works): a
 sheet read once, its values by calamine and its formulas, columns' widths, rows' heights and
-styles from its file (`sheet_layout`), and kept while the file's time and size hold, so scrolling
+styles from its file (`sheet_layout`), the values of formulas an XLSX was saved without worked
+out (formualizer), in memory, and kept while the file's time and size hold, so scrolling
 reads a window of what's kept rather than the file. A change to the file, JIG's or another
 program's, changes its time, so the next window reads it again."""
 
 from __future__ import annotations
 
+import io
+import logging
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -14,8 +17,10 @@ from typing import Any
 
 import python_calamine as calamine
 
-from . import sheet_layout, spreadsheets
+from . import sheet_layout, spreadsheet_editing, spreadsheets
 from .number_formats import format_value, is_general
+
+log = logging.getLogger("jig.spreadsheets")
 
 # The most of a window one request reads, and the workbooks kept.
 MOST_ROWS = 500
@@ -36,6 +41,9 @@ class _Book:
     meta: list[Any]
     metadata: dict[str, str]
     sheets: dict[int, _Sheet] = field(default_factory=dict)
+    # The workbook's bytes with its formulas computed, from when a sheet needs them until every
+    # sheet is read; empty when they can't be.
+    computed: bytes | None = None
 
 
 _books: OrderedDict[Path, _Book] = OrderedDict()
@@ -67,18 +75,61 @@ def _book(path: Path) -> _Book:
     return made
 
 
-def _read(path: Path, index: int) -> _Sheet:
+def _work_out(
+    made: _Book, path: Path, index: int, cells: list[list[Any]], at: list[tuple[int, int]]
+) -> None:
+    """Put in `cells` the values of the formulas `at` these places, saved without one: computed
+    from the whole workbook, and never written to the file. Left empty, and not tried again, when
+    it can't be computed or read."""
+    if made.computed == b"":
+        return
+    try:
+        if made.computed is None:
+            made.computed = spreadsheet_editing.computed(path.read_bytes())
+        book = calamine.CalamineWorkbook.from_filelike(io.BytesIO(made.computed))
+        try:
+            grid = spreadsheets.open_sheet(book, index, made.computed).to_python(
+                skip_empty_area=False
+            )
+        finally:
+            book.close()
+        errors = spreadsheets.error_cells(path, index, made.computed)
+        spreadsheets.with_errors(grid, errors, (0, 0))
+    except BaseException as e:
+        if not spreadsheet_editing.crashed(e):
+            raise
+        log.warning(
+            "The formulas saved without values in %s couldn't be worked out, so their cells "
+            "show empty: %s",
+            path.name,
+            e,
+        )
+        made.computed = b""
+        return
+    for r, c in at:
+        if r >= len(grid) or c >= len(grid[r]):
+            continue
+        if (value := spreadsheets.value(grid[r][c])) is None:
+            continue
+        cells.extend([] for _ in range(r + 1 - len(cells)))
+        cells[r].extend([None] * (c + 1 - len(cells[r])))
+        cells[r][c] = value
+
+
+def _read(made: _Book, path: Path, index: int) -> _Sheet:
     book = spreadsheets.open_book(path)
     try:
-        grid = spreadsheets.open_sheet(book, index).to_python(skip_empty_area=False)
+        grid = spreadsheets.open_sheet(book, index, path).to_python(skip_empty_area=False)
     finally:
         book.close()
     spreadsheets.with_errors(grid, spreadsheets.error_cells(path, index), (0, 0))
     value = spreadsheets.value
     cells = [[value(c) for c in row] for row in grid]
+    layout = sheet_layout.read(path, index)
+    if layout.uncomputed and spreadsheet_editing.kind(path) in spreadsheet_editing.COMPUTES:
+        _work_out(made, path, index, cells, layout.uncomputed)
     while cells and all(c is None for c in cells[-1]):
         cells.pop()
-    layout = sheet_layout.read(path, index)
     # Short rows end at their last value, which keeps a sparse sheet small to send.
     for row in cells:
         while row and row[-1] is None:
@@ -102,7 +153,12 @@ def _kept(path: Path, sheet: str) -> tuple[_Book, int, _Sheet]:
             )
         found = book.sheets.get(index)
         if found is None:
-            found = book.sheets[index] = _read(path, index)
+            found = book.sheets[index] = _read(book, path, index)
+            # Every worksheet read: none will ask for the computed copy again.
+            if book.computed and len(book.sheets) == sum(
+                m.typ == calamine.SheetTypeEnum.WorkSheet for m in book.meta
+            ):
+                book.computed = None
         return book, index, found
 
 

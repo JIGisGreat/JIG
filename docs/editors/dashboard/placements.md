@@ -41,7 +41,7 @@ A placed widget ([layout-editor/README.md](../layout-editor/README.md)) is drawn
 - **Missing.** A deleted widget's placements say it's missing until it's back (undo) or removed.
 - **Its card.** It's on a translucent, blurred card while its Background is **Card**, as it is at first, and the Layout Editor's canvas draws it on one too ([layout-editor/layout.md](../layout-editor/layout.md)); a page has no Card. With **None** there's no card at all, so the dashboard's background shows through it. With its header hidden too, it sits there as an editor does; in Edit mode a dashed outline shows where it is.
 - **A site's posts.** A list whose Source is Posts lists its Site's, published, drafts, scheduled or all, and each item opens its post in the Sites editor ([library/sites](../../library/sites/building-a-site.md#posts-lists-inside-jig)); with no Site, it says to choose one.
-- **Loading.** While its data sources run it's dimmed, with a spinner in its middle. A display with no value yet draws a [placeholder](../layout-editor/components.md#placeholders) its size.
+- **Loading.** While its data sources run it's dimmed, with a spinner in its middle. A display with no value yet draws a [placeholder](../layout-editor/components/display.md#placeholders) its size.
 
 ### Fitting a widget
 

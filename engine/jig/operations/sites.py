@@ -50,6 +50,7 @@ FIELDS = (
     "source_link",
     "language",
     "languages",
+    "type_names",
 )
 # What a site's pages' heads and feet, its sitemap and its missing page say of it: a change has
 # them written again (`site_files.py`).
@@ -267,6 +268,8 @@ class SiteOps(OperationsBase):
             changes["post_types"] = self._post_types_of({**data, **tables}, changes["post_types"])
         if "tag_templates" in changes:
             changes["tag_templates"] = self._tag_templates_of(data, changes["tag_templates"])
+        if "type_names" in changes:
+            changes["type_names"] = self._type_names_of(data, changes)
         if "index_address" in changes:
             changes["index_address"] = self._index_address_of(changes["index_address"])
         for k in ("template", "tag_template", "page_template", "index_template"):
@@ -287,7 +290,8 @@ class SiteOps(OperationsBase):
         self._indexes_apart(made)
         # Its addresses too, which a language's prefix can't hold.
         fits = {"language", "languages", "post_address", "index_address", "post_types"}
-        return self._languages_fit(data, made) if fits & set(changes) else made
+        made = self._languages_fit(data, made) if fits & set(changes) else made
+        return self._type_names_fit(data, made, changes)
 
     def _site_saved(
         self, s: sites.Site, message: str, cause: Cause | None, action: str, later: bool = False
@@ -314,7 +318,8 @@ class SiteOps(OperationsBase):
         list holds, in order, each `page:<layout key>`; none, every top Page by Order then
         title), Posts' index_template and index_address, post_types (its streams of posts beside
         Posts), tag_templates (tags' own templates), language (a BCP 47 tag, `en-CA`; empty,
-        JIG's) and languages (its others); and `starter`, "simple" for the Simple Site's templates
+        JIG's), languages (its others) and type_names (its post types' names in those
+        languages); and `starter`, "simple" for the Simple Site's templates
         appended from Essentials and set as its Page, Post and Index Templates, with its sample
         Pages and post, drafts, named in what's returned (`samples`). Made on the event loop, as
         each change to a site is, so none is made between its reading the others' names and
@@ -357,11 +362,12 @@ class SiteOps(OperationsBase):
         or its tags' own templates (`tag_templates`, all at once), whether its pages end with
         a link to JIG's source (`source_link`), or its `language`, a BCP 47 tag (`en-CA`; empty,
         JIG's), which its pages' `<html lang>` and its feeds say, and its other `languages`
-        (docs/library/sites/languages.md#a-sites-languages): what's published next is drawn
-        with them, what's there stays as it was published, but for the tag and index pages, the
-        feeds, the search index, the sitemap, the missing page and what every page's head and
-        foot say of the site, its language too, which follow. Under the site's lock, so a page
-        written meanwhile isn't lost."""
+        (docs/library/sites/languages.md#a-sites-languages), its types' `type_names` by language:
+        what's published next is drawn with them, what's there stays as it was published, but for
+        the tag and index pages, the feeds, the search index, the sitemap, the missing page and
+        what every page's head and foot say of
+        the site, its language too, which follow. Under the site's lock, so a page written
+        meanwhile isn't lost."""
         s = self._site(ref)
         async with self._site_lock(s.id):
             s = self._site(s.id)
@@ -372,15 +378,8 @@ class SiteOps(OperationsBase):
             if new == s:
                 return self.site_info(s)
             self._site_saved(new, f"Changed the site “{new.name}”", cause, "updated")
-        spread = (
-            "tag_template",
-            "menu",
-            "post_types",
-            "tag_templates",
-            "index_template",
-            "index_address",
-            *SAID,
-        )
+        spread = ("tag_template", "menu", "post_types", "tag_templates", "index_template")
+        spread = (*spread, "index_address", "type_names", *SAID)
         if any(getattr(new, k) != getattr(s, k) for k in spread):
             self._spread_soon(new.id)
         return self.site_info(new)

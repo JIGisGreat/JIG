@@ -4,7 +4,7 @@
      (`contacts-view.svelte.ts`), and its menus and keys are in `contacts-menus.ts`. -->
 <script lang="ts">
 
-    import { untrack } from 'svelte';
+    import { onDestroy, untrack } from 'svelte';
     import { t, tip } from '#lib/i18n/i18n.svelte.ts';
     import AreaHeader from '#lib/app/AreaHeader.svelte';
     import HeaderToggles from '#lib/app/HeaderToggles.svelte';
@@ -36,8 +36,12 @@
     const { space } = cv;
 
     // Opened, its accounts' address books shown are synced, quietly: what goes wrong is on the
-    // address book's row (docs/communication/contacts.md#address-books).
+    // address book's row (docs/communication/contacts.md#address-books). One gone before they're
+    // read asks no more of its view, whose deriveds went with it.
+    let gone = false;
+    onDestroy(() => (gone = true));
     void loadBooks().then(() => {
+        if (gone) return;
         for (const b of cv.scoped) if (b.kind === 'account') void syncBook(b.id, true);
     });
 

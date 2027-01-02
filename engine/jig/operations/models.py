@@ -96,6 +96,17 @@ class ModelOps(ValueOps):
         name, model value and connection, memory in bytes (`size`, and how much is `vram`), its
         context length and when it'll be unloaded (`until`). One that can't say is left out,
         unless it's the one named or none could."""
+        found, failed, asked = await self.loaded_now(connection)
+        if failed and (connection or len(failed) == asked):
+            raise Unavailable("; ".join(str(e) for _, e in failed))
+        return found
+
+    async def loaded_now(
+        self, connection: str = ""
+    ) -> tuple[list[dict[str, Any]], list[tuple[str, providers.ProviderError]], int]:
+        """As `loaded_models`, never failing for one that can't say: the models known, each such
+        connection's id and why, and how many were asked. What the editor reads every few
+        seconds, so a server that's off isn't an error there."""
         asked = [
             c for c in self._asked(connection) if connection or providers.KINDS[c.kind].manages
         ]
@@ -108,10 +119,13 @@ class ModelOps(ValueOps):
             return [{**m, "value": f"{c.id}:{m['name']}", "connection": c.id} for m in found]
 
         got = await asyncio.gather(*(one(c) for c in asked))
-        failed = [e for e in got if isinstance(e, providers.ProviderError)]
-        if failed and (connection or len(failed) == len(got)):
-            raise Unavailable("; ".join(str(e) for e in failed))
-        return [m for listed in got if not isinstance(listed, Exception) for m in listed]
+        found = [m for listed in got if not isinstance(listed, Exception) for m in listed]
+        failed = [
+            (c.id, e)
+            for c, e in zip(asked, got, strict=True)
+            if isinstance(e, providers.ProviderError)
+        ]
+        return found, failed, len(asked)
 
     async def load_model(self, model: str, cause: Cause | None = None) -> str:
         """Load a model now, so the run that needs it doesn't wait (Ollama's, or a worker for

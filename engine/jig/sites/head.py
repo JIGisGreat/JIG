@@ -21,7 +21,7 @@ from ..version import SOURCE
 from .language_links import folder_of
 from .post_types import POSTS, all_feed_file, feed_file
 from .store import ASSETS, Published, Site
-from .translations import is_home, language_at
+from .translations import is_home, language_at, type_name
 
 # Between a page's title and the site's name.
 SEPARATOR = " · "
@@ -88,7 +88,8 @@ def head(
         for tag, at in (alternates or {}).items():
             href = html.escape(top + at)
             out += f'<link rel="alternate" hreflang="{html.escape(tag)}" href="{href}">\n'
-        mine = folder_of(language_at(s, p.address)) if s.languages else ""
+        language = language_at(s, p.address)
+        mine = folder_of(language) if s.languages else ""
         # A post's or an index page's own post type's feed; any other page's, Posts'.
         # A site with more than one post type adds the feed of all their posts, each titled.
         own = p.index or p.post_type or POSTS
@@ -97,7 +98,8 @@ def head(
         types = s.types()
         if len(types) > 1:
             kind = next((t for t in types if t.id == own), None)
-            name = html.escape(f"{kind.name} · {s.name}" if kind and own != POSTS else s.name)
+            mine_called = type_name(s, kind, language) if kind and own != POSTS else ""
+            name = html.escape(f"{mine_called} · {s.name}" if mine_called else s.name)
             out += f'{link} title="{name}" href="{feed}">\n'
             every = html.escape(f"{top}/{mine}{all_feed_file()}")
             title = html.escape(f"{s.name} · Everything")

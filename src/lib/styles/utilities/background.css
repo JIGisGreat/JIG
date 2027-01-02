@@ -11,7 +11,7 @@
 .background-blur {
     backdrop-filter: blur(var(--blur-light));
 }
-/* A page's or a component's background picture blurred (docs/editors/layout-editor/components.md#pictures):
+/* A page's or a component's background picture blurred (docs/editors/layout-editor/components/pictures.md#pictures):
    what it's the background of is given `--picture-blur` inline (editors/layout/layout-style.ts),
    and a layer of its own under what's inside blurs the picture behind it, to its corners, its
    edges kept sharp. Plain CSS, so a published page needs nothing else. */

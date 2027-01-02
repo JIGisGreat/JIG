@@ -204,6 +204,9 @@ class SiteLanguageOps(SiteLanguageSettingsOps):
                 other=await self._called(s, other),
             )
         now = translations.language_in(s, mine)
+        # What it was a translation of, or, for a page of its own made one now, is.
+        was_first = translations.original(s, mine)
+        was_first = first or mine if was_first == mine else was_first
         page = next((p for p in s.pages if links.target_of(p) == mine), None)
         if page is not None and now != language:
             raise Invalid(
@@ -236,9 +239,41 @@ class SiteLanguageOps(SiteLanguageSettingsOps):
                 s, f"Set “{name}”'s language to {said} in “{s.name}”", cause, "updated"
             )
         at = await self._translation_moved(s, mine, now, language, cause)
+        if now != language and mine.startswith(PAGE):
+            self._suffix_follows(s, key, was_first, now, language, cause)
         if published:
             self._spread_soon(s.id)  # their heads, switchers and links name the group
         return self._translation_done(s, mine, first or mine, language, at)
+
+    def _suffix_follows(
+        self, s: sites.Site, key: str, first: str, was: str, now: str, cause: Cause | None
+    ) -> None:
+        """A Page's name ending with its old language, as New Translation named it, ends with
+        its new one; a name given since is kept."""
+        w = self.layouts.get(key)
+        if w is None:
+            return
+        old, new = was or s.language, now or s.language
+        base = self._original_name(first, w.name, old)
+        if w.name == f"{base} ({old})":
+            self.update_layout(w.key, {"name": f"{base} ({new})"}, cause)
+
+    def _suffix_dropped(self, s: sites.Site, key: str, tongue: str, cause: Cause | None) -> str:
+        """A translation leaving `s` for another site, a page of its own there: a name ending
+        with its language, as New Translation named it, loses that ending, or takes `tongue`'s
+        where its address puts it in one. Its name before, '' when it's kept."""
+        target = f"{PAGE}{key}"
+        first = translations.original(s, target)
+        w = self.layouts.get(key)
+        if w is None or first == target:
+            return ""
+        old = translations.language_in(s, target) or s.language
+        base = self._original_name(first, w.name, old)
+        new = f"{base} ({tongue})" if tongue else base
+        if w.name != f"{base} ({old})" or new == w.name:
+            return ""
+        self.update_layout(w.key, {"name": new}, cause)
+        return w.name
 
     def _parent_in(self, s: sites.Site, key: str, language: str) -> None:
         """A draft Page's parent kept in its own language: its parent's version in `language`,

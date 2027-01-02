@@ -1,5 +1,5 @@
 <!-- What a display draws before it has a value
-     (docs/editors/layout-editor/components.md#placeholders): a box the size it will be, so nothing
+     (docs/editors/layout-editor/components/display.md#placeholders): a box the size it will be, so nothing
      moves when the value comes (an Audio Player fed a song not yet made, an Image a picture not yet
      drawn). Its icon, and in Edit mode what's missing; or what's given, dimmed and out of reach
      (the player itself, with nothing to play). -->

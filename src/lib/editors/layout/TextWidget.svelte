@@ -1,4 +1,4 @@
-<!-- A Text, a Heading or a Markdown (docs/editors/layout-editor/components.md#text): the user's
+<!-- A Text, a Heading or a Markdown (docs/editors/layout-editor/components/text.md#text-and-headings): the user's
      text, with its type, colour and alignment (./text.ts). A Heading is a real `<h1>` to `<h6>`, in
      the theme's heading styles but for what it sets; a Markdown's set on its body, its headings
      keeping their sizes relative to it. A Text's or a Markdown's `{page}` and `{pages}` are its

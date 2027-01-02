@@ -48,7 +48,7 @@ Address books are kept as [calendars](calendar/calendars.md) are. Each is a file
 
 ## Operations and nodes
 
-The logic is the engine's (`engine/jig/contacts/`, `operations/address_books.py`, `contacts.py`, `contact_groups.py` and `carddav.py`). Over it are the nodes in Communication › Contacts ([architecture/operations/README.md](../architecture/operations/README.md)) and the API:
+The logic is the engine's (`engine/jig/contacts/`, `operations/address_books.py`, `contacts.py`, `contact_files.py`, `contact_groups.py` and `carddav.py`). Over it are the nodes in Communication › Contacts ([architecture/operations/README.md](../architecture/operations/README.md)) and the API:
 
 - `/api/address-books`;
 - `/api/contacts` (`/export` for some, `/delete`, `/move` and `/restore` for many at once), with `limit` and `offset` for a page;
@@ -66,8 +66,13 @@ The nodes:
 - **Group Contacts** adds contacts to a group, takes them out of one, or both; its `previous` puts each one's groups back. **Rename Group**: renamed into a group of that name already, they join it. **Delete Group**: the contacts stay. Each works over the address books given, or all.
 - **Create Contact**; **Update Contact** (fields, or `address_book` to move it), which returns `previous`, whose `vcf` puts the contact back, as Update Event's does; and **Delete Contact**, which returns the `vcf`, which Create Contact takes with the id to put it back.
 - **Delete Contacts**, **Move Contacts** and **Restore Contacts** do many at once, those already gone passed over. The first two return `previous`, each changed contact's id, address book and vCard before, which Restore Contacts takes to put them back. The API takes at most 500 contacts in a request (`MOST_BY_ID`), so the Contacts editor sends more in batches, as one undo step covering those done, and says how many weren't.
-- **Import Contacts** and **Export Contacts**, as `.vcf` files. An import matches contacts by UID, so importing again updates rather than doubles. For undo, it says what it `made` and each changed contact's `previous` vCard. An export writes an address book, or only the contacts given, wherever they are.
-  - An import is at most 256 MB, as much as the engine takes in one request, and 50,000 contacts, more than an account on a service keeps, each at most 8 MB as a synced one is (`vcard.MOST_FILE`, `MOST_CARDS`, `MOST_CARD`). A file's size is checked before it's read, and its contacts are counted before they're read. One past any of them is refused, saying which and by how much, and nothing in it is taken in. A contact is named by its name, or its UID when it has none.
+- **Import Contacts** and **Export Contacts**, as `.vcf` files ([below](#vcard-files)).
+
+### vCard files
+
+- **Import Contacts** and **Export Contacts**, as `.vcf` files. An import matches contacts by UID, so importing again updates rather than doubles. For undo, it says what it `made` and each changed contact's `previous` vCard, and `left` counts the contacts left as they are because they changed meanwhile. The editor says Importing in the status bar until it's done. An export writes an address book, or only the contacts given, wherever they are.
+- An import is at most 256 MB, as much as the engine takes in one request, and 50,000 contacts, more than an account on a service keeps, each at most 8 MB as a synced one is (`vcard.MOST_FILE`, `MOST_CARDS`, `MOST_CARD`). A file's size is checked before it's read, and its contacts are counted before they're read. One past any of them is refused, saying which and by how much, and nothing in it is taken in. A contact is named by its name, or its UID when it has none.
+- An import works its records out in a thread and gives way as it goes, so the engine keeps answering (with 50,000, it's held 0.5 s at most). A contact made, changed or deleted while a file is being taken in is left as it is, said in Info.
 
 At scale, with 2,000 contacts: a first sync takes 0.7 s, a search 0.04 s, 50 changes on the server 0.06 s, and importing them as a file 0.75 s. With 50,000, the most an import takes: a page of Find Contacts takes 7 ms (one halfway down 0.2 s), a search 0.4 s, as it reads every contact, a group's first page 12 ms, the address books with their counts 5 ms, a month's birthdays 54 ms, and the Contacts editor's whole order 0.7 s. Each address book's contacts and its groups' are counted by the database as they change (`contact_count`), so listing address books doesn't count them.
 

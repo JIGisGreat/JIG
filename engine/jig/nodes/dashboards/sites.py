@@ -81,6 +81,7 @@ class CreateSite(Node):
         index_address,
         post_types,
         tag_templates,
+        type_names,
     ) = site_fields()[1:]
     starter = starter_field()
     out = Output(str, id="site", name="Site")
@@ -108,6 +109,7 @@ class CreateSite(Node):
         index_address: str,
         post_types: Any,
         tag_templates: Any,
+        type_names: Any,
         starter: str,
     ) -> dict:
         data = {
@@ -132,6 +134,7 @@ class CreateSite(Node):
             "index_address": index_address,
             "post_types": post_types or [],
             "tag_templates": tag_templates or [],
+            "type_names": type_names or {},
             "starter": "" if starter == "none" else starter,
         }
         return {"site": (await self.ctx.ops.create_site(data, self.ctx.cause))["key"]}
@@ -142,8 +145,8 @@ class UpdateSite(Node):
     """Change a site: the fields picked as sockets, and Changes, what to set (name, address,
     theme, side, posts, template, tag_template, page_template, submissions, post_address, menu,
     description, icon, image, source_link, language, languages, index_template, index_address,
-    post_types, tag_templates). What's published next is drawn with them; what's there stays as
-    it was, but for the tag and index pages, the feeds, the search index, the sitemap, the
+    post_types, tag_templates, type_names). What's published next is drawn with them; what's there
+    stays as it was, but for the tag and index pages, the feeds, the search index, the sitemap, the
     missing page and what each page's head and foot say of the site, which follow; a post
     already published keeps its address. Outputs its key."""
 

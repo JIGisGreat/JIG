@@ -342,3 +342,21 @@ export function columnWidth(tab: MegaTab | undefined, rem: number, least: number
 	}
 	return Math.min(most * rem, Math.max(least * rem, (widest ?? 0) + ROOMS * rem));
 }
+
+/** Where it opens, kept inside the window: centred on the point, or its top corner there under a
+    button (`corner`), or centred under a box. */
+export function placeMega(at: { x: number; y: number; corner: boolean; under?: { left: number; width: number }; rtl: boolean }, width: number, height: number) {
+	const { x, y, corner, under, rtl } = at;
+	const left = under ? under.left + under.width / 2 - width / 2 : !corner ? x - width / 2 : rtl ? x - width : x;
+	return {
+		top: Math.max(4, Math.min(corner || under ? y : y - height / 2, window.innerHeight - height - 4)),
+		left: Math.max(4, Math.min(left, window.innerWidth - width - 4))
+	};
+}
+
+/** Call `near` as `el`, the end of what's drawn, nears the view of `root`, for the next page. */
+export function watchEnd(el: HTMLElement, root: Element | undefined, near: () => void): () => void {
+	const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) near(); }, { root, rootMargin: '0px 0px 200px 0px' });
+	io.observe(el);
+	return () => io.disconnect();
+}

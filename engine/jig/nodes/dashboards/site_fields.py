@@ -185,4 +185,13 @@ def site_fields() -> list[Input]:
             description="Tags' own templates, all at once, each an object: tag, template (its "
             "tag page's Web Template) and post_template (its posts'), each over the site's",
         ),
+        Input(
+            "json",
+            id="type_names",
+            name="Type Names",
+            default={},
+            description="Post types' names in each language, all at once, by type id (posts), "
+            'each a name by language tag: {"posts": {"fr": "Articles"}}; a language with none '
+            "says the type's own name",
+        ),
     ]

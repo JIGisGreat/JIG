@@ -108,11 +108,12 @@ class SpanPageOps(OperationsBase):
             named |= self._lists_in([t, *self._around(s, t)])
             given = lists.values(named, at, kind=kind.id)
             moved = p is not None and self._links_moved(vs, p)
-            same = p is not None and p.layout == t.key and p.title == kind.name
+            name = translations.type_name(s, kind, translations.language_at(s, at))
+            same = p is not None and p.layout == t.key and p.title == name
             if same and p is not None and p.spanned == spans.given_hash(given) and not moved:
                 continue
             record = sites.Published(
-                address=at, layout=t.key, title=kind.name, spans=named, index=kind.id, values={}
+                address=at, layout=t.key, title=name, spans=named, index=kind.id, values={}
             )
             if await self._drawn_again(s, record, given, lists=lists):
                 done.append(at)

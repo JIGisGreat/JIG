@@ -13,6 +13,10 @@ test('Unpublish…, Delete Page… and Delete Site… ask first, then do it; Del
 	const made = await page.request.post(`/api/sites/${site.id}/pages/new`, { data: { name: 'About' } });
 	expect(made.ok(), await made.text()).toBe(true);
 	const about = ((await made.json()) as { layout: string }).layout;
+	// About drawn in a template of its own, which deleting it and Undo keep.
+	const own = (await (await page.request.post('/api/layouts', { data: { type: 'web_template', name: 'Own' } })).json()) as { key: string };
+	const id = about.replace(/^layout:/, '');
+	expect((await page.request.patch(`/api/layouts/${id}`, { data: { template: own.key } })).ok()).toBe(true);
 	const got = async () => (await (await page.request.get(`/api/sites/${site.id}`)).json()) as Site;
 
 	await openLayout(page);
@@ -30,6 +34,10 @@ test('Unpublish…, Delete Page… and Delete Site… ask first, then do it; Del
 	const published = area.locator('[data-key="/"]');
 	await expect(published).toContainText('Published');
 	await published.click({ button: 'right' });
+	// Delete Page is greyed on a published one, saying why.
+	const greyed = page.getByRole('menuitem', { name: 'Delete Page…', exact: true });
+	await expect(greyed).toBeDisabled();
+	await expect(greyed).toHaveAttribute('data-tooltip', /^It’s published: unpublish it first/);
 	await page.getByRole('menuitem', { name: 'Unpublish…', exact: true }).click();
 	await confirm(/^Unpublish/, 'Unpublish');
 	await expect.poll(async () => (await got()).pages.length).toBe(0);
@@ -49,6 +57,7 @@ test('Unpublish…, Delete Page… and Delete Site… ask first, then do it; Del
 	await page.keyboard.press('Control+z');
 	await expect(draft).toContainText('Draft');
 	expect(await layouts()).toContain(about);
+	expect(((await (await page.request.get(`/api/layouts/${id}`)).json()) as { template: string }).template).toBe(own.key);
 	expect((await got()).drafts.map((d) => d.title).sort()).toEqual(['About', 'Home']);
 
 	// The site deleted from the Site menu.

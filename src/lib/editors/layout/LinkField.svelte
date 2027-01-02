@@ -1,4 +1,4 @@
-<!-- A Link's value (docs/editors/layout-editor/components.md#links): a web address typed, or a page
+<!-- A Link's value (docs/editors/layout-editor/components/links.md#links): a web address typed, or a page
      of the site picked, kept by what it is (`page:<layout key>`, ./site-links.ts) so it follows the
      page when it moves. The pages are those of the layout's site (../sites/page-links.ts); one
      picked that isn't published now is marked, as it links nowhere until it is. -->

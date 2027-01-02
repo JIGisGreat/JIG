@@ -1,4 +1,4 @@
-/* Pictures (E126, docs/editors/layout-editor/components.md#pictures): an Image's Source picked from
+/* Pictures (E126, docs/editors/layout-editor/components/pictures.md#pictures): an Image's Source picked from
    the image resources in the file dialog, shown by the resource's name and kept by its reference,
    and a Page published with a resource as an Image (with its Alt Text, Opacity and Blur) and as a
    Card's background, each a file of the site's own. The site is read back from its folder, as

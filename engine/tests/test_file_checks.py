@@ -64,3 +64,16 @@ def test_a_nul_in_a_path_and_a_name_too_long_are_said_in_jigs_words(tmp_path):
     # A long name that fits is written, its temporary file's name cut to fit too.
     fits = "f" * 250 + ".txt"
     assert ops.write_file(fits, "x").name == fits
+
+
+def test_a_write_that_fails_names_the_file_not_its_temporary_one(tmp_path, monkeypatch):
+    # QA-8: "Permission denied: …/.ro.xlsx.grbiqorc.jig-tmp".
+    target = tmp_path / "ro.txt"
+
+    def refused(*_args, **kwargs):
+        raise PermissionError(13, "Permission denied", str(tmp_path / ".ro.txt.x.jig-tmp"))
+
+    monkeypatch.setattr("tempfile.mkstemp", refused)
+    with pytest.raises(PermissionError) as e:
+        files.write_bytes(target, b"x")
+    assert e.value.filename == str(target)

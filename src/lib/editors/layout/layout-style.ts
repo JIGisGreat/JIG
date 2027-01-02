@@ -25,7 +25,7 @@ function source(get: Get): string {
 
 
 /** A background picture as CSS: its Dim a layer over it, its Blur a custom property
-    (docs/editors/layout-editor/components.md#pictures), and Fixed CSS's own, unless `still` keeps
+    (docs/editors/layout-editor/components/pictures.md#pictures), and Fixed CSS's own, unless `still` keeps
     it out: a page that flows draws a Fixed one as a layer (`fixedPicture`), a sized one never. */
 export function pictureStyle(get: Get, still = false): string[] {
 	const url = source(get);

@@ -314,7 +314,8 @@ def _feeds_written(s: sites.Site, folder: Any, es: list[spans.Entry], language: 
         mine = spans.of_type(es, t.id)
         file = post_types.feed_file(t.id)
         wanted.add(file)
-        name = s.name if t.id == post_types.POSTS else f"{t.name} · {s.name}"
+        called = translations.type_name(s, t, language)
+        name = s.name if t.id == post_types.POSTS else f"{called} · {s.name}"
         start = home.rstrip("/") + t.index_address if t.index_template else home
         text = (
             feeds.feed(name, s.address, mine, under + file, start, lang)

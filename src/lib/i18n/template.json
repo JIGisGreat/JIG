@@ -1856,7 +1856,7 @@
 			"src/lib/editors/prompts/PromptBody.svelte"
 		]
 	},
-	"A site can have other languages beside its main one, set in its Settings as Other Languages. Each one’s pages are under its tag, /fr/about/, so the addresses you’ve given out never change. Right-click a Page or a post and choose New Translation to make a copy in another language to translate, linked to the original; it publishes under that language’s address and says its language. A page’s menu, breadcrumbs and lists of posts show only pages in its own language, and its links to the site’s other pages go to their versions in its language once they’re published. Each language has its own tag pages, feeds and search, and each page tells search engines of its versions in the others. Add a Language Switcher to a header to link a page’s versions, each named in its own language. In the Sites editor each row shows its language, and the filter shows one language at a time. Nodes can do each: New Translation and Set Translation, and Published Posts lists one language’s posts.": {
+	"A site can have other languages beside its main one, set in its Settings as Other Languages. Each one’s pages are under its tag, /fr/about/, so the addresses you’ve given out never change. Right-click a Page or a post and choose New Translation to make a copy in another language to translate, linked to the original; it publishes under that language’s address and says its language. The copy’s name ends in the language, such as About (fr), and changing a draft Page’s language changes that too, while you haven’t renamed it. A page’s menu, breadcrumbs and lists of posts show only pages in its own language, and its links to the site’s other pages go to their versions in its language once they’re published. Each language has its own tag pages, index pages, feeds and search, and in Settings’ Names by Language each post type can be called something else in each one, such as Articles for Posts on the French pages. Each page tells search engines of its versions in the others. Add a Language Switcher to a header to link a page’s versions, each named in its own language. In the Sites editor each row shows its language, and the filter shows one language at a time. Nodes can do each: New Translation and Set Translation, and Published Posts lists one language’s posts.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -6206,6 +6206,7 @@
 		"used": [
 			"src/lib/editors/automations/CalendarTriggerFields.svelte",
 			"src/lib/editors/calendar/CalendarEditor.svelte",
+			"src/lib/editors/calendar/CalendarsPanel.svelte",
 			"src/lib/editors/calendar/calendar-menus.ts",
 			"src/lib/editors/preferences/AccountsSection.svelte"
 		]
@@ -6987,6 +6988,11 @@
 			"src/lib/editors/sites/SiteSettings.svelte",
 			"src/lib/editors/sites/TemplateFields.svelte",
 			"src/lib/editors/sites/sites-menus.ts"
+		]
+	},
+	"Change Post Type’s Name": {
+		"used": [
+			"src/lib/editors/sites/TypeNamesCard.svelte"
 		]
 	},
 	"Change Post Type’s Table": {
@@ -15079,6 +15085,11 @@
 			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
 		]
 	},
+	"Formulas saved without values": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Forward": {
 		"used": [
 			"src/lib/app/editors.ts",
@@ -16650,6 +16661,17 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Importing contacts…": {
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
+	"Importing {n} contact…": {
+		"plural": "Importing {n} contacts…",
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
 	"Imports": {
 		"used": [
 			"src/lib/editors/preferences/ImportsPage.svelte",
@@ -18179,6 +18201,11 @@
 	"It’s in {folder}/, another kind’s folder": {
 		"used": [
 			"src/lib/editors/preferences/model-groups.ts"
+		]
+	},
+	"It’s published: unpublish it first, then delete the draft left behind": {
+		"used": [
+			"src/lib/editors/sites/sites-menus.ts"
 		]
 	},
 	"It’s running: removing it stops it": {
@@ -20855,6 +20882,11 @@
 			"src/lib/app/AreaHeader.svelte"
 		]
 	},
+	"Menus and dropdowns by keyboard": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Menus and lists": {
 		"used": [
 			"src/lib/editors/theme/GalleryMenus.svelte"
@@ -21942,6 +21974,11 @@
 		"used": [
 			"src/lib/editors/automations/FileTriggerFields.svelte",
 			"src/lib/editors/layout/action-controls.ts"
+		]
+	},
+	"Names by Language": {
+		"used": [
+			"src/lib/editors/sites/TypeNamesCard.svelte"
 		]
 	},
 	"Names, proxies and the system’s settings": {
@@ -25160,6 +25197,11 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Once a menu is open, Up and Down move through its items, going round from the last to the first, Right or Enter opens a submenu and Left closes it, and Enter picks; Esc closes it and gives focus back. Shift+F10 or the context-menu key opens the right-click menu of what has focus. A dropdown opens with Up or Down as well as Enter, on the option chosen, and the arrows move through its options. The Calendar editor’s list of calendars is one Tab stop, so a calendar can be hidden, renamed or deleted without a mouse.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Once it's unlocked, you, and workflows and agents that change workflows, can change or delete it. You can lock it again at any time.": {
 		"used": [
 			"src/lib/graph/UnlockDialog.svelte"
@@ -26053,6 +26095,11 @@
 		]
 	},
 	"Opening a workflow of hundreds of nodes is as quick as in 0.3 again: the Document Viewer’s marks for found words no longer restyle the whole window.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Opening an XLSX or XLSM whose formulas were saved without their values, as some programs that write spreadsheets leave them, now works them out and shows them. The file isn’t changed until you edit it. Where a result can’t be worked out or read, the cells stay empty.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -27511,6 +27558,7 @@
 			"src/lib/editors/sites/TagFields.svelte",
 			"src/lib/editors/sites/TagRows.svelte",
 			"src/lib/editors/sites/TemplateRows.svelte",
+			"src/lib/editors/sites/TypeNamesCard.svelte",
 			"src/lib/editors/sites/given-samples.ts",
 			"src/lib/editors/sites/sites-menus.ts",
 			"src/lib/editors/sites/sites-view.svelte.ts"
@@ -32476,6 +32524,11 @@
 		"used": [
 			"src/lib/components/DatePicker.svelte",
 			"src/lib/components/RangePicker.svelte"
+		]
+	},
+	"Select a draft Page to delete it": {
+		"used": [
+			"src/lib/editors/sites/sites-menus.ts"
 		]
 	},
 	"Select a message to read it.": {
@@ -41370,6 +41423,11 @@
 			"src/lib/editors/info/ActivityLog.svelte"
 		]
 	},
+	"What each post type is called on each language’s index page and feed, and as Type. Empty, its own name.": {
+		"used": [
+			"src/lib/editors/sites/TypeNamesCard.svelte"
+		]
+	},
 	"What each turn gives besides the reply. A chat’s sidebar shows them with it.": {
 		"used": [
 			"src/lib/editors/agents/AgentBody.svelte"
@@ -43706,6 +43764,11 @@
 			"engine/jig/operations/post_types.py"
 		]
 	},
+	"engine\u0004A site's type names are an object of objects": {
+		"used": [
+			"engine/jig/operations/post_types.py"
+		]
+	},
 	"engine\u0004A strip is a movie, sound, image or colour strip": {
 		"used": [
 			"engine/jig/sequences/model.py"
@@ -44239,8 +44302,8 @@
 	},
 	"engine\u0004Changed by an import": {
 		"used": [
-			"engine/jig/operations/address_books.py",
-			"engine/jig/operations/calendar_files.py"
+			"engine/jig/operations/calendar_files.py",
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004Changed on the server": {
@@ -45336,8 +45399,8 @@
 	},
 	"engine\u0004If Exists is overwrite, number or error, not {if_exists}": {
 		"used": [
-			"engine/jig/operations/address_books.py",
 			"engine/jig/operations/calendar_files.py",
+			"engine/jig/operations/contact_files.py",
 			"engine/jig/operations/database.py"
 		]
 	},
@@ -45358,8 +45421,8 @@
 	},
 	"engine\u0004Imported": {
 		"used": [
-			"engine/jig/operations/address_books.py",
-			"engine/jig/operations/calendar_files.py"
+			"engine/jig/operations/calendar_files.py",
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004Imported {date}": {
@@ -45441,7 +45504,7 @@
 	},
 	"engine\u0004It has {n} contacts, more than the {most} a file can import": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004It has {n} events, more than the {most} that can be taken in at once": {
@@ -46594,6 +46657,11 @@
 	"engine\u0004Only Ed25519 and RSA keys sign packages": {
 		"used": [
 			"engine/jig/sharing/signing.py"
+		]
+	},
+	"engine\u0004Only Posts is named for the main Language: another post type's name there is its Name": {
+		"used": [
+			"engine/jig/operations/post_types.py"
 		]
 	},
 	"engine\u0004Only Reverb takes Media, its impulse response": {
@@ -47911,12 +47979,12 @@
 	},
 	"engine\u0004The contact {name} can't be read: {error}": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004The contact {name} is {size} MB, more than the {most} MB a contact can be": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004The context it was trained for, for YaRN; read from the model unless set": {
@@ -48485,7 +48553,7 @@
 	},
 	"engine\u0004The vCard text is {size} MB, more than the {most} MB that can be imported": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004The values' precision, in place of KV Cache Type's": {
@@ -48822,6 +48890,11 @@
 		"used": [
 			"engine/jig/operations/post_pictures.py",
 			"engine/jig/operations/site_files.py"
+		]
+	},
+	"engine\u0004There's no post type {id}": {
+		"used": [
+			"engine/jig/operations/post_types.py"
 		]
 	},
 	"engine\u0004There's no proxy {id}: it was swept, so ask for it again": {
@@ -50180,7 +50253,7 @@
 	},
 	"engine\u0004give the file to import, or vCard text": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004give the folder a name": {
@@ -54816,6 +54889,11 @@
 			"engine/jig/operations/site_language_settings.py"
 		]
 	},
+	"engine\u0004{tag} isn't one of the site's languages": {
+		"used": [
+			"engine/jig/operations/post_types.py"
+		]
+	},
 	"engine\u0004{target} answered {status_code} to deleting it": {
 		"used": [
 			"engine/jig/accounts/caldav.py"
@@ -55652,7 +55730,7 @@
 	},
 	"engine\u0004“{name}” is {size} MB, more than the {most} MB a contacts file can be": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004“{name}” isn't a List: only a List's items have fields": {
@@ -55797,7 +55875,7 @@
 	},
 	"engine\u0004“{name}”'s server lets it only be read, so nothing can be imported": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004“{one}” and “{other}” have their index pages at {address}": {
@@ -63502,7 +63580,7 @@
 			"node:media.change_sequence"
 		]
 	},
-	"node\u0004Change a site: the fields picked as sockets, and Changes, what to set (name, address,\ntheme, side, posts, template, tag_template, page_template, submissions, post_address, menu,\ndescription, icon, image, source_link, language, languages, index_template, index_address,\npost_types, tag_templates). What's published next is drawn with them; what's there stays as\nit was, but for the tag and index pages, the feeds, the search index, the sitemap, the\nmissing page and what each page's head and foot say of the site, which follow; a post\nalready published keeps its address. Outputs its key.": {
+	"node\u0004Change a site: the fields picked as sockets, and Changes, what to set (name, address,\ntheme, side, posts, template, tag_template, page_template, submissions, post_address, menu,\ndescription, icon, image, source_link, language, languages, index_template, index_address,\npost_types, tag_templates, type_names). What's published next is drawn with them; what's there\nstays as it was, but for the tag and index pages, the feeds, the search index, the sitemap, the\nmissing page and what each page's head and foot say of the site, which follow; a post\nalready published keeps its address. Outputs its key.": {
 		"used": [
 			"node:sites.update"
 		]
@@ -79944,6 +80022,12 @@
 			"node:sites.update"
 		]
 	},
+	"node\u0004Post types' names in each language, all at once, by type id (posts), each a name by language tag: {\"posts\": {\"fr\": \"Articles\"}}; a language with none says the type's own name": {
+		"used": [
+			"node:sites.create",
+			"node:sites.update"
+		]
+	},
 	"node\u0004Posts": {
 		"used": [
 			"menu",
@@ -91414,6 +91498,12 @@
 			"node:workflows.describe_node_type"
 		]
 	},
+	"node\u0004Type Names": {
+		"used": [
+			"node:sites.create",
+			"node:sites.update"
+		]
+	},
 	"node\u0004Typed here, it's saved in the workflow: link Get Environment Variable to keep it in a variable instead": {
 		"used": [
 			"node:file.decrypt",
@@ -97198,6 +97288,12 @@
 			"src/lib/app/kinds.ts"
 		]
 	},
+	"{n} left as it was, changed meanwhile.": {
+		"plural": "{n} left as they were, changed meanwhile.",
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
 	"{n} levels down": {
 		"used": [
 			"src/lib/editors/automations/FileTriggerFields.svelte"
@@ -97981,6 +98077,11 @@
 	"{trigger}, runs “{runs}” (off)": {
 		"used": [
 			"src/lib/app/ImportTrust.svelte"
+		]
+	},
+	"{type} · {language}": {
+		"used": [
+			"src/lib/editors/sites/TypeNamesCard.svelte"
 		]
 	},
 	"{type} · {n} component": {

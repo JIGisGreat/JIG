@@ -106,6 +106,8 @@ export interface SiteInfo {
 	index_address: string;
 	post_types: PostType[];
 	tag_templates: TagTemplate[];
+	/** Post types' names in each language, by type id and language tag. */
+	type_names?: Record<string, Record<string, string>>;
 	pages: PublishedPage[];
 	/** Its Pages not yet published. */
 	drafts: DraftPage[];

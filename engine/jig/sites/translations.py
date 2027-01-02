@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from . import links
 from .language import prefix
+from .post_types import PostType
 from .store import Published, Site
 
 
@@ -21,6 +22,11 @@ def lang_of(s: Site, address: str) -> str:
     """What the page at `address` says it's written in: its language's tag, or the site's
     Language for the main one ('' for none)."""
     return language_at(s, address) or s.language
+
+
+def type_name(s: Site, t: PostType, language: str = "") -> str:
+    """What a post type is called on the pages of a language ('' the main one)."""
+    return s.type_names.get(t.id, {}).get(language or s.language) or t.name
 
 
 def is_home(s: Site, address: str) -> bool:

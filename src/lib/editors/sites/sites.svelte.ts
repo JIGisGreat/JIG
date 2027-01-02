@@ -16,7 +16,7 @@ import { sameAddress, type PublishedPage, type SiteInfo } from './site-rows.ts';
 export type { PostInfo, PublishedPage, SiteInfo } from './site-rows.ts';
 
 /** A site's own fields, that Update Site changes. */
-export type SiteFields = Partial<Pick<SiteInfo, 'name' | 'address' | 'theme' | 'side' | 'posts' | 'template' | 'tag_template' | 'page_template' | 'submissions' | 'menu' | 'post_address' | 'description' | 'icon' | 'image' | 'source_link' | 'language' | 'languages' | 'index_template' | 'index_address' | 'post_types' | 'tag_templates'>>;
+export type SiteFields = Partial<Pick<SiteInfo, 'name' | 'address' | 'theme' | 'side' | 'posts' | 'template' | 'tag_template' | 'page_template' | 'submissions' | 'menu' | 'post_address' | 'description' | 'icon' | 'image' | 'source_link' | 'language' | 'languages' | 'index_template' | 'index_address' | 'post_types' | 'tag_templates' | 'type_names'>>;
 
 /** The public server, as the engine says: running, or why it isn't though it's on (H91). */
 export interface PublicServer { running: boolean; url: string; error: string }
@@ -60,7 +60,7 @@ function took(s: SiteInfo | null): SiteInfo | null {
 
 const fields = (s: SiteInfo): SiteFields => ({
 	name: s.name, address: s.address, theme: s.theme, side: s.side, posts: s.posts, template: s.template, tag_template: s.tag_template, page_template: s.page_template, submissions: s.submissions, menu: s.menu, post_address: s.post_address, description: s.description, icon: s.icon, image: s.image, source_link: s.source_link,
-	language: s.language ?? '', index_template: s.index_template, index_address: s.index_address, post_types: s.post_types, tag_templates: s.tag_templates
+	language: s.language ?? '', index_template: s.index_template, index_address: s.index_address, post_types: s.post_types, tag_templates: s.tag_templates, type_names: s.type_names ?? {}
 });
 
 /** A new site, publishing nothing yet; undoing deletes it. Started from a starter (`simple`),
@@ -116,7 +116,9 @@ export async function createSite(starter = ''): Promise<SiteInfo | null> {
 export async function updateSite(s: SiteInfo, changes: SiteFields, name = t('Change Site')): Promise<SiteInfo | null> {
 	const into = history.into;
 	const was = fields(s);
-	const before = Object.fromEntries(Object.keys(changes).map((k) => [k, was[k as keyof SiteFields]]));
+	// A language or a post type taken away takes its type names with it, so undo gives them back.
+	const names = ['language', 'languages', 'post_types'].some((k) => k in changes) ? ['type_names'] : [];
+	const before = Object.fromEntries([...Object.keys(changes), ...names].map((k) => [k, was[k as keyof SiteFields]]));
 	const changed = took(await siteAct<SiteInfo>('PATCH', at(s.id), changes));
 	if (!changed) return null;
 	const apply = async (c: SiteFields) => void took(await siteCall<SiteInfo>('PATCH', at(s.id), c, true));
@@ -165,7 +167,8 @@ export async function publishPage(s: SiteInfo, layout: string, address: string, 
 }
 
 /** Where a Page is: the site it belongs to, by key ('' for none), and its draft address there. */
-type PageSite = { layout: string; site: string; address: string };
+/** `renamed_from`: a translation moved to another site, its name before the move took its language's ending off. */
+type PageSite = { layout: string; site: string; address: string; renamed_from?: string };
 
 export const pageSite = (layout: string, site: string, address: string, quiet = false) =>
 	siteCall<PageSite>('POST', '/api/sites/page-site', { layout, site, address }, quiet);
@@ -197,13 +200,22 @@ export async function newPage(s: SiteInfo, name = newName('Page'), parent = ''):
 /** The site a Page belongs to (none for ''), a draft there at `address`, or its draft address
     changed; undoing puts it back where it was. */
 export async function setPageSite(layout: string, site: string, address: string, was: { site: string; address: string }, name = t('Change Page’s Site')): Promise<boolean> {
+	// Its entry in the site it leaves, which goes with the move; undoing puts it back
+	// (docs/library/sites/languages.md#when-an-original-goes).
+	const target = `page:${layout}`;
+	const entry = was.site === site ? undefined : findSite(was.site)?.translations?.[target];
 	const done = await pageSite(layout, site, address);
 	if (!done) return false;
 	const both = async () => void (await Promise.all([site, was.site].filter(Boolean).map((k) => refresh(k.replace(/^site:/, '')))));
 	await both();
 	history.push({
 		name,
-		undo: async () => void (await pageSite(layout, was.site, was.address, true), await both()),
+		undo: async () => {
+			await pageSite(layout, was.site, was.address, true);
+			if (entry) await siteCall('POST', at(was.site.replace(/^site:/, ''), '/translations/set'), { target, language: entry.language, of: entry.of ?? '' }, true);
+			if (done.renamed_from) await siteCall('PATCH', `/api/layouts/${encodeURIComponent(layout.replace(/^layout:/, ''))}`, { name: done.renamed_from }, true);
+			await both();
+		},
 		redo: async () => void (await pageSite(layout, site, done.address, true), await both())
 	});
 	return true;

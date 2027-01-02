@@ -114,3 +114,12 @@ export function placeBeside(el: HTMLElement, anchor: DOMRect) {
     el.style.left = `${Math.max(pad, at)}px`;
     el.style.top = `${Math.max(pad, top)}px`;
 }
+
+/** The right-click menu of a menu's own item (`context`), where it was pressed, or none: never the
+    browser's menu in a menu. */
+export function itemMenu(item: PopupMenuItem, e: MouseEvent) {
+	e.preventDefault();
+	e.stopPropagation();
+	const items = item.disabled ? [] : item.context?.() ?? [];
+	return items.length ? { x: e.clientX, y: e.clientY, title: item.label, items } : null;
+}

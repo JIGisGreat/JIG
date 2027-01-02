@@ -7,6 +7,7 @@
    */
 
 import { engineCall, onDataChange, report } from '#lib/app/engine.svelte.ts';
+import { sayInStatus, unsayInStatus } from '#lib/app/status-note.svelte.ts';
 import { message, type EngineMessage } from '#lib/app/errors.ts';
 import { history } from '#lib/app/undo.svelte.ts';
 import { deleteSyncedFirst, whileDeleting } from '#lib/app/unsent.svelte.ts';
@@ -220,20 +221,35 @@ export async function syncBook(id: string, quiet = false): Promise<void> {
 	if (await call('POST', `${bookUrl(id)}/sync`, undefined, quiet)) await loadBooks();
 }
 
-type Imported = { added: number; changed: number; made: string[]; previous: { id: string; vcf: string }[] };
+type Imported = { added: number; changed: number; left: number; made: string[]; previous: { id: string; vcf: string }[] };
 
 /** A `.vcf` file's contacts into an address book, by UID, as one undo step: undoing deletes those
     it made and puts back those it changed. */
 export async function importContacts(id: string, path: string): Promise<Imported | null> {
-	const got = await call<Imported>('POST', `${bookUrl(id)}/import`, { path });
+	// A big file takes a while: the status bar says so until it's in, with how many once the
+	// engine has counted them.
+	let said = rpt('Importing contacts…');
+	const say = (text: string) => sayInStatus((said = text), false, 10 * 60_000);
+	say(said);
+	const off = onDataChange((c) => {
+		if (c.what === 'contacts_import' && c.address_book === id) say(rpt(['Importing {n} contact…', 'Importing {n} contacts…'], { n: c.count ?? 0 }));
+	});
+	let got: Imported | null;
+	try {
+		got = await call<Imported>('POST', `${bookUrl(id)}/import`, { path });
+	} finally {
+		off();
+		unsayInStatus(said);
+	}
 	if (!got) return null;
+	const left = got.left ? rpt(['{n} left as it was, changed meanwhile.', '{n} left as they were, changed meanwhile.'], { n: got.left }) : '';
 	if (!got.added && !got.changed) {
-		toast.info(rpt('No contacts were added or changed'));
+		toast.info([rpt('No contacts were added or changed'), left].filter(Boolean).join('. '));
 		return got;
 	}
 	const added = rpt(['{n} contact added', '{n} contacts added'], { n: got.added });
 	const updated = rpt(['{n} updated', '{n} updated'], { n: got.changed });
-	toast.success(rpt('Imported: {added}, {updated}.', { added, updated }));
+	toast.success([rpt('Imported: {added}, {updated}.', { added, updated }), left].filter(Boolean).join(' '));
 	await loadBooks();
 	history.push({
 		name: t('Import Contacts'),

@@ -215,3 +215,62 @@ def test_a_languages_own_files_are_no_pages_address(tmp_path):
         fr = call(c, ops.new_translation, key, about, "fr")["layout"]
         with pytest.raises(Invalid, match="can't start with /fr/feeds/"):
             call(c, ops.publish_page, key, fr, "/fr/feeds/x/")
+
+
+def test_a_post_type_is_named_in_each_language(tmp_path):
+    with client(tmp_path) as c:
+        ops, key, folder, post = bilingual(c)
+        index = layout(ops, "web_template", "Index", "Type")
+        call(c, ops.update_site, key, {"index_template": index})
+        one = post("Hello", "2026-01-01")
+        french = call(c, ops.new_translation, key, one, "fr")["post"]
+        call(c, ops.publish_post, key, one)
+        call(c, ops.publish_post, key, french)
+        call(c, ops.spread_settled, key)
+
+        def titles() -> dict[str, str]:
+            return {p.address: p.title for p in ops.sites.get(key).pages if p.index}
+
+        assert titles() == {"/posts/": "Posts", "/fr/posts/": "Posts"}
+        names = {"posts": {"fr": " Les  articles ", "en-CA": ""}}
+        call(c, ops.update_site, key, {"type_names": names})
+        call(c, ops.spread_settled, key)
+        assert ops.sites.get(key).type_names == {"posts": {"fr": "Les articles"}}
+        assert titles() == {"/posts/": "Posts", "/fr/posts/": "Les articles"}
+        at = next(j for j in reversed(ops.renderer.jobs) if j["at"] == "/fr/posts/")
+        assert "Les articles" in json.dumps(at, ensure_ascii=False)
+        with pytest.raises(Invalid, match="no post type nope"):
+            call(c, ops.update_site, key, {"type_names": {"nope": {"fr": "x"}}})
+
+
+def test_type_names_keep_to_the_sites_types_and_languages(tmp_path):
+    with client(tmp_path) as c:
+        ops, key, _, _ = bilingual(c)
+        call(c, ops.update_site, key, {"post_types": [{"name": "Projects"}]})
+
+        def named(names: dict) -> None:
+            call(c, ops.update_site, key, {"type_names": names})
+
+        def kept() -> dict:
+            return ops.sites.get(key).type_names
+
+        with pytest.raises(Invalid, match="de isn't one of the site's languages"):
+            named({"posts": {"de": "Beiträge"}})
+        with pytest.raises(Invalid, match="Only Posts is named for the main Language"):
+            named({"projects": {"en-CA": "Works"}})
+        named({"posts": {"en-CA": "News", "fr": "Articles"}, "projects": {"fr": "Projets"}})
+        # A new main Language takes the old one's names.
+        call(c, ops.update_site, key, {"language": "en-GB"})
+        assert kept()["posts"] == {"en-GB": "News", "fr": "Articles"}
+        # Unless it has a name of its own there.
+        call(c, ops.update_site, key, {"language": "fr", "languages": []})
+        assert kept() == {"posts": {"fr": "Articles"}}
+        call(c, ops.update_site, key, {"language": "en-CA", "languages": ["fr"]})
+        named({"posts": {"fr": "Articles"}, "projects": {"fr": "Projets"}})
+        # A post type or a language taken away takes its names.
+        call(c, ops.update_site, key, {"post_types": []})
+        assert kept() == {"posts": {"fr": "Articles"}}
+        with pytest.raises(Invalid, match="no post type projects"):
+            named({"projects": {"fr": "Projets"}})
+        call(c, ops.update_site, key, {"languages": []})
+        assert kept() == {}

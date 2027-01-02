@@ -13,7 +13,7 @@ from .links import menu_pages, with_own
 from .spans import Entry, Lists, entries
 from .spans import site_lists as one_language
 from .store import Published, Site
-from .translations import language_at, menu_in, pages_in
+from .translations import language_at, menu_in, pages_in, type_name
 from .tree import parents_of
 
 
@@ -57,7 +57,8 @@ def site_lists(s: Site, own: Entry | None = None, page: Published | None = None)
         listed = menu_pages(theirs, menu_in(s, language), parents, s.order)
         home = prefix(language) if language else "/"
         es = entries(theirs, own if mine == language else None)
-        return Lists(es, listed, names, theirs, parents, home)
+        shown = {t.id: type_name(s, t, language) for t in s.types()}
+        return Lists(es, listed, names, theirs, parents, home, shown)
 
     return ByLanguage(
         lists(""), {prefix(t): lists(t) for t in s.languages}, {prefix(t): t for t in s.languages}

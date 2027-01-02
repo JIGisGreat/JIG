@@ -8,7 +8,7 @@
     import { errorText } from '#lib/app/errors.ts';
 
     import { tick } from 'svelte';
-    import { t, tip } from '#lib/i18n/i18n.svelte.ts';
+    import { locale, t, tip } from '#lib/i18n/i18n.svelte.ts';
     import Button from '#lib/components/Button.svelte';
     import Icon from '#lib/components/Icon.svelte';
     import Spinner from '#lib/components/Spinner.svelte';
@@ -148,7 +148,7 @@
         {#if going}<Spinner size="0.7rem" />{/if}
         {#if b.error}<Icon icon="lucide:triangle-alert" size="0.8rem" colour="var(--colour-feedback-warning)" />
         {:else if b.read_only}<span class="ab-mark" role="img" aria-label={t('Only read')} data-tooltip={tip('Its server lets this address book only be read')}><Icon icon="lucide:lock" size="0.75rem" colour="currentColor" /></span>{/if}
-        <div class="ab-count">{b.contacts || ''}</div>
+        <div class="ab-count">{b.contacts ? b.contacts.toLocaleString(locale()) : ''}</div>
     </div>
 {/snippet}
 
@@ -159,7 +159,7 @@
         onclick={() => cv.show('')} onkeydown={(e) => keys(e, () => cv.show(''))}>
         <Icon icon="lucide:contact" size="0.9rem" colour="currentColor" />
         <div class="ab-name">{t('All Contacts')}</div>
-        <div class="ab-count">{total || ''}</div>
+        <div class="ab-count">{total ? total.toLocaleString(locale()) : ''}</div>
     </div>
 
     {#if mine.length}
@@ -194,7 +194,7 @@
                 {:else}
                     <div class="ab-name" translate="no">{g.name}</div>
                 {/if}
-                <div class="ab-count">{g.contacts}</div>
+                <div class="ab-count">{g.contacts.toLocaleString(locale())}</div>
             </div>
         {/each}
         {#if cv.naming}

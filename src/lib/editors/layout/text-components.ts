@@ -1,4 +1,4 @@
-/* The text components (docs/editors/layout-editor/components.md#text): Text, Heading and Markdown,
+/* The text components (docs/editors/layout-editor/components/text.md#text-and-headings): Text, Heading and Markdown,
    their descriptors (./components.ts), first in Display's menu. A Text's type is its own, a
    Heading's the theme's heading styles and a Markdown's the theme's body text, each with the same
    overrides (./text.ts). Drawn by ./TextWidget.svelte. Kept apart from ./components.ts for

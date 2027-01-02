@@ -11,9 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-import formualizer
-
-from . import ods_editing, xlsx_editing, xlsx_shifting
+from . import ods_editing, sheet_errors, xlsx_editing, xlsx_shifting
 from .formula_references import COLUMN, ROW, column, translate
 from .ods_writing import rewrite
 from .spreadsheet_writing import Formula, grid, sheet_name
@@ -29,11 +27,19 @@ def kind(path: Path) -> str:
     return path.suffix.lower().lstrip(".")
 
 
+def crashed(e: BaseException) -> bool:
+    """Whether computing or reading failed, rather than JIG being stopped: any error, and a
+    panic in formualizer's Rust, which isn't an `Exception`."""
+    return isinstance(e, Exception) or type(e).__name__ == "PanicException"
+
+
 def computed(data: bytes) -> bytes:
     """An XLSX's formulas computed by formualizer, their values saved with them."""
     try:
-        return formualizer.recalculate_xlsx_bytes(data, external_links="cached")["bytes"]
-    except (OSError, ValueError, RuntimeError) as e:
+        return sheet_errors.recalculated(data)
+    except BaseException as e:
+        if not crashed(e):
+            raise
         raise SpreadsheetError("The formulas can't be computed: {error}", error=e) from e
 
 

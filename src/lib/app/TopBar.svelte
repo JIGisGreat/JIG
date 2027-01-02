@@ -132,7 +132,7 @@
 </script>
 
 <div class="tb" role="toolbar" aria-label={t('Top bar')} tabindex="-1" oncontextmenu={bar_menu}>
-    <div class="tb-menus" onclickcapture={refreshSaved} role="presentation">
+    <div class="tb-menus" onclickcapture={refreshSaved} role="presentation" data-menubar>
         {#each topMenus() as m (m.id)}
             <MenuButton size="xs" compact aria_label={m.label} items={() => withQuickItems(m.items(), 'top', 'global', [m.id], [t('Top Bar'), m.label])}>{#if m.id === 'jig'}<JigMark height="1.2em" />{:else}{m.label}{/if}</MenuButton>
         {/each}

@@ -57,6 +57,7 @@ from .clashes import ClashOps
 from .connections import ConnectionOps
 from .contact_backups import ContactBackupOps
 from .contact_batches import ContactBatchOps
+from .contact_files import ContactFileOps
 from .contact_groups import ContactGroupOps
 from .contacts import ContactOps
 from .container_actions import ContainerActionOps
@@ -247,6 +248,7 @@ class Operations(
     AgendaOps,
     AddressBookOps,
     ContactBatchOps,
+    ContactFileOps,
     ContactOps,
     ContactGroupOps,
     CardDavOps,

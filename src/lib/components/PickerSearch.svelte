@@ -9,6 +9,8 @@
         placeholder?: string;
         aria_label?:  string;
         compact?:     boolean;
+        /** The option the keys point at, by its id. */
+        activedescendant?: string;
         onkeydown?:   (e: KeyboardEvent) => void;
         oninput?:     (query: string) => void;
     }
@@ -18,6 +20,7 @@
         placeholder: given_placeholder,
         aria_label: given_aria_label,
         compact     = false,
+        activedescendant,
         onkeydown,
         oninput,
     }: Props = $props();
@@ -39,6 +42,7 @@
         class="ps-input"
         {placeholder}
         aria-label={aria_label}
+        aria-activedescendant={activedescendant}
         bind:value
         {onkeydown}
         oninput={() => oninput?.(value)}

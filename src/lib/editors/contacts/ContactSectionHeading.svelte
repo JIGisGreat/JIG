@@ -5,6 +5,7 @@
     import TreeArrow from '#lib/components/TreeArrow.svelte';
     import type { ContactsView } from './contacts-view.svelte.ts';
     import type { Section } from './contact-sections.ts';
+    import { locale } from '#lib/i18n/i18n.svelte.ts';
 
     interface Props {
         cv:      ContactsView;
@@ -20,7 +21,7 @@
 <button type="button" class="cs" data-section={section.key} aria-expanded={open} onclick={() => cv.fold(section.key)}>
     <TreeArrow {open} />
     <div class="cs-label" translate="no">{section.label}</div>
-    <div class="cs-count">{section.items.length}</div>
+    <div class="cs-count">{section.items.length.toLocaleString(locale())}</div>
 </button>
 
 <style>

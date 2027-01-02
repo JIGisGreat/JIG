@@ -156,6 +156,7 @@ function fields(w: LayoutInfo): Record<string, unknown> {
 		fit: w.fit,
 		page: plain(w.page ?? null),
 		theme: w.theme ?? null,
+		template: w.template ?? null,
 		side: w.side ?? 'light',
 		parameters: plain(w.parameters),
 		sources: w.sources.map(({ target: _t, ...s }) => plain(s)),
@@ -167,10 +168,9 @@ function fields(w: LayoutInfo): Record<string, unknown> {
 	};
 }
 
-/** A layout's whole document as Create Layout takes it, to make it again as it was: its id and
-    the Web Template it's drawn in too (a Page deleted with its site,
-    docs/library/sites/a-site.md#starters). */
-export const layoutDocument = (w: LayoutInfo): Record<string, unknown> => ({ id: w.id, ...fields(w), template: w.template ?? null });
+/** A layout's whole document as Create Layout takes it, to make it again as it was, its id too
+    (a Page deleted with its site, docs/library/sites/a-site.md#starters). */
+export const layoutDocument = (w: LayoutInfo): Record<string, unknown> => ({ id: w.id, ...fields(w) });
 
 /** A new widget; undoing deletes it. */
 export async function createLayout(data: Record<string, unknown> = {}, name = t('New Widget')): Promise<LayoutInfo | null> {
@@ -199,7 +199,7 @@ export function createOfType(type: LayoutType, data: Record<string, unknown> = {
 /** A layout just made (here, or by Keep as Widget) as an undo step, which deletes it. */
 export function madeLayout(made: LayoutInfo, name: string): void {
 	put(made);
-	const doc = { id: made.id, ...fields(made) };
+	const doc = layoutDocument(made);
 	history.push({
 		name,
 		undo: async () => void (await call('DELETE', `/api/layouts/${made.id}`)),
@@ -267,7 +267,7 @@ export function duplicateLayout(w: LayoutInfo): Promise<LayoutInfo | null> {
     before it's deleted, its uses taken out of what uses it (`sites/site-uses.ts`). */
 export async function deleteLayout(w: LayoutInfo, name = t('Delete Layout'), first?: Promise<unknown>): Promise<boolean> {
 	const into = history.into;
-	const doc = { id: w.id, ...fields(w) };
+	const doc = layoutDocument(w);
 	await first;
 	const done = await call('DELETE', `/api/layouts/${w.id}`);
 	if (!done) return false;

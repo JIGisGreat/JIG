@@ -123,8 +123,15 @@ export function rowItems(sv: SitesView, rows: SiteRow[]): MenuButtonItem[] {
 		{ id: 'unlisted', label: t('Make Unlisted'), icon: 'lucide:eye-off', disabled: !pages.some((r) => !r.page?.unlisted), description: tip('Only for whoever has the link: left out of every list, the feed and search'), onclick: () => void sv.visibility(pages, true) },
 		{ id: 'unpublish', label: t('Unpublish…'), icon: 'lucide:circle-off', separator: true, disabled: !unpublishable.length, onclick: () => sv.askUnpublish(unpublishable) },
 		{ id: 'delete', label: t('Delete Post…'), icon: 'lucide:trash-2', disabled: !drafts.length, description: tip('A draft or scheduled post; a published one is unpublished first'), onclick: () => sv.askDeletePosts(drafts) },
-		{ id: 'delete-page', label: t('Delete Page…'), icon: 'lucide:trash-2', disabled: !draftPages.length, description: tip('A draft Page and its layout; a published one is unpublished first'), onclick: () => sv.askDeletePages(draftPages) }
+		{ id: 'delete-page', label: t('Delete Page…'), icon: 'lucide:trash-2', disabled: !draftPages.length, description: deletePageAbout(rows, draftPages), onclick: () => sv.askDeletePages(draftPages) }
 	];
+}
+
+/** Delete Page's tooltip: what it deletes, or why it's greyed. */
+function deletePageAbout(rows: SiteRow[], drafts: SiteRow[]): MenuButtonItem['description'] {
+	if (drafts.length) return tip('A draft Page and its layout; a published one is unpublished first');
+	if (rows.some((r) => r.kind === 'page')) return tip('It’s published: unpublish it first, then delete the draft left behind');
+	return tip('Select a draft Page to delete it');
 }
 
 /** New Translation: the row's Page or post copied into another of the site's languages, a draft

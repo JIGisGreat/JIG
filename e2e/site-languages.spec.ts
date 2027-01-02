@@ -33,6 +33,14 @@ test('Other Languages in Settings, and a Page’s translation made from its righ
 	await expect.poll(async () => (await got()).languages).toEqual(['fr']);
 	await expect(other).toHaveValue('fr');
 
+	// Names by Language: Posts called Articles on the French pages.
+	await area.getByRole('tab', { name: 'Posts', exact: true }).click();
+	const named = area.getByRole('textbox', { name: 'Posts · Français' });
+	await named.fill('Articles');
+	await named.press('Tab');
+	const names = async () => ((await got()) as Site & { type_names?: unknown }).type_names;
+	await expect.poll(names).toEqual({ posts: { fr: 'Articles' } });
+
 	// New Translation from About's right-click: About (fr), a draft at /fr/about/.
 	await page.getByRole('tablist', { name: 'Views' }).getByRole('tab', { name: /^Pages/ }).click();
 	const row = (title: string) => area.getByRole('option').filter({ has: page.locator('.sr-title').getByText(title, { exact: true }) });
@@ -151,4 +159,28 @@ test('a translation moved to an address typed without its prefix is undone and r
 	await expect.poll(addresses).toEqual(['/fr/about/']);
 	await page.keyboard.press('Control+Shift+z');
 	await expect.poll(addresses).toEqual(['/fr/a-propos/']);
+});
+
+test('a translation given to another site gets its original back on undo', async ({ page }) => {
+	const make = async (name: string) => (await (await page.request.post('/api/sites', { data: { name, language: 'en-CA', languages: ['fr'] } })).json()) as Site;
+	const from = await make('Leaving');
+	await make('Joining');
+	const got = async () => (await (await page.request.get(`/api/sites/${from.id}`)).json()) as Site;
+	const about = (await (await page.request.post(`/api/sites/${from.id}/pages/new`, { data: { name: 'About', address: '/about/' } })).json()) as { layout: string };
+	const fr = (await (await page.request.post(`/api/sites/${from.id}/translations/new`, { data: { of: about.layout, language: 'fr' } })).json()) as { layout: string };
+	const entry = { language: 'fr', of: `page:${about.layout}` };
+	const area = await openSites(page);
+	await page.getByRole('toolbar', { name: 'Sites header' }).getByRole('button', { name: /^Browse sites$/i }).click();
+	await page.getByRole('menuitem', { name: 'Leaving', exact: true }).click();
+	await area.locator(`[data-key="${fr.layout}"]`).click();
+	await area.hover();
+	const other = page.getByRole('combobox', { name: /^Site/ });
+	if (!(await other.isVisible())) await page.keyboard.press('n');
+	await other.click();
+	await page.getByRole('option', { name: 'Joining', exact: true }).click();
+	await expect.poll(async () => (await got()).translations[`page:${fr.layout}`]).toBeUndefined();
+	await area.hover();
+	await page.keyboard.press('Control+z');
+	await expect.poll(async () => (await got()).translations[`page:${fr.layout}`]).toEqual(entry);
+	await expect.poll(async () => (await got()).drafts.map((d) => d.address).sort()).toEqual(['/about/', '/fr/about/']);
 });

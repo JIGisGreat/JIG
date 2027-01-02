@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from bisect import bisect_left
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 from typing import Any
 
 from lxml import etree  # pyright: ignore[reportAttributeAccessIssue] (compiled, no stubs)
@@ -26,12 +27,12 @@ _DIGITS = "0123456789"
 _DIRECTIONS = {"asc": False, "ascending": False, "desc": True, "descending": True}
 
 
-def values(path: Any, sheet: str) -> list[list[Any]]:
+def values(path: Path, sheet: str) -> list[list[Any]]:
     """A sheet's cells as calamine reads them, from A1, every row and column there."""
     book = spreadsheets.open_book(path)
     try:
         index = spreadsheets.sheet_index(book.sheets_metadata, sheet)
-        grid = spreadsheets.open_sheet(book, index).to_python(skip_empty_area=False)
+        grid = spreadsheets.open_sheet(book, index, path).to_python(skip_empty_area=False)
     finally:
         book.close()
     spreadsheets.with_errors(grid, spreadsheets.error_cells(path, index), (0, 0))

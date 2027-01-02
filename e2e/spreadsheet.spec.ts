@@ -287,3 +287,22 @@ test('a dead key, an input method or an emoji starts a cell edit and keeps what 
 	await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '😀', bubbles: true, cancelable: true })));
 	await expect(field).toHaveValue('😀');
 });
+
+test('a change the engine refuses leaves no undo step (H207)', async ({ page }) => {
+	await openBook(page);
+	const grid = page.getByRole('grid', { name: 'Cells' });
+	await cell(page, 'Item 1').click();
+	await grid.hover();
+	await page.keyboard.type('Kept');
+	await page.keyboard.press('Enter');
+	await expect.poll(async () => (await sheetRows(page))[1][1]).toBe('Kept');
+
+	await page.route('**/api/spreadsheets/insert', (route) => route.fulfill({ status: 400, json: { detail: 'No room' } }));
+	await cell(page, 'Item 2').click();
+	await grid.hover();
+	await page.keyboard.press('Control++');
+	await expect(page.getByText(/Couldn.t change prices\.xlsx/).first()).toBeVisible();
+	// Undo reaches the edit before it, not a step for the refused insert.
+	await page.keyboard.press('Control+z');
+	await expect.poll(async () => (await sheetRows(page))[1][1]).toBe('Item 1');
+});

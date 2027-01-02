@@ -1,5 +1,7 @@
 <!-- A choice from a list: a trigger showing the chosen option, its icon before it, and a panel of
-     every option with a search field over a long list. -->
+     every option with a search field over a long list. Up or Down on the trigger opens it, as
+     Enter and Space do, pointing at the option chosen; then they move through the options and
+     Enter or Space picks one (`PickerList`). -->
 <script lang="ts">
 
     import FormField     from './FormField.svelte';
@@ -73,11 +75,15 @@
     let trigger_el: HTMLButtonElement | undefined = $state();
     let open        = $state(false);
     let panel_style = $state('');
+    // The option the keys point at (`PickerList`).
+    let active      = $state<string | null>(null);
 
     const selected = $derived(options.find(o => o.value === value));
     const groups   = $derived(given_groups ?? [{ items: options }]);
 
-    function open_panel() {
+    /** Opened by key, it points at the option chosen. */
+    function open_panel(by_key: boolean) {
+        active = by_key ? (value ?? null) : null;
         if (trigger_el) {
             const r = trigger_el.getBoundingClientRect();
             panel_style = compact
@@ -90,7 +96,34 @@
     function toggle(e: MouseEvent) {
         e.stopPropagation();
         if (disabled) return;
-        if (open) open = false; else open_panel();
+        // A click made by Enter or Space has no detail.
+        if (open) open = false; else open_panel(e.detail === 0);
+    }
+
+    let list: PickerList | undefined = $state();
+    let active_desc = $state<string>();
+    // Space picked on its way down: its way up is swallowed, or a browser that clicks a button
+    // then would open the list again.
+    let space_pick = false;
+
+    function keyup(e: KeyboardEvent) {
+        if (space_pick && e.key === ' ') e.preventDefault();
+        space_pick = false;
+    }
+
+    function keydown(e: KeyboardEvent) {
+        // Open, the list's keys: the trigger keeps focus (a closing list, still fading, has none).
+        if (open) {
+            if (list?.keys(e)) {
+                e.stopPropagation();
+                space_pick = e.key === ' ' && !open;
+            }
+            return;
+        }
+        if (disabled || e.defaultPrevented || e.ctrlKey || e.metaKey || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        open_panel(true);
     }
 
     function select_option(option: SelectOption) {
@@ -117,6 +150,9 @@
         describedby={error || helper ? msg_id : undefined}
         aria_label={compact && label ? t('{label}: {value}', { label, value: selected?.label ?? placeholder ?? '' }) : aria_label}
         onclick={toggle}
+        onkeydown={keydown}
+        onkeyup={keyup}
+        activedescendant={open ? active_desc : undefined}
     >
         {#if selected?.icon}
             <span class="sel-icon"><Icon icon={selected.icon} size={compact ? '0.75rem' : '1rem'} colour={selected.icon_colour ?? 'currentColor'} /></span>
@@ -132,6 +168,9 @@
                 search={search ?? options.length >= SEARCH_FROM}
                 {compact}
                 aria_label={label ?? aria_label}
+                bind:this={list}
+                bind:active
+                onactive={(id) => (active_desc = id)}
                 onpick={(o) => select_option(o as SelectOption)}
             />
         </PickerPanel>

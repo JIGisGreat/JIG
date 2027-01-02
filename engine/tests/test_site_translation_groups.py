@@ -221,3 +221,43 @@ def test_a_translation_is_named_from_its_groups_original(tmp_path):
             call(c, ops.new_translation, key, german, "fr")
         with pytest.raises(Invalid, match="The original, “About”, is in en-CA"):
             call(c, ops.set_translation, key, french, "en-CA", about)
+
+
+def test_a_translations_suffix_follows_its_language_while_it_is_the_one_given(tmp_path):
+    with client(tmp_path) as c:
+        ops, key, _, _ = bilingual(c)
+        call(c, ops.update_site, key, {"languages": ["fr", "de"]})
+        about = layout(ops, "page", "About")
+        call(c, ops.set_page_site, about, key, "/about/")
+        fr = call(c, ops.new_translation, key, about, "fr")["layout"]
+
+        def name() -> str:
+            return ops.layouts.get(fr).name
+
+        assert name() == "About (fr)"
+        call(c, ops.set_translation, key, fr, "de", about)
+        assert name() == "About (de)"
+        # Made a page of its own as its language changes, too.
+        call(c, ops.set_translation, key, fr, "fr", "")
+        assert name() == "About (fr)"
+        call(c, ops.update_layout, fr, {"name": "À propos"})
+        call(c, ops.set_translation, key, fr, "de", about)
+        assert name() == "À propos"
+
+
+def test_a_translation_moved_to_another_site_loses_its_languages_ending(tmp_path):
+    # QA-11: it's a page of its own there, in the main language.
+    with client(tmp_path) as c:
+        ops, key, _, _ = bilingual(c)
+        other = call(c, ops.create_site, {"name": "Other"})["key"]
+        about = layout(ops, "page", "About")
+        call(c, ops.set_page_site, about, key, "/about/")
+        fr = call(c, ops.new_translation, key, about, "fr")["layout"]
+        done = call(c, ops.set_page_site, fr, other, "")
+        assert ops.layouts.get(fr).name == "About" and done["renamed_from"] == "About (fr)"
+        assert done["address"] == "/about/"
+        # One named since keeps its name.
+        two = call(c, ops.new_translation, key, about, "fr")["layout"]
+        call(c, ops.update_layout, two, {"name": "À propos"})
+        done = call(c, ops.set_page_site, two, other, "")
+        assert ops.layouts.get(two).name == "À propos" and "renamed_from" not in done

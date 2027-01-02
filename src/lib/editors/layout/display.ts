@@ -19,7 +19,7 @@ const DESCRIPTION: PropDesc = { id: 'description', get name() { return t('Descri
 const PIXELS = (id: string, name: () => string, at: number, min = 8): PropDesc => ({ id, get name() { return name(); }, type: 'int', default: at, min, get description() { return tip('In pixels'); } });
 const COLOUR = (at: string): PropDesc => ({ id: 'colour', get name() { return t('Colour'); }, type: 'string', default: at, options: TEXT_COLOURS, edit: 'colour' });
 const PICTURE: PropDesc = { id: 'picture', get name() { return t('Picture'); }, type: 'string', default: '', get description() { return tip('An http(s) address, or a path in the files folder'); } };
-/** Where it goes when clicked (docs/editors/layout-editor/components.md#links): an Image's too. */
+/** Where it goes when clicked (docs/editors/layout-editor/components/links.md#links): an Image's too. */
 export const LINK: PropDesc = { id: 'link', get name() { return t('Link'); }, type: 'string', default: '', edit: 'link', get description() { return tip('A web address, opened in a new tab, or a page of the site, opened in the same tab once published'); } };
 
 export const DISPLAY: ComponentDesc[] = [

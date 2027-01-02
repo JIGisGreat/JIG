@@ -9,8 +9,8 @@
      own (`context`), as PopupMenu's, picked through `onpick`. A menu of one submenu (an area's
      Editor Type) has no tabs: its title beside the search, its groups in columns under both, as
      tall as they are, and with `fit` as wide as they are (a short browser); with tabs, `fit`
-     makes it as tall as its tallest tab (a browser). `under` drops it from a box, centred. Its
-     layout is `mega-menu.ts`; it looks as IconPicker's tabs and PopupMenu's items do. Render it
+     makes it as tall as its tallest tab (a browser). `under` drops it from a box, centred. As it
+     closes, focus goes back where it was (`focus_return.ts`). Its layout is `mega-menu.ts`; it looks as IconPicker's tabs and PopupMenu's items do. Render it
      to open and remove it on `onclose`. -->
 <script lang="ts">
 
@@ -18,12 +18,13 @@
     import MegaMenuItems from './MegaMenuItems.svelte';
     import MegaMenuTabs from './MegaMenuTabs.svelte';
     import PopupMenu from './PopupMenu.svelte';
-    import { search, type PopupMenuItem } from './popup-menu.ts';
-    import { columnsOf, columnWidth, cutColumns, innerWidth, itemRows, moveFrom, pathLeaves, tabsOf, tallestRows } from './mega-menu.ts';
+    import { itemMenu, search, type PopupMenuItem } from './popup-menu.ts';
+    import { columnsOf, columnWidth, cutColumns, innerWidth, itemRows, moveFrom, pathLeaves, placeMega, tabsOf, tallestRows, watchEnd } from './mega-menu.ts';
     import { page_rtl } from '#lib/utils/popup_style.ts';
     import { portal } from '#lib/utils/portal.ts';
     import { clickedIn } from '#lib/utils/clicked_in.ts';
     import { t } from '#lib/i18n/i18n.svelte.ts';
+    import { focusReturn } from '#lib/utils/focus_return.ts';
 
     interface Props {
         /** Screen position it opens at, its centre or (`corner`) its top corner; it's moved to
@@ -90,7 +91,6 @@
     let main_el: HTMLDivElement | undefined = $state();
     // An item's own right-click menu, over this one, as PopupMenu's.
     let ctx = $state<{ x: number; y: number; title: string; items: PopupMenuItem[] } | null>(null);
-    /** The root's font size, which every rem is. */
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     // Its widths as its styles will make them, until they're measured, so it isn't drawn in one
     // column first and then again in several.
@@ -146,9 +146,7 @@
     // for each page, so one that doesn't fill the view draws the next straight away.
     function next(el: HTMLElement) {
         void depth;
-        const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) depth += PAGE; }, { root: main_el, rootMargin: '0px 0px 200px 0px' });
-        io.observe(el);
-        return () => io.disconnect();
+        return watchEnd(el, main_el, () => (depth += PAGE));
     }
 
     const shown = $derived.by((): [PopupMenuItem | null, string] => {
@@ -162,15 +160,24 @@
         return r ? [r.item, [single || current?.action ? '' : current?.label, r.path].filter(Boolean).join(' › ')] : [null, ''];
     });
 
-    // Centred on where it opened, or its corner there under a button; kept inside the window.
-    const top = $derived(Math.max(4, Math.min(corner || under ? y : y - height / 2, window.innerHeight - height - 4)));
-    const left = $derived.by(() => {
-        const w = width;
-        const at = under ? under.left + under.width / 2 - w / 2 : !corner ? x - w / 2 : page_rtl() ? x - w : x;
-        return Math.max(4, Math.min(at, window.innerWidth - w - 4));
+    const place = $derived(placeMega({ x, y, corner, under, rtl: page_rtl() }, width, height));
+
+    // Focus given back as it closes. The owner is kept from the start: a closed menu's may be gone.
+    // svelte-ignore state_referenced_locally
+    const opener = owner;
+    const giveBack = focusReturn(() => opener);
+
+    onMount(() => {
+        const el = root_el!;
+        search_el?.focus();
+        return () => giveBack(el);
     });
 
-    onMount(() => search_el?.focus());
+    function dismiss() {
+        const el = root_el;
+        onclose();
+        if (el) giveBack(el);
+    }
 
     $effect(() => {
         void columns;
@@ -190,7 +197,7 @@
     }
 
     function pick(item: PopupMenuItem | undefined) {
-        if (item && !item.disabled) { onpick(item); onclose(); }
+        if (item && !item.disabled) { onpick(item); dismiss(); }
     }
 
     async function reveal() {
@@ -202,7 +209,7 @@
 
     function keydown(e: KeyboardEvent) {
         e.stopPropagation(); // keys belong to the menu, not to whatever is behind it
-        if (e.key === 'Escape') { e.preventDefault(); onclose(); return; }
+        if (e.key === 'Escape') { e.preventDefault(); dismiss(); return; }
         if (query.trim()) {
             if (!results.length) return;
             if (e.key === 'ArrowDown') active_id = results[(active + 1) % results.length].id;
@@ -238,16 +245,10 @@
 
     function outside(e: PointerEvent) {
         // While an item's menu is open, a press outside closes only that one (its own handler).
-        if (!ctx && root_el && !clickedIn(e, root_el, owner)) onclose();
+        if (!ctx && root_el && !clickedIn(e, root_el, owner)) dismiss();
     }
 
-    /** Never the browser's menu in a menu; an item with its own opens that. */
-    function contextmenu(item: PopupMenuItem, e: MouseEvent) {
-        e.preventDefault();
-        e.stopPropagation();
-        const items = item.disabled ? [] : item.context?.() ?? [];
-        ctx = items.length ? { x: e.clientX, y: e.clientY, title: item.label, items } : null;
-    }
+    const contextmenu = (item: PopupMenuItem, e: MouseEvent) => (ctx = itemMenu(item, e));
 
 </script>
 
@@ -265,8 +266,8 @@
     class:is-sized={sized}
     style:--mega-least="{least}px"
     style:min-width={under ? `${under.width}px` : undefined}
-    style:left="{left}px"
-    style:top="{top}px"
+    style:left="{place.left}px"
+    style:top="{place.top}px"
     role="menu"
     aria-label={title}
     tabindex="-1"
@@ -313,7 +314,7 @@
         y={ctx.y}
         title={ctx.title}
         items={ctx.items}
-        onpick={(item) => { onpick(item); onclose(); }}
+        onpick={(item) => { onpick(item); dismiss(); }}
         onclose={() => { ctx = null; search_el?.focus(); }}
     />
 {/if}
@@ -386,7 +387,6 @@
     }
 
     .mega-search:focus-visible { box-shadow: var(--shadow-focus-ring); }
-
     .mega-main { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow-y: auto; }
 
     .mega-more { height: 1px; }

@@ -26,8 +26,9 @@ SITE_FORMAT = "jig.site"
 # 3 since its description, icon and share image (E127), 4 since its post types, Posts' index page
 # and its tags' own templates (E133), its Pages' parents (E139), its Source Code Link (H138), and
 # its Pages' Order and its Language (E146), added before 4 was released; 5 since its other
-# languages and its pages' translations (E158). An older site has none of them, so only its number
-# changes as it's read; a newer one is refused, as an older JIG would drop them.
+# languages, its pages' translations (E158) and post types' names by language (H212). An older
+# site has none of them, so only its number changes as it's read; a newer one is refused, as an
+# older JIG would drop them.
 SITE_VERSION = 5
 SITE_PREFIX = "site:"
 
@@ -165,10 +166,11 @@ class Site(BaseModel):
     # (docs/library/sites/languages.md).
     languages: list[str] = Field(default_factory=list)
     translations: dict[str, Translation] = Field(default_factory=dict)
+    # A post type's name by its id, then a language's tag, over its own (`translations.type_name`).
+    type_names: dict[str, dict[str, str]] = Field(default_factory=dict)
     # What JIG keeps of them, not set by hand: the icon's and share picture's files in `assets/`
-    # (`icon`, `image`), what its pages' heads were last written with, as a hash, and its
-    # missing page's files and what it was drawn from
-    # (docs/library/sites/publishing-basics.md#a-missing-page).
+    # (`icon`, `image`), what its pages' heads were last written with, as a hash, and its missing
+    # page's files and what it was drawn from (publishing-basics.md#a-missing-page).
     kept: dict[str, str] = Field(default_factory=dict)
     headed: str = ""
     missing: list[str] = Field(default_factory=list)

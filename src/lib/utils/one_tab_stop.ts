@@ -3,7 +3,9 @@
    the arrow keys go between its items. An attachment on the list, with the items found by a
    selector, so nothing is added per row: a long list costs only the key pressed. Items keep
    their own `tabindex` for clicking; this works out what Tab does each time it's pressed. The
-   Resource Manager's and the Sites editor's lists (`ListView`), and the Resource Manager's grid. */
+   Resource Manager's and the Sites editor's lists (`ListView`), and the Resource Manager's grid.
+   A focused item taken off the list (deleted or restored from its menu) gives focus to the one
+   now in its place, or the last. */
 
 const FOCUSABLE = 'input, button, select, textarea, a[href], [tabindex]';
 
@@ -54,10 +56,27 @@ export function oneTabStop(given: () => OneTabStop) {
 		const itemsOf = () => [...list.querySelectorAll<HTMLElement>(given().items)];
 		const itemOf = (el: EventTarget | null) => (el instanceof Element ? el.closest<HTMLElement>(given().items) : null);
 
+		// The item focus was last on, and its place among them: let go once the list is scrolled
+		// or something else is pressed, so a long list dropping rows out of view moves nothing.
+		let held: { el: HTMLElement; at: number } | null = null;
+		const release = (e: Event) => {
+			const on = e.target instanceof Element ? e.target : null;
+			if (e.type === 'wheel' || !(on && (list.contains(on) || on.closest('.pm, [role="dialog"], [role="alertdialog"]')))) held = null;
+		};
+		const removed = new MutationObserver(() => {
+			if (!held || held.el.isConnected || document.activeElement !== document.body) return;
+			const all = itemsOf();
+			const next = all[Math.min(held.at, all.length - 1)];
+			held = null;
+			next?.focus({ preventScroll: true });
+		});
+		removed.observe(list, { childList: true, subtree: true });
+
 		// Coming in from outside onto any item but the chosen one goes to the chosen one, as Tab
 		// does from before the list and Shift+Tab from after it.
 		const focusin = (e: FocusEvent) => {
 			const to = itemOf(e.target);
+			if (to && list.contains(to)) held = { el: to, at: itemsOf().indexOf(to) };
 			if (!to || !list.contains(to) || (e.relatedTarget instanceof Node && list.contains(e.relatedTarget))) return;
 			if (!(e.relatedTarget instanceof Node)) return; // a script's choice: as it is
 			if (!tabbed) return; // a click: the item clicked, as it is
@@ -108,7 +127,12 @@ export function oneTabStop(given: () => OneTabStop) {
 
 		list.addEventListener('focusin', focusin);
 		list.addEventListener('keydown', keydown);
+		list.addEventListener('wheel', release, { passive: true });
+		document.addEventListener('pointerdown', release, true);
 		return () => {
+			removed.disconnect();
+			list.removeEventListener('wheel', release);
+			document.removeEventListener('pointerdown', release, true);
 			list.removeEventListener('focusin', focusin);
 			list.removeEventListener('keydown', keydown);
 		};

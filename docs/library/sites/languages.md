@@ -1,8 +1,8 @@
 # More than one language
 
-> Status: Implemented: a site's other languages, Pages' and posts' translations, their addresses under each language's prefix, each language's own lists, and each published as its own, with its links, `hreflang`, tag and index pages, feeds, search index and sitemap, a Language Switcher and the Sites editor's lists by language (`sites/translations.py`, `sites/language_lists.py`, `sites/language_links.py`, `operations/site_languages.py`, `operations/site_language_settings.py`).
+> Status: Implemented: a site's other languages, Pages' and posts' translations, their addresses under each language's prefix, each language's own lists, and each published as its own, each post type's name in each language, with its links, `hreflang`, tag and index pages, feeds, search index and sitemap, a Language Switcher and the Sites editor's lists by language (`sites/translations.py`, `sites/language_lists.py`, `sites/language_links.py`, `operations/site_languages.py`, `operations/site_language_settings.py`).
 
-A site can be written in several languages: its main one, and others beside it. This page covers a site's languages, where each one's pages are, a Page's or a post's translations, what happens when an original goes, the lists each language's pages are given, each language published as its own, the Language Switcher, and the nodes. A site's main language is its [Language](publishing-basics.md#language).
+A site can be written in several languages: its main one, and others beside it. This page covers a site's languages, where each one's pages are, a Page's or a post's translations, what happens when an original goes, the lists each language's pages are given, each language published as its own, a post type's name in each language, the Language Switcher, and the nodes. A site's main language is its [Language](publishing-basics.md#language).
 
 WordPress with Polylang is the reference: each translation is a page or post of its own, in a language, linked to the others as one group.
 
@@ -43,6 +43,8 @@ A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An olde
 - **A post's** is a copy of its record in the same table, a draft, with no date, its address the original's under the prefix when it had one and it's free.
 - **Refused** for a language it's in already, one the site hasn't ("“Blog” isn't in de: add it to its Languages first"), and one its group has already: "“About” has a translation in fr already: “About (fr)”". A member whose layout or record is gone doesn't count.
 
+**The suffix follows the language.** When Set Translation (or the sidebar's Language) changes a draft Page's language while its name is still the one New Translation gave it (*About (fr)*), the suffix changes with it (*About (de)*). A name given since, or an original renamed since, is kept as it is.
+
 **Set Translation** (`set_translation`) sets a Page's or a post's language, and its original (`of`; none, a page of its own), to link pages made apart. A draft Page moves under its new language's prefix, and a post's record's address follows. A draft Page's parent stays in its language: it goes under its parent's translation in the new one, or, with none, to the top. Published pages in the group have their heads, Language Switchers and links brought up to date. It's refused for:
 
 - one published in another language, whose language is where it's published: "unpublish it first";
@@ -60,7 +62,7 @@ A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An olde
 - **Deleted** (its layout or record), its translations keep naming it as their original, so they're still one group, and New Translation of one of them joins it. Made again with the same id (undo), it's their original again.
 - **A translation deleted** leaves its group, so another can be made: its entry is dropped (a deleted original's too, once it has no translations). One still at an address, published or a draft Page's, keeps its language, as that's where it is. Made again with the same id, it's a page of its own until Set Translation links it (New Translation's redo does).
 - **Two of one language in a group** (a deleted original's replacement): the one published in it is the version linked, else a draft Page.
-- **Given to another site**, its entry leaves this site, and its translations here stay one group, as for one deleted.
+- **Given to another site**, its entry leaves this site, and its translations here stay one group, as for one deleted. In the other site it's a page of its own, so a name still ending as New Translation named it, *About (fr)*, loses the ending (or takes the ending of the language its new address is under). Undoing the move puts the entry back, its language, original and name.
 - **Set Translation** with no original makes a translation a page of its own, out of its group.
 
 ## Lists
@@ -69,6 +71,16 @@ A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An olde
 
 - **A Menu names originals** (or any page), and each language's Pages shows each item's version in that language, in the Menu's order; an item with none there is left out. With no Menu, it's every top Page of the language by Order then title.
 - **Published Posts** lists one language's posts, given its tag (`language`), the main language's without one; the Layout Editor's canvas shows a translated Page's lists in its language.
+
+## A post type's name
+
+**A post type can be called something else in each language** (`type_names`): by the type's id, a name for each language tag, `{"posts": {"fr": "Articles"}}`. Where a language has none, the type's own name is used (*Posts* for the first), so an older site reads as it did.
+
+- **It names** that language's index page (its title), a post type's own feed (in the feed's title and the pages' heads; Posts' feed is the site's, titled with the site's name) and the **Type** its Index Template is given. The main language's is under its own tag, so a French site can call Posts *Articles* too.
+- **A Posts list's type** still matches the type's id or own name.
+- **Setting it:** Update Site's `type_names`, all at once, or Settings' **Names by Language**, shown once the site has its main Language, each field labelled by type and language (*Posts · Français*): Posts in every language, and each other type in the other languages, as its Name is the main one's.
+- **Only the site's own.** A tag that isn't one of the site's languages, a post type it hasn't, or another type than Posts in the main Language, is refused. Removing a language or a post type drops its names.
+- **A new main Language** takes the old one's names (Posts') to its own tag, unless it has a name there already or the old one stays as another language; with no Language, they go. Undo in the editor puts them back.
 
 ## Published in each language
 

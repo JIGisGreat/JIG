@@ -85,7 +85,7 @@ Posts is the first type, made of the site's own fields as before, so a site from
 - Its **Latest** and **Related** are its own type's. A Page's and a tag page's Latest is Posts'. A parameter named **Latest** and a type's name or id, **Latest Projects**, is that type's anywhere.
 - **List Posts** lists one type, Posts at first.
 
-**An index page** lists a type's posts, the latest first, at its Index Address, drawn in its Index Template. The template is given **Posts** and **Type** (its name), as a tag page is given its tag's. A site publishes its index pages only once it has published something else, a Page or a post, and takes them away when it has nothing else published, so a new site has nothing live until its user publishes.
+**An index page** lists a type's posts, the latest first, at its Index Address, drawn in its Index Template. The template is given **Posts** and **Type** (its name, [in the page's language](languages.md#a-post-types-name)), as a tag page is given its tag's. A site publishes its index pages only once it has published something else, a Page or a post, and takes them away when it has nothing else published, so a new site has nothing live until its user publishes.
 
 - It's there while the type has an Index Template, drawn again when what it lists changes, and moved when its Index Address is.
 - It can't be moved or unpublished by hand.

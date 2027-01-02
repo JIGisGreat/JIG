@@ -8,7 +8,7 @@
 - **Formula bar:**
   - the **Name Box**: the selected cell's name (`D4`). Typing another (`b1000`) and Enter goes to it, as Calc's does;
   - the cell's **contents**: a formula as written (`=C4*2`), or else its value. What's typed and Enter (or clicking away) sets the cell; Esc leaves it as it was.
-- **Body:** the sheet's cells in a grid, drawing only those in view. Their values are as last computed and saved. The column letters are above and the row numbers beside; the selected cell is marked and the selection shaded.
+- **Body:** the sheet's cells in a grid, drawing only those in view. Their values are as last computed and saved. A formula an XLSX or XLSM was saved without a value for, as a program that leaves computing to the reader saves it, is worked out as the sheet is read ([How it works](#how-it-works)). The column letters are above and the row numbers beside; the selected cell is marked and the selection shaded.
   - Columns are as wide and rows as tall as the file has them, and a hidden one isn't drawn. Cells are in their styles ([below](#styles)).
   - Numbers sit at the cell's end; `TRUE`, `FALSE` and errors (`#DIV/0!`) in its centre; text at its start. All sit at its bottom, unless the style says otherwise.
   - The grid runs left to right in a right-to-left language too, as a sheet's columns do.
@@ -90,7 +90,7 @@ Each change is written to the file at once, through the engine's operation that 
 
 **Right-clicking** the cells offers Cut, Copy, Paste and Delete Contents, Insert Rows Above, Delete Rows, Insert Columns Before and Delete Columns. Right-clicking a row's number or a column's letter offers its rows' or columns' items.
 
-**Undo.** Each change is a step of the window's one history ([window/saving-and-undo.md](window/saving-and-undo.md#undo)), named for what it did (Edit Cell, Paste, Insert Rows). Ctrl+Z undoes it wherever the pointer is.
+**Undo.** Each change is a step of the window's one history ([window/saving-and-undo.md](window/saving-and-undo.md#undo)), named for what it did (Edit Cell, Paste, Insert Rows). Ctrl+Z undoes it wherever the pointer is. A change the engine refuses leaves no step.
 
 - The file's bytes are kept from before each change and after it, so a big workbook has fewer steps (256 MB in all).
 - Undoing writes the bytes from before back, so a step comes back exactly, styles and the references a deletion made `#REF!` too. Redoing writes the bytes from after.
@@ -142,6 +142,8 @@ The engine reads the file and the editor holds the view. The selected cell, the 
 - an XLSX's or XLSM's sheet part, its shared formulas written out for each cell, and its `styles.xml`;
 - an ODS's content, its OpenFormula shown in Excel's notation (`=SUM(A1:A3,Data!B2)`);
 - for an XLSB or XLS, none of these, since calamine doesn't read them.
+
+An XLSX or XLSM can be saved without its formulas' values, as openpyxl saves one. Those cells are worked out by `formualizer` from the whole workbook, in memory, the first time a sheet with them is read: the values it was saved with are kept, and the file is written only by a change. It adds about 0.7 s to opening a sheet of 100,000 formulas. An error a formula leaves is shown in its cell, `#SPILL!` and `#CALC!` among them ([nodes/documents/spreadsheets.md](../nodes/documents/spreadsheets.md#reading-spreadsheets)). Where the workbook can't be computed, the cells stay empty and the log says why. An ODS saved that way stays empty until it's computed elsewhere.
 
 Each window brings its cells' styles and the text their number formats show. The sheet is kept, four workbooks at most, while its file's time and size hold, so the windows after the first read nothing from the file. A sheet of 100,000 rows of six cells opens in under two seconds, about one of them reading it (each cell styled too). Every window after takes a few milliseconds, and the grid draws the 600 or so cells in view.
 

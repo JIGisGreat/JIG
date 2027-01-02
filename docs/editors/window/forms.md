@@ -88,6 +88,13 @@ Shortcuts go to the area under the pointer, as Blender's do ([commands.md](comma
 - **Names.** Every control has an accessible name: its label, its `aria_label` when it has none (a list's switch is named for what it does, "Run “Backup” on its triggers"), or an icon button's tooltip.
 - **The status bar** announces only the message said in it, never its hints or what is running, which change as the pointer moves ([status-bar.md](status-bar.md#what-it-shows)).
 
+### Menus and dropdowns
+
+- **Menus** (a header's or the top bar's, a right-click menu) keep focus while they're open. Nothing is pointed at until a key is pressed: Down then comes to the first item and Up to the last, and they go round from the last to the first, as Blender's do, with Home and End to the ends. The arrows stop on a disabled item too, as the WAI-ARIA menu pattern has it, and its reason (its tooltip) is shown under it and read out; Enter, Space and Right do nothing there.
+- **In a menu,** Right, Enter or Space opens a submenu onto its first item, and Left closes it, back on the item that opened it (Left and Right swap where the language runs right to left). Enter or Space does an item. In a header's or the top bar's menus, Left and Right go on to the menu beside where they open or close no submenu, as Blender's header menus do. Down on a menu's button reached by Tab opens it, and a menu or submenu opened by key has the first item that can be picked pointed at. Esc closes the menu and gives focus back to what had it. The pointer takes over from where it moves. In a menu with a search, typing searches, and the arrows go through what's found.
+- **The context-menu key or Shift+F10** opens the right-click menu of what has focus ([commands.md](commands.md#context-menus)), so a row that has one (a calendar in the Calendar editor's list) is reached by Tab and its menu by that key. When a row with focus leaves its list (deleted or restored from its menu), focus goes to the row now in its place, or the last.
+- **Dropdowns** keep focus on themselves, or on their search, naming the option pointed at to assistive technology. Up or Down opens one, as Enter and Space do, on the option chosen; then Up and Down go through the options, going round, Home and End to the ends (outside the search), disabled options passed over, and Enter or Space picks one. While a search filters them, the first match is highlighted, for Enter to pick. Esc closes it without picking.
+
 ## Tooltips
 
 Every tooltip is the theme's bubble, never the browser's.

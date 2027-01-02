@@ -125,7 +125,7 @@ As Blender counts a data-block's users, a resource's users are what uses it: eve
 - a dashboard placing it, or a widget whose data sources or actions run it;
 - a skill whose tools are it;
 - an automation's or a task's target;
-- a workflow naming an image in an Image socket or constant, or a layout naming one ([layout-editor/components.md](layout-editor/components.md#pictures)).
+- a workflow naming an image in an Image socket or constant, or a layout naming one ([layout-editor/components/pictures.md](layout-editor/components/pictures.md#pictures)).
 
 Not counted: a group used inside its own workflow, chats (an agent's history, not something built on it), and the window's layout. Users are counted from what's saved, so an open workflow's unsaved links count once it's saved. The engine finds them (`Operations.resource_users`). While a Resource Manager shows them, they're read again whenever something that can name one changes.
 
