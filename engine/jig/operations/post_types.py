@@ -147,6 +147,33 @@ class PostTypeOps(OperationsBase):
                 out.append({"tag": tag, "template": template, "post_template": post})
         return out
 
+    def _type_names_of(self, data: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
+        """Post types' names in each language, as Update Site sets them, all at once: by type id,
+        each a name by language tag; an empty name is left out. A type the site hasn't is
+        refused, unless its names are only kept from before it went."""
+        value = changes["type_names"]
+        if value is None:
+            return {}
+        if not isinstance(value, dict) or not all(isinstance(v, dict) for v in value.values()):
+            raise Invalid("A site's type names are an object of objects")
+        kinds = changes.get("post_types", data.get("post_types")) or []
+        types = {post_types.POSTS, *(t["id"] for t in kinds), *(data.get("type_names") or {})}
+        out: dict[str, dict[str, str]] = {}
+        for tid, names in value.items():
+            if tid not in types:
+                raise Invalid("There's no post type {id}", id=tid)
+            mine = {}
+            for tag, name in names.items():
+                try:
+                    tag = sites.language_of(tag)
+                except Wrong as e:
+                    raise _wrong(e) from e
+                if tag and (name := " ".join(str(name or "").split())):
+                    mine[tag] = name
+            if mine:
+                out[tid] = mine
+        return out
+
     def _index_address_of(self, value: Any) -> str:
         """Posts' Index Address, `/posts/` for none."""
         return _address(value or INDEX_ADDRESS)

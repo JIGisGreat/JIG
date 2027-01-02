@@ -276,7 +276,7 @@ export class WidgetInstance {
 		if (!touched[this.scope][id]) touched[this.scope][id] = true;
 	}
 
-	/** The controls an event reads (docs/editors/layout-editor/components.md#checking-whats-typed):
+	/** The controls an event reads (docs/editors/layout-editor/components/controls.md#checking-whats-typed):
 	    its own, those the data sources it runs are given, and those the widget's outputs give, which
 	    its answer and its wires carry. */
 	private reads(c: LayoutComponent, event: string): string[] {

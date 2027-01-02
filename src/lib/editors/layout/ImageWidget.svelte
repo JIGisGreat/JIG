@@ -1,4 +1,4 @@
-<!-- An Image (docs/editors/layout-editor/components.md#pictures): its picture framed by its Max Size
+<!-- An Image (docs/editors/layout-editor/components/pictures.md#pictures): its picture framed by its Max Size
      and Aspect Ratio (./layout-style.ts), with its Opacity and Blur, or a placeholder its size. One
      from the web loads only when asked. With a Link (#links) the picture is a link, as a
      Thumbnail's is: a web address in a new tab anywhere, a page of the site on a published page

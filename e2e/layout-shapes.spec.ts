@@ -1,4 +1,4 @@
-/* What print needs (docs/editors/layout-editor/components.md#shapes): Shapes on a page, a
+/* What print needs (docs/editors/layout-editor/components/display.md#shapes): Shapes on a page, a
    rectangle, an ellipse and a line with arrows, drawn from their properties and changed in the
    sidebar; and a Text in pixels, in the middle of its box (F28e). */
 

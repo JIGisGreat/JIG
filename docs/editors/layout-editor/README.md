@@ -17,7 +17,7 @@ The **Layout Editor** builds them all: a tree of components on the left, the lay
 
 - [The layout document](layout-document.md): what a widget is for, what a layout holds, data sources from a workflow or a single node, and the component descriptors.
 - [The Layout Editor](the-editor.md): the editor's header, tree, canvas and sidebar, its keys, saving, the Widget area, making a layout, and the nodes.
-- [Components](components.md): the display components, links, pictures, media and the other containers, the other controls, checking what's typed, text, shapes and file fields.
+- [Components](components/README.md): the display components, links, pictures, media and the other containers, the other controls, checking what's typed, text, shapes and file fields.
 - [Layout](layout.md): every component's Layout section, what's left to the theme, rows and columns, grids on a phone, Visible, and background effects.
 - [Interface and bindings](interface-and-bindings.md): a widget's parameters, outputs and events, List parameters, the kinds of binding, and widgets inside widgets, once or for each item.
 - [Running and rendering](running-and-rendering.md): where a widget's sources run, keeping passwords out of the record, Render Layout and Chromium, and filling a layout before it's drawn.

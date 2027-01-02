@@ -215,3 +215,29 @@ def test_a_languages_own_files_are_no_pages_address(tmp_path):
         fr = call(c, ops.new_translation, key, about, "fr")["layout"]
         with pytest.raises(Invalid, match="can't start with /fr/feeds/"):
             call(c, ops.publish_page, key, fr, "/fr/feeds/x/")
+
+
+def test_a_post_type_is_named_in_each_language(tmp_path):
+    with client(tmp_path) as c:
+        ops, key, folder, post = bilingual(c)
+        index = layout(ops, "web_template", "Index", "Type")
+        call(c, ops.update_site, key, {"index_template": index})
+        one = post("Hello", "2026-01-01")
+        french = call(c, ops.new_translation, key, one, "fr")["post"]
+        call(c, ops.publish_post, key, one)
+        call(c, ops.publish_post, key, french)
+        call(c, ops.spread_settled, key)
+
+        def titles() -> dict[str, str]:
+            return {p.address: p.title for p in ops.sites.get(key).pages if p.index}
+
+        assert titles() == {"/posts/": "Posts", "/fr/posts/": "Posts"}
+        names = {"posts": {"fr": " Les  articles ", "en-CA": ""}}
+        call(c, ops.update_site, key, {"type_names": names})
+        call(c, ops.spread_settled, key)
+        assert ops.sites.get(key).type_names == {"posts": {"fr": "Les articles"}}
+        assert titles() == {"/posts/": "Posts", "/fr/posts/": "Les articles"}
+        at = next(j for j in reversed(ops.renderer.jobs) if j["at"] == "/fr/posts/")
+        assert "Les articles" in json.dumps(at, ensure_ascii=False)
+        with pytest.raises(Invalid, match="no post type nope"):
+            call(c, ops.update_site, key, {"type_names": {"nope": {"fr": "x"}}})

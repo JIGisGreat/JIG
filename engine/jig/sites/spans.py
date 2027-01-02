@@ -20,6 +20,7 @@ from .links import menu_pages, with_own
 from .post_types import POSTS, type_of
 from .posts import EDITED, KEPT_APART, slug, tag_key, tags_of, when
 from .store import Published, Site
+from .translations import type_name
 from .tree import crumbs, parents_of
 
 # How many posts Latest and Related list, and the feed holds.
@@ -189,6 +190,7 @@ class Lists:
         every: list[Published] | None = None,
         parents: dict[str, str] | None = None,
         home: str = "/",
+        shown: dict[str, str] | None = None,
     ):
         self.pages = pages or []
         # Every page of the site (of its language), its Pages' parents and its home: breadcrumbs.
@@ -197,6 +199,8 @@ class Lists:
         self.home = home
         # Each post type's name, by id; and its posts, the latest first.
         self.names = names or {}
+        # And what Type says of it on these pages, in their language.
+        self.shown = shown or self.names
         # An unlisted post is given lists, its own Related too, but is in none of them.
         self.entries = listed(es)
         self.slugs = {e.post: {tag_key(t) for t in e.tags} for e in es}
@@ -280,7 +284,7 @@ class Lists:
             elif what == "posts":
                 out[pid] = [item(e, at) for e in self.by_type.get(kind, [])]
             elif what == "type":
-                out[pid] = self.names.get(kind, kind)
+                out[pid] = self.shown.get(kind, kind)
             elif what == "pages":
                 out[pid] = [
                     {
@@ -311,7 +315,8 @@ def site_lists(s: Site, own: Entry | None = None, page: Published | None = None)
     names = {t.id: t.name for t in s.types()}
     parents = parents_of(s)
     listed = menu_pages(pages, s.menu, parents, s.order)
-    return Lists(entries(pages, own), listed, names, pages, parents)
+    shown = {t.id: type_name(s, t) for t in s.types()}
+    return Lists(entries(pages, own), listed, names, pages, parents, shown=shown)
 
 
 def wanted(

@@ -53,7 +53,7 @@ A widget answers the agent through its interface ([layout-editor/interface-and-b
 
 Only the events the widget marks send, each of its own Events: a control's event you set off (a Button's Press, a field's Change), or a data source you ran finishing. A control's own events don't send otherwise, and a run by itself never does. So typing or a timer doesn't talk to the agent.
 
-An event waits while a field it reads is wrong, such as an email that isn't one or a Required field left empty. The field says why ([layout-editor/components.md](../layout-editor/components.md#checking-whats-typed)).
+An event waits while a field it reads is wrong, such as an email that isn't one or a Required field left empty. The field says why ([layout-editor/components/controls.md](../layout-editor/components/controls.md#checking-whats-typed)).
 
 - **What's sent** is the user's next message (`POST /api/chats/{id}/messages/{message}/widgets/{widget}/answer`, as Send is). It's the widget's and the event's names, then its outputs' values as JSON by their names: `[Widget: Order, Send]` over `{"Item": "Coffee"}`. The model reads it as any message. A widget with no outputs sends the names alone. While a reply is written it's refused, as Send is.
 - **The message keeps** `answer`: the message and widget it answers, the event, and the widget's controls' values as they were, its own and those of the widgets inside it.

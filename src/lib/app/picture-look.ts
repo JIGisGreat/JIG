@@ -1,7 +1,7 @@
 /* How a picture is shown over what's behind it (docs/editors/window/backgrounds.md): its Dim and
    Blur, the same for a background (an area's, a dashboard's, a chat's: `Backdrop.svelte`; a
    page's or a component's, `layout-style.ts`) and a widget's Image, which has an Opacity in place
-   of the Dim (docs/editors/layout-editor/components.md#pictures).
+   of the Dim (docs/editors/layout-editor/components/pictures.md#pictures).
    No runes, so the publish page's CSS and the window's both take it. */
 
 /** Dim's and Opacity's range, in percent, and Blur's, in pixels. */
@@ -34,7 +34,7 @@ export function pictureLook(opacity: number, blur: number): string {
 }
 
 /** A background picture's Dim as a layer over it, fading it into the page's own colour as an
-    editor's background fades into the editor's (docs/editors/layout-editor/components.md#pictures);
+    editor's background fades into the editor's (docs/editors/layout-editor/components/pictures.md#pictures);
     '' for none. A CSS background's layer, so a published page needs nothing else. */
 export function dimLayer(dim: number): string {
 	const d = within(dim, MAX_DIM) ?? 0;

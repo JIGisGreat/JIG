@@ -20,8 +20,8 @@ A dashboard wires outputs and events to its other placements ([dashboard/apps.md
 
 **A List parameter** holds a list set by hand: a header's menu, a landing page's features, a product's pictures.
 
-- **Its items** are text, or records whose **Item Fields** it names in the Layout tab. Each field has a name and what it **Holds**: **Text**; a **Link** (a web address or a page of the site, kept by page as a [Link](components.md#links) is); a **Picture** (an image resource or a file, as an Image's Source); or an **Icon**.
-- **Reading them:** a component reads an item's field by its name, case, spaces, `_` and `-` aside, as it reads any item's ([The display components](components.md#the-display-components)). A Link List bound to a List of Label and Link draws its links; a Repeat's components bind to Item Title or Picture; and a Tag Group takes a list of text.
+- **Its items** are text, or records whose **Item Fields** it names in the Layout tab. Each field has a name and what it **Holds**: **Text**; a **Link** (a web address or a page of the site, kept by page as a [Link](components/links.md#links) is); a **Picture** (an image resource or a file, as an Image's Source); or an **Icon**.
+- **Reading them:** a component reads an item's field by its name, case, spaces, `_` and `-` aside, as it reads any item's ([The display components](components/display.md#the-display-components)). A Link List bound to a List of Label and Link draws its links; a Repeat's components bind to Item Title or Picture; and a Tag Group takes a list of text.
 - **The type** is the engine's List socket type ([graph/model.md](../../graph/model.md#sockets-and-types)), so a workflow's Group Input can be one too, a list of text.
 
 **Set by hand** wherever a parameter's value is set: its Default in the Layout tab, a Widget or Repeat component's binding, a placement on a dashboard, a Widget area's sidebar, and a dashboard's own parameters, which can be Lists too.

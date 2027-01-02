@@ -129,6 +129,7 @@ class SiteFileOps(OperationsBase):
                     s.description,
                     kept,
                     *([types] if len(types) > 1 else []),
+                    *([s.type_names] if len(types) > 1 and s.type_names else []),
                     *([end] if end else []),
                     *([s.language] if s.language else []),
                 ]

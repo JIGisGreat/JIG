@@ -16,7 +16,7 @@ The **Settings** view is the site's own fields in four tabs of cards, as Prefere
 - **Pages:** the model's sentence; its **Page Template**, the web template its Pages are drawn in unless a Page names its own or No Template; and its **Menu**.
 - **Posts:**
   - **Posts:** its table; **Post Template**, unless a post names its own; **Tag Template**, each tag's page, at `/tags/<tag>/` (with none, there are none); **Post Address**, where a post with no address of its own is published, `/{year}/{slug}/` at first, `/news/{slug}/` say (posts published already keep theirs); and **Index Template** and **Index Address**, a page listing them.
-  - **Post Types** and **Tag Templates** ([Post types](#post-types)).
+  - **Post Types** and **Tag Templates** ([Post types](#post-types)), and **Names by Language**, each type's name in each of the site's languages ([A post type's name](../../library/sites/languages.md#a-post-types-name)), once the site has its Language.
 - **Sharing:**
   - **Icon and Sharing:** its **Icon** and **Share Image** ([below](#icon-and-sharing)).
   - **Source Code:** the site's **Source Code Link**, a switch, off at first, that ends every page with a link to JIG's source ([library/sites](../../library/sites/publishing-basics.md#source-code-link)).

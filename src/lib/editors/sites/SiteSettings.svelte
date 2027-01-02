@@ -3,8 +3,8 @@
      tabs, each change an Update Site and an undo step. Site: its name, address, description and
      Language, its theme and side, its submissions' table, and where it's read. Pages: its Page
      Template and Menu (./MenuField.svelte). Posts: its posts' table, Post Template, Tag Template,
-     address and index page, its other post types (./PostTypesSection.svelte) and its tags' own
-     templates (./TagTemplatesSection.svelte). Sharing: its icon and share picture
+     address and index page, its other post types (./PostTypesSection.svelte), their names in each
+     language (./TypeNamesCard.svelte) and its tags' own templates (./TagTemplatesSection.svelte). Sharing: its icon and share picture
      (./SitePictureField.svelte) and its Source Code Link. The templates are web templates, said
      with the site's model (./site-words.ts). A change to the theme or a template says which pages
      it leaves behind, with Publish Them Again. The tab shown is the area's. -->
@@ -27,6 +27,7 @@
     import PostTypesSection from './PostTypesSection.svelte';
     import SitePictureField from './SitePictureField.svelte';
     import TagTemplatesSection from './TagTemplatesSection.svelte';
+    import TypeNamesCard from './TypeNamesCard.svelte';
     import { listOf } from '#lib/utils/list.ts';
     import { NONE, templateOptions as templates } from './template-options.ts';
     import { modelSentence } from './site-words.ts';
@@ -171,6 +172,8 @@
             </SettingsCard>
 
             <PostTypesSection {site} {change} {stop} />
+
+            {#if site.language}<TypeNamesCard {site} {change} {stop} />{/if}
 
             <TagTemplatesSection {site} {change} />
 

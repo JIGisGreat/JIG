@@ -4,7 +4,7 @@
    ./ContainerWidget.svelte (a Form by ./FormWidget.svelte); Video, Audio and Map are Display's
    media, drawn by ./MediaWidget.svelte. Calendar Month, which holds a day, is a control
    (./controls.ts). An Image is drawn by ./WidgetNode.svelte
-   (docs/editors/layout-editor/components.md#pictures). */
+   (docs/editors/layout-editor/components/pictures.md#pictures). */
 
 import { t, tip } from '#lib/i18n/i18n.svelte.ts';
 import type { Choice, ComponentDesc, PropDesc } from './components.ts';

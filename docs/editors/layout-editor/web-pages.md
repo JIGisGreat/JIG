@@ -44,7 +44,7 @@ A **Web Template** (`web_template`) is what a site's Pages, posts and tag pages 
 | All Tags, Pages, Breadcrumbs | Two tags, three pages, three levels |
 | Any other (an Author) | Its name |
 
-- **Only what's read takes one:** text (a Text's, a Markdown's, a Button's label) and a list's Items, and a Visible bound to one is shown. A picture, a link, a path or a choice is left empty, so an Image draws its own [placeholder](components.md#placeholders).
+- **Only what's read takes one:** text (a Text's, a Markdown's, a Button's label) and a list's Items, and a Visible bound to one is shown. A picture, a link, a path or a choice is left empty, so an Image draws its own [placeholder](components/display.md#placeholders).
 - **A value there is shown instead:** a parameter's default, or what a Page gives the template it's drawn in. So setting a default, a List's sample say, shows that.
 - **Wherever a template is drawn on the canvas:** a Web Template alone, in its parent, or around a Page.
 - **Never published.** The publish page draws a template with what it's given, so an empty value stays empty there.
@@ -104,7 +104,7 @@ At the area's width a zoom is a browser's: zoomed out, the page is a wider windo
 
 - a Search, a Tab, an Accordion and a Carousel;
 - the controls a Form sends;
-- a Button or Icon Button with a [Link](components.md#links), or one bound to a Repeat's item (each item's own);
+- a Button or Icon Button with a [Link](components/links.md#links), or one bound to a Repeat's item (each item's own);
 - a Switch or Choice that a component's [Visible](layout.md#visible) is bound to.
 
 **What's marked.** So in a Page or Web Template, the Layout Editor marks what a page can't use (`page-marks.ts`, from `page-still.ts`, which the publish page uses for Still too):

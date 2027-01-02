@@ -61,7 +61,7 @@ Real breakpoints, a component shown or laid out differently by width, are for la
 
 ## Links to the site's pages
 
-**A link is kept by page, not by address,** so a page that moves is followed. A Link, or a Form's [Then Go To](forms.md#forms), set to *A Page of This Site* ([layout-editor.md](../../editors/layout-editor/components.md#links)) is picked from its pages and its draft Pages. It holds a **target**:
+**A link is kept by page, not by address,** so a page that moves is followed. A Link, or a Form's [Then Go To](forms.md#forms), set to *A Page of This Site* ([layout-editor.md](../../editors/layout-editor/components/links.md#links)) is picked from its pages and its draft Pages. It holds a **target**:
 
 - `page:<layout key>` for a Page;
 - `post:<record id>` for a post, as cheaply;
@@ -87,15 +87,15 @@ A Page published at two addresses is linked at the first of them by address. Tar
 
 ## Pictures
 
-**Picked from the image resources:** an Image's Source, a Video's Poster, and a component's, a Page's or a template's background Picture offer the file dialog's Resources beside its Files ([layout-editor.md](../../editors/layout-editor/components.md#pictures)). The layout keeps the resource's reference, `image:<id>`, so renaming it or filing it elsewhere changes nothing on the page. The layout is its [user](../../editors/resource-manager.md#users), so deleting it asks first.
+**Picked from the image resources:** an Image's Source, a Video's Poster, and a component's, a Page's or a template's background Picture offer the file dialog's Resources beside its Files ([layout-editor.md](../../editors/layout-editor/components/pictures.md#pictures)). The layout keeps the resource's reference, `image:<id>`, so renaming it or filing it elsewhere changes nothing on the page. The layout is its [user](../../editors/resource-manager.md#users), so deleting it asks first.
 
 **Published as files:** the publish page draws the picture from the engine, and [its snapshot](#publishing-a-page) copies it into `assets/`, named by its contents. So the page links it relatively, and a picture used on many pages is one file.
 
 - The copy is the site's own, so a resource deleted later leaves a published page as it is until it's published again.
 - An Image's Alt Text is its `alt`, empty for one that's only for its look. Its Opacity and Blur are its inline style.
-- A background picture's [Dim and Blur](../../editors/layout-editor/components.md#pictures), its Picture Size, Picture Position and Repeat, a Background's Opacity and a Backdrop Blur are CSS too ([layout.md](../../editors/layout-editor/layout.md#background)).
+- A background picture's [Dim and Blur](../../editors/layout-editor/components/pictures.md#pictures), its Picture Size, Picture Position and Repeat, a Background's Opacity and a Backdrop Blur are CSS too ([layout.md](../../editors/layout-editor/layout.md#background)).
 - A page's **Fixed** picture is a layer the window's size, kept in the reader's window as the page's [effects](#background-effects) are, so it's the same size on every page of the site, short or long. A component's Fixed is CSS's `background-attachment: fixed`.
-- An Image with a [Link](../../editors/layout-editor/components.md#links) is a plain link around its picture, its Alt Text the link's name.
+- An Image with a [Link](../../editors/layout-editor/components/links.md#links) is a plain link around its picture, its Alt Text the link's name.
 
 **At scale:** with 304 image resources, the file dialog's Resources opens in about a tenth of a second, and searching them takes as long. A Page of 50 Images, each a different resource, publishes in 0.5 to 0.8 seconds, about as any page does, its pictures fetched and copied in that time.
 

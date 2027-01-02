@@ -1,4 +1,4 @@
-/* A picture's Dim, Opacity and Blur as CSS (docs/editors/layout-editor/components.md#pictures), run
+/* A picture's Dim, Opacity and Blur as CSS (docs/editors/layout-editor/components/pictures.md#pictures), run
    by `npm run test:editor`. */
 
 import assert from 'node:assert/strict';

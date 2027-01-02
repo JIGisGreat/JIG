@@ -100,7 +100,7 @@ A `chart` value is drawn wherever values are shown by their type, and a folded p
 
 ## In a widget
 
-A widget's **Chart** component (Display › Data, docs/editors/layout-editor/components.md#the-display-components) draws its Chart property, at its Chart Height, with a Label for screen readers:
+A widget's **Chart** component (Display › Data, docs/editors/layout-editor/components/display.md#the-display-components) draws its Chart property, at its Chart Height, with a Label for screen readers:
 
 - **Bound** to a data source's output, usually a Chart node's, so the workflow makes the chart from its data and the widget shows it.
 - **Written by hand** in the sidebar, as an option in JSON, kept each time what's typed is an object. **Start From** gives a starting point to write on: bar, horizontal bar, stacked bar, line, area, pie, donut, scatter or a world map, each with made-up rows (`chart-starts.ts`).

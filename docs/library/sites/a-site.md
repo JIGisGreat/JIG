@@ -26,7 +26,7 @@ A site is a document in `data/sites/<id>.json`, key `site:<id>`, not an asset: i
 - **Its Menu**, the pages its [Pages](publishing.md#links-to-the-sites-pages) list holds, in order. With none, every top Page by [Order](#order) then title.
 - **Its Post Address** (`post_address`), where a post with no address of its own is published, with `{year}`, `{month}`, `{day}` and `{slug}` (its title) filled in: `/{year}/{slug}/` at first, `/news/{slug}/` say ([Posts](posts.md)). And Posts' **Index Template** and **Index Address** (`index_template`, `index_address`, `/posts/`), a page listing them.
 - **Its Pages' Order** (`order`), a whole number by layout key, 0 for none ([Order](#order)).
-- **Its other post types** (`post_types`) and **its tags' own templates** (`tag_templates`) ([Post types](posts.md#post-types)).
+- **Its other post types** (`post_types`) and **its tags' own templates** (`tag_templates`) ([Post types](posts.md#post-types)), and its types' **names by language** (`type_names`, [A post type's name](languages.md#a-post-types-name)).
 - **Its submissions table**, where what visitors send through its [Forms](forms.md#forms) goes: `submissions` at first (`submissions_2` and on), named as its posts table is.
 - **Its pages, drafts and redirects:**
   - its pages, what's published, each at its address ([Publishing a page](publishing.md#publishing-a-page)), a post's naming its record;

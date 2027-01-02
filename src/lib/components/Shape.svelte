@@ -1,5 +1,5 @@
 <!-- A shape filling its box, as a page's are drawn
-     (docs/editors/layout-editor/components.md#shapes): a rectangle (its corners rounded or not) or
+     (docs/editors/layout-editor/components/display.md#shapes): a rectangle (its corners rounded or not) or
      an ellipse, filled and outlined, or a line across, down or corner to corner, with arrowheads at
      either end. Colours are any CSS colour; '' is none. A line is drawn in pixels from its measured
      size, so its arrowheads keep their shape whatever its box's; it draws nothing until measured.

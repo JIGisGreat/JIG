@@ -1,5 +1,6 @@
 /* What building a site's look needs (E147, docs/editors/layout-editor/layout.md#background,
-   #sticky, components.md#text, #links): a container's Background at an Opacity with a Backdrop
+   #sticky, components/text.md#text,
+   components/links.md#links): a container's Background at an Opacity with a Backdrop
    Blur, a page's Fixed picture the window's size on a short page and a long one, a Sticky header,
    a Picture with a Link, a Markdown aligned and in another font, and a Heading, each in the Layout
    Editor's canvas and on the published page. The site is read back from its folder, as the

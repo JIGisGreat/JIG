@@ -28,7 +28,7 @@ The Layout section is the same for each component (a Spacer's has only its Visib
 - **Margin**, on the design system's spacing scale, or Custom in pixels. A container's **Gap** takes the same.
 - **How it looks:**
   - **Padding**;
-  - **Background**: Theme, None, one of the theme's surfaces or tints at an **Opacity**, a **Picture** ([from the files or the image resources](components.md#pictures)), or Custom, the user's own colour ([below](#background)). A picture from the web isn't shown, since it would load without being asked.
+  - **Background**: Theme, None, one of the theme's surfaces or tints at an **Opacity**, a **Picture** ([from the files or the image resources](components/pictures.md#pictures)), or Custom, the user's own colour ([below](#background)). A picture from the web isn't shown, since it would load without being asked.
   - **Backdrop Blur**: what's behind it blurred, as frosted glass ([below](#background)).
   - **Corners**, **Border** (a width and a colour) and **Shadow**.
 
@@ -50,7 +50,7 @@ A **Background** is one shape wherever it's set: a component's or a container's 
 
 **A picture** has six settings under it:
 
-- **Dim** and **Blur**, as [Pictures](components.md#pictures) has them.
+- **Dim** and **Blur**, as [Pictures](components/pictures.md#pictures) has them.
 - **Picture Size**: **Cover** (at first) fills the box, cut to fit; **Contain** shows all of it; **Auto** draws it at its own size; **Custom** at a **Picture Width** in pixels, its height in proportion.
 - **Picture Position**: one of nine points, Centre at first: where it sits, and what's kept when it's cut to fit.
 - **Repeat**: **None** (at first), **Both Ways**, **Across** or **Down**, tiling it where it's smaller than its box.

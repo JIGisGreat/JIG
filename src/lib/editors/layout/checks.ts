@@ -1,5 +1,5 @@
 /* What's wrong with what's typed in a widget's control
-   (docs/editors/layout-editor/components.md#checking-whats-typed): what its kind and properties
+   (docs/editors/layout-editor/components/controls.md#checking-whats-typed): what its kind and properties
    imply, and Required. For the user, so a widget's events wait for what they read to be right;
    never for safety, which stays where values are used. Without the page or the language, so `npm
    run test:editor` runs it (./checks.test.ts); the words are ./WidgetControl.svelte's. */

@@ -57,7 +57,7 @@ function light(hex: string): boolean {
 	return luminance(hex) > 0.179;
 }
 
-/** A Shape's fill, line or outline (docs/editors/layout-editor/components.md#shapes): none, the
+/** A Shape's fill, line or outline (docs/editors/layout-editor/components/display.md#shapes): none, the
     theme's strong colours, its text's and its surfaces'. */
 export const SHAPE_COLOURS = choices(
 	['none', () => t('None')], ['primary', () => t('Primary')], ['accent', () => t('Accent')], ['success', () => t('Success')], ['info', () => t('Info')],
