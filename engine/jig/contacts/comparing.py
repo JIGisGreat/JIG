@@ -17,7 +17,8 @@ class Compared:
     async def compared(self, book: str) -> list[dict[str, Any]]:
         """An address book's contacts as an import compares them, without what they show: a
         page at a time by UID (`contact_uid`), so a big book's don't hold up the engine as
-        they're decoded. An import takes one contact to a UID, and so does this."""
+        they're decoded. A synced book's contacts can share a UID; an import takes one to a
+        UID, so another left out at a page's end is one it wouldn't have taken."""
         rows: list[dict[str, Any]] = []
         while page := await self._run(
             "SELECT ref, book, uid, vcf, by, created, updated, history, href, etag "

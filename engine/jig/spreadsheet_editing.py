@@ -29,11 +29,19 @@ def kind(path: Path) -> str:
     return path.suffix.lower().lstrip(".")
 
 
+def crashed(e: BaseException) -> bool:
+    """Whether computing or reading failed, rather than JIG being stopped: any error, and a
+    panic in formualizer's Rust, which isn't an `Exception`."""
+    return isinstance(e, Exception) or type(e).__name__ == "PanicException"
+
+
 def computed(data: bytes) -> bytes:
     """An XLSX's formulas computed by formualizer, their values saved with them."""
     try:
         return formualizer.recalculate_xlsx_bytes(data, external_links="cached")["bytes"]
-    except (OSError, ValueError, RuntimeError) as e:
+    except BaseException as e:
+        if not crashed(e):
+            raise
         raise SpreadsheetError("The formulas can't be computed: {error}", error=e) from e
 
 

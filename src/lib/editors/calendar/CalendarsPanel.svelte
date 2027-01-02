@@ -3,6 +3,7 @@
      each account's name and Subscribed, each with its colour and a box that shows or hides it in
      this area; and Other, each task list's tasks, the automations' runs and contacts' birthdays,
      hidden the same way. The sections and rows are one Tab stop, the arrows going between them,
+     a click,
      Enter or Space showing or hiding a row's and the context-menu key opening a calendar's menu
      (docs/editors/window/forms.md#keyboard). -->
 <script lang="ts">
@@ -76,6 +77,11 @@
         cv.toggleHidden(id);
     }
 
+    /** A click anywhere on a row shows or hides it too; on its box, the box does. */
+    function row_click(e: MouseEvent, id: string) {
+        if (!(e.target as Element).closest('.cp-box, .cp-rename')) cv.toggleHidden(id);
+    }
+
     function rename_keys(e: KeyboardEvent) {
         e.stopPropagation();
         if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
@@ -103,7 +109,7 @@
     <!-- A big calendar's deletion takes seconds: it's shown going, and left alone, until it's done. -->
     {@const going = calendars.deleting.includes(c.id)}
     <div class="cp-row" class:is-deleting={going} aria-busy={going} data-calendar={c.id} role="button" tabindex="0" aria-pressed={!cv.space.hidden.includes(c.id)}
-        onkeydown={(e) => row_keys(e, c.id)} oncontextmenu={(e) => (going ? e.preventDefault() : calendarContext(cv, c, e))} ondblclick={() => { if (!going) cv.renaming = c.id; }}
+        onclick={(e) => { if (!going) row_click(e, c.id); }} onkeydown={(e) => row_keys(e, c.id)} oncontextmenu={(e) => (going ? e.preventDefault() : calendarContext(cv, c, e))} ondblclick={() => { if (!going) cv.renaming = c.id; }}
         data-tooltip={going ? tip('Deleting…') : c.error ? (c.kind === 'account' ? tip('Couldn’t sync it last time: {error}', { error: errorText(c) }) : tip('Couldn’t fetch it last time: {error}', { error: errorText(c) })) : c.unsent ? tip('Deletions not yet sent to its server') : undefined}>
         {@render shown_box(c.id, c.name, calendarColour(c))}
         {#if c.icon}<Icon icon={c.icon} size="0.85rem" colour={calendarColour(c)} />{/if}
@@ -152,18 +158,18 @@
     {@render section('other', t('Other'))}
     {#if !closed.includes('other')}
         {#each tasks.lists as l (l.id)}
-            <div class="cp-row" role="button" tabindex="0" aria-pressed={!cv.space.hidden.includes(`list:${l.id}`)} onkeydown={(e) => row_keys(e, `list:${l.id}`)}>
+            <div class="cp-row" role="button" tabindex="0" aria-pressed={!cv.space.hidden.includes(`list:${l.id}`)} onclick={(e) => row_click(e, `list:${l.id}`)} onkeydown={(e) => row_keys(e, `list:${l.id}`)}>
                 {@render shown_box(`list:${l.id}`, l.name, 'var(--colour-text-secondary)')}
                 <Icon icon={listIcon(l)} size="0.85rem" colour={iconColour(l.icon_colour)} />
                 <div class="cp-name" translate="no">{l.name}</div>
             </div>
         {/each}
-        <div class="cp-row" role="button" tabindex="0" aria-pressed={!cv.space.hidden.includes('automations')} onkeydown={(e) => row_keys(e, 'automations')}>
+        <div class="cp-row" role="button" tabindex="0" aria-pressed={!cv.space.hidden.includes('automations')} onclick={(e) => row_click(e, 'automations')} onkeydown={(e) => row_keys(e, 'automations')}>
             {@render shown_box('automations', t('Automations'), 'var(--colour-text-secondary)')}
             <Icon icon="lucide:alarm-clock" size="0.85rem" colour="currentColor" />
             <div class="cp-name">{t('Automations')}</div>
         </div>
-        <div class="cp-row" role="button" tabindex="0" aria-pressed={!cv.space.hidden.includes('birthdays')} onkeydown={(e) => row_keys(e, 'birthdays')}>
+        <div class="cp-row" role="button" tabindex="0" aria-pressed={!cv.space.hidden.includes('birthdays')} onclick={(e) => row_click(e, 'birthdays')} onkeydown={(e) => row_keys(e, 'birthdays')}>
             {@render shown_box('birthdays', t('Birthdays'), 'var(--colour-text-secondary)')}
             <Icon icon="lucide:cake" size="0.85rem" colour="currentColor" />
             <div class="cp-name">{t('Birthdays')}</div>

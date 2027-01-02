@@ -41,8 +41,8 @@ class _Book:
     meta: list[Any]
     metadata: dict[str, str]
     sheets: dict[int, _Sheet] = field(default_factory=dict)
-    # The workbook's bytes with its formulas computed, once a sheet needs them; empty when
-    # they can't be.
+    # The workbook's bytes with its formulas computed, from when a sheet needs them until every
+    # sheet is read; empty when they can't be.
     computed: bytes | None = None
 
 
@@ -79,22 +79,27 @@ def _work_out(
     made: _Book, path: Path, index: int, cells: list[list[Any]], at: list[tuple[int, int]]
 ) -> None:
     """Put in `cells` the values of the formulas `at` these places, saved without one: computed
-    from the whole workbook, once, and never written to the file. Left empty when formualizer
-    can't compute it."""
-    if made.computed is None:
-        try:
-            made.computed = spreadsheet_editing.computed(path.read_bytes())
-        except spreadsheets.SpreadsheetError as e:
-            log.info("Working out %s: %s", path.name, e)
-            made.computed = b""
-    if not made.computed:
+    from the whole workbook, and never written to the file. Left empty, and not tried again, when
+    it can't be computed or read: formualizer gives `#SPILL!` and `#CALC!`, which calamine
+    can't read."""
+    if made.computed == b"":
         return
-    book = calamine.CalamineWorkbook.from_filelike(io.BytesIO(made.computed))
     try:
-        grid = spreadsheets.open_sheet(book, index).to_python(skip_empty_area=False)
-    finally:
-        book.close()
-    spreadsheets.with_errors(grid, spreadsheets.error_cells(path, index, made.computed), (0, 0))
+        if made.computed is None:
+            made.computed = spreadsheet_editing.computed(path.read_bytes())
+        book = calamine.CalamineWorkbook.from_filelike(io.BytesIO(made.computed))
+        try:
+            grid = spreadsheets.open_sheet(book, index).to_python(skip_empty_area=False)
+        finally:
+            book.close()
+        errors = spreadsheets.error_cells(path, index, made.computed)
+        spreadsheets.with_errors(grid, errors, (0, 0))
+    except BaseException as e:
+        if not spreadsheet_editing.crashed(e):
+            raise
+        log.warning("Working out %s: %s", path.name, e)
+        made.computed = b""
+        return
     for r, c in at:
         if r >= len(grid) or c >= len(grid[r]):
             continue
@@ -143,6 +148,11 @@ def _kept(path: Path, sheet: str) -> tuple[_Book, int, _Sheet]:
         found = book.sheets.get(index)
         if found is None:
             found = book.sheets[index] = _read(book, path, index)
+            # Every worksheet read: none will ask for the computed copy again.
+            if book.computed and len(book.sheets) == sum(
+                m.typ == calamine.SheetTypeEnum.WorkSheet for m in book.meta
+            ):
+                book.computed = None
         return book, index, found
 
 

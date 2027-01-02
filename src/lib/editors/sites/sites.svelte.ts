@@ -116,7 +116,9 @@ export async function createSite(starter = ''): Promise<SiteInfo | null> {
 export async function updateSite(s: SiteInfo, changes: SiteFields, name = t('Change Site')): Promise<SiteInfo | null> {
 	const into = history.into;
 	const was = fields(s);
-	const before = Object.fromEntries(Object.keys(changes).map((k) => [k, was[k as keyof SiteFields]]));
+	// A language or a post type taken away takes its type names with it, so undo gives them back.
+	const names = ['language', 'languages', 'post_types'].some((k) => k in changes) ? ['type_names'] : [];
+	const before = Object.fromEntries([...Object.keys(changes), ...names].map((k) => [k, was[k as keyof SiteFields]]));
 	const changed = took(await siteAct<SiteInfo>('PATCH', at(s.id), changes));
 	if (!changed) return null;
 	const apply = async (c: SiteFields) => void took(await siteCall<SiteInfo>('PATCH', at(s.id), c, true));

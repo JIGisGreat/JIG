@@ -79,6 +79,8 @@ A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An olde
 - **It names** that language's index page (its title), its feeds (in the feed's title and the pages' heads) and the **Type** its Index Template is given. The main language's is under its own tag, so a French site can call Posts *Articles* too.
 - **A Posts list's type** still matches the type's id or own name.
 - **Setting it:** Update Site's `type_names`, all at once, or Settings' **Names by Language**, shown once the site has its main Language: Posts in every language, and each other type in the other languages, as its Name is the main one's.
+- **Only the site's own.** A tag that isn't one of the site's languages, a post type it hasn't, or another type than Posts in the main Language, is refused. Removing a language or a post type drops its names.
+- **A new main Language** takes the old one's names (Posts') to its own tag, unless it has a name there already or the old one stays as another language; with no Language, they go. Undo in the editor puts them back.
 
 ## Published in each language
 

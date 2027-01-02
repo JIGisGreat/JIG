@@ -2,7 +2,8 @@
      optional title and search field, items with a hint on the right, and submenus that fly out
      to the side, nested to any depth. Typing searches every item, submenus included. An item can
      have a right-click menu of its own (`context`). On a phone (`narrowWindow`), a submenu
-     replaces its parent in place, with a Back row, and an item's `keys` aren't shown (its `hint` is). The parent
+     replaces its parent in place, with a Back row, and an item's `keys` aren't shown (its `hint` is). As it
+     closes, focus goes back where it was (`focus_return.ts`). The parent
      shows it to open it and removes it on `onclose`. Its items, search and placing are
      `popup-menu.ts`, moving through it by key `menu-keys.ts`. -->
 <script lang="ts" module>
@@ -22,6 +23,7 @@
     import { page_rtl } from '#lib/utils/popup_style.ts';
     import { clickedIn } from '#lib/utils/clicked_in.ts';
     import { t } from '#lib/i18n/i18n.svelte.ts';
+    import { focusReturn } from '#lib/utils/focus_return.ts';
     import { narrowWindow } from '#lib/state/narrow.svelte.ts';
 
     interface Props {
@@ -117,12 +119,26 @@
     const left = $derived(menuLeft(x, under, width));
     const style = $derived(`left:${left}px;top:${top}px${under ? `;--pm-under:${under.width}px` : ''}`);
 
-    onMount(() => (searchable ? search_el : menu_el)?.focus());
+    // Focus given back as it closes: at once when it closes itself, before a dialog that was
+    // picked notes where it came from, else as it's taken off the page.
+    const giveBack = focusReturn(() => owner);
+
+    onMount(() => {
+        const el = menu_el!;
+        (searchable ? search_el : el)?.focus();
+        return () => giveBack(el);
+    });
+
+    function dismiss() {
+        const el = menu_el;
+        onclose();
+        if (el) giveBack(el);
+    }
 
     function pick(item: PopupMenuItem) {
         if (item.disabled || item.children?.length) return;
         onpick(item);
-        onclose();
+        dismiss();
     }
 
     // What every list of items is given; a list is drawn at `depth` (`PopupMenuList`).
@@ -138,7 +154,7 @@
 
     function keydown(e: KeyboardEvent) {
         e.stopPropagation(); // keys belong to the menu, not to whatever is behind it
-        if (e.key === 'Escape') { e.preventDefault(); onclose(); return; }
+        if (e.key === 'Escape') { e.preventDefault(); dismiss(); return; }
         if (query.trim()) {
             if (!results.length) return;
             if (e.key === 'ArrowDown') active_id = results[(active + 1) % results.length].id;
@@ -183,7 +199,7 @@
 
     function outside(e: PointerEvent) {
         // While an item's menu is open, a press outside closes only that one (its own handler).
-        if (!ctx && menu_el && !clickedIn(e, menu_el, owner)) onclose();
+        if (!ctx && menu_el && !clickedIn(e, menu_el, owner)) dismiss();
     }
 
     /** Never the browser's menu in a menu; an item with its own opens that. */
@@ -256,7 +272,7 @@
         y={ctx.y}
         title={ctx.title}
         items={ctx.items}
-        onpick={(item) => { onpick(item); onclose(); }}
+        onpick={(item) => { onpick(item); dismiss(); }}
         onclose={() => { ctx = null; (search_el ?? menu_el)?.focus(); }}
     />
 {/if}

@@ -184,3 +184,28 @@ def test_formulas_saved_without_values_are_worked_out_in_memory(tmp_path):
 
     got = spreadsheet_view.window(with_parts(path, change))
     assert got["cells"][2] == [9, None, 4]
+
+
+@pytest.mark.parametrize(
+    "formula", ["=SEQUENCE(1,2)", "=FILTER(B1:B2,B1:B2>5)"], ids=["spill", "no-match"]
+)
+def test_a_formula_whose_value_cant_be_read_leaves_the_sheet_open(tmp_path, formula):
+    """A `#SPILL!` or `#CALC!` worked out, which calamine can't read: the cell stays empty."""
+    wb = openpyxl.Workbook()
+    wb.worksheets[0].append([formula, 1])
+    path = tmp_path / "spill.xlsx"
+    wb.save(path)
+    got = spreadsheet_view.window(path)
+    assert got["cells"] == [[None, 1]] and got["formulas"] == [[0, 0, formula]]
+
+
+def test_the_computed_copy_is_dropped_once_every_sheet_is_read(tmp_path):
+    wb = openpyxl.Workbook()
+    wb.worksheets[0].append(["=1+1"])
+    wb.create_sheet("Two").append(["=2+2"])
+    path = tmp_path / "two.xlsx"
+    wb.save(path)
+    assert spreadsheet_view.window(path)["cells"] == [[2]]
+    assert spreadsheet_view._books[path].computed
+    assert spreadsheet_view.window(path, "Two")["cells"] == [[4]]
+    assert spreadsheet_view._books[path].computed is None

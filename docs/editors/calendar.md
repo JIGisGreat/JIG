@@ -15,7 +15,7 @@ The Calendar editor shows everything dated in one place (review Q30): calendars'
   - The calendars, under **My Calendars**, each account's name and **Subscribed**. Each has its colour and a box to show or hide it in this area. A warning shows when it couldn't be fetched or synced, and a lock on an account's calendar the server lets only be read.
   - **Other**: each task list's tasks, the automations' runs and **Birthdays**, hidden the same way. Birthdays are contacts' birthdays as all-day items with a cake, their card saying the age they turn ([communication/contacts.md](../communication/contacts.md#contacts)).
   - In a project, All Projects shows calendars outside it too.
-  - The sections and rows are one Tab stop ([window/forms.md](window/forms.md#keyboard)): the arrows go between them, Enter or Space folds a section or shows and hides a row's, and the context-menu key (or Shift+F10) opens a calendar's menu.
+  - The sections and rows are one Tab stop ([window/forms.md](window/forms.md#keyboard)): the arrows go between them, Enter or Space folds a section or shows and hides a row's (as a click anywhere on a row does), and the context-menu key (or Shift+F10) opens a calendar's menu.
   - Double-click a calendar to rename it. Right-click it for New Calendar, Rename, Icon…, Sync Now, Add to and Remove from (a project or collection) and Delete (for an account's, **Remove from JIG**, kept on the server).
 - **Syncing:** opening the editor quietly syncs the accounts' calendars it shows. View › Sync Now syncs them and fetches the subscribed ones.
 - **Body:**

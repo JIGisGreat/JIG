@@ -290,7 +290,8 @@ class SiteOps(OperationsBase):
         self._indexes_apart(made)
         # Its addresses too, which a language's prefix can't hold.
         fits = {"language", "languages", "post_address", "index_address", "post_types"}
-        return self._languages_fit(data, made) if fits & set(changes) else made
+        made = self._languages_fit(data, made) if fits & set(changes) else made
+        return self._type_names_fit(data, made, changes)
 
     def _site_saved(
         self, s: sites.Site, message: str, cause: Cause | None, action: str, later: bool = False
@@ -317,7 +318,8 @@ class SiteOps(OperationsBase):
         list holds, in order, each `page:<layout key>`; none, every top Page by Order then
         title), Posts' index_template and index_address, post_types (its streams of posts beside
         Posts), tag_templates (tags' own templates), language (a BCP 47 tag, `en-CA`; empty,
-        JIG's) and languages (its others); and `starter`, "simple" for the Simple Site's templates
+        JIG's), languages (its others) and type_names (its post types' names in those
+        languages); and `starter`, "simple" for the Simple Site's templates
         appended from Essentials and set as its Page, Post and Index Templates, with its sample
         Pages and post, drafts, named in what's returned (`samples`). Made on the event loop, as
         each change to a site is, so none is made between its reading the others' names and

@@ -102,11 +102,22 @@
 
     let list: PickerList | undefined = $state();
     let active_desc = $state<string>();
+    // Space picked on its way down: its way up is swallowed, or a browser that clicks a button
+    // then would open the list again.
+    let space_pick = false;
+
+    function keyup(e: KeyboardEvent) {
+        if (space_pick && e.key === ' ') e.preventDefault();
+        space_pick = false;
+    }
 
     function keydown(e: KeyboardEvent) {
         // Open, the list's keys: the trigger keeps focus (a closing list, still fading, has none).
         if (open) {
-            if (list?.keys(e)) e.stopPropagation();
+            if (list?.keys(e)) {
+                e.stopPropagation();
+                space_pick = e.key === ' ' && !open;
+            }
             return;
         }
         if (disabled || e.defaultPrevented || e.ctrlKey || e.metaKey || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
@@ -140,6 +151,7 @@
         aria_label={compact && label ? t('{label}: {value}', { label, value: selected?.label ?? placeholder ?? '' }) : aria_label}
         onclick={toggle}
         onkeydown={keydown}
+        onkeyup={keyup}
         activedescendant={open ? active_desc : undefined}
     >
         {#if selected?.icon}

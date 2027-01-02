@@ -301,6 +301,12 @@ test('a calendar is deleted by keyboard alone: its row is reached by Tab, its me
 	await expect(row).toHaveAttribute('aria-pressed', 'false');
 	await page.keyboard.press(' ');
 	await expect(row).toHaveAttribute('aria-pressed', 'true');
+	// A click anywhere on the row does too, its box once.
+	await row.getByText('Keys', { exact: true }).click();
+	await expect(row).toHaveAttribute('aria-pressed', 'false');
+	await row.locator('.cp-box label, .cp-box input').first().click();
+	await expect(row).toHaveAttribute('aria-pressed', 'true');
+	await row.focus();
 	await page.keyboard.press('Shift+F10');
 	const menu = page.getByRole('menu', { name: 'Keys' });
 	await expect(menu).toBeVisible();

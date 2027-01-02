@@ -74,14 +74,6 @@
             : { x: line_start(r), y: r.bottom + 2, above: r.top - 2 };
     }
 
-    /** Closed: focus back on the button, as a menu button's is, unless what was picked put it
-        somewhere else already; so a dialog it opened gives it back here (About JIG). */
-    function closed() {
-        at = null;
-        const now = document.activeElement;
-        if (!now || now === document.body || now.closest('.pm')) root_el?.querySelector('button')?.focus({ preventScroll: true });
-    }
-
 </script>
 
 <!-- While open, a press on the button is left to toggle, which closes the menu: the menu's own
@@ -104,7 +96,7 @@
         {searchable}
         owner={root_el}
         onpick={(item) => (item as MenuButtonItem).onclick?.()}
-        onclose={closed}
+        onclose={() => (at = null)}
     />
 {/if}
 

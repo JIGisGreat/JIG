@@ -149,15 +149,17 @@ class PostTypeOps(OperationsBase):
 
     def _type_names_of(self, data: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
         """Post types' names in each language, as Update Site sets them, all at once: by type id,
-        each a name by language tag; an empty name is left out. A type the site hasn't is
-        refused, unless its names are only kept from before it went."""
+        each a name by the tag of one of the site's languages; an empty name is left out. Only
+        Posts has one in the main Language: another type's is its Name."""
         value = changes["type_names"]
         if value is None:
             return {}
         if not isinstance(value, dict) or not all(isinstance(v, dict) for v in value.values()):
             raise Invalid("A site's type names are an object of objects")
         kinds = changes.get("post_types", data.get("post_types")) or []
-        types = {post_types.POSTS, *(t["id"] for t in kinds), *(data.get("type_names") or {})}
+        types = {post_types.POSTS, *(t["id"] for t in kinds)}
+        main = changes.get("language", data.get("language")) or ""
+        languages = {main, *(changes.get("languages", data.get("languages")) or [])} - {""}
         out: dict[str, dict[str, str]] = {}
         for tid, names in value.items():
             if tid not in types:
@@ -168,11 +170,47 @@ class PostTypeOps(OperationsBase):
                     tag = sites.language_of(tag)
                 except Wrong as e:
                     raise _wrong(e) from e
-                if tag and (name := " ".join(str(name or "").split())):
-                    mine[tag] = name
+                name = " ".join(str(name or "").split())
+                if not tag or not name:
+                    continue
+                if tag not in languages:
+                    raise Invalid("{tag} isn't one of the site's languages", tag=tag)
+                if tag == main and tid != post_types.POSTS:
+                    raise Invalid(
+                        "Only Posts is named for the main Language: another post type's name "
+                        "there is its Name"
+                    )
+                mine[tag] = name
             if mine:
                 out[tid] = mine
         return out
+
+    def _type_names_fit(
+        self, data: dict[str, Any], made: sites.Site, changes: dict[str, Any]
+    ) -> sites.Site:
+        """A site's type names kept to the types and languages it has, `data` as it was: when
+        the main Language changes, the old one's names go with it to the new tag (unless it has
+        names of its own, or the old tag stays as another language)."""
+        names = {tid: dict(by) for tid, by in made.type_names.items()}
+        was, main = str(data.get("language") or ""), made.language
+        moved = was and main and was != main and was not in made.languages
+        if moved and "type_names" not in changes:
+            for by in names.values():
+                if old := by.pop(was, None):
+                    by.setdefault(main, old)
+        ids = {t.id for t in made.types()}
+        languages = {main, *made.languages} - {""}
+        kept = {
+            tid: {
+                tag: name
+                for tag, name in by.items()
+                if tag in languages and (tid == post_types.POSTS or tag != main)
+            }
+            for tid, by in names.items()
+            if tid in ids
+        }
+        made.type_names = {tid: by for tid, by in kept.items() if by}
+        return made
 
     def _index_address_of(self, value: Any) -> str:
         """Posts' Index Address, `/posts/` for none."""

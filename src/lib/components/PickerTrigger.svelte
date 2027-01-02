@@ -33,6 +33,7 @@
         aria_label?:  string;
         onclick:      (e: MouseEvent) => void;
         onkeydown?:   (e: KeyboardEvent) => void;
+        onkeyup?:     (e: KeyboardEvent) => void;
         /** The option the keys point at in the panel, by its id, while focus stays here. */
         activedescendant?: string;
         children?:    Snippet;
@@ -61,6 +62,7 @@
         aria_label,
         onclick,
         onkeydown,
+        onkeyup,
         activedescendant,
         children,
     }: Props = $props();
@@ -93,6 +95,7 @@
     aria-labelledby={icon_only || aria_label || label ? undefined : value_id}
     {onclick}
     {onkeydown}
+    {onkeyup}
 >
     {#if icon_only}
         <Icon icon={icon ?? chevron} {size} colour="currentColor" />

@@ -1856,7 +1856,7 @@
 			"src/lib/editors/prompts/PromptBody.svelte"
 		]
 	},
-	"A site can have other languages beside its main one, set in its Settings as Other Languages. Each one’s pages are under its tag, /fr/about/, so the addresses you’ve given out never change. Right-click a Page or a post and choose New Translation to make a copy in another language to translate, linked to the original; it publishes under that language’s address and says its language. A page’s menu, breadcrumbs and lists of posts show only pages in its own language, and its links to the site’s other pages go to their versions in its language once they’re published. Each language has its own tag pages, feeds and search, and each page tells search engines of its versions in the others. Add a Language Switcher to a header to link a page’s versions, each named in its own language. In the Sites editor each row shows its language, and the filter shows one language at a time. Nodes can do each: New Translation and Set Translation, and Published Posts lists one language’s posts.": {
+	"A site can have other languages beside its main one, set in its Settings as Other Languages. Each one’s pages are under its tag, /fr/about/, so the addresses you’ve given out never change. Right-click a Page or a post and choose New Translation to make a copy in another language to translate, linked to the original; it publishes under that language’s address and says its language. The copy’s name ends in the language, such as About (fr), and changing a draft Page’s language changes that too, while you haven’t renamed it. A page’s menu, breadcrumbs and lists of posts show only pages in its own language, and its links to the site’s other pages go to their versions in its language once they’re published. Each language has its own tag pages, index pages, feeds and search, and in Settings’ Names by Language each post type can be called something else in each one, such as Articles for Posts on the French pages. Each page tells search engines of its versions in the others. Add a Language Switcher to a header to link a page’s versions, each named in its own language. In the Sites editor each row shows its language, and the filter shows one language at a time. Nodes can do each: New Translation and Set Translation, and Published Posts lists one language’s posts.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -15085,6 +15085,11 @@
 			"src/lib/editors/spreadsheet/SpreadsheetEditor.svelte"
 		]
 	},
+	"Formulas saved without values": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
 	"Forward": {
 		"used": [
 			"src/lib/app/editors.ts",
@@ -26079,6 +26084,11 @@
 		]
 	},
 	"Opening a workflow of hundreds of nodes is as quick as in 0.3 again: the Document Viewer’s marks for found words no longer restyle the whole window.": {
+		"used": [
+			"src/lib/app/whats-new/notes.ts"
+		]
+	},
+	"Opening an XLSX or XLSM whose formulas were saved without their values, as some programs that write spreadsheets leave them, now works them out and shows them. The file isn’t changed until you edit it. Where a result can’t be worked out or read, the cells stay empty.": {
 		"used": [
 			"src/lib/app/whats-new/notes.ts"
 		]
@@ -44281,8 +44291,8 @@
 	},
 	"engine\u0004Changed by an import": {
 		"used": [
-			"engine/jig/operations/address_books.py",
-			"engine/jig/operations/calendar_files.py"
+			"engine/jig/operations/calendar_files.py",
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004Changed on the server": {
@@ -45378,8 +45388,8 @@
 	},
 	"engine\u0004If Exists is overwrite, number or error, not {if_exists}": {
 		"used": [
-			"engine/jig/operations/address_books.py",
 			"engine/jig/operations/calendar_files.py",
+			"engine/jig/operations/contact_files.py",
 			"engine/jig/operations/database.py"
 		]
 	},
@@ -45400,8 +45410,8 @@
 	},
 	"engine\u0004Imported": {
 		"used": [
-			"engine/jig/operations/address_books.py",
-			"engine/jig/operations/calendar_files.py"
+			"engine/jig/operations/calendar_files.py",
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004Imported {date}": {
@@ -45483,7 +45493,7 @@
 	},
 	"engine\u0004It has {n} contacts, more than the {most} a file can import": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004It has {n} events, more than the {most} that can be taken in at once": {
@@ -46636,6 +46646,11 @@
 	"engine\u0004Only Ed25519 and RSA keys sign packages": {
 		"used": [
 			"engine/jig/sharing/signing.py"
+		]
+	},
+	"engine\u0004Only Posts is named for the main Language: another post type's name there is its Name": {
+		"used": [
+			"engine/jig/operations/post_types.py"
 		]
 	},
 	"engine\u0004Only Reverb takes Media, its impulse response": {
@@ -47953,12 +47968,12 @@
 	},
 	"engine\u0004The contact {name} can't be read: {error}": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004The contact {name} is {size} MB, more than the {most} MB a contact can be": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004The context it was trained for, for YaRN; read from the model unless set": {
@@ -48527,7 +48542,7 @@
 	},
 	"engine\u0004The vCard text is {size} MB, more than the {most} MB that can be imported": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004The values' precision, in place of KV Cache Type's": {
@@ -50227,7 +50242,7 @@
 	},
 	"engine\u0004give the file to import, or vCard text": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004give the folder a name": {
@@ -54863,6 +54878,11 @@
 			"engine/jig/operations/site_language_settings.py"
 		]
 	},
+	"engine\u0004{tag} isn't one of the site's languages": {
+		"used": [
+			"engine/jig/operations/post_types.py"
+		]
+	},
 	"engine\u0004{target} answered {status_code} to deleting it": {
 		"used": [
 			"engine/jig/accounts/caldav.py"
@@ -55699,7 +55719,7 @@
 	},
 	"engine\u0004“{name}” is {size} MB, more than the {most} MB a contacts file can be": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004“{name}” isn't a List: only a List's items have fields": {
@@ -55844,7 +55864,7 @@
 	},
 	"engine\u0004“{name}”'s server lets it only be read, so nothing can be imported": {
 		"used": [
-			"engine/jig/operations/address_books.py"
+			"engine/jig/operations/contact_files.py"
 		]
 	},
 	"engine\u0004“{one}” and “{other}” have their index pages at {address}": {
