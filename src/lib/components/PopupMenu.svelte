@@ -143,7 +143,8 @@
             if (!results.length) return;
             if (e.key === 'ArrowDown') active_id = results[(active + 1) % results.length].id;
             else if (e.key === 'ArrowUp') active_id = results[(active - 1 + results.length) % results.length].id;
-            else if (e.key === 'Enter') pick(results[active]);
+            // A pick closes the menu, so there's no `reveal`: it would read the items of one gone.
+            else if (e.key === 'Enter') { e.preventDefault(); pick(results[active]); return; }
             else return;
             e.preventDefault();
             void reveal();
