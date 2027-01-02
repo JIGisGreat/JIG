@@ -4,8 +4,6 @@
 
 Where a component's Link goes: a web address or a page of the site, and the components that take one.
 
-## Links
-
 A **Link** is set in the sidebar as one of two kinds:
 
 - **Web Address:** http(s) or mailto, opened in a new tab.

@@ -11,9 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-import formualizer
-
-from . import ods_editing, xlsx_editing, xlsx_shifting
+from . import ods_editing, sheet_errors, xlsx_editing, xlsx_shifting
 from .formula_references import COLUMN, ROW, column, translate
 from .ods_writing import rewrite
 from .spreadsheet_writing import Formula, grid, sheet_name
@@ -38,7 +36,7 @@ def crashed(e: BaseException) -> bool:
 def computed(data: bytes) -> bytes:
     """An XLSX's formulas computed by formualizer, their values saved with them."""
     try:
-        return formualizer.recalculate_xlsx_bytes(data, external_links="cached")["bytes"]
+        return sheet_errors.recalculated(data)
     except BaseException as e:
         if not crashed(e):
             raise

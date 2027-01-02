@@ -24,3 +24,34 @@ test('a menu of its own editor’s gives focus back to its row as Esc closes it,
 	await expect(menu).toBeHidden();
 	await expect(search).not.toBeFocused();
 });
+
+test('the top bar’s menus open by Down and are gone between by Left and Right', async ({ page }) => {
+	await openLayout(page);
+	const top = page.getByRole('toolbar', { name: 'Top bar' });
+	const jig = top.getByRole('button', { name: 'JIG', exact: true });
+	await jig.focus();
+	// Down opens only a button reached by keyboard.
+	await page.keyboard.press('Tab');
+	await page.keyboard.press('Shift+Tab');
+	await page.keyboard.press('ArrowDown');
+	await expect(jig).toHaveAttribute('aria-expanded', 'true');
+	await page.keyboard.press('ArrowRight');
+	const file = top.getByRole('button', { name: 'File', exact: true });
+	await expect(file).toHaveAttribute('aria-expanded', 'true');
+	await expect(jig).toHaveAttribute('aria-expanded', 'false');
+	await page.keyboard.press('Escape');
+	await expect(file).toBeFocused();
+});
+
+test('the Editor Type menu leaves focus on the button, the new editor’s after a pick', async ({ page }) => {
+	await openLayout(page);
+	const button = page.getByRole('button', { name: 'Editor type: Node Editor' });
+	await button.focus();
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('Escape');
+	await expect(button).toBeFocused();
+	await page.keyboard.press('Enter');
+	await page.keyboard.type('Calendar');
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('button', { name: 'Editor type: Calendar' })).toBeFocused();
+});

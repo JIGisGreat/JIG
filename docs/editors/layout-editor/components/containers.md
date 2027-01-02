@@ -4,8 +4,6 @@
 
 The Accordion, Form, Carousel and Masonry Grid, video, audio, maps and Calendar Month.
 
-## Media and the other containers
-
 The design system's media and its other containers:
 
 - **Accordion** (Layout › Panels): a section per component inside, named by its Sections as a Tabs' tabs are, and opened by its name.

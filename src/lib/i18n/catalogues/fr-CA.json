@@ -170,12 +170,12 @@
 	"A dialog over its overlay": "Une boîte de dialogue sur sa superposition",
 	"A download or conversion finished": "Un téléchargement ou une conversion est terminé",
 	"A draft Page and its layout; a published one is unpublished first": "Une page brouillon et sa mise en page; une page publiée est d'abord dépubliée",
-	"It’s published: unpublish it first, then delete the draft that leaves": "Elle est publiée : dépubliez-la d’abord, puis supprimez le brouillon qui reste",
+	"It’s published: unpublish it first, then delete the draft left behind": "Elle est publiée : dépubliez-la d’abord, puis supprimez le brouillon qui reste",
 	"Select a draft Page to delete it": "Sélectionnez une page brouillon pour la supprimer",
 	"Names by Language": "Noms par langue",
 	"What each post type is called on each language’s index page and feed, and as Type. Empty, its own name.": "Le nom de chaque type de billet sur la page d’index et dans le fil de chaque langue, et comme Type. Vide, son propre nom.",
-	"{type} in {language}": "{type} en {language}",
-	"Change Post Type’s Name": "Changer le nom du type de billet",
+	"{type} · {language}": "{type} · {language}",
+	"Change Post Type’s Name": "Modifier le nom du type de billet",
 	"A draft or scheduled post; a published one is unpublished first": "Un billet brouillon ou planifié; un billet publié est d'abord dépublié",
 	"A due time kept as you type it": "Une échéance gardée pendant que vous la tapez",
 	"A due time typed in one task no longer stays shown in the next task you choose.": "Une échéance tapée dans une tâche ne reste plus affichée dans la tâche suivante que vous choisissez.",
@@ -18228,5 +18228,14 @@
 	"node\u0004The columns to sort by, in turn, by letters (C) or the header's name, desc after one for largest first: C, Name desc": "Les colonnes selon lesquelles trier, tour à tour, par lettres (C) ou nom de l'en-tête, desc après l'une pour la plus grande en premier : C, Nom desc",
 	"node\u0004The file's encoding (utf-8, cp1252). Empty: UTF-8, else Windows-1252": "L'encodage du fichier (utf-8, cp1252). Vide : UTF-8, sinon Windows-1252",
 	"node\u0004The first row names the columns, and stays": "La première ligne nomme les colonnes, et reste en place",
-	"node\u0004Where the first row's first cell goes: B2": "Où va la première cellule de la première ligne : B2"
+	"node\u0004Where the first row's first cell goes: B2": "Où va la première cellule de la première ligne : B2",
+	"Importing contacts…": "Importation des contacts…",
+	"Importing {n} contact…": {
+		"one": "Importation de {n} contact…",
+		"other": "Importation de {n} contacts…"
+	},
+	"{n} left as it was, changed meanwhile.": {
+		"one": "{n} laissé tel quel, modifié entre-temps.",
+		"other": "{n} laissés tels quels, modifiés entre-temps."
+	}
 }

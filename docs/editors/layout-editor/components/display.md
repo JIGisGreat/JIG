@@ -6,7 +6,7 @@ What a layout shows: status, data, lists and media displays, shapes, and the pla
 
 ## The display components
 
-In the Add menu, Display's text components come first, its own items, two steps from Add: Text, Heading, Markdown and Badge ([Text](text.md#text)). The rest are in categories: Status, Data, Lists and Media. Layout › Arrange has a **Divider** (a line, Thin to Thick) beside the Spacer.
+In the Add menu, Display's text components come first, its own items, two steps from Add: Text, Heading, Markdown and Badge ([Text](text.md#text-and-headings)). The rest are in categories: Status, Data, Lists and Media. Layout › Arrange has a **Divider** (a line, Thin to Thick) beside the Spacer.
 
 - **Status:** Alert (a feedback colour, a title, a line and an Action Label, a link that fires its **Action** event, as a Button's Press does), Callout, Empty State (an icon, a title and a line) and Spinner.
 - **Data:**

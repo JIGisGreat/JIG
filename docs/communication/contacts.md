@@ -70,7 +70,7 @@ The nodes:
 
 ### vCard files
 
-- **Import Contacts** and **Export Contacts**, as `.vcf` files. An import matches contacts by UID, so importing again updates rather than doubles. For undo, it says what it `made` and each changed contact's `previous` vCard. An export writes an address book, or only the contacts given, wherever they are.
+- **Import Contacts** and **Export Contacts**, as `.vcf` files. An import matches contacts by UID, so importing again updates rather than doubles. For undo, it says what it `made` and each changed contact's `previous` vCard, and `left` counts the contacts left as they are because they changed meanwhile. The editor says Importing in the status bar until it's done. An export writes an address book, or only the contacts given, wherever they are.
 - An import is at most 256 MB, as much as the engine takes in one request, and 50,000 contacts, more than an account on a service keeps, each at most 8 MB as a synced one is (`vcard.MOST_FILE`, `MOST_CARDS`, `MOST_CARD`). A file's size is checked before it's read, and its contacts are counted before they're read. One past any of them is refused, saying which and by how much, and nothing in it is taken in. A contact is named by its name, or its UID when it has none.
 - An import works its records out in a thread and gives way as it goes, so the engine keeps answering (with 50,000, it's held 0.5 s at most). A contact made, changed or deleted while a file is being taken in is left as it is, said in Info.
 

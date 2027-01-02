@@ -23,7 +23,7 @@ A cell's value is the one its spreadsheet program last computed and saved. So a 
   - A whole number is an integer, and any other a number.
   - Text is text, and `TRUE` and `FALSE` are true and false.
   - A date, or a date and time, is ISO text (`2026-11-15`, `2026-11-15T09:30:00`). A time is `09:30:00`. A duration is hours, minutes and seconds (`27:05:00`).
-  - An error is its text (`#DIV/0!`). In an XLSX or XLSM, where calamine reads it as nothing, it's found in the sheet's own XML.
+  - An error is its text (`#DIV/0!`). In an XLSX or XLSM, where calamine reads it as nothing, it's found in the sheet's own XML. So are Excel's newer `#SPILL!` and `#CALC!`, which calamine refuses: they're read from a copy in memory where they're `#N/A`, and shown as saved. A formula worked out from one sees `#N/A`.
   - An empty cell is nothing. A row with no cells is left out, as Parse CSV leaves out an empty line.
 - **Load File** reads a spreadsheet's Contents as its first sheet as CSV: every cell in use, with true and false as words, as it reads a PDF's text. Text that starts as a formula would gets `'` before it, as CSV to String writes it ([data.md](../data.md#csv)), so the CSV saved and opened elsewhere doesn't run it. Read Spreadsheet is for another sheet, a range, or rows to work on.
 

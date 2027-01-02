@@ -77,9 +77,23 @@
         cv.toggleHidden(id);
     }
 
+    // A double-click renames a calendar, so a click on its row waits this long for a second one
+    // before showing or hiding it, or it would hide it and show it again.
+    const DOUBLE_MS = 250;
+    let waiting: { timer: ReturnType<typeof setTimeout>; done: boolean } | undefined;
+
     /** A click anywhere on a row shows or hides it too; on its box, the box does. */
-    function row_click(e: MouseEvent, id: string) {
-        if (!(e.target as Element).closest('.cp-box, .cp-rename')) cv.toggleHidden(id);
+    function row_click(e: MouseEvent, id: string, renames = false) {
+        if ((e.target as Element).closest('.cp-box, .cp-rename')) return;
+        if (!renames || !e.detail) { cv.toggleHidden(id); return; }
+        if (e.detail > 1) {
+            clearTimeout(waiting?.timer);
+            if (waiting?.done) cv.toggleHidden(id); // too slow a double-click: put back
+            waiting = undefined;
+            return;
+        }
+        const click = { done: false, timer: setTimeout(() => { click.done = true; cv.toggleHidden(id); }, DOUBLE_MS) };
+        waiting = click;
     }
 
     function rename_keys(e: KeyboardEvent) {
@@ -109,7 +123,7 @@
     <!-- A big calendar's deletion takes seconds: it's shown going, and left alone, until it's done. -->
     {@const going = calendars.deleting.includes(c.id)}
     <div class="cp-row" class:is-deleting={going} aria-busy={going} data-calendar={c.id} role="button" tabindex="0" aria-pressed={!cv.space.hidden.includes(c.id)}
-        onclick={(e) => { if (!going) row_click(e, c.id); }} onkeydown={(e) => row_keys(e, c.id)} oncontextmenu={(e) => (going ? e.preventDefault() : calendarContext(cv, c, e))} ondblclick={() => { if (!going) cv.renaming = c.id; }}
+        onclick={(e) => { if (!going) row_click(e, c.id, true); }} onkeydown={(e) => row_keys(e, c.id)} oncontextmenu={(e) => (going ? e.preventDefault() : calendarContext(cv, c, e))} ondblclick={() => { if (!going) cv.renaming = c.id; }}
         data-tooltip={going ? tip('Deleting…') : c.error ? (c.kind === 'account' ? tip('Couldn’t sync it last time: {error}', { error: errorText(c) }) : tip('Couldn’t fetch it last time: {error}', { error: errorText(c) })) : c.unsent ? tip('Deletions not yet sent to its server') : undefined}>
         {@render shown_box(c.id, c.name, calendarColour(c))}
         {#if c.icon}<Icon icon={c.icon} size="0.85rem" colour={calendarColour(c)} />{/if}

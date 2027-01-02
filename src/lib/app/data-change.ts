@@ -28,6 +28,8 @@ export interface DataChange {
 		/** Address books, and their contacts (docs/communication/contacts.md#operations-and-nodes). */
 		| 'address_books'
 		| 'contacts'
+		/** A `.vcf` import begun into `address_book`, of `count` contacts. */
+		| 'contacts_import'
 		/** Accounts' mail folders, and their messages
 		 * (docs/communication/mail/changing-and-sending.md#operations-and-nodes). */
 		| 'mail_folders'

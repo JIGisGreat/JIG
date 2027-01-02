@@ -12,7 +12,7 @@ The design system's other controls:
 - **Button Group** and **Split Button** (Controls › Actions): a Button Group's Buttons side by side, joined or apart; a Split Button's Label with a Menu of others beside it. Each fires **Press** and holds the label of the one pressed, so the data sources it runs can read which. Their buttons are separated by commas, or a list of text, or items with a Label and an Icon.
 - **Theme Switch** (Controls › Actions): a published page's button between its site's light and dark sides ([Light and dark](../../../library/sites/publishing-basics.md#light-and-dark)).
 - **Language Switcher** (Controls › Navigation): links to a published page's versions in its site's other languages ([The Language Switcher](../../../library/sites/languages.md#the-language-switcher)).
-- **Search** (Controls › Text): words to search for. It fires Change once typing settles or on Enter, as a list's search sends them. On a published page, it searches the site's posts ([sites.md](../../../library/sites/posts.md#search)).
+- **Search** (Controls › Text): words to search for. It fires Change once typing settles or on Enter, as a list's search sends them. On a published page, it searches the site's posts ([library/sites/posts.md](../../../library/sites/posts.md#search)).
 - **Colour** (Controls › Choice): a colour picked or typed, as `#rrggbb`.
 - **Options** of a Select, Multi-select, Choice and Checkboxes, and the values a list control holds: separated by commas, or a list of text or of items (`display-items.ts`).
   - Each item is read by its Value (or ID, Key) and its Label (or Title, Name, Text), either standing for the other. So List Models' Models gives its models' values and names.

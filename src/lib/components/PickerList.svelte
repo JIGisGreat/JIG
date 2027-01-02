@@ -6,7 +6,7 @@
      Combobox and VariableInput show theirs in it. -->
 <script lang="ts">
 
-    import { tick } from 'svelte';
+    import { tick, untrack } from 'svelte';
     import { ranked } from '#lib/utils/search.ts';
     import { stepIndex } from './menu-keys.ts';
     import Icon         from './Icon.svelte';
@@ -94,6 +94,16 @@
     // The options shown, in order, each with its id, for the keys.
     const flat = $derived(shown.flatMap((g, i) => (folded(g, i) ? [] : g.items.map((item, j) => ({ item, id: `${uid}-${i}-${j}` })))));
     const active_id = $derived(active === null ? undefined : flat.find((o) => o.item.value === active)?.id);
+
+    // While a search narrows the list, its first match is pointed at, which Enter picks, as the
+    // Add menu's search has it; nothing once the search is cleared.
+    let searched = false;
+    $effect(() => {
+        if (!query && !searched) return;
+        searched = !!query;
+        const first = query ? flat.find((o) => !o.item.disabled)?.item.value ?? null : null;
+        untrack(() => (active = first));
+    });
 
     /** A key that points at an option or picks the one pointed at; `typing` in the search, where
         Home, End and Space are the field's. From none pointed at, it starts at the selected one. */

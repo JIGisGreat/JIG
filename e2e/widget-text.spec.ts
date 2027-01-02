@@ -1,4 +1,4 @@
-/* A widget's Text (docs/editors/layout-editor/components/text.md#text): the type scale, Weight, Font,
+/* A widget's Text (docs/editors/layout-editor/components/text.md#text-and-headings): the type scale, Weight, Font,
    styles, Transform, Line Height, Letter Spacing and Justify from the design system's tokens (E53).
    An older widget's Bold read as a Weight is the engine's tests' (test_widgets.py). */
 

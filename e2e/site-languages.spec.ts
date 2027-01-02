@@ -35,7 +35,7 @@ test('Other Languages in Settings, and a Page’s translation made from its righ
 
 	// Names by Language: Posts called Articles on the French pages.
 	await area.getByRole('tab', { name: 'Posts', exact: true }).click();
-	const named = area.getByRole('textbox', { name: 'Posts in Français' });
+	const named = area.getByRole('textbox', { name: 'Posts · Français' });
 	await named.fill('Articles');
 	await named.press('Tab');
 	const names = async () => ((await got()) as Site & { type_names?: unknown }).type_names;

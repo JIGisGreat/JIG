@@ -14,3 +14,8 @@ export function sayInStatus(text: string, error = false, ms = 4000): void {
 	clearTimeout(timer);
 	timer = setTimeout(() => (statusNote.text = null), ms);
 }
+
+/** Take `text` down if it's still what's said: what was said while something ran, once it's done. */
+export function unsayInStatus(text: string): void {
+	if (statusNote.text === text) statusNote.text = null;
+}

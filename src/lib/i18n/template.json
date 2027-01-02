@@ -16661,6 +16661,17 @@
 			"src/lib/app/whats-new/notes.ts"
 		]
 	},
+	"Importing contacts…": {
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
+	"Importing {n} contact…": {
+		"plural": "Importing {n} contacts…",
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
 	"Imports": {
 		"used": [
 			"src/lib/editors/preferences/ImportsPage.svelte",
@@ -18192,7 +18203,7 @@
 			"src/lib/editors/preferences/model-groups.ts"
 		]
 	},
-	"It’s published: unpublish it first, then delete the draft that leaves": {
+	"It’s published: unpublish it first, then delete the draft left behind": {
 		"used": [
 			"src/lib/editors/sites/sites-menus.ts"
 		]
@@ -97277,6 +97288,12 @@
 			"src/lib/app/kinds.ts"
 		]
 	},
+	"{n} left as it was, changed meanwhile.": {
+		"plural": "{n} left as they were, changed meanwhile.",
+		"used": [
+			"src/lib/editors/contacts/contacts.svelte.ts"
+		]
+	},
 	"{n} levels down": {
 		"used": [
 			"src/lib/editors/automations/FileTriggerFields.svelte"
@@ -98062,7 +98079,7 @@
 			"src/lib/app/ImportTrust.svelte"
 		]
 	},
-	"{type} in {language}": {
+	"{type} · {language}": {
 		"used": [
 			"src/lib/editors/sites/TypeNamesCard.svelte"
 		]

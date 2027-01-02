@@ -1,6 +1,8 @@
 <!-- A button that opens a pop-up menu under it, like the View / Select / Add menus in a
      Blender editor header. Items run their `onclick` when picked; submenus fly out, and
-     `searchable` filters every item. While it's open it follows its items as they change. -->
+     `searchable` filters every item. While it's open it follows its items as they change. Opened
+     by a key (Down on the button too), its first item is pointed at; in a row of menus marked
+     `data-menubar`, Left and Right go on to the next. -->
 <script lang="ts" module>
 
     import type { PopupMenuItem } from './PopupMenu.svelte';
@@ -19,6 +21,7 @@
     import Button from './Button.svelte';
     import PopupMenu from './PopupMenu.svelte';
     import { line_start } from '#lib/utils/popup_style.ts';
+    import { focusTabbed } from '#lib/utils/one_tab_stop.ts';
 
     interface Props {
         items:       MenuButtonItem[] | (() => MenuButtonItem[]);
@@ -64,7 +67,10 @@
     // opened before its list is read (a browser, as its editor comes) lists it once it is (H81).
     const shown = $derived(at ? (typeof items === 'function' ? items() : items) : []);
 
-    function toggle() {
+    let keyed = $state(false);
+
+    function toggle(e?: MouseEvent) {
+        keyed = !e || e.detail === 0;
         if (at) { at = null; return; }
         const r = root_el?.getBoundingClientRect();
         if (!r) return;
@@ -74,12 +80,31 @@
             : { x: line_start(r), y: r.bottom + 2, above: r.top - 2 };
     }
 
+    // Down opens it from a button reached by keyboard; one clicked leaves the arrows to the area.
+    function keydown(e: KeyboardEvent) {
+        if (at || disabled || e.key !== 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !focusTabbed()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        toggle();
+    }
+
+    /** The next menu of its row opened in its place, or the one before. */
+    function sibling(way: 1 | -1) {
+        const row = [...root_el?.closest('[data-menubar]')?.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="menu"]:not(:disabled)') ?? []];
+        const from = row.findIndex((b) => root_el?.contains(b));
+        if (from < 0 || row.length < 2) return;
+        const next = row[(from + way + row.length) % row.length];
+        at = null;
+        next.focus();
+        next.click();
+    }
+
 </script>
 
 <!-- While open, a press on the button is left to toggle, which closes the menu: the menu's own
      outside-press handler (`owner`) would close it first and let the click open it again. -->
-<span class="mb" class:mb--full={width === 'full'} bind:this={root_el}>
-    <Button variant={at ? 'solid' : 'ghost'} {size} {compact} {width} {icon} {aria_label} {tooltip} {disabled} onclick={toggle}>
+<span class="mb" class:mb--full={width === 'full'} bind:this={root_el} role="presentation" onkeydown={keydown}>
+    <Button variant={at ? 'solid' : 'ghost'} {size} {compact} {width} {icon} {aria_label} {tooltip} {disabled} aria_haspopup="menu" aria_expanded={!!at} onclick={toggle}>
         {#if children}{@render children()}{:else if label}{label}{/if}
     </Button>
 </span>
@@ -95,6 +120,8 @@
         title={heading}
         {searchable}
         owner={root_el}
+        {keyed}
+        onsibling={sibling}
         onpick={(item) => (item as MenuButtonItem).onclick?.()}
         onclose={() => (at = null)}
     />

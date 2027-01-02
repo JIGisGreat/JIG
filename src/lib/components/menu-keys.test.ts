@@ -20,9 +20,9 @@ const item = (id: string, more: Partial<PopupMenuItem> = {}): PopupMenuItem => (
 const sub = [item('s1', { disabled: true }), item('s2'), item('s3')];
 const root = [item('a'), item('b', { disabled: true }), item('c', { children: sub }), item('d')];
 
-test('a menu skips disabled items and keeps to the depth pointed at', () => {
+test('a menu reaches disabled items and keeps to the depth pointed at', () => {
 	assert.deepEqual(menuKey('ArrowDown', [root], [], null), { to: { depth: 0, id: 'a' }, keep: 0 });
-	assert.deepEqual(menuKey('ArrowDown', [root], [], { depth: 0, id: 'a' }), { to: { depth: 0, id: 'c' }, keep: 0 });
+	assert.deepEqual(menuKey('ArrowDown', [root], [], { depth: 0, id: 'a' }), { to: { depth: 0, id: 'b' }, keep: 0 });
 	assert.deepEqual(menuKey('ArrowDown', [root], [], { depth: 0, id: 'd' }), { to: { depth: 0, id: 'a' }, keep: 0 });
 	// Moving in a submenu keeps it open; moving in its parent closes it.
 	assert.deepEqual(menuKey('ArrowDown', [root, sub], ['c'], { depth: 1, id: 's2' }), { to: { depth: 1, id: 's3' }, keep: 1 });
@@ -48,6 +48,15 @@ test('Enter and Space pick an item; Right on one without a submenu does nothing'
 	assert.deepEqual(menuKey(' ', [root, sub], ['c'], { depth: 1, id: 's2' }), { to: { depth: 1, id: 's2' }, keep: 1, pick: sub[1] });
 	assert.equal(menuKey('ArrowRight', [root], [], at), null);
 	assert.equal(menuKey('Enter', [root], [], null), null);
+});
+
+test('a disabled item is pointed at, never picked or opened', () => {
+	const at = { depth: 0, id: 'b' };
+	const closed = { ...item('e', { disabled: true, children: sub }) };
+	for (const key of ['Enter', ' ', 'ArrowRight']) {
+		assert.deepEqual(menuKey(key, [root], [], at), { to: at, keep: 0 });
+		assert.deepEqual(menuKey(key, [[closed]], [], { depth: 0, id: 'e' }), { to: { depth: 0, id: 'e' }, keep: 0 });
+	}
 });
 
 test('a submenu that has gone leaves the keys in its parent', () => {

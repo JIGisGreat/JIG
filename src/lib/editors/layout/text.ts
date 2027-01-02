@@ -1,4 +1,4 @@
-/* A Text component's type (docs/editors/layout-editor/components/text.md#text): its Size on the type
+/* A Text component's type (docs/editors/layout-editor/components/text.md#text-and-headings): its Size on the type
    scale or in pixels, its Weight, Font, Line Height and Letter Spacing from the design system's
    tokens, its styles, Transform, Align and Vertical Align. Drawn as one inline style. */
 

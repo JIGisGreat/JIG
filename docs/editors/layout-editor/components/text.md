@@ -4,8 +4,6 @@
 
 Text, Heading and Markdown, and the type settings they share.
 
-## Text
-
 **Text, Heading and Markdown** (`text-components.ts`, drawn by `TextWidget.svelte`) take the same type settings. A Text's type is the design system's (`src/lib/styles/tokens/typography.css`):
 
 - **Size** on the type scale, 2XS to 5XL (SM at first), or **Custom**, in pixels, for a slide's title or a poster's;

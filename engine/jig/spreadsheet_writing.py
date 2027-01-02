@@ -15,13 +15,13 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-import formualizer
 import openpyxl
 from openpyxl.cell import Cell, WriteOnlyCell
 from openpyxl.styles import Font
 from openpyxl.utils.exceptions import InvalidFileException
 from openpyxl.workbook.properties import CalcProperties
 
+from . import sheet_errors
 from .spreadsheets import SpreadsheetError
 
 WRITES = ("xlsx", "ods")
@@ -135,10 +135,9 @@ def _xlsx(rows: list[list[Any]], name: str, header: bool, into: Path | None) -> 
     if not has_formulas:
         return data
     try:
-        found = formualizer.recalculate_xlsx_bytes(data, external_links="cached")
+        return sheet_errors.recalculated(data)
     except (OSError, ValueError, RuntimeError) as e:
         raise SpreadsheetError("The formulas can't be computed: {error}", error=e) from e
-    return found["bytes"]
 
 
 def _into(rows: list[list[Any]], name: str, header: bool, path: Path) -> bytes:

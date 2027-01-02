@@ -16,7 +16,8 @@ from typing import Any
 
 from . import sheet_filters, xlsx_styles
 from .formula_references import column, translate
-from .spreadsheets import SpreadsheetError, parse_range, sheet_part
+from .sheet_errors import sheet_part
+from .spreadsheets import SpreadsheetError, parse_range
 
 # Excel's default column, 8.43 characters of Calibri 11, and LibreOffice's, 2.258 cm; Excel's
 # default row, 15 points, and LibreOffice's, 0.452 cm.

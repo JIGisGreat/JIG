@@ -167,7 +167,8 @@ class SiteDraftOps(OperationsBase):
         """The site a Page belongs to, a draft there at `address` (or its name made an address)
         until it's published; an empty `site`, none. Its draft address changed when it's
         already the site's. Refused for a Page published in its site now: Unpublish Page first,
-        or Move Page for its address."""
+        or Move Page for its address. A translation moved to another site loses the ending New
+        Translation named it with (`renamed_from`, its name before)."""
         w = self._layout(layout)
         if w.type != "page":
             raise Invalid("Only a Page belongs to a site: “{name}” isn't one", name=w.name)
@@ -194,6 +195,10 @@ class SiteDraftOps(OperationsBase):
                 page=w.name,
                 site=was.name,
             )
+        renamed = ""
+        if was is not None and to is not None and was.id != to.id:
+            renamed = self._suffix_dropped(was, w.key, tongue, cause)
+            w = self._layout(w.key)
         if was is not None and (to is None or was.id != to.id):
             async with self._site_lock(was.id):
                 s = self._site(was.id)
@@ -233,7 +238,8 @@ class SiteDraftOps(OperationsBase):
         if moved:
             self._drawn_from_here(s.id, moved, cause)
             self._spread_soon(s.id)
-        return {"layout": w.key, "site": s.key, "address": at}
+        done = {"layout": w.key, "site": s.key, "address": at}
+        return done | ({"renamed_from": renamed} if renamed else {})
 
     # ── A draft's address following its name (docs/library/sites/a-site.md#a-sites-pages) ──
 

@@ -4,8 +4,6 @@
 
 Picking a picture, a background picture's Dim and Blur, and an Image's settings.
 
-## Pictures
-
 **Picking one.** An **Image**'s Source, a Video's Poster and every **Background**'s Picture (a component's, a widget's, a Page's, a template's) are picked with the file dialog's **Files** or **Resources**, the images kept as resources ([graph/images/image-values.md](../../../graph/images/image-values.md#images-as-resources)). Or they're typed: a path in the files folder, or, for an Image or a Poster, a web address.
 
 **A resource is kept by its reference** (`image:<id>`), so renaming it or filing it in another catalogue leaves it shown. The field shows it by its name; typing there replaces it with what's typed. A layout naming one is among its [users](../../resource-manager.md#users), and a page published with one carries a copy of the picture in its site ([library/sites/publishing.md](../../../library/sites/publishing.md#pictures)).

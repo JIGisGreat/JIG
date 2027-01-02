@@ -30,7 +30,7 @@
 <SettingsCard title={t('Names by Language')} description={tip('What each post type is called on each language’s index page and feed, and as Type. Empty, its own name.')}>
     <div class="tn">
         {#each fields as { k, tag } (`${k.id}/${tag}`)}
-            <TextField label={t('{type} in {language}', { type: k.name, language: nativeName(tag) })} value={site.type_names?.[k.id]?.[tag] ?? ''} placeholder={k.name}
+            <TextField label={t('{type} · {language}', { type: k.name, language: nativeName(tag) })} value={site.type_names?.[k.id]?.[tag] ?? ''} placeholder={k.name}
                 onchange={(e) => set(k.id, tag, (e.currentTarget as HTMLInputElement).value)} onkeydown={stop} />
         {/each}
     </div>

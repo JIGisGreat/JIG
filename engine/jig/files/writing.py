@@ -45,18 +45,29 @@ def temporary(target: Path) -> tuple[int, Path]:
     target.parent.mkdir(parents=True, exist_ok=True)
     # Its name cut short, so a long name that fits makes a temporary file whose name does too.
     start = os.fsencode(target.name)[:80].decode(errors="ignore")
-    fd, name = tempfile.mkstemp(prefix=f".{start}.", suffix=".jig-tmp", dir=target.parent)
+    try:
+        fd, name = tempfile.mkstemp(prefix=f".{start}.", suffix=".jig-tmp", dir=target.parent)
+    except OSError as e:
+        raise _on(target, e) from e
     return fd, Path(name)
+
+
+def _on(target: Path, e: OSError) -> OSError:
+    """A write's error, naming the file being written rather than the temporary one."""
+    return OSError(e.errno, e.strerror, str(target))
 
 
 def publish(tmp: Path, target: Path) -> None:
     """A temporary file written beside `target` renamed over it, with the permissions it had or
     a new file's."""
-    if target.exists():  # keep the file's permissions; mkstemp makes it private
-        shutil.copymode(target, tmp)
-    else:
-        tmp.chmod(0o666 & ~UMASK)
-    tmp.replace(target)
+    try:
+        if target.exists():  # keep the file's permissions; mkstemp makes it private
+            shutil.copymode(target, tmp)
+        else:
+            tmp.chmod(0o666 & ~UMASK)
+        tmp.replace(target)
+    except OSError as e:
+        raise _on(target, e) from e
 
 
 def _read_umask() -> int:

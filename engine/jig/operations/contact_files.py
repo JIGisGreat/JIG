@@ -86,6 +86,8 @@ class ContactFileOps(ContactOps):
                 n=Numbered(n),
                 most=Numbered(vcard.MOST_CARDS),
             )
+        # A big file takes a while: the editor says how many are coming in.
+        self._changed("contacts_import", address_book=b.id, count=n)
         # What's there is read before the text is, which takes a while: what's made, changed or
         # deleted from here on is left as it is.
         started = time.time()
@@ -125,7 +127,7 @@ class ContactFileOps(ContactOps):
         if left := doubled + len(kept):
             self.log.info(
                 f"Contacts in “{b.name}” made, changed or deleted while they were being taken "
-                f"in were left as they are: {left}",
+                f"in were left as they are: {left:,}",
                 source="jig",
                 address_book={"id": b.id, "name": b.name},
             )
@@ -135,7 +137,13 @@ class ContactFileOps(ContactOps):
         previous = [{"id": ref, "vcf": before[ref]} for ref in written if ref in read]
         if written:
             self._contacts_changed(b.id, cause, "imported")
-        return {"added": len(made), "changed": len(previous), "made": made, "previous": previous}
+        return {
+            "added": len(made),
+            "changed": len(previous),
+            "left": left,
+            "made": made,
+            "previous": previous,
+        }
 
     async def _still_new_contacts(
         self, book: str, writes: list[dict[str, Any]], read: dict[str, Any]
@@ -160,7 +168,8 @@ class ContactFileOps(ContactOps):
         self, ref: str, path: str | Path = "", text: str = "", cause: Cause | None = None
     ) -> dict[str, Any]:
         """Read a `.vcf` file, or vCard text, into an address book. Contacts already there by
-        UID are updated rather than doubled. Returns how many were added and changed, and for
+        UID are updated rather than doubled. Returns how many were added, changed and `left`
+        as they are (made, changed or deleted while they were being taken in), and for
         undo the ids of those `made` and `previous`, each changed one's id and vCard before."""
         b = self._address_book(ref)
         if b.read_only:
@@ -179,7 +188,7 @@ class ContactFileOps(ContactOps):
         counts = await self._take_in_cards(b, text, cause)
         where = f" from {self.path(path).name}" if str(path).strip() else ""
         self._done(
-            f"Imported {counts['added'] + counts['changed']} contacts into “{b.name}”{where}",
+            f"Imported {counts['added'] + counts['changed']:,} contacts into “{b.name}”{where}",
             cause,
             address_book={"id": b.id, "name": b.name},
         )

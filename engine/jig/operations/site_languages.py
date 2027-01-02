@@ -258,6 +258,23 @@ class SiteLanguageOps(SiteLanguageSettingsOps):
         if w.name == f"{base} ({old})":
             self.update_layout(w.key, {"name": f"{base} ({new})"}, cause)
 
+    def _suffix_dropped(self, s: sites.Site, key: str, tongue: str, cause: Cause | None) -> str:
+        """A translation leaving `s` for another site, a page of its own there: a name ending
+        with its language, as New Translation named it, loses that ending, or takes `tongue`'s
+        where its address puts it in one. Its name before, '' when it's kept."""
+        target = f"{PAGE}{key}"
+        first = translations.original(s, target)
+        w = self.layouts.get(key)
+        if w is None or first == target:
+            return ""
+        old = translations.language_in(s, target) or s.language
+        base = self._original_name(first, w.name, old)
+        new = f"{base} ({tongue})" if tongue else base
+        if w.name != f"{base} ({old})" or new == w.name:
+            return ""
+        self.update_layout(w.key, {"name": new}, cause)
+        return w.name
+
     def _parent_in(self, s: sites.Site, key: str, language: str) -> None:
         """A draft Page's parent kept in its own language: its parent's version in `language`,
         or none (the top of the language) when there's none; `s` changed in place."""

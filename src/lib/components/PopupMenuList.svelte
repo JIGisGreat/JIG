@@ -14,6 +14,8 @@
         uid:       string;
         /** Drawn pointed at (by the pointer on a submenu's item, or by the keys). */
         pointed:   (item: PopupMenuItem, i: number, depth: number) => boolean;
+        /** Says why it's disabled under it, for the keys: a pointer has its tooltip. */
+        explained: (item: PopupMenuItem, depth: number) => boolean;
         /** Its submenu is open. */
         expanded:  (item: PopupMenuItem, depth: number) => boolean;
         /** Shows an item's keys (not on a phone). */
@@ -26,7 +28,7 @@
         oncontext: (item: PopupMenuItem, e: MouseEvent) => void;
     }
 
-    let { entries, depth, uid, pointed, expanded, keys, back, onpointer, onchoose, oncontext }: Props = $props();
+    let { entries, depth, uid, pointed, explained, expanded, keys, back, onpointer, onchoose, oncontext }: Props = $props();
 
     const searching = $derived(depth < 0);
 
@@ -49,7 +51,8 @@
             id="{uid}-{depth}-{i}"
             class="pm-item"
             class:is-active={pointed(item, i, depth)}
-            disabled={item.disabled}
+            aria-disabled={item.disabled || undefined}
+            aria-describedby={item.disabled && item.description ? `${uid}-${depth}-${i}-why` : undefined}
             data-tooltip={item.description ?? undefined}
             aria-haspopup={item.children?.length ? 'menu' : undefined}
             aria-expanded={item.children?.length ? expanded(item, depth) : undefined}
@@ -66,6 +69,9 @@
                 <div class="pm-hint">{item.hint ?? item.keys}</div>
             {/if}
         </button>
+        {#if item.disabled && item.description}
+            <div id="{uid}-{depth}-{i}-why" class="pm-why" hidden={!explained(item, depth)}>{item.description}</div>
+        {/if}
     </div>
 {/each}
 
@@ -97,14 +103,24 @@
         cursor:          pointer;
     }
 
-    .pm-item:hover:not(:disabled),
+    .pm-item:hover:not([aria-disabled='true']),
     .pm-item.is-active,
     .pm-item:focus-visible {
         background: var(--colour-menu-item-inner-selected);
         color:      var(--colour-menu-item-text-selected);
     }
 
-    .pm-item:disabled { opacity: 0.4; cursor: not-allowed; }
+    .pm-item[aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }
+
+    /* Wraps to the menu's width rather than widening it. */
+    .pm-why {
+        width:     0;
+        min-width: 100%;
+        box-sizing: border-box;
+        padding:   0 var(--space-sm) var(--space-3xs);
+        font-size: var(--font-size-2xs);
+        color:     var(--colour-text-secondary);
+    }
 
     .pm-swatch {
         flex:          none;

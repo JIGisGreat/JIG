@@ -80,8 +80,7 @@ def _work_out(
 ) -> None:
     """Put in `cells` the values of the formulas `at` these places, saved without one: computed
     from the whole workbook, and never written to the file. Left empty, and not tried again, when
-    it can't be computed or read: formualizer gives `#SPILL!` and `#CALC!`, which calamine
-    can't read."""
+    it can't be computed or read."""
     if made.computed == b"":
         return
     try:
@@ -89,7 +88,9 @@ def _work_out(
             made.computed = spreadsheet_editing.computed(path.read_bytes())
         book = calamine.CalamineWorkbook.from_filelike(io.BytesIO(made.computed))
         try:
-            grid = spreadsheets.open_sheet(book, index).to_python(skip_empty_area=False)
+            grid = spreadsheets.open_sheet(book, index, made.computed).to_python(
+                skip_empty_area=False
+            )
         finally:
             book.close()
         errors = spreadsheets.error_cells(path, index, made.computed)
@@ -97,7 +98,12 @@ def _work_out(
     except BaseException as e:
         if not spreadsheet_editing.crashed(e):
             raise
-        log.warning("Working out %s: %s", path.name, e)
+        log.warning(
+            "The formulas saved without values in %s couldn't be worked out, so their cells "
+            "show empty: %s",
+            path.name,
+            e,
+        )
         made.computed = b""
         return
     for r, c in at:
@@ -113,7 +119,7 @@ def _work_out(
 def _read(made: _Book, path: Path, index: int) -> _Sheet:
     book = spreadsheets.open_book(path)
     try:
-        grid = spreadsheets.open_sheet(book, index).to_python(skip_empty_area=False)
+        grid = spreadsheets.open_sheet(book, index, path).to_python(skip_empty_area=False)
     finally:
         book.close()
     spreadsheets.with_errors(grid, spreadsheets.error_cells(path, index), (0, 0))

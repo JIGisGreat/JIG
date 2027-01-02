@@ -345,7 +345,7 @@ test('a right-click menu opened by key is moved through by the arrows, into a su
 	await page.keyboard.press('ArrowRight');
 	const edit = page.getByRole('menu', { name: 'Edit', exact: true });
 	await expect(edit).toBeVisible();
-	const first = (await edit.getByRole('menuitem').and(page.locator(':not([disabled])')).first().textContent())?.trim();
+	const first = (await edit.getByRole('menuitem').and(page.locator(':not([aria-disabled="true"])')).first().textContent())?.trim();
 	expect(await pointed()).toBe(first);
 	await page.keyboard.press('ArrowLeft');
 	await expect(edit).toBeHidden();

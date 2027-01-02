@@ -167,7 +167,8 @@ export async function publishPage(s: SiteInfo, layout: string, address: string, 
 }
 
 /** Where a Page is: the site it belongs to, by key ('' for none), and its draft address there. */
-type PageSite = { layout: string; site: string; address: string };
+/** `renamed_from`: a translation moved to another site, its name before the move took its language's ending off. */
+type PageSite = { layout: string; site: string; address: string; renamed_from?: string };
 
 export const pageSite = (layout: string, site: string, address: string, quiet = false) =>
 	siteCall<PageSite>('POST', '/api/sites/page-site', { layout, site, address }, quiet);
@@ -212,6 +213,7 @@ export async function setPageSite(layout: string, site: string, address: string,
 		undo: async () => {
 			await pageSite(layout, was.site, was.address, true);
 			if (entry) await siteCall('POST', at(was.site.replace(/^site:/, ''), '/translations/set'), { target, language: entry.language, of: entry.of ?? '' }, true);
+			if (done.renamed_from) await siteCall('PATCH', `/api/layouts/${encodeURIComponent(layout.replace(/^layout:/, ''))}`, { name: done.renamed_from }, true);
 			await both();
 		},
 		redo: async () => void (await pageSite(layout, site, done.address, true), await both())

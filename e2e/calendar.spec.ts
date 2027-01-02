@@ -287,6 +287,7 @@ test('a slow deletion shows the calendar going, and a slow undo says so in the s
 
 test('a calendar is deleted by keyboard alone: its row is reached by Tab, its menu by the context-menu key (H202)', async ({ page, request }) => {
 	const made = await (await request.post('/api/calendars', { data: { name: 'Keys' } })).json();
+	const next = await (await request.post('/api/calendars', { data: { name: 'Next' } })).json();
 	await openCalendar(page);
 	const row = page.locator(`[data-calendar="${made.id}"]`);
 	if (!(await row.isVisible())) await page.getByRole('button', { name: 'Calendars', exact: true }).click();
@@ -320,4 +321,6 @@ test('a calendar is deleted by keyboard alone: its row is reached by Tab, its me
 	}
 	await expect(row).toHaveCount(0);
 	expect(((await (await request.get('/api/calendars')).json()).calendars as { id: string }[]).some((c) => c.id === made.id)).toBe(false);
+	// Focus goes to the row now in its place.
+	await expect(page.locator(`[data-calendar="${next.id}"]`)).toBeFocused();
 });

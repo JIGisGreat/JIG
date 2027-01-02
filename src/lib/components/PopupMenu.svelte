@@ -17,7 +17,7 @@
     import { onMount, tick } from 'svelte';
     import PopupMenu from './PopupMenu.svelte';
     import PopupMenuList from './PopupMenuList.svelte';
-    import { leavesOf, menuLeft, menuTop, placeBeside, search, type PopupMenuItem } from './popup-menu.ts';
+    import { itemMenu, leavesOf, menuLeft, menuTop, placeBeside, search, type PopupMenuItem } from './popup-menu.ts';
     import { menuKey, type MenuAt, type MenuStep } from './menu-keys.ts';
     import { portal } from '#lib/utils/portal.ts';
     import { page_rtl } from '#lib/utils/popup_style.ts';
@@ -47,6 +47,11 @@
         /** What opened it (a menu button): a press there is left to it, which closes the menu
             itself rather than have the click open it again. */
         owner?:              HTMLElement;
+        /** Opened by a key, so its first item is pointed at. */
+        keyed?:              boolean;
+        /** A menu of a header's row: the arrows that open and close no submenu go to the next
+            menu (1) or the one before (-1). */
+        onsibling?:          (way: 1 | -1) => void;
         onpick:              (item: PopupMenuItem) => void;
         onclose:             () => void;
     }
@@ -63,6 +68,8 @@
         empty_label: given_empty_label,
         compact            = false,
         owner,
+        keyed              = false,
+        onsibling,
         onpick,
         onclose,
     }: Props = $props();
@@ -126,6 +133,10 @@
     onMount(() => {
         const el = menu_el!;
         (searchable ? search_el : el)?.focus();
+        if (keyed) {
+            const first = items.find((i) => !i.disabled);
+            if (first) key_at = { depth: 0, id: first.id };
+        }
         return () => giveBack(el);
     });
 
@@ -145,6 +156,7 @@
     const shared = {
         uid,
         pointed: (item: PopupMenuItem, _: number, depth: number) => open[depth]?.id === item.id || (key_at?.depth === depth && key_at.id === item.id),
+        explained: (item: PopupMenuItem, depth: number) => key_at?.depth === depth && key_at.id === item.id,
         expanded: (item: PopupMenuItem, depth: number) => open[depth]?.id === item.id,
         onpointer: (item: PopupMenuItem, e: PointerEvent, depth: number) => { if (!drill) hover(depth, item, e); },
         onchoose: (item: PopupMenuItem, e: MouseEvent, depth: number) => (item.children?.length ? hover(depth, item, e) : pick(item)),
@@ -168,7 +180,12 @@
         }
         if (e.key === ' ' && e.target === search_el) return; // typed
         const step = menuKey(e.key, levels, subs.map((s) => s.id), key_at, page_rtl());
-        if (!step) return;
+        if (!step) {
+            if (!onsibling || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+            e.preventDefault();
+            onsibling((e.key === 'ArrowRight') !== page_rtl() ? 1 : -1);
+            return;
+        }
         e.preventDefault();
         follow(step);
     }
@@ -190,9 +207,9 @@
 
     // Opens the item's submenu at `depth`, closing any deeper ones; a plain item just closes them.
     function hover(depth: number, item: PopupMenuItem, e: Event) {
-        if (key_at && !item.disabled) key_at = { depth, id: item.id }; // the keys go on from where the pointer is
+        if (key_at) key_at = { depth, id: item.id }; // the keys go on from where the pointer is
         if (open[depth]?.id === item.id) return;
-        open = item.children?.length
+        open = item.children?.length && !item.disabled
             ? [...open.slice(0, depth), { id: item.id, label: item.label, anchor: (e.currentTarget as HTMLElement).getBoundingClientRect() }]
             : open.slice(0, depth);
     }
@@ -202,13 +219,7 @@
         if (!ctx && menu_el && !clickedIn(e, menu_el, owner)) dismiss();
     }
 
-    /** Never the browser's menu in a menu; an item with its own opens that. */
-    function contextmenu(item: PopupMenuItem, e: MouseEvent) {
-        e.preventDefault();
-        e.stopPropagation();
-        const items = item.disabled ? [] : item.context?.() ?? [];
-        ctx = items.length ? { x: e.clientX, y: e.clientY, title: item.label, items } : null;
-    }
+    function contextmenu(item: PopupMenuItem, e: MouseEvent) { ctx = itemMenu(item, e); }
 
 </script>
 

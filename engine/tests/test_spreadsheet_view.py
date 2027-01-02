@@ -13,7 +13,7 @@ import pytest
 from helpers import make_ops
 from spreadsheet_files import write_xlsx
 
-from jig import sheet_layout, spreadsheet_view
+from jig import sheet_layout, spreadsheet_editing, spreadsheet_view, spreadsheets
 from jig.operations.base import Invalid
 
 ROWS = [
@@ -187,16 +187,56 @@ def test_formulas_saved_without_values_are_worked_out_in_memory(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "formula", ["=SEQUENCE(1,2)", "=FILTER(B1:B2,B1:B2>5)"], ids=["spill", "no-match"]
+    ("formula", "shown"),
+    [("=SEQUENCE(1,2)", "#SPILL!"), ("=FILTER(B1:B2,B1:B2>5)", "#CALC!")],
+    ids=["spill", "no-match"],
 )
-def test_a_formula_whose_value_cant_be_read_leaves_the_sheet_open(tmp_path, formula):
-    """A `#SPILL!` or `#CALC!` worked out, which calamine can't read: the cell stays empty."""
+def test_a_spill_or_calc_error_shows_in_its_cell_and_the_rest_is_worked_out(
+    tmp_path, formula, shown
+):
+    """calamine can't read these two, so they're read for it: one once emptied every formula
+    of the workbook."""
     wb = openpyxl.Workbook()
-    wb.worksheets[0].append([formula, 1])
+    wb.worksheets[0].append([formula, 1, "=B1+1"])
+    wb.create_sheet("Two").append(["=2+2"])
     path = tmp_path / "spill.xlsx"
     wb.save(path)
     got = spreadsheet_view.window(path)
-    assert got["cells"] == [[None, 1]] and got["formulas"] == [[0, 0, formula]]
+    assert got["cells"] == [[shown, 1, 2]] and got["formulas"][0] == [0, 0, formula]
+    assert spreadsheet_view.window(path, "Two")["cells"] == [[4]]
+
+
+def test_a_saved_spill_or_calc_error_is_read_everywhere(tmp_path):
+    """As Excel saves them, and as a recalculation here writes them."""
+    wb = openpyxl.Workbook()
+    wb.worksheets[0].append([1])
+    path = tmp_path / "saved.xlsx"
+    wb.save(path)
+
+    def change(xml):
+        row = (
+            '<row r="2"><c r="A2" t="e"><f>SEQUENCE(3)</f><v>#SPILL!</v></c>'
+            '<c r="B2" t="e"><v>#CALC!</v></c><c r="C2" t="e"><v>#FIELD!</v></c>'
+            '<c r="D2" t="e"><v>#N/A</v></c></row>'
+        )
+        xml = re.sub(r"<dimension [^>]*/>", "", xml)
+        return xml.replace("</sheetData>", f"{row}</sheetData>")
+
+    path = with_parts(path, change)
+    was = path.read_bytes()
+    errors = ["#SPILL!", "#CALC!", "#FIELD!", "#N/A"]
+    assert spreadsheet_view.window(path)["cells"][1] == errors
+    assert spreadsheets.read(path, header=False)["rows"][1] == errors
+    assert spreadsheets.info(path)["sheets"][0]["rows"] == 2
+    assert path.read_bytes() == was
+
+    # A change recalculates the workbook, which writes them again, and it still opens.
+    changed, _, _ = spreadsheet_editing.set_cells(path, "", "A3", [["=A1+1"]], True)
+    path.write_bytes(changed)
+    got = spreadsheet_view.window(path)
+    # The typed errors are still what they were; SEQUENCE, a formula, is worked out afresh.
+    assert got["cells"][2] == [2]
+    assert got["cells"][1][1:] == ["#CALC!", "#FIELD!", "#N/A"]
 
 
 def test_the_computed_copy_is_dropped_once_every_sheet_is_read(tmp_path):

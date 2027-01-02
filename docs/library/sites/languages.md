@@ -62,7 +62,7 @@ A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An olde
 - **Deleted** (its layout or record), its translations keep naming it as their original, so they're still one group, and New Translation of one of them joins it. Made again with the same id (undo), it's their original again.
 - **A translation deleted** leaves its group, so another can be made: its entry is dropped (a deleted original's too, once it has no translations). One still at an address, published or a draft Page's, keeps its language, as that's where it is. Made again with the same id, it's a page of its own until Set Translation links it (New Translation's redo does).
 - **Two of one language in a group** (a deleted original's replacement): the one published in it is the version linked, else a draft Page.
-- **Given to another site**, its entry leaves this site, and its translations here stay one group, as for one deleted. Undoing the move puts the entry back, its language and original.
+- **Given to another site**, its entry leaves this site, and its translations here stay one group, as for one deleted. In the other site it's a page of its own, so a name still ending as New Translation named it, *About (fr)*, loses the ending (or takes the ending of the language its new address is under). Undoing the move puts the entry back, its language, original and name.
 - **Set Translation** with no original makes a translation a page of its own, out of its group.
 
 ## Lists
@@ -76,9 +76,9 @@ A site's format went to 5 with them ([Format](a-site.md#a-sites-pages)). An olde
 
 **A post type can be called something else in each language** (`type_names`): by the type's id, a name for each language tag, `{"posts": {"fr": "Articles"}}`. Where a language has none, the type's own name is used (*Posts* for the first), so an older site reads as it did.
 
-- **It names** that language's index page (its title), its feeds (in the feed's title and the pages' heads) and the **Type** its Index Template is given. The main language's is under its own tag, so a French site can call Posts *Articles* too.
+- **It names** that language's index page (its title), a post type's own feed (in the feed's title and the pages' heads; Posts' feed is the site's, titled with the site's name) and the **Type** its Index Template is given. The main language's is under its own tag, so a French site can call Posts *Articles* too.
 - **A Posts list's type** still matches the type's id or own name.
-- **Setting it:** Update Site's `type_names`, all at once, or Settings' **Names by Language**, shown once the site has its main Language: Posts in every language, and each other type in the other languages, as its Name is the main one's.
+- **Setting it:** Update Site's `type_names`, all at once, or Settings' **Names by Language**, shown once the site has its main Language, each field labelled by type and language (*Posts · Français*): Posts in every language, and each other type in the other languages, as its Name is the main one's.
 - **Only the site's own.** A tag that isn't one of the site's languages, a post type it hasn't, or another type than Posts in the main Language, is refused. Removing a language or a post type drops its names.
 - **A new main Language** takes the old one's names (Posts') to its own tag, unless it has a name there already or the old one stays as another language; with no Language, they go. Undo in the editor puts them back.
 
